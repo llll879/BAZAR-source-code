@@ -1084,6 +1084,7 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:desktop/desktop.css}}
 {{inc:xp/xp.css}}
 {{inc:ios/ios.css}}
+{{inc:tg/tg.css}}
 {{inc:couple/couple.css}}
 {{inc:marquee/marquee.css}}
 </style>
@@ -1656,7 +1657,7 @@ const emptyBox=(ic,t)=>`<div class="empty"><div class="big">${IC[ic]}</div>${t}<
 /* ---------- тема ---------- */
 const PAL=['#ffffff','#4cd6a0','#4aa8ff','#ff6fae','#ffb454','#ff6b7a','#b0b0c0'];
 const APP_ICONS={xp:'{{img:icon-xp}}',ios:'{{img:icon-ios}}',def:'{{img:logo-sm}}'};
-function applyTheme(){const t=ls.get('theme')||'dark';{const u=APP_ICONS[t]||APP_ICONS.def;['appIcon','appIconT'].forEach(i=>{const e=document.getElementById(i);if(e&&e.getAttribute('href')!==u)e.setAttribute('href',u)});try{const N=window.ExgNative;if(N&&typeof N.setIcon==='function')N.setIcon(t==='xp'||t==='ios'?t:'def')}catch(e){}}if(ls.get('accv')!=='2'){ls.set('acc','#ffffff');ls.set('accv','2')}document.documentElement.dataset.theme=t;if(window.IOS)window.IOS.sync();let a=ls.get('acc')||(S.me&&/^#[0-9a-f]{6}$/i.test(S.me.accent||'')?S.me.accent:'#ffffff');if(a.toLowerCase()==='#ffffff')a=t==='xp'?'#1f4fd0':t==='ios'?(window.IOS?window.IOS.accent():'#007aff'):'#ffffff';document.documentElement.style.setProperty('--acc',a);const m=a.match(/\w\w/g).map(x=>parseInt(x,16));document.documentElement.style.setProperty('--acc-soft',`rgba(${m[0]},${m[1]},${m[2]},.16)`);const lu=(.299*m[0]+.587*m[1]+.114*m[2]);document.documentElement.style.setProperty('--on-acc',lu>150?'#000':'#fff');const mt=$('meta[name=theme-color]');if(mt)mt.content=t==='xp'?'#0a50e8':(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#000')}
+function applyTheme(){const t=ls.get('theme')||'dark';{const u=APP_ICONS[t]||APP_ICONS.def;['appIcon','appIconT'].forEach(i=>{const e=document.getElementById(i);if(e&&e.getAttribute('href')!==u)e.setAttribute('href',u)});try{const N=window.ExgNative;if(N&&typeof N.setIcon==='function')N.setIcon(t==='xp'||t==='ios'?t:'def')}catch(e){}}if(ls.get('accv')!=='2'){ls.set('acc','#ffffff');ls.set('accv','2')}document.documentElement.dataset.theme=t;if(window.IOS)window.IOS.sync();let a=ls.get('acc')||(S.me&&/^#[0-9a-f]{6}$/i.test(S.me.accent||'')?S.me.accent:'#ffffff');if(a.toLowerCase()==='#ffffff')a=t==='xp'?'#1f4fd0':t==='tg'?'#229af0':t==='ios'?(window.IOS?window.IOS.accent():'#007aff'):'#ffffff';document.documentElement.style.setProperty('--acc',a);const m=a.match(/\w\w/g).map(x=>parseInt(x,16));document.documentElement.style.setProperty('--acc-soft',`rgba(${m[0]},${m[1]},${m[2]},.16)`);const lu=(.299*m[0]+.587*m[1]+.114*m[2]);document.documentElement.style.setProperty('--on-acc',lu>150?'#000':'#fff');const mt=$('meta[name=theme-color]');if(mt)mt.content=t==='xp'?'#0a50e8':(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#000')}
 
 IC.clockI=I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
 /* ---------- юридические документы (страницы отдаёт сервер: /forum/legal/…) ---------- */
@@ -2103,7 +2104,7 @@ const REP_REASONS=['Мошенничество','Спам или реклама'
 const USER_CATS=['Скам / обман','Не выполнил условия','Выдаёт себя за другого','Спам / реклама','Оскорбления','Другое'];
 const plural=(n,a,b,c)=>{n=Math.abs(n)%100;const m=n%10;return n>10&&n<20?c:m>1&&m<5?b:m===1?a:c};
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Скопировано')}catch(e){prompt('Скопируйте',t)}}
-function profileTheme(pt){if(['xp','ios'].includes(ls.get('theme')||'dark'))return;const p=PALS[LEGACY[pt]||pt];if(!p)return;const r=document.documentElement;r.style.setProperty('--acc',p.acc);const m=p.acc.match(/\w\w/g).map(x=>parseInt(x,16));r.style.setProperty('--acc-soft',`rgba(${m[0]},${m[1]},${m[2]},.16)`);const t=ls.get('theme')||'dark';r.dataset.theme=p.light?'light':(t==='light'?'dark':t)}
+function profileTheme(pt){if(['xp','ios','tg'].includes(ls.get('theme')||'dark'))return;const p=PALS[LEGACY[pt]||pt];if(!p)return;const r=document.documentElement;r.style.setProperty('--acc',p.acc);const m=p.acc.match(/\w\w/g).map(x=>parseInt(x,16));r.style.setProperty('--acc-soft',`rgba(${m[0]},${m[1]},${m[2]},.16)`);const t=ls.get('theme')||'dark';r.dataset.theme=p.light?'light':(t==='light'?'dark':t)}
 async function refreshMe(){try{S.me=(await api('/me')).me}catch(e){}}
 
 /* окно жалобы: причина, комментарий, скриншоты */
@@ -2264,7 +2265,7 @@ async function viewEditProfile(el){
   <label class="lbl">Тема вашего профиля</label><p style="color:var(--dim);font-size:0.8125rem;margin:-4px 2px 10px">В какой теме люди увидят ваш профиль — независимо от их настроек.</p>
   <div class="tchips" id="ptc"></div>
   <label class="lbl">Акцентный цвет</label><div class="pal" id="acPal">${PAL.map(c=>`<i style="background:${c}" class="${c.toLowerCase()===ac.toLowerCase()?'on':''}" data-ac="${c}"></i>`).join('')}<input type="color" id="acCol" value="${/^#[0-9a-f]{6}$/i.test(ac)?ac:'#ffffff'}" aria-label="Свой цвет"></div>
-  <label class="lbl">Оформление интерфейса</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS']].map(([k,n])=>`<button class="tab ${th===k?'on':''}" data-th="${k}">${n}</button>`).join('')}</div>
+  <label class="lbl">Оформление интерфейса</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS'],['tg','Telegram']].map(([k,n])=>`<button class="tab ${th===k?'on':''}" data-th="${k}">${n}</button>`).join('')}</div>
   <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">${x.can_badge?'<button class="btn ghost" id="myB">Значки рядом с ником</button>':''}<button class="btn ghost" data-href="#/notif-set">${IC.bell}Уведомления</button><button class="btn ghost" data-href="#/blocks">${IC.ban}Чёрный список</button></div></div>`;
   api('/pmusic?id='+S.me.id).then(r=>{const b=$('#pmEd',el);if(b)MU.profile(b,r,{own:true,edit:true})}).catch(()=>{});
   const paintPT=()=>{$('#ptc',el).innerHTML=`<button class="tchip ${pt?'':'on'}" data-p=""><span style="background:linear-gradient(135deg,#08040f 50%,#eceafc 50%)"></span>Как у зрителя</button>`+Object.keys(PALS).map(k=>`<button class="tchip ${pt===k?'on':''}" data-p="${k}"><span style="background:${PALS[k].acc}"></span>${PALS[k].n}</button>`).join('')};paintPT();
@@ -2891,7 +2892,7 @@ async function viewPrivacy(el){
 function viewSettings(el){
   const th=ls.get('theme')||'dark',ac=ls.get('acc')||getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   el.innerHTML=`${head('Настройки')}<div style="padding:0 16px">
-  <label class="lbl">Тема</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS']].map(([k,n])=>`<button class="tab ${th===k?'on':''}" data-th="${k}">${n}</button>`).join('')}</div>
+  <label class="lbl">Тема</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS'],['tg','Telegram']].map(([k,n])=>`<button class="tab ${th===k?'on':''}" data-th="${k}">${n}</button>`).join('')}</div>
   ${XP.panel(th)}
   ${IOS.panel(th)}
   <label class="lbl">Акцентный цвет</label><div class="pal">${PAL.map(c=>`<i style="background:${c}" class="${c.toLowerCase()===ac.toLowerCase()?'on':''}" data-ac="${c}"></i>`).join('')}</div>
