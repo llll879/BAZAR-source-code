@@ -898,6 +898,8 @@ async def _fcm_notify(to, kind, actor, post_id, comment_id, group_id):
 
 def push_dm_all(sender, peer, post_id, body, fname, fmime):
     """Новое личное сообщение: Telegram (как раньше) + системный push на телефон (FCM)."""
+    if peer == SAVED_ID:                             # себе в «Избранное» — без уведомлений
+        return
     if is_biz(peer):                                 # обычному аккаунту в Telegram писать некуда
         asyncio.create_task(bm.push_dm(sender, peer, post_id, body, fname, fmime))
     import forum_fcm
@@ -1507,11 +1509,25 @@ def last_preview(r):
     return ""
 
 
+SAVED_ID = -778              # «Избранное»: служебный собеседник (писать самому себе таблица direct_messages не даёт)
+_saved_ready: set = set()
+
+
+async def ensure_saved(me):
+    if me in _saved_ready:
+        return
+    await P().execute("INSERT INTO users(user_id,first_name) VALUES($1,'Избранное') ON CONFLICT (user_id) DO NOTHING", SAVED_ID)
+    # «без звука» со стороны служебного собеседника: бот не пытается слать ему уведомления (в т.ч. при пересылке)
+    await P().execute("INSERT INTO forum_chat_prefs(user_id,peer_id,muted) VALUES($1,$2,TRUE) ON CONFLICT DO NOTHING", SAVED_ID, me)
+    _saved_ready.add(me)
+
+
 @api
 async def a_chats(request):
     me = request["fuid"]
     from support import SUPPORT_ID, ensure_chat
     await ensure_chat(me)
+    await ensure_saved(me)
     rows = await P().fetch(
         """SELECT DISTINCT ON (peer) peer,body,created_at,sender_id,read_at,file_name,voice_dur,file_mime FROM (
             SELECT CASE WHEN sender_id=$1 THEN recipient_id ELSE sender_id END peer,body,created_at,id,sender_id,read_at,file_name,voice_dur,file_mime
@@ -1520,7 +1536,7 @@ async def a_chats(request):
             ORDER BY peer,created_at DESC,id DESC LIMIT 150""", me)
     unread = {r["sender_id"]: r["c"] for r in await P().fetch(
         "SELECT sender_id,count(*)::int c FROM direct_messages WHERE recipient_id=$1 AND read_at IS NULL GROUP BY 1", me)}
-    um = await users_map([r["peer"] for r in rows])
+    um = await users_map([r["peer"] for r in rows] + [SAVED_ID])
     prefs = {q["peer_id"]: q for q in await P().fetch("SELECT peer_id,pinned_at,muted,archived FROM forum_chat_prefs WHERE user_id=$1", me)}
     out = []
     for r in rows:
@@ -1534,7 +1550,13 @@ async def a_chats(request):
         out.append({"user": um[r["peer"]], "last": last_preview(r)[:120], "ts": r["created_at"].timestamp(),
                     "mine": r["sender_id"] == me, "unread": n, "support": r["peer"] == SUPPORT_ID,
                     "pin": pf["pinned_at"].timestamp() if pf and pf["pinned_at"] else 0, "muted": muted, "arch": arch})
-    out.sort(key=lambda x: (not x["support"], -x["pin"], -x["ts"]))
+    for x in out:
+        if x["user"]["id"] == SAVED_ID:
+            x.update(saved=True, mine=False, arch=False, pin=0)
+    if not any(x.get("saved") for x in out):
+        out.append({"user": um[SAVED_ID], "last": "Заметки, ссылки и файлы для себя", "ts": 0, "mine": False, "unread": 0,
+                    "support": False, "pin": 0, "muted": False, "arch": False, "saved": True})
+    out.sort(key=lambda x: (not x["support"], not x.get("saved"), -x["pin"], -x["ts"]))
     import forum_groups
     return J({"chats": out, "groups": await forum_groups.my_groups(me)})
 
@@ -1621,6 +1643,8 @@ async def a_messages(request):
     if not peer or peer == me:
         raise FErr(400, "bad_peer")
     bm._viewing[(me, peer)] = time.monotonic()
+    if peer == SAVED_ID:
+        await ensure_saved(me)
     await P().execute("UPDATE direct_messages SET read_at=now() WHERE recipient_id=$1 AND sender_id=$2 AND read_at IS NULL", me, peer)
     rows = await P().fetch(
         """SELECT * FROM (SELECT id,sender_id,body,created_at,read_at,file_name,file_mime,file_size,voice_dur,voice_wave,voice_heard,
@@ -1703,7 +1727,7 @@ async def a_messages(request):
             att = {"url": bm.img_url("dm", r["id"]), "name": r["file_name"] or "Файл", "size": r["file_size"] or 0, "kind": kind}
             if r["file_mime"] == "image/gif":
                 att["gif"] = True
-        m = {"id": r["id"], "mine": r["sender_id"] == me, "body": r["body"] or "", "ts": r["created_at"].timestamp(), "read": r["read_at"] is not None,
+        m = {"id": r["id"], "mine": r["sender_id"] == me, "body": r["body"] or "", "ts": r["created_at"].timestamp(), "read": r["read_at"] is not None or peer == SAVED_ID,
              "rts": r["read_at"].timestamp() if r["read_at"] else None}
         if rx.get(r["id"]):
             m["rx"] = rx[r["id"]]

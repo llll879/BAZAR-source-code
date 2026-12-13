@@ -1832,7 +1832,7 @@ function postCard(p,full){
     <div class="acts"><button class="act ${p.liked?'on':''}" data-act="like">${IC.heart}<span>${num(p.likes)}</span></button><button class="act" data-href="#/p/${p.id}">${IC.comment}<span>${num(p.comments)}</span></button>${p.mine?'':`<button class="act" data-act="dm" aria-label="Ответить автору в личку">${IC.dm}</button>`}<span class="sp"></span><button class="act sv ${p.saved?'on':''}" data-act="save">${IC.mark}</button></div></article>`}
 
 /* ---------- шапка со статуей ---------- */
-function mast(big){return `<div class="top"><h1 class="wm" data-href="#/">BAZAR</h1><span class="sp"></span>${big?'':`<button class="ib" data-href="#/search/" aria-label="Поиск">${IC.search}</button>`}<button class="ib" data-href="#/notif" aria-label="Уведомления">${IC.bell}<span class="badge bellB" hidden></span></button>${big?'<span class="av" id="hdrAv2"></span>':''}</div>`}
+function mast(big){return `<div class="top"><h1 class="wm" data-href="#/">BAZAR</h1><span class="sp"></span>${big?`<button class="ib nyonly" data-href="#/search/" aria-label="Поиск">${IC.search}</button>`:`<button class="ib" data-href="#/search/" aria-label="Поиск">${IC.search}</button>`}<button class="ib" data-href="#/notif" aria-label="Уведомления">${IC.bell}<span class="badge bellB" hidden></span></button>${big?'<span class="av" id="hdrAv2"></span>':''}</div>`}
 const PILLS=[['feed','#/','home','Главная'],['boards','#/boards','grid','Разделы'],['chats','#/chats','chat','Чаты'],['me','#/me','user','Профиль']];
 
 /* ---------- лента ---------- */
@@ -2389,6 +2389,7 @@ function openGal(log,startEl){
 
 /* ---------- чаты ---------- */
 let chatT=null;
+const SAVED=-778,SAVED_AV=cls=>'<span class="av '+cls+' svd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg></span>';
 async function viewChats(el){
   let d=await api('/chats'),arch=false,q='',st=null,lpd=0;
   const me=S.me?S.me.id:0,dr=id=>(ls.get('draft_'+me+'_'+id)||'').replace(/\s+/g,' ').trim();
@@ -2396,9 +2397,10 @@ async function viewChats(el){
   el.innerHTML=`<div id="ch"></div><div class="search-box glass">${IC.search}<input id="cq" placeholder="Поиск по чатам и сообщениям…" autocomplete="off"></div><div style="height:6px"></div><div id="secL"></div><div id="cl"></div><div id="sres"></div>`;
   SEC.fillList($('#secL',el));{const sT_=setInterval(()=>{if(!el.isConnected){clearInterval(sT_);return}SEC.fillList($('#secL',el))},6000)}
   const cl=$('#cl',el),sres=$('#sres',el);
-  const items=()=>[...d.chats.map(c=>({k:'d',id:c.user.id,c,ts:c.ts,pin:c.pin,arch:c.arch,sup:c.support,name:c.user.name})),
-    ...(d.groups||[]).map(g=>({k:'g',id:g.id,g,ts:g.ts,pin:g.pin,arch:g.arch,sup:false,name:g.title}))].sort((a,b)=>(a.sup?0:1)-(b.sup?0:1)||b.pin-a.pin||b.ts-a.ts);
+  const items=()=>[...d.chats.map(c=>({k:'d',id:c.user.id,c,ts:c.ts,pin:c.pin,arch:c.arch,sup:c.support||c.saved,name:c.user.name})),
+    ...(d.groups||[]).map(g=>({k:'g',id:g.id,g,ts:g.ts,pin:g.pin,arch:g.arch,sup:false,name:g.title}))].sort((a,b)=>(a.sup?0:1)-(b.sup?0:1)||(a.c&&a.c.saved?1:0)-(b.c&&b.c.saved?1:0)||b.pin-a.pin||b.ts-a.ts);
   const drow=c=>{const draft=dr(c.user.id),qq=q.trim();
+    if(c.saved)return `<div class="crow" data-href="#/c/${SAVED}" data-id="${SAVED}">${SAVED_AV('l')}<span class="t"><b>Избранное</b><small>${draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:hlStr(c.last,qq)}</small></span><span class="r">${c.ts?ago(c.ts).replace(' назад',''):''}</span></div>`;
     const sub=draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:`${c.mine?'Вы: ':''}${hlStr(c.last,qq)}`;
     const un=c.unread?`<span class="dot${c.muted?' mute':''}" title="${c.unread}"></span>`:(c.pin?`<span class="pn">${IC.pin}</span>`:'');
     return `<div class="crow" data-href="#/c/${c.user.id}" data-id="${c.user.id}">${c.support?'<span class="av l sup" data-href="#/u/'+c.user.id+'">BAZAR'+(c.user.av?'<img data-bsrc="/forum/api/avatar/'+c.user.id+(S.avv?'?v='+S.avv:'')+'" onerror="this.remove()" alt="">':'')+'</span>':av(c.user,'l')}<span class="t"><b>${hlStr(c.user.name,qq)}${c.support?IC.verified:tags(c.user.sb)}${c.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(c.ts).replace(' назад','')}${un}</span></div>`};
@@ -2433,7 +2435,7 @@ async function viewChats(el){
       if(my!==sTok||!el.isConnected)return;
       sres.innerHTML=r.results.length?`<div class="sec sp">Сообщения</div>`+r.results.map(m=>m.g?`<div class="crow" data-href="#/g/${m.g.id}" data-jm="${m.id}" data-jg="${m.g.id}">${gav(m.g,'l')}<span class="t"><b>${esc(m.g.title)}</b><small>${m.mine?'Вы':esc(m.user.name)}: ${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`:`<div class="crow" data-href="#/c/${m.user.id}" data-jm="${m.id}" data-jp="${m.user.id}">${av(m.user,'l')}<span class="t"><b>${esc(m.user.name)}</b><small>${m.mine?'Вы: ':''}${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`).join(''):''},320)};
   /* меню чата: закрепить / без звука / в архив (для групп ещё «Покинуть») */
-  async function chatMenu(t){const isG=t.k==='g',c=isG?d.groups.find(x=>x.id===t.id):d.chats.find(x=>x.user.id===t.id);if(!c||c.support)return;vib(16);
+  async function chatMenu(t){const isG=t.k==='g',c=isG?d.groups.find(x=>x.id===t.id):d.chats.find(x=>x.user.id===t.id);if(!c||c.support||c.saved)return;vib(16);
     const rows=[];if(!c.arch)rows.push({ic:'pin',t:c.pin?'Открепить':'Закрепить',k:'pin'});
     rows.push({ic:c.muted?'bell':'bellOff',t:c.muted?'Включить звук':'Без звука',k:'mute'});
     rows.push({ic:'archive',t:c.arch?'Вернуть из архива':'В архив',k:'arch'});
@@ -2537,13 +2539,13 @@ async function viewChat(el,peer,G){
     if(!pinList.length){pinBar.hidden=true;return}
     if(pinIdx>=pinList.length)pinIdx=0;const p=pinList[pinIdx];
     pinBar.hidden=false;$('b',pinBar).textContent='Закреплённое сообщение'+(pinList.length>1?' #'+(pinList.length-pinIdx):'');$('span',pinBar).textContent=p.text}
-  const subLine=d=>G?gSub(d):d.recording==='video'?'записывает видеосообщение…':d.recording?'записывает голосовое…':d.typing?'печатает…':
+  const subLine=d=>G?gSub(d):peer===SAVED?'заметки и файлы':d.recording==='video'?'записывает видеосообщение…':d.recording?'записывает голосовое…':d.typing?'печатает…':
     d.support_mode!==undefined?(d.peer.username?'@'+d.peer.username:''):d.online?'в сети':d.seen?'был(а) '+seenLbl(d.seen):d.seen_hidden?'был(а) недавно':(d.peer.username?'@'+d.peer.username:'был(а) недавно');
   const apply=(d,force)=>{CHATC.set(ck,d);
     if(G){grp=d.group;users=d.users||{};d.peer={id:grp.id,name:grp.title,username:''}}else peerU=d.peer;
     pname=d.peer.name;cur=d.messages;pinList=d.pins||[];csSync();
     if(sel){for(const id of [...sel])if(!byId(id))sel.delete(id);selUpdate()}
-    if(!hdrDone){hdrDone=true;const hh=$('#chH',el);hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/u/'+d.peer.id);hh.innerHTML=`${G?gav(grp,'m'):av(d.peer,'m')}<div class="chn"><b>${esc(d.peer.name)}</b><small id="chSub"></small></div>`}
+    if(!hdrDone){hdrDone=true;const hh=$('#chH',el),me_=!G&&peer===SAVED;if(!me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/u/'+d.peer.id);hh.innerHTML=`${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b>${esc(d.peer.name)}</b><small id="chSub"></small></div>`}
     const sub=$('#chSub',el);if(sub){const t=subLine(d);if(sub.textContent!==t)sub.textContent=t;sub.classList.toggle('typing',!!((G?(d.typing||[]).length:d.typing)||d.recording))}
     $('.cform',el).style.display=(d.blocked||(G&&!grp.can_post))?'none':'';if(d.blocked||(G&&!grp.can_post))clearBar();if(G)gBarSync();
     isSup=d.support_mode!==undefined;CALL.headSync(el,G,grp,isSup,d);
@@ -2645,7 +2647,7 @@ async function viewChat(el,peer,G){
   /* ----- пересылка (одно или несколько сообщений) ----- */
   async function forwardMsgs(ms){
     ms=ms.filter(Boolean);if(!ms.length)return false;
-    let list=[];try{const r=await api('/chats');list=r.chats.filter(c=>!c.support).map(c=>({t:esc(c.user.name),k:'user',id:c.user.id})).concat((r.groups||[]).filter(g=>g.kind==='group'||g.role==='owner'||g.role==='admin').map(g=>({t:(g.kind==='channel'?'📢 ':'👥 ')+esc(g.title),k:'group',id:g.id})))}catch(e){toast(e.message,1);return false}
+    let list=[];try{const r=await api('/chats');list=r.chats.filter(c=>!c.support).map(c=>({t:(c.saved?'🔖 ':'')+esc(c.user.name),k:'user',id:c.user.id})).concat((r.groups||[]).filter(g=>g.kind==='group'||g.role==='owner'||g.role==='admin').map(g=>({t:(g.kind==='channel'?'📢 ':'👥 ')+esc(g.title),k:'group',id:g.id})))}catch(e){toast(e.message,1);return false}
     if(!list.length){toast('Нет чатов для пересылки',1);return false}
     list.forEach(x=>{if(x.id===peer&&x.k===(G?'group':'user'))x.t+=' (этот чат)'});
     const c=await sheet(list,ms.length>1?'Переслать '+nMsg(ms.length):'Переслать');if(!c)return false;
@@ -2893,6 +2895,7 @@ async function viewPrivacy(el){
 function viewSettings(el){
   const th=ls.get('theme')||'dark',ac=ls.get('acc')||getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   el.innerHTML=`${head('Настройки')}<div style="padding:0 16px">
+  <div class="grow glass" id="nyBtn" style="margin:0 0 14px" role="switch" aria-checked="${NY.on()}"><span class="t"><b>Новогоднее оформление</b><small>Снег, гирлянда, шапка на логотипе</small></span><i class="sw ${NY.on()?'on':''}"></i></div>
   <label class="lbl">Тема</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS'],['tg','Telegram'],['tgbw','Telegram Ч/Б']].map(([k,n])=>`<button class="tab ${th===k?'on':''}" data-th="${k}">${n}</button>`).join('')}</div>
   ${XP.panel(th)}
   ${IOS.panel(th)}
@@ -2904,8 +2907,29 @@ function viewSettings(el){
   $$('[data-ac]',el).forEach(b=>b.onclick=()=>{ls.set('acc',b.dataset.ac);applyTheme();viewSettings(el)});
   XP.bind(el);IOS.bind(el);
   $('#csAll',el).onclick=()=>CS.open({});
+  const ny=$('#nyBtn',el);if(ny)ny.onclick=()=>{NY.toggle();viewSettings(el)};
   const mb=$('#myBadge',el);if(mb)mb.onclick=pickBadge;
   $('#out',el).onclick=async()=>{if(await confirmBox('Выйти из аккаунта?'))logout()}}
+/* ---------- новогоднее оформление: снег, гирлянда, огоньки на аватарках ---------- */
+const NY=(()=>{
+  const season=()=>{const d=new Date(),m=d.getMonth();return m===11||(m===0&&d.getDate()<=14)};
+  const on=()=>{const v=ls.get('ny');return v?v==='1':season()};
+  function paint(){
+    document.documentElement.toggleAttribute('data-ny',on());
+    let box=document.getElementById('nyFx');
+    if(!on()){if(box)box.remove();return}
+    if(box||!document.body)return;
+    box=document.createElement('div');box.id='nyFx';box.setAttribute('aria-hidden','true');
+    const C=['#ff4d5e','#ffd23f','#3ddc84','#4db5ff'],R=Math.random;
+    let h='<div class="ny-g">';for(let i=0;i<18;i++)h+=`<i style="color:${C[i%4]};animation-delay:${(i%4)*.35}s;top:${i%3===1?9:4}px"></i>`;
+    h+='</div>';
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(let i=0;i<28;i++){const z=2+R()*5;
+      h+=`<b style="left:${(R()*100).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;opacity:${(.3+R()*.5).toFixed(2)};animation-duration:${(9+R()*11).toFixed(1)}s;animation-delay:-${(R()*20).toFixed(1)}s;--dx:${(R()*60-30).toFixed(0)}px"></b>`}
+    for(const [x,y,z] of [[45,4,20],[70,2,18],[60,9,30],[92,59,28],[2,47,16],[82,85,20]])h+=`<u style="left:${x}%;top:${y}%;width:${z}px;height:${z}px"></u>`;
+    box.innerHTML=h;document.body.appendChild(box)}
+  return {on,paint,toggle(){ls.set('ny',on()?'0':'1');paint()}};
+})();
+setTimeout(NY.paint,0);
 /* ---------- свой эмодзи-значок (Premium) ---------- */
 async function pickBadge(){
   if(!(S.me.sb||'').includes('p')){toast('Свой значок — функция BAZAR Premium ✦',1);return}
@@ -3299,7 +3323,7 @@ const CALL=(()=>{
     const seen=new Set();const add=u=>{if(u&&!seen.has(u.id)&&u.id!==S.me.id){seen.add(u.id);base.push(u)}};
     try{
       if(C.kind==='group'&&C.gid){const m=await api('/groups/members?id='+C.gid);(m.members||[]).forEach(x=>add(x.user))}
-      const ch=await api('/chats');(ch.chats||[]).filter(x=>!x.support).forEach(x=>add(x.user))}catch(e){}
+      const ch=await api('/chats');(ch.chats||[]).filter(x=>!x.support&&!x.saved).forEach(x=>add(x.user))}catch(e){}
     if(!q.value.trim())draw(base,base.length?(C&&C.kind==='group'?'Участники группы и недавние':'Недавние'):'')}
 
   /* ----- плашка «Идёт групповой звонок» в чате-группе и кнопки в шапке ----- */
@@ -3315,7 +3339,7 @@ const CALL=(()=>{
     const again=n=>{if(draw()===false&&n<20&&st.gb&&st.gb.gid===gid)setTimeout(()=>again(n+1),250)};
     api('/calls/active?group='+gid).then(r=>{st.g[gid]=r.call?{call:r.call.id,n:r.call.n,video:r.call.video,users:r.call.users}:null;again(0)}).catch(()=>{})}
   function headSync(el,G,grp,isSup,d){
-    const off=isSup||!!d.blocked||(G&&(!grp||!grp.member||grp.kind==='channel'));
+    const off=isSup||(!G&&d.peer&&d.peer.id===SAVED)||!!d.blocked||(G&&(!grp||!grp.member||grp.kind==='channel'));
     ['#cBtn','#cvBtn'].forEach(s=>{const b=$(s,el);if(b)b.hidden=!!off})}
 
   return {ensure,start,joinCall,bindGroup,headSync,active:()=>C}

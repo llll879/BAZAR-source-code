@@ -42,7 +42,7 @@ setInterval(sync,600);
 
 /* ---------- поделиться ---------- */
 async function chatPick(){
-  let list=[];try{const r=await api('/chats');list=r.chats.filter(c=>!c.support).map(c=>({t:esc(c.user.name),k:'user',id:c.user.id})).concat((r.groups||[]).filter(g=>g.kind==='group'||g.role==='owner'||g.role==='admin').map(g=>({t:(g.kind==='channel'?'📢 ':'👥 ')+esc(g.title),k:'group',id:g.id})))}catch(e){toast(e.message,1);return null}
+  let list=[];try{const r=await api('/chats');list=r.chats.filter(c=>!c.support).map(c=>({t:(c.saved?'🔖 ':'')+esc(c.user.name),k:'user',id:c.user.id})).concat((r.groups||[]).filter(g=>g.kind==='group'||g.role==='owner'||g.role==='admin').map(g=>({t:(g.kind==='channel'?'📢 ':'👥 ')+esc(g.title),k:'group',id:g.id})))}catch(e){toast(e.message,1);return null}
   if(!list.length){toast('Нет чатов — сначала начните переписку',1);return null}
   return sheet(list,'Отправить в чат')}
 async function sendToChat(t){const c=await chatPick();if(!c)return;
