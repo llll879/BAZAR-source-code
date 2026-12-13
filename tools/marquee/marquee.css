@@ -5,3 +5,164 @@
 .mq-on{text-overflow:clip!important}
 .mq-fade{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
 /* пока текст стоит и не влезает — просто обрезан, без точек */
+
+/* ===== правки: значок, плеер, загрузка медиа, пропорции, Ч/Б ===== */
+.prem.cust{font-size:inherit;text-shadow:none;vertical-align:-.18em}
+.prem.cust img,.prem.cust video{width:1.15em;height:1.15em;object-fit:contain;display:inline-block}
+.sheet.bdg{display:block!important;padding:14px;max-height:70vh;overflow:auto}
+.sheet.bdg>.btn{width:100%}
+.bdg h4{margin:14px 4px 6px;font-size:.8125rem;color:var(--dim)}
+.bdg p{color:var(--dim);font-size:.875rem;margin:12px 4px}
+.bdg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.bdg-g button{aspect-ratio:1;border:0;border-radius:12px;background:var(--card);padding:7px}
+.bdg-g img,.bdg-g video{width:100%;height:100%;object-fit:contain}
+[data-theme=tg] .tg-ava,[data-theme=tg] .tg-pav{position:relative;overflow:hidden}
+.tg-ava img,.tg-pav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* панель плеера раскрывается влево */
+.mf-info{position:relative;flex-wrap:nowrap}
+.mf-info .mu-ti{transition:opacity .25s,transform .35s var(--ease)}
+#muFull.acts .mf-info .mu-ti{opacity:0;transform:translateX(-24px);pointer-events:none}
+#muFull .mf-info .mf-acts{position:absolute;right:108px;top:50%;display:block;transform:translateY(-50%);z-index:2;border-radius:27px;background:rgba(255,255,255,.12);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;visibility:hidden;clip-path:inset(0 0 0 100% round 27px);
+  transition:clip-path .42s cubic-bezier(.34,1.3,.5,1),opacity .2s .1s,visibility 0s .42s}
+#muFull.acts .mf-info .mf-acts{opacity:1;visibility:visible;clip-path:inset(0 0 0 0 round 27px);transition:clip-path .48s cubic-bezier(.34,1.3,.5,1),opacity .15s,visibility 0s}
+#muFull .mf-acts>.in{overflow:visible;padding:2px 4px;gap:0}
+#muFull .mf-acts .mu-lk{width:46px;height:46px;transform:translateX(46px) rotate(90deg) scale(.3);opacity:0;transition:transform .2s,opacity .15s}
+#muFull.acts .mf-acts .mu-lk{transform:none;opacity:1;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+#muFull.acts .mf-acts .mu-lk:nth-child(4){transition-delay:.02s}
+#muFull.acts .mf-acts .mu-lk:nth-child(3){transition-delay:.07s}
+#muFull.acts .mf-acts .mu-lk:nth-child(2){transition-delay:.12s}
+#muFull.acts .mf-acts .mu-lk:nth-child(1){transition-delay:.17s}
+[data-theme=xp] #muFull .mf-info .mf-acts{background:#1f56d8}
+
+/* загрузка видео и обложек: мягкая заливка вместо кружка с треугольником */
+video::-webkit-media-controls-overlay-play-button,video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
+video.bz-ld,img.bz-ld,.vph{background:var(--bzc,linear-gradient(120deg,#2b3442,#4a4658 45%,#2f3f47 70%,#2b3442))!important;background-size:250% 250%!important;animation:bzFlow 1.8s ease-in-out infinite alternate}
+@keyframes bzFlow{from{background-position:0 0}to{background-position:100% 100%}}
+.bz-in{animation:bzIn .4s ease-out}
+@keyframes bzIn{from{filter:blur(18px)}to{filter:blur(0)}}
+:is(.mt,.mi,.cmm):has(.bz-ld) :is(.mp,.mplay),.kn-c:has(.bz-ld) .kn-pl{opacity:0}
+.imgs .mt.vid .vph{background:linear-gradient(120deg,#2b3442,#4a4658 45%,#2f3f47)!important}
+
+/* пропорции: компактный мини-плеер и строки настроек */
+#muMini{height:60px;border-radius:30px;gap:11px;padding:0 8px}
+#muMini .mu-cv{width:44px;height:44px;border-radius:12px}
+#muMini .mu-ti b{font-size:.9375rem;font-weight:600}
+#muMini .mu-ti small{font-size:.8125rem}
+#muMini .mb{width:40px;height:40px}
+#muMini .mb.pp{width:44px;height:44px}
+#muMini .mb svg{width:24px;height:24px}
+#muMini .mb.pp svg{width:20px;height:20px}
+[data-theme=tg] #muMini{bottom:calc(80px + var(--safe-b))}
+[data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost{min-height:50px;font-size:.9375rem}
+[data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost>svg{width:18px!important;height:18px!important;padding:6px;border-radius:9px}
+[data-theme=tg] .grow .gi{width:34px;height:34px;border-radius:10px}
+[data-theme=tg] .tg-pav{width:88px;height:88px}
+
+/* Telegram Ч/Б */
+html[data-bw][data-theme=tg]{--bg:#000;--card:#141414;--card2:#1c1c1c;--solid:#000;--glass:#141414;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--txt:#fff;--dim:#8c8c8c;--bar:#161616;--pill:#141414;--tile:#1c1c1c;--tgw:#000;--tgi:#1c1c1c;--tgo:#3d3d3d;--tgl:#d0d0d0}
+html[data-bw] :is(.av,.av.sup,.tg-ava,.tg-pav){background:#333!important}
+html[data-bw] :is(.prem,.bi,.bi.dev,.bi.adm){color:#fff;text-shadow:none;filter:none}
+html[data-bw] .vf path:first-child{fill:#777;stroke:#777}
+[data-bw][data-theme=tg] .sheet{background:rgb(19,19,19)}
+[data-bw][data-theme=tg] .btn:not(.ghost):not(.bad){color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .btn.ghost{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .btn.bad{background:rgba(66,66,66,0.16);color:rgb(153,153,153)}
+[data-bw][data-theme=tg] .tabs{background:rgb(23,23,23)}
+[data-bw][data-theme=tg] .tab{color:rgb(181,181,181)}
+[data-bw][data-theme=tg] .tab.on{background:rgb(30,30,30)!important;color:color-mix(in srgb,var(--acc) 75%,rgb(255,255,255))!important}
+[data-bw][data-theme=tg] .chip{color:rgb(215,215,215)}
+[data-bw][data-theme=tg] .chip.on{background:rgb(30,30,30)!important;color:color-mix(in srgb,var(--acc) 75%,rgb(255,255,255))!important}
+[data-bw][data-theme=tg] .ib.round{background:rgba(17,17,17,0.9);color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .crow:active,[data-bw][data-theme=tg] .row:active{background:rgba(255,255,255,0.05)}
+[data-bw][data-theme=tg] .unr{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .grow .gi{color:rgb(255,255,255);background:rgb(67,67,67)}
+[data-bw][data-theme=tg] .grow:nth-of-type(7n+1) .gi{background:rgb(67,67,67)}
+[data-bw][data-theme=tg] .grow:nth-of-type(7n+2) .gi{background:rgb(77,77,77)}
+[data-bw][data-theme=tg] .grow:nth-of-type(7n+3) .gi{background:rgb(68,68,68)}
+[data-bw][data-theme=tg] .grow:nth-of-type(7n+4) .gi{background:rgb(66,66,66)}
+[data-bw][data-theme=tg] .grow:nth-of-type(7n+5) .gi{background:rgb(60,60,60)}
+[data-bw][data-theme=tg] .grow:nth-of-type(7n+6) .gi{background:rgb(70,70,70)}
+[data-bw][data-theme=tg] .grow:nth-of-type(7n) .gi{background:rgb(65,65,65)}
+[data-bw][data-theme=tg] nav.bar{background:rgba(23,23,23,0.97);box-shadow:0 8px 26px rgba(0,0,0,0.38)}
+[data-bw][data-theme=tg] nav.bar button{color:rgb(206,206,206)}
+[data-bw][data-theme=tg] nav.bar button.on{color:color-mix(in srgb,var(--acc) 75%,rgb(255,255,255))!important;background:rgb(36,36,36)!important}
+[data-bw][data-theme=tg] nav.bar .badge{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .chat-h{background:rgba(17,17,17,0.94)}
+[data-bw][data-theme=tg] #view:has(.chat-log),[data-bw][data-theme=tg] .chat-log{background-image:none,linear-gradient(180deg,rgb(19,19,19),rgb(13,13,13))}
+[data-bw][data-theme=tg] .cday{background:rgba(29,29,29,0.85);color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .cform{background:rgb(20,20,20);box-shadow:0 2px 10px rgba(0,0,0,0.25)}
+[data-bw][data-theme=tg] .cform .attb{color:rgb(146,146,146)}
+[data-bw][data-theme=tg] .send{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .rpbar,[data-bw][data-theme=tg] .pinbar{background:rgb(20,20,20)}
+[data-bw][data-theme=tg] .msg{color:rgb(255,255,255);box-shadow:0 1px 1px rgba(0,0,0,0.18)}
+[data-bw][data-theme=tg] .msg.me{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .msg.me a,[data-bw][data-theme=tg] .msg.me a.mn,[data-bw][data-theme=tg] .msg.me a.exl{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .msg small{color:rgb(140,140,140)}
+[data-bw][data-theme=tg] .msg.me small{color:rgba(255,255,255,0.72)}
+[data-bw][data-theme=tg] .msg small .tk.rd{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .msg .rq,[data-bw][data-theme=tg] .msg .pq,[data-bw][data-theme=tg] .msg .lkc{background:rgba(75,75,75,0.12)}
+[data-bw][data-theme=tg] .msg.me .rq,[data-bw][data-theme=tg] .msg.me .pq,[data-bw][data-theme=tg] .msg.me .lkc{border-left-color:rgb(255,255,255);background:rgba(255,255,255,0.16)}
+[data-bw][data-theme=tg] .msg.me .rq b,[data-bw][data-theme=tg] .msg.me .pqa,[data-bw][data-theme=tg] .msg.me .lks,[data-bw][data-theme=tg] .msg.me .fw{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .msg.me .mf .mf-i{background:rgb(255,255,255)}
+[data-bw][data-theme=tg] .chat-h .ib.round{background:rgb(17,17,17)}
+[data-bw][data-theme=tg] .chp,[data-bw][data-theme=tg] .chr{background:rgb(17,17,17)}
+[data-bw][data-theme=tg] .chn small{color:rgb(141,141,141)}
+[data-bw][data-theme=tg] .search-box.glass{background:rgb(23,23,23)}
+[data-bw][data-theme=tg] .av{color:rgb(255,255,255);background:linear-gradient(180deg,rgb(82,82,82),rgb(66,66,66))}
+[data-bw][data-theme=tg] #cl .crow:nth-of-type(7n+1) .av{background:linear-gradient(180deg,rgb(76,76,76),rgb(67,67,67))}
+[data-bw][data-theme=tg] #cl .crow:nth-of-type(7n+2) .av{background:linear-gradient(180deg,rgb(209,209,209),rgb(82,82,82))}
+[data-bw][data-theme=tg] #cl .crow:nth-of-type(7n+3) .av{background:linear-gradient(180deg,rgb(78,78,78),rgb(61,61,61))}
+[data-bw][data-theme=tg] #cl .crow:nth-of-type(7n+4) .av{background:linear-gradient(180deg,rgb(84,84,84),rgb(73,73,73))}
+[data-bw][data-theme=tg] #cl .crow:nth-of-type(7n+5) .av{background:linear-gradient(180deg,rgb(82,82,82),rgb(71,71,71))}
+[data-bw][data-theme=tg] #cl .crow:nth-of-type(7n+6) .av{background:linear-gradient(180deg,rgb(82,82,82),rgb(66,66,66))}
+[data-bw][data-theme=tg] #cl .crow:nth-of-type(7n) .av{background:linear-gradient(180deg,rgb(83,83,83),rgb(72,72,72))}
+[data-bw][data-theme=tg] .dot{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .dot.mute{background:rgb(39,39,39)}
+[data-bw][data-theme=tg] .crow .mu{color:rgb(123,123,123)}
+[data-bw][data-theme=tg] nav.bar .plus{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost){background:rgb(23,23,23)}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost+.btn.ghost{border-top:1px solid rgba(255,255,255,0.05)!important}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost>svg{background:rgb(67,67,67);color:rgb(255,255,255);stroke:rgb(255,255,255)}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost:nth-child(7n+2)>svg{background:rgb(77,77,77)}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost:nth-child(7n+3)>svg{background:rgb(68,68,68)}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost:nth-child(7n+4)>svg{background:rgb(66,66,66)}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost:nth-child(7n+5)>svg{background:rgb(60,60,60)}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost:nth-child(7n+6)>svg{background:rgb(70,70,70)}
+[data-bw][data-theme=tg] div:has(>.btn.ghost+.btn.ghost)>.btn.ghost:nth-child(7n)>svg{background:rgb(65,65,65)}
+[data-bw][data-theme=tg] nav.bar button.nb-new,[data-bw][data-theme=tg] nav.bar button.plus{color:rgb(255,255,255)!important}
+[data-bw][data-theme=tg] nav.bar button.nb-new svg,[data-bw][data-theme=tg] nav.bar button.plus svg{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] #newC{color:rgb(255,255,255);box-shadow:0 4px 14px rgba(0,0,0,0.4)}
+[data-bw][data-theme=tg] #newC svg{color:rgb(255,255,255);stroke:rgb(255,255,255)}
+[data-bw][data-theme=tg] .tg-ava,[data-bw][data-theme=tg] .tg-pav{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .tg-ava{box-shadow:0 0 0 2px rgba(128,128,128,0)}
+[data-bw][data-theme=tg] .tg-sb{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .tg-tabs{background:rgb(23,23,23)}
+[data-bw][data-theme=tg] .tg-tabs button{color:rgb(181,181,181)}
+[data-bw][data-theme=tg] .tg-tabs button.on{background:rgb(30,30,30);color:color-mix(in srgb,var(--acc) 75%,rgb(255,255,255))}
+[data-bw][data-theme=tg] .tg-tabs button i{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] nav.bar button.plus{box-shadow:0 4px 14px rgba(0,0,0,0.4)!important}
+[data-bw][data-theme=tg] .pcover.own::after{background:linear-gradient(0deg,var(--bg) 2%,rgba(19,19,19,0.25) 70%,transparent)}
+[data-bw][data-theme=tg] .ptop .ib{background:rgba(23,23,23,0.94)}
+[data-bw][data-theme=tg] #pbt .btn,[data-bw][data-theme=tg] #pbt button{background:rgb(23,23,23);color:rgb(255,255,255)}
+[data-bw][data-theme=tg] #pbt .btn svg,[data-bw][data-theme=tg] #pbt button svg{color:rgb(255,255,255);stroke:rgb(255,255,255)}
+[data-bw][data-theme=tg] .stats3{background:rgb(23,23,23)}
+[data-bw][data-theme=tg] .stats3>div{border-color:rgba(255,255,255,0.07)}
+[data-bw][data-theme=tg] .tg-info{background:rgb(23,23,23)}
+[data-bw][data-theme=tg] .tg-ir+.tg-ir{border-top:1px solid rgba(255,255,255,0.05)}
+[data-bw][data-theme=tg] .tg-ir .pbio,[data-bw][data-theme=tg] .tg-ir .puser,[data-bw][data-theme=tg] .tg-ir .tg-v{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] .tg-ir .puser{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] #pcpBox .cpl-empty{background:rgb(23,23,23)!important}
+[data-bw][data-theme=tg] #pmBox .pm{background:rgb(23,23,23)}
+[data-bw][data-theme=tg] #prow{background:rgb(23,23,23)}
+[data-bw][data-theme=tg] #prow .grow+.grow{border-top:1px solid rgba(255,255,255,0.05)}
+[data-bw][data-theme=tg] .ptabs{background:rgb(23,23,23)}
+[data-bw][data-theme=tg] .pstat.tg-on{color:rgb(164,164,164)}
+[data-bw][data-theme=tg] #pbt .tg-tile{background:rgb(23,23,23);color:rgb(255,255,255)}
+[data-bw][data-theme=tg] #pbt .tg-tile svg{color:rgb(255,255,255)}
+[data-bw][data-theme=tg] #pbt .btn:not(.ghost):not(.bad){color:rgb(255,255,255)}
+[data-bw][data-theme=tg] #pbt .btn.bad{background:rgb(24,24,24);color:rgb(153,153,153)}
+[data-bw][data-theme=tg] .tg-rip{background:rgba(255,255,255,0.13)}
+[data-bw][data-theme=tg] .tg-tabs .tg-ind{background:rgb(30,30,30)}
+[data-bw][data-theme=tg] .spin{border:3px solid rgba(255,255,255,0.1);border-top-color:rgb(255,255,255);border-right-color:rgb(255,255,255)}
