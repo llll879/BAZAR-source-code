@@ -130,6 +130,7 @@ CREATE TABLE IF NOT EXISTS forum_profile_music(
     ext_id TEXT, img TEXT NOT NULL DEFAULT '', audio BYTEA, mime TEXT, cover BYTEA, cover_mime TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE INDEX IF NOT EXISTS forum_profile_music_user_idx ON forum_profile_music(user_id, pos, id);
+CREATE TABLE IF NOT EXISTS forum_emoji_status(user_id BIGINT PRIMARY KEY, sticker_id INT NOT NULL);
 """
 
 SEED_BOARDS = [("Новости", "📰", 1, True), ("Общий", "💬", 2, False), ("Вопросы", "❓", 3, False), ("Пиар", "📣", 4, False),
@@ -255,13 +256,17 @@ async def users_map(ids):
         prem = set()
     import forum_names
     hn = await forum_names.get_many("user", ids)          # внутренний юзернейм (exg/имя) главнее ника из Telegram
+    badge = {}                                            # свой эмодзи вместо значка Premium: уходит в sb как p{id}
+    if prem:
+        for q in await P().fetch("SELECT user_id,sticker_id FROM forum_emoji_status WHERE user_id=ANY($1::bigint[])", list(prem)):
+            badge[q["user_id"]] = "{%d}" % q["sticker_id"]
     out = {}
     for r in rows:
         uname = hn.get(r["user_id"]) or r["username"] or ""
         out[r["user_id"]] = {
             "id": r["user_id"], "username": uname, "own_name": r["user_id"] in hn,
             "name": " ".join(x for x in [r["first_name"], r["last_name"]] if x) or uname or "Пользователь",
-            "av": bool(r["av"]), "bn": bool(r["bn"]), "bnv": bool(r["bnv"]), "sb": sb.get(r["user_id"], "") + ("p" if r["user_id"] in prem else ""), "bio": r["bio"] or "", "accent": r["accent"] or "", "pr": r["user_id"] in prem}
+            "av": bool(r["av"]), "bn": bool(r["bn"]), "bnv": bool(r["bnv"]), "sb": sb.get(r["user_id"], "") + ("p" + badge.get(r["user_id"], "") if r["user_id"] in prem else ""), "bio": r["bio"] or "", "accent": r["accent"] or "", "pr": r["user_id"] in prem}
     return out
 
 
@@ -697,6 +702,24 @@ async def a_me_banner(request):
     except bm.ApiError:
         raise FErr(400, "bad_image", "Нужна картинка до 4 МБ (JPEG, PNG, WebP) или видео MP4/WebM до 8 МБ")
     await P().execute("UPDATE users SET banner_data=$2,banner_mime=$3 WHERE user_id=$1", request["fuid"], data, mime)
+    return J({"ok": True})
+
+
+@api
+async def a_me_emoji(request):
+    """Свой эмодзи из паков вместо значка Premium. id=0 — вернуть обычный."""
+    me = request["fuid"]
+    sid = to_int((await jbody(request)).get("id"))
+    if not sid:
+        await P().execute("DELETE FROM forum_emoji_status WHERE user_id=$1", me)
+        return J({"ok": True})
+    import forum_prem
+    await forum_prem.need_premium(me, "Свой значок")
+    if not await P().fetchrow("SELECT 1 FROM forum_stickers s JOIN forum_stickerpacks p ON p.id=s.pack_id AND NOT p.deleted "
+                              "WHERE s.id=$1 AND p.kind='emoji'", sid):
+        raise FErr(404, "not_found", "Эмодзи не найден")
+    await P().execute("INSERT INTO forum_emoji_status(user_id,sticker_id) VALUES($1,$2) "
+                      "ON CONFLICT(user_id) DO UPDATE SET sticker_id=$2", me, sid)
     return J({"ok": True})
 
 
@@ -3306,6 +3329,7 @@ def install(app, bot_module):
     r.add_get(A + "/me", a_me)
     r.add_post(A + "/me/update", a_me_update)
     r.add_post(A + "/me/avatar", a_me_avatar)
+    r.add_post(A + "/me/emoji", a_me_emoji)
     r.add_post(A + "/me/banner", a_me_banner)
     r.add_get(A + "/avatar/{uid}", a_avatar)
     r.add_get(A + "/banner/{uid}", a_banner)
