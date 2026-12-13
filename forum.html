@@ -2196,9 +2196,9 @@ nav.bar .plus{margin:0 2px}
 :where(.mrow) .msg:not(.mm)>small{float:right;display:inline-flex;align-items:center;gap:3px;margin:7px 0 -2px 12px;font-size:.6875rem;line-height:1;white-space:nowrap;text-align:right}
 .mrow .msg>small{opacity:1!important}
 .msg small .tm{opacity:.6}
-.msg small .tk{width:17px;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.msg small .tk{width:17px;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
 .msg small .tk.rd{opacity:1}
-.stt .tk{width:17px;height:11px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
+.stt .tk{width:17px;height:11px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-1px}
 /* ===== Шапка чата в стиле «пилюль»: круглая «назад» · пилюля с аватаром и именем · пилюля «звонок + ⋮» ===== */
 .chat-h [hidden]{display:none!important}
 .chat-h{gap:8px;padding:calc(10px + var(--safe-t)) 10px 8px;border-bottom:0;align-items:center}
@@ -3858,7 +3858,7 @@ html[data-theme=ios] #view.enter .post:nth-child(n+6),html[data-theme=ios] #view
 [data-theme=tg] .chat-h{margin:calc(8px + var(--safe-t)) 10px 4px;padding:6px 10px 6px 6px;gap:10px;border:0;border-radius:30px;background:rgba(28,36,47,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:6}
 [data-theme=tg] .chat-h b{font-weight:500}
 [data-theme=tg] .chat-log{background:transparent;padding:10px 12px}
-[data-theme=tg] #view:has(.chat-log),[data-theme=tg] .chat-log{background-color:var(--tgw);background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22 viewBox=%220 0 220 220%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.04%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M30 40c-8-10 4-20 12-10 8-10 20 0 12 10l-12 14z%22/%3E%3Cpath d=%22M120 22l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z%22/%3E%3Cpath d=%22M168 70a14 14 0 0 1 4-27 18 18 0 0 1 34 6 12 12 0 0 1-2 21z%22/%3E%3Ccircle cx=%2270%22 cy=%22110%22 r=%2214%22/%3E%3Cpath d=%22M64 106v2M76 106v2M63 114c4 5 10 5 14 0%22/%3E%3Cpath d=%22M150 120l40-16-12 40-10-13z M168 131l10-16%22/%3E%3Cpath d=%22M24 170c10-14 20 14 30 0s20 14 30 0%22/%3E%3Cpath d=%22M110 160v24a8 8 0 1 1-4-7v-20l22-5v20a8 8 0 1 1-4-7v-12z%22/%3E%3Ccircle cx=%22190%22 cy=%22190%22 r=%2210%22/%3E%3Cpath d=%22M190 180v-8M190 208v-8M180 190h-8M208 190h-8%22/%3E%3Cpath d=%22M62 60h18M71 51v18%22/%3E%3Cpath d=%22M200 120h14M207 113v14%22/%3E%3C/svg%3E"),linear-gradient(180deg,#16222e,#0f1822);background-size:220px 220px,100% 100%}
+[data-theme=tg] #view:has(.chat-log),[data-theme=tg] .chat-log{background-color:var(--tgw);background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22220%22 height=%22220%22 viewBox=%220 0 220 220%22 fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.05%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M30 40c-8-10 4-20 12-10 8-10 20 0 12 10l-12 14z%22/%3E%3Cpath d=%22M120 22l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z%22/%3E%3Cpath d=%22M168 70a14 14 0 0 1 4-27 18 18 0 0 1 34 6 12 12 0 0 1-2 21z%22/%3E%3Ccircle cx=%2270%22 cy=%22110%22 r=%2214%22/%3E%3Cpath d=%22M64 106v2M76 106v2M63 114c4 5 10 5 14 0%22/%3E%3Cpath d=%22M150 120l40-16-12 40-10-13z M168 131l10-16%22/%3E%3Cpath d=%22M24 170c10-14 20 14 30 0s20 14 30 0%22/%3E%3Cpath d=%22M110 160v24a8 8 0 1 1-4-7v-20l22-5v20a8 8 0 1 1-4-7v-12z%22/%3E%3Ccircle cx=%22190%22 cy=%22190%22 r=%2210%22/%3E%3Cpath d=%22M190 180v-8M190 208v-8M180 190h-8M208 190h-8%22/%3E%3Cpath d=%22M62 60h18M71 51v18%22/%3E%3Cpath d=%22M200 120h14M207 113v14%22/%3E%3C/svg%3E"),linear-gradient(180deg,#1b2936,#111b25);background-size:170px 170px,100% 100%}
 [data-theme=tg] .chat-log{background-image:none;background-color:transparent}
 [data-theme=tg] .cday{background:rgba(46,59,78,.85);color:#fff;border:0;border-radius:14px;padding:3px 12px;font-weight:500}
 [data-theme=tg] .cform{background:#1e2a38;border-radius:28px;margin:6px 10px calc(8px + var(--safe-b));padding:3px 4px 3px 6px;gap:4px;bottom:calc(0px + var(--safe-b));box-shadow:0 2px 10px rgba(0,0,0,.25)}
@@ -3933,6 +3933,181 @@ html[data-theme=ios] #view.enter .post:nth-child(n+6),html[data-theme=ios] #view
 [data-theme=tg] nav.bar button.nb-new,[data-theme=tg] nav.bar button.plus{background:var(--acc)!important;color:#fff!important;border:0!important;box-shadow:none!important;width:48px;height:48px;min-height:48px;flex:none;border-radius:50%;margin:0 4px;align-self:center}
 [data-theme=tg] nav.bar button.nb-new svg,[data-theme=tg] nav.bar button.plus svg{width:26px;height:26px;color:#fff}
 [data-theme=tg] nav.bar button.nb-new::before,[data-theme=tg] nav.bar button.nb-new::after{display:none}
+
+/* ===== сверка с настоящим Telegram Android (360dp): размеры и отступы ===== */
+/* список чатов */
+[data-theme=tg] .chead{padding:calc(8px + var(--safe-t)) 14px 2px;min-height:52px}
+[data-theme=tg] .chead h2{font-size:1.375rem;font-weight:500}
+[data-theme=tg] .search-box.glass{min-height:40px;height:40px;margin:6px 10px 4px;border-radius:20px;padding:0 14px;gap:10px}
+[data-theme=tg] .search-box input{font-size:.9375rem}
+[data-theme=tg] .crow{padding:7px 14px;gap:12px;min-height:66px}
+[data-theme=tg] .crow .av,[data-theme=tg] .crow .av.l{width:50px;height:50px;min-width:50px;font-size:1.25rem;flex:none}
+[data-theme=tg] .crow .t b{font-size:1.0625rem}
+[data-theme=tg] .crow .t small{font-size:.9688rem;margin-top:1px}
+[data-theme=tg] .crow .r{align-self:stretch;justify-content:space-between;padding:4px 0 2px;font-size:.75rem}
+/* «новый чат» — плавающая синяя кнопка, как в Telegram */
+@media (max-width:1099px){
+[data-theme=tg] #newC{position:fixed;right:16px;bottom:calc(92px + var(--safe-b));width:56px;height:56px;border-radius:50%;background:var(--acc);color:#fff;border:0;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:15}
+[data-theme=tg] #newC svg{width:24px;height:24px;color:#fff;stroke:#fff}
+}
+/* нижняя панель */
+[data-theme=tg] nav.bar button.nb-new{width:44px;height:44px;min-height:44px}
+/* чат */
+[data-theme=tg] .chat-log{gap:3px;padding:10px 10px 12px}
+[data-theme=tg] .msg{font-size:1rem;line-height:1.32}
+[data-theme=tg] .mrow{max-width:86%}
+[data-theme=tg] .mrow.mm{max-width:min(320px,86%)}
+[data-theme=tg] .msg small{font-size:.75rem}
+[data-theme=tg] :where(.mrow) .msg{padding:6px 11px 5px}
+[data-theme=tg] .cday{font-size:.875rem;padding:3px 12px;margin:8px 0 4px;font-weight:500}
+[data-theme=tg] .chp .av{width:38px;height:38px;min-width:38px;font-size:1rem}
+[data-theme=tg] .chr .ib#cBtn{display:none}
+[data-theme=tg] .cform{min-height:52px}
+
+/* ===== «Telegram»: перестановки и новые элементы (см. tg.js) ===== */
+/* шапка списка: аватар · заголовок · поиск · (кнопка «новый чат» — плавающая) */
+[data-theme=tg] .chead{display:flex;align-items:center;gap:10px;padding:calc(8px + var(--safe-t)) 12px 4px 14px;min-height:56px}
+[data-theme=tg] .chead h2{flex:1;margin:0;font-size:1.375rem;font-weight:500}
+[data-theme=tg] .tg-ava,[data-theme=tg] .tg-pav{display:inline-grid;place-items:center;border:0;border-radius:50%;color:#fff;font-weight:500;font-family:inherit;flex:none}
+[data-theme=tg] .tg-ava{width:38px;height:38px;font-size:1rem;cursor:pointer;box-shadow:0 0 0 2px rgba(34,154,240,.0)}
+[data-theme=tg] .tg-sb{width:40px;height:40px;background:transparent;border:0;box-shadow:none;color:#fff}
+[data-theme=tg] .tg-sb svg{width:24px;height:24px}
+[data-theme=tg] #view:not(.tg-search) .search-box{display:none}
+/* вкладки-«папки» */
+[data-theme=tg] .tg-tabs{display:flex;gap:2px;margin:6px 10px 6px;padding:5px;background:#243141;border-radius:24px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+[data-theme=tg] .tg-tabs::-webkit-scrollbar{display:none}
+[data-theme=tg] .tg-tabs button{flex:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:0;border-radius:18px;background:transparent;color:#a9b8c8;font:500 .9375rem/1 inherit;font-family:inherit;white-space:nowrap}
+[data-theme=tg] .tg-tabs button.on{background:#2b3f57;color:color-mix(in srgb,var(--acc) 75%,#fff)}
+[data-theme=tg] .tg-tabs button i{font-style:normal;font-size:.75rem;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--acc);color:#fff;display:inline-grid;place-items:center}
+/* нижняя панель: порядок как в Telegram — Чаты, Главная, Разделы, Профиль; «+» — плавающая кнопка */
+[data-theme=tg] nav.bar button[data-n=chats]{order:1}
+[data-theme=tg] nav.bar button[data-n=feed]{order:2}
+[data-theme=tg] nav.bar button[data-n=boards]{order:3}
+[data-theme=tg] nav.bar button[data-n=me]{order:4}
+[data-theme=tg] nav.bar button.plus{order:9;position:absolute;right:4px;bottom:calc(100% + 14px);width:56px;height:56px;min-height:56px;margin:0;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.4)!important}
+[data-theme=tg] nav.bar:has(button[data-n=chats].on) button.plus{display:none}
+/* чат: поле ввода как в Telegram — смайл слева, текст, скрепка, микрофон справа */
+[data-theme=tg] .cform .attb:nth-of-type(2){order:-2}
+[data-theme=tg] .cform .attb:nth-of-type(1){order:3}
+[data-theme=tg] .cform .mtx{order:0}
+[data-theme=tg] .cform .send{order:4}
+/* настройки: блок профиля сверху, группы кнопок выше оформления */
+[data-theme=tg] .tg-prof{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px 14px}
+[data-theme=tg] .tg-pav{width:92px;height:92px;font-size:2.5rem}
+[data-theme=tg] .tg-prof b{margin-top:10px;font-size:1.375rem;font-weight:500}
+[data-theme=tg] .tg-prof small{color:var(--dim);font-size:.9375rem}
+[data-theme=tg] .tg-prof+div[style*="padding:0 16px"]{display:flex;flex-direction:column}
+[data-theme=tg] .tg-prof+div[style*="padding:0 16px"]>div[style*="margin-top:26px"]{order:-1;margin-top:4px}
+[data-theme=tg] .ph2 h2{font-size:1.25rem}
+
+/* ===== профиль «как в Telegram»: аватар по центру, плитки действий, карточки; все разделы BAZAR сохранены ===== */
+[data-theme=tg] .pcover:not(.own){display:none}
+[data-theme=tg] .pcover.own{height:calc(260px + var(--safe-t))}
+[data-theme=tg] .pcover.own::after{background:linear-gradient(0deg,var(--bg) 2%,rgba(29,39,51,.25) 70%,transparent)}
+[data-theme=tg] .pwrap{position:relative}
+[data-theme=tg] .ptop{position:absolute;left:0;right:0;top:0;padding:calc(12px + var(--safe-t)) 12px 0;z-index:3}
+[data-theme=tg] .ptop .ib{width:44px;height:44px;background:rgba(36,49,65,.94);border:0;box-shadow:none}
+[data-theme=tg] .pmain{display:flex;flex-direction:column;align-items:stretch;padding:calc(54px + var(--safe-t)) 12px 0}
+[data-theme=tg] .pavrow{display:contents}
+[data-theme=tg] .avw{order:1;align-self:center}
+[data-theme=tg] .avw .av,[data-theme=tg] .avw .av.xl{width:132px;height:132px;min-width:132px;font-size:3.25rem}
+[data-theme=tg] .pname{order:2;justify-content:center;text-align:center;font-family:inherit;font-size:1.75rem;font-weight:600;margin:14px 0 0}
+[data-theme=tg] .pstat{order:3;justify-content:center;font-size:1rem;color:var(--dim);margin:3px 0 16px}
+[data-theme=tg] .pstat i{display:none}
+[data-theme=tg] #pact{order:4}
+[data-theme=tg] #pbt{order:4;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:0;width:100%}
+[data-theme=tg] #pbt .btn,[data-theme=tg] #pbt button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;height:auto;padding:8px 6px;border-radius:22px;background:#243141;color:#fff;border:0;box-shadow:none;font-size:.8125rem;font-weight:600;line-height:1.15;text-align:center}
+[data-theme=tg] #pbt .btn svg,[data-theme=tg] #pbt button svg{width:26px;height:26px;color:#fff;stroke:#fff}
+[data-theme=tg] .stats3{order:5;margin:12px 0 0;padding:12px 0;background:#243141;border:0;border-radius:20px}
+[data-theme=tg] .stats3>div{border-color:rgba(255,255,255,.07)}
+[data-theme=tg] .stats3 b{font-size:1.25rem;font-weight:600}
+[data-theme=tg] .stats3 small{color:var(--dim)}
+[data-theme=tg] .tg-info{order:6;margin-top:12px;background:#243141;border-radius:20px;overflow:hidden}
+[data-theme=tg] .tg-ir{display:flex;flex-direction:column;gap:3px;padding:13px 18px}
+[data-theme=tg] .tg-ir+.tg-ir{border-top:1px solid rgba(255,255,255,.05)}
+[data-theme=tg] .tg-ir small{order:2;color:var(--dim);font-size:.875rem}
+[data-theme=tg] .tg-ir .pbio,[data-theme=tg] .tg-ir .puser,[data-theme=tg] .tg-ir .tg-v{order:1;margin:0;color:#fff;font-size:1.0625rem;line-height:1.35}
+[data-theme=tg] .tg-ir .puser{color:#fff}
+[data-theme=tg] .tg-ir .puser .exg{color:var(--dim)}
+[data-theme=tg] .tg-ir .pbio a{color:var(--tgl)}
+[data-theme=tg] .chips-row,[data-theme=tg] .bdgs,[data-theme=tg] .bchip{order:7;margin-top:10px}
+[data-theme=tg] .pmain>.blk-note{order:7}
+/* разделы BAZAR под карточками: «Моя пара», музыка, закладки и т. д. */
+[data-theme=tg] #pcpBox .cpl{margin:12px 12px 0;border-radius:20px}
+[data-theme=tg] #pcpBox .cpl-empty{background:#243141!important;border:0!important;box-shadow:none!important;animation:none}
+[data-theme=tg] #pcpBox .cpl-empty .cpl-bg{display:none}
+[data-theme=tg] #pcpBox .cpl-empty .btn,[data-theme=tg] #pcpBox .cpl .btn{border-radius:22px}
+[data-theme=tg] #pmBox{margin:12px 12px 0}
+[data-theme=tg] #pmBox .pm{background:#243141;border:0;border-radius:20px;box-shadow:none}
+[data-theme=tg] #prow{margin:12px 12px 0;background:#243141;border-radius:20px;overflow:hidden}
+[data-theme=tg] #prow .grow{background:transparent;border:0;border-radius:0;margin:0;box-shadow:none}
+[data-theme=tg] #prow .grow+.grow{border-top:1px solid rgba(255,255,255,.05)}
+[data-theme=tg] .ptabs{margin:12px 12px 0;padding:5px;gap:2px;background:#243141;border-radius:24px;display:flex;border:0}
+[data-theme=tg] .ptabs .tab{flex:1;justify-content:center;height:36px}
+
+[data-theme=tg] .pstat.tg-on{color:#6ab3f3}
+[data-theme=tg] .avw{background:none!important;box-shadow:none!important;filter:none!important}
+[data-theme=tg] .avw::before{display:none!important}
+[data-theme=tg] .avw .av{box-shadow:none!important}
+[data-theme=tg] #pbt .tg-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;padding:8px 6px;border-radius:22px;background:#243141;color:#fff;border:0;font:600 .8125rem/1.15 inherit;font-family:inherit}
+[data-theme=tg] #pbt .tg-tile svg{width:26px;height:26px;color:#fff}
+
+[data-theme=tg] #pbt{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:8px!important;padding:0!important;width:100%;margin:0}
+[data-theme=tg] #pbt>*{min-width:0;width:auto;margin:0}
+[data-theme=tg] #pbt .btn:not(.ghost):not(.bad){background:var(--acc);color:#fff}
+[data-theme=tg] #pbt .btn.bad{background:#3a2a36;color:#ff6b7a}
+[data-theme=tg] nav.bar:not(:has(button[data-n=feed].on)):not(:has(button[data-n=boards].on)) button.plus{display:none}
+
+/* ===== АНИМАЦИИ (по видео Telegram Android) ===== */
+:root{--tg-ease:cubic-bezier(.2,.85,.25,1);--tg-spring:cubic-bezier(.3,1.4,.5,1)}
+html[data-theme=tg],html[data-theme=tg] body{overflow-x:hidden}
+/* переходы экранов: вперёд — выезд справа, назад — возврат слева, вкладки — быстрое «растворение» */
+[data-theme=tg] #view.enter{animation:none}
+[data-theme=tg] #view.enter :is(.post,.grow,.crow,.tcard,.cmt,.row,.hero,.compose-row,.pills,.stitle,.pick){animation:none!important}
+html[data-theme=tg][data-tgdir=fwd] #view.enter{animation:tgFwd .32s var(--tg-ease) both}
+html[data-theme=tg][data-tgdir=back] #view.enter{animation:tgBack .3s var(--tg-ease) both}
+html[data-theme=tg][data-tgdir=tab] #view.enter{animation:tgTab .22s ease-out both}
+@keyframes tgFwd{from{transform:translateX(100%);box-shadow:-18px 0 40px rgba(0,0,0,.35)}to{transform:none;box-shadow:none}}
+@keyframes tgBack{from{transform:translateX(-26%);opacity:.4}to{transform:none;opacity:1}}
+@keyframes tgTab{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+/* волна при нажатии */
+[data-theme=tg] .tg-rp{position:relative;overflow:hidden}
+[data-theme=tg] .tg-rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.13);transform:scale(0);animation:tgRip .55s ease-out forwards;pointer-events:none;z-index:0}
+@keyframes tgRip{to{transform:scale(1);opacity:0}}
+/* плавающие кнопки */
+[data-theme=tg] #newC,[data-theme=tg] nav.bar button.plus{transition:transform .26s var(--tg-spring),opacity .2s ease}
+html.tg-fabhide[data-theme=tg] #newC,html.tg-fabhide[data-theme=tg] nav.bar button.plus{transform:scale(.4) translateY(36px);opacity:0;pointer-events:none}
+[data-theme=tg] #newC:active,[data-theme=tg] nav.bar button.plus:active{transform:scale(.92)}
+@media (max-width:1099px){[data-theme=tg] #newC{animation:tgFab .38s var(--tg-spring) .1s both}}
+@keyframes tgFab{from{transform:scale(0) rotate(-45deg)}to{transform:none}}
+/* нижняя панель: пилюля выбранной вкладки «вырастает», иконка подпрыгивает */
+[data-theme=tg] nav.bar button.on{animation:tgPill .3s var(--tg-spring)}
+[data-theme=tg] nav.bar button.on svg{animation:tgIco .42s var(--tg-spring)}
+@keyframes tgPill{from{transform:scale(.86);filter:brightness(.8)}to{transform:none;filter:none}}
+@keyframes tgIco{0%{transform:scale(.7)}60%{transform:scale(1.14)}100%{transform:none}}
+[data-theme=tg] nav.bar button:active{transform:scale(.94);transition:transform .1s}
+[data-theme=tg] .tg-tile:active,[data-theme=tg] #pbt button:active,[data-theme=tg] .btn:active{transform:scale(.96);transition:transform .08s}
+/* сообщения: новое пузырь «выскакивает» от поля ввода */
+[data-theme=tg] .mrow.tg-pop{animation:tgPop .28s var(--tg-spring) both;transform-origin:left bottom}
+[data-theme=tg] .mrow.me.tg-pop{transform-origin:right bottom}
+@keyframes tgPop{from{opacity:0;transform:translateY(22px) scale(.82)}to{opacity:1;transform:none}}
+/* вкладки-«папки»: подсветка скользит */
+[data-theme=tg] .tg-tabs{position:relative}
+[data-theme=tg] .tg-tabs .tg-ind{position:absolute;left:0;top:5px;bottom:5px;border-radius:18px;background:#2b3f57;transition:transform .3s var(--tg-ease),width .3s var(--tg-ease);z-index:0;pointer-events:none}
+[data-theme=tg] .tg-tabs button{position:relative;z-index:1;background:transparent!important;transition:color .2s}
+/* профиль: сворачивание аватарки при прокрутке и раскрытие при вытягивании вниз */
+[data-theme=tg] .pwrap{--tgp:0}
+[data-theme=tg] .avw{transform-origin:center top;transform:translateY(calc(var(--tgp)*-18px)) scale(calc(1 - var(--tgp)*.55));opacity:calc(1 - var(--tgp)*1.25);will-change:transform,opacity}
+[data-theme=tg] .pname{transform:translateY(calc(var(--tgp)*-20px));opacity:calc(1 - var(--tgp)*.2)}
+[data-theme=tg] .tg-pt{position:absolute;left:68px;right:68px;top:calc(12px + var(--safe-t));height:44px;display:flex;align-items:center;justify-content:center;font-size:1.0625rem;font-weight:500;opacity:calc(var(--tgp)*1.2 - .2);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-theme=tg] .pmain{--tgx:0;--tgw:calc(132px + (100vw - 24px - 132px)*var(--tgx))}
+[data-theme=tg] .pmain .avw .av,[data-theme=tg] .pmain .avw .av.xl{width:var(--tgw);height:var(--tgw);min-width:0;border-radius:calc(50% - 26%*var(--tgx));transition:width .32s var(--tg-ease),height .32s var(--tg-ease),border-radius .32s var(--tg-ease)}
+[data-theme=tg] .pmain.tg-drag .avw .av{transition:none}
+[data-theme=tg] .pmain.tg-exp .avw{max-width:calc(100vw - 24px)}
+/* индикатор загрузки как в Telegram: тонкая дуга, меняющая длину */
+[data-theme=tg] .spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.1);border-top-color:#fff;border-right-color:#fff;animation:sp .75s linear infinite,tgArc 1.4s ease-in-out infinite,fadeIn .3s .15s both}
+@keyframes tgArc{0%,100%{border-right-color:rgba(255,255,255,.1)}50%{border-right-color:#fff}}
+@media (prefers-reduced-motion:reduce){[data-theme=tg] *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ===== «Моя пара» и подарок в чате ===== */
 /* темы: --cp — главный цвет, --cp1/--cp2 — фон карточки */
 .t-rose{--cp:#ff6fa5;--cp1:#35101f;--cp2:#0d0509}
@@ -5739,7 +5914,7 @@ async function viewChat(el,peer,G){
   const byId=id=>cur.find(x=>Number(x.id)===Number(id));
   const nameOf=m=>G?((users[m.uid]||{}).name||'Участник'):pname;
   const prev=m=>m?(m.sticker?'🖼 Стикер':m.body?m.body.replace(/:em\d+:/g,'🙂'):(m.voice?'🎤 Голосовое сообщение':m.note?'📹 Видеосообщение':m.file?(m.file.kind==='image'?(m.file.gif?'GIF':'📷 Фото'):m.file.kind==='video'?'🎬 Видео':'📎 '+m.file.name):'')):'';
-  const TK1='<svg class="tk sd" viewBox="0 0 17 11" aria-label="отправлено"><path d="M1 5.9 4.3 9.2 9.6 1.7"/></svg>',TK2='<svg class="tk rd" viewBox="0 0 17 11" aria-label="прочитано"><path d="M1 5.9 4.3 9.2 9.6 1.7M8.4 9.2 14.8 1.7"/></svg>';
+  const TK1='<svg class="tk sd" viewBox="0 0 17 11" aria-label="отправлено"><path d="M1.2 5.9 4.3 9 9.8 2.1"/></svg>',TK2='<svg class="tk rd" viewBox="0 0 17 11" aria-label="прочитано"><path d="M1.2 5.9 4.3 9 9.8 2.1M7.1 7 8.9 9 14.4 2.1"/></svg>';
   const tick=m=>(m.pinned?'📌 ':'')+(m.edited?'изм. ':'')+'<span class="tm">'+clock(m.ts)+'</span>'+(m.tmp&&m.state==='send'?' <i class="sti"></i>':m.tmp&&m.state==='fail'?' ⚠ не отправлено':m.mine?(m.read?TK2:TK1):'');
   const quoteHtml=(m,solo)=>{if(!m.reply)return'';const r=m.reply;return `<div class="rq${r.gone?' gone':''}${solo?' solo':''}" data-rq="${r.id}"><b>${esc(r.gone?'Ответ':(r.mine?'Вы':(r.name||pname)))}</b><span>${esc(r.text)}</span></div>`};
   const pqHtml=m=>{const q=m.post;if(!q)return'';
@@ -9506,6 +9681,173 @@ const MQ=(()=>{
     full=true;later(0)}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
   return{watch:el=>{init();watch(el);todo.add(el);later(0)},refresh:()=>{full=true;later(0)}}
+})();
+/* ===== BAZAR · тема «Telegram»: перестановка элементов под Telegram =====
+   Работает только при data-theme="tg". Шапка списка чатов (аватар · заголовок · поиск), вкладки-«папки»
+   (Все / Личные / Группы / Непрочитанные) с настоящей фильтрацией, поиск раскрывается по значку,
+   в настройках сверху блок профиля. Остальное — в tg.css. */
+(()=>{
+  const GR=['#ff885e,#ff516a','#ffcd6a,#ffa85c','#82b1ff,#665fff','#a0de7e,#54cb68','#53edd6,#28c9b7','#72d5fd,#2a9ef1','#e0a2f3,#d669ed'];
+  const grad=s=>{const c=(String(s||'?').codePointAt(0)||0)%GR.length;return 'linear-gradient(180deg,'+GR[c]+')'};
+  const isTg=()=>document.documentElement.getAttribute('data-theme')==='tg';
+  const meName=()=>{try{return(S.me&&S.me.name)||''}catch(e){return''}};
+  const meUser=()=>{try{return(S.me&&S.me.username)||''}catch(e){return''}};
+  const ini=s=>{const t=String(s||'').trim();return t?String.fromCodePoint(t.codePointAt(0)).toUpperCase():'?'};
+  const ICO_SEARCH='<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>';
+  let filter='all',queued=false;
+  const kind=r=>{const h=r.getAttribute('data-href')||'';return h.indexOf('#/g/')===0?'g':'c'};
+  const unread=r=>{const d=r.querySelector('.dot');return !!d&&!d.classList.contains('mute')};
+  function applyFilter(){
+    const cl=document.getElementById('cl');if(!cl)return;
+    let n=0;
+    cl.querySelectorAll('.crow').forEach(r=>{
+      const show=filter==='all'||(filter==='c'&&kind(r)==='c')||(filter==='g'&&kind(r)==='g')||(filter==='u'&&unread(r));
+      r.style.display=show?'':'none';if(unread(r))n++;
+    });
+    const b=document.querySelector('.tg-tabs [data-f=all] i');if(b){b.textContent=n||'';b.style.display=n?'':'none'}
+  }
+  function chats(){
+    const head=document.querySelector('#ch .chead');if(!head||head.dataset.tg)return;
+    head.dataset.tg='1';
+    const h2=head.querySelector('h2');if(h2)h2.textContent='Чаты';
+    const av=document.createElement('button');av.type='button';av.className='tg-ava';av.setAttribute('aria-label','Профиль');
+    av.textContent=ini(meName());av.style.background=grad(meName());av.onclick=()=>{location.hash='#/me'};
+    head.insertBefore(av,head.firstChild);
+    const sb=document.createElement('button');sb.type='button';sb.className='ib tg-sb';sb.setAttribute('aria-label','Поиск');sb.innerHTML=ICO_SEARCH;
+    sb.onclick=()=>{const v=document.getElementById('view');const on=v.classList.toggle('tg-search');if(on){const q=document.getElementById('cq');if(q)setTimeout(()=>q.focus(),30)}};
+    const nc=head.querySelector('#newC');head.insertBefore(sb,nc||null);
+    const tabs=document.createElement('div');tabs.className='tg-tabs';
+    tabs.innerHTML='<button type="button" data-f="all" class="on">Все<i></i></button><button type="button" data-f="c">Личные</button><button type="button" data-f="g">Группы</button><button type="button" data-f="u">Непрочитанные</button>';
+    tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;tabs.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));applyFilter()};
+    const host=document.getElementById('ch');host.parentNode.insertBefore(tabs,host.nextSibling);
+    filter='all';
+  }
+  function settings(){
+    const ph=document.querySelector('.ph2');if(!ph||!/Настройки/.test(ph.textContent)||ph.dataset.tg)return;
+    ph.dataset.tg='1';
+    const nm=meName(),us=meUser();
+    const p=document.createElement('div');p.className='tg-prof';
+    p.innerHTML='<span class="tg-pav"></span><b></b><small></small>';
+    const a=p.firstChild;a.textContent=ini(nm);a.style.background=grad(nm);
+    p.querySelector('b').textContent=nm||'Профиль';p.querySelector('small').textContent=us?'@'+us:'';
+    ph.parentNode.insertBefore(p,ph.nextSibling);
+  }
+
+  /* ----- профиль: как в Telegram (аватар по центру, плитки действий, карточка с данными) ----- */
+  const IC_PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h8"/><circle cx="12" cy="12" r="3.2"/><path d="M19 15v6M16 18h6"/></svg>';
+  const IC_SET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  function profile(){
+    const pm=document.querySelector('.pmain');if(!pm)return;
+    if(!pm.dataset.tg){
+      pm.dataset.tg='1';
+      const ps=pm.querySelector('.pstat'),pu=pm.querySelector('.puser'),pb=pm.querySelector('.pbio');
+      let since='';
+      if(ps){const m=ps.textContent.match(/\s*·\s*В сообществе с\s+(.+)$/);if(m){since=m[1];ps.lastChild&&ps.lastChild.nodeType===3&&(ps.lastChild.textContent=ps.lastChild.textContent.replace(/\s*·\s*В сообществе с.*$/,''))}}
+      if(ps&&/^\s*В сети/.test(ps.textContent))ps.classList.add('tg-on');
+      const card=document.createElement('div');card.className='tg-info';
+      const row=(node,label)=>{const r=document.createElement('div');r.className='tg-ir';if(node)r.appendChild(node);const l=document.createElement('small');l.textContent=label;r.appendChild(l);card.appendChild(r)};
+      if(pb)row(pb,'О себе');
+      if(pu)row(pu,'Имя пользователя');
+      if(since){const v=document.createElement('div');v.className='tg-v';v.textContent=since;row(v,'В BAZAR с')}
+      const st=pm.querySelector('.stats3');
+      (st||pm.lastElementChild).insertAdjacentElement('afterend',card);
+    }
+    /* для своего профиля добавляем плитки «Выбрать фото» и «Настройки» вокруг «Изменить» */
+    const bt=pm.querySelector('#pbt');
+    if(bt&&!bt.dataset.tx){
+      const ed=[...bt.querySelectorAll('button')].find(b=>/Изменить/.test(b.textContent));
+      if(ed){
+        bt.dataset.tx='1';
+        const mk=(ic,t,fn)=>{const b=document.createElement('button');b.type='button';b.className='tg-tile';b.innerHTML=ic+'<span>'+t+'</span>';b.onclick=fn;return b};
+        bt.insertBefore(mk(IC_PH,'Выбрать фото',()=>ed.click()),bt.firstChild);
+        bt.appendChild(mk(IC_SET,'Настройки',()=>{location.hash='#/settings'}));
+      }
+    }
+  }
+
+  /* ===== анимации как в Telegram (по видео): переходы экранов, волна нажатия, плавающие кнопки, пузыри, профиль ===== */
+  const ROOT=['','#','#/','#/chats','#/boards','#/me','#/feed'];
+  let stack=[location.hash||'#/'],tgdir='tab';
+  const isRoot=h=>ROOT.includes(h);
+  function setDir(){
+    const h=location.hash||'#/',prev=stack[stack.length-1];if(h===prev)return;
+    if(stack.length>1&&stack[stack.length-2]===h){stack.pop();tgdir='back'}
+    else{stack.push(h);tgdir=isRoot(prev)&&isRoot(h)?'tab':'fwd';if(stack.length>40)stack.shift()}
+    document.documentElement.setAttribute('data-tgdir',tgdir);
+  }
+  window.addEventListener('hashchange',setDir);
+  document.documentElement.setAttribute('data-tgdir','tab');
+  /* волна при нажатии */
+  const RIP='.crow,.grow,.btn,.tab,.chip,.tg-tabs button,.tg-tile,.ib,.row,.pm,.cpl,.tcard';
+  document.addEventListener('pointerdown',e=>{
+    if(!isTg()||e.button>0)return;
+    const t=e.target.closest&&e.target.closest(RIP);if(!t||t.closest('nav.bar'))return;
+    const r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement('span');
+    sp.className='tg-rip';sp.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
+    t.classList.add('tg-rp');t.appendChild(sp);setTimeout(()=>sp.remove(),600);
+  },true);
+  /* плавающие кнопки прячутся при прокрутке вниз и возвращаются при прокрутке вверх */
+  const lastY=new WeakMap();let winY=0;
+  document.addEventListener('scroll',e=>{
+    if(!isTg())return;
+    const el=e.target===document?null:e.target;
+    const y=el?el.scrollTop:(window.scrollY||0),prev=el?(lastY.get(el)||0):winY;
+    if(el)lastY.set(el,y);else winY=y;
+    const dy=y-prev;
+    if(dy>8)document.documentElement.classList.add('tg-fabhide');else if(dy<-8||y<5)document.documentElement.classList.remove('tg-fabhide');
+    profScroll(el,y);
+  },true);
+  /* профиль: аватарка сворачивается при прокрутке, имя появляется в верхней панели; потянуть вниз — аватарка раскрывается */
+  function profScroll(el,y){
+    const w=document.querySelector('.pwrap');if(!w)return;
+    const p=Math.max(0,Math.min(1,y/150));w.style.setProperty('--tgp',p.toFixed(3));
+    const pm=document.querySelector('.pmain');if(pm&&y>12&&pm.classList.contains('tg-exp')){pm.classList.remove('tg-exp');pm.style.removeProperty('--tgx')}
+  }
+  function profileExtras(){
+    const pw=document.querySelector('.pwrap');if(!pw||pw.dataset.tgx)return;pw.dataset.tgx='1';
+    const top=pw.querySelector('.ptop'),nm=pw.querySelector('.pname');
+    if(top&&nm){const t=document.createElement('b');t.className='tg-pt';t.textContent=nm.textContent.trim();top.appendChild(t)}
+    const pm=pw.querySelector('.pmain');if(!pm)return;
+    let y0=null,dy=0;
+    const scroller=()=>document.scrollingElement||document.documentElement;
+    const atTop=()=>{const v=document.getElementById('view');return (window.scrollY||0)<=0&&(!v||v.scrollTop<=0)};
+    pm.addEventListener('touchstart',e=>{y0=atTop()?e.touches[0].clientY:null;dy=0},{passive:true});
+    pm.addEventListener('touchmove',e=>{
+      if(y0==null)return;dy=e.touches[0].clientY-y0;
+      if(dy>0){pm.classList.add('tg-drag');pm.style.setProperty('--tgx',Math.min(1,dy/200).toFixed(3))}
+    },{passive:true});
+    pm.addEventListener('touchend',()=>{
+      if(y0==null)return;y0=null;pm.classList.remove('tg-drag');
+      const x=parseFloat(pm.style.getPropertyValue('--tgx')||0);
+      if(x>.55){pm.classList.add('tg-exp');pm.style.setProperty('--tgx','1')}else{pm.style.setProperty('--tgx','0')}
+    });
+    pm.addEventListener('click',e=>{if(pm.classList.contains('tg-exp')&&e.target.closest('.avw')){pm.classList.remove('tg-exp');pm.style.setProperty('--tgx','0')}});
+  }
+  /* появление новых сообщений в чате */
+  const seen=new WeakMap();
+  function pops(){
+    const log=document.getElementById('log');if(!log)return;
+    const rows=log.querySelectorAll('.mrow[data-mid]');
+    let set=seen.get(log);
+    if(!set){set=new Set();rows.forEach(r=>set.add(r.getAttribute('data-mid')));seen.set(log,set);return}
+    let fresh=[];rows.forEach(r=>{const id=r.getAttribute('data-mid');if(!set.has(id)){set.add(id);fresh.push(r)}});
+    if(set.size>rows.length+50)set.clear();
+    if(fresh.length&&fresh.length<=3)fresh.forEach(r=>{r.classList.add('tg-pop');setTimeout(()=>r.classList.remove('tg-pop'),400)});
+  }
+  /* скользящая подсветка вкладок-«папок» */
+  function indicator(){
+    const t=document.querySelector('.tg-tabs');if(!t)return;
+    let ind=t.querySelector('.tg-ind');if(!ind){ind=document.createElement('span');ind.className='tg-ind';t.insertBefore(ind,t.firstChild)}
+    const on=t.querySelector('button.on');if(!on)return;
+    ind.style.width=on.offsetWidth+'px';ind.style.transform='translateX('+on.offsetLeft+'px)';
+  }
+  function tick(){
+    queued=false;if(!isTg())return;
+    chats();applyFilter();settings();profile();profileExtras();pops();indicator();
+  }
+  const kick=()=>{if(queued)return;queued=true;requestAnimationFrame(tick)};
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('hashchange',kick);kick();
 })();
 
 /* ---------- поиск ---------- */

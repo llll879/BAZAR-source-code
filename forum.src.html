@@ -2475,7 +2475,7 @@ async function viewChat(el,peer,G){
   const byId=id=>cur.find(x=>Number(x.id)===Number(id));
   const nameOf=m=>G?((users[m.uid]||{}).name||'Участник'):pname;
   const prev=m=>m?(m.sticker?'🖼 Стикер':m.body?m.body.replace(/:em\d+:/g,'🙂'):(m.voice?'🎤 Голосовое сообщение':m.note?'📹 Видеосообщение':m.file?(m.file.kind==='image'?(m.file.gif?'GIF':'📷 Фото'):m.file.kind==='video'?'🎬 Видео':'📎 '+m.file.name):'')):'';
-  const TK1='<svg class="tk sd" viewBox="0 0 17 11" aria-label="отправлено"><path d="M1 5.9 4.3 9.2 9.6 1.7"/></svg>',TK2='<svg class="tk rd" viewBox="0 0 17 11" aria-label="прочитано"><path d="M1 5.9 4.3 9.2 9.6 1.7M8.4 9.2 14.8 1.7"/></svg>';
+  const TK1='<svg class="tk sd" viewBox="0 0 17 11" aria-label="отправлено"><path d="M1.2 5.9 4.3 9 9.8 2.1"/></svg>',TK2='<svg class="tk rd" viewBox="0 0 17 11" aria-label="прочитано"><path d="M1.2 5.9 4.3 9 9.8 2.1M7.1 7 8.9 9 14.4 2.1"/></svg>';
   const tick=m=>(m.pinned?'📌 ':'')+(m.edited?'изм. ':'')+'<span class="tm">'+clock(m.ts)+'</span>'+(m.tmp&&m.state==='send'?' <i class="sti"></i>':m.tmp&&m.state==='fail'?' ⚠ не отправлено':m.mine?(m.read?TK2:TK1):'');
   const quoteHtml=(m,solo)=>{if(!m.reply)return'';const r=m.reply;return `<div class="rq${r.gone?' gone':''}${solo?' solo':''}" data-rq="${r.id}"><b>${esc(r.gone?'Ответ':(r.mine?'Вы':(r.name||pname)))}</b><span>${esc(r.text)}</span></div>`};
   const pqHtml=m=>{const q=m.post;if(!q)return'';
@@ -2840,6 +2840,7 @@ async function viewChat(el,peer,G){
 {{inc:ios/ios.js}}
 {{inc:couple/couple.js}}
 {{inc:marquee/marquee.js}}
+{{inc:tg/tg.js}}
 
 /* ---------- поиск ---------- */
 async function viewSearch(el,q){
