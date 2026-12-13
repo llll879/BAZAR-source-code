@@ -10,6 +10,7 @@
   const meUser=()=>{try{return(S.me&&S.me.username)||''}catch(e){return''}};
   const ini=s=>{const t=String(s||'').trim();return t?String.fromCodePoint(t.codePointAt(0)).toUpperCase():'?'};
   const ICO_SEARCH='<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>';
+  const myPic=box=>{if(!S.me||!S.me.av)return;const i=document.createElement('img');i.alt='';i.onerror=()=>i.remove();i.dataset.bsrc='/forum/api/avatar/'+S.me.id+(S.avv?'?v='+S.avv:'');box.appendChild(i)};
   let filter='all',queued=false;
   const kind=r=>{const h=r.getAttribute('data-href')||'';return h.indexOf('#/g/')===0?'g':'c'};
   const unread=r=>{const d=r.querySelector('.dot');return !!d&&!d.classList.contains('mute')};
@@ -27,7 +28,7 @@
     head.dataset.tg='1';
     const h2=head.querySelector('h2');if(h2)h2.textContent='Чаты';
     const av=document.createElement('button');av.type='button';av.className='tg-ava';av.setAttribute('aria-label','Профиль');
-    av.textContent=ini(meName());av.style.background=grad(meName());av.onclick=()=>{location.hash='#/me'};
+    av.textContent=ini(meName());av.style.background=grad(meName());myPic(av);av.onclick=()=>{location.hash='#/me'};
     head.insertBefore(av,head.firstChild);
     const sb=document.createElement('button');sb.type='button';sb.className='ib tg-sb';sb.setAttribute('aria-label','Поиск');sb.innerHTML=ICO_SEARCH;
     sb.onclick=()=>{const v=document.getElementById('view');const on=v.classList.toggle('tg-search');if(on){const q=document.getElementById('cq');if(q)setTimeout(()=>q.focus(),30)}};
@@ -44,13 +45,13 @@
     const nm=meName(),us=meUser();
     const p=document.createElement('div');p.className='tg-prof';
     p.innerHTML='<span class="tg-pav"></span><b></b><small></small>';
-    const a=p.firstChild;a.textContent=ini(nm);a.style.background=grad(nm);
+    const a=p.firstChild;a.textContent=ini(nm);a.style.background=grad(nm);myPic(a);
     p.querySelector('b').textContent=nm||'Профиль';p.querySelector('small').textContent=us?'@'+us:'';
     ph.parentNode.insertBefore(p,ph.nextSibling);
   }
 
   /* ----- профиль: как в Telegram (аватар по центру, плитки действий, карточка с данными) ----- */
-  const IC_PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h8"/><circle cx="12" cy="12" r="3.2"/><path d="M19 15v6M16 18h6"/></svg>';
+  const IC_PH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const IC_SET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
   function profile(){
     const pm=document.querySelector('.pmain');if(!pm)return;
