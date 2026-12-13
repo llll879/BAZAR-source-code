@@ -514,7 +514,6 @@ function fxOpen(t){
   const was=fxOn();
   fxEl.classList.add('open');
   if(!was){fxEl.classList.remove('in');void fxEl.offsetWidth;fxEl.classList.add('in')}
-  if(!fxSc&&!matchMedia('(prefers-reduced-motion:reduce)').matches){if(!was)for(let i=0;i<7;i++)fxDrops(1);fxSc=setInterval(fxDrops,900)}
   if(!fxRaf)fxRaf=requestAnimationFrame(fxStep)}
 function fxClose(){
   if(!fxEl)return;
@@ -528,15 +527,6 @@ function fxTint(el,c){
   el.style.setProperty('--c2',`hsl(${(h+18)%360} ${g?4:sa}% ${g?20:26}%)`);
   el.style.setProperty('--c3',`hsl(${h} ${g?4:Math.min(100,sa+10)}% ${g?72:78}%)`);
   el.style.setProperty('--glow',`hsla(${h},${g?0:90}%,${g?95:78}%,.8)`)}
-/* капли дождя на объективе: появляются, висят, часть медленно сползает вниз */
-function fxDrops(init){
-  if(!fxOn())return;
-  const L=$('.fx-dr',fxEl);if(!L||L.childElementCount>=12)return;
-  const u=Math.min(innerWidth/100,6.8),big=Math.random()<.12,sz=(big?4.6+Math.random()*3.6:1.3+Math.random()*3.1)*u,sl=Math.random()<.42,d=document.createElement('i');
-  d.className='fx-d'+(sl?' sl':'');
-  d.style.cssText=`left:${(Math.random()*95).toFixed(1)}%;top:${(Math.random()*92).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${(sz*1.1).toFixed(1)}px;--dy:${(sl?10+Math.random()*34:0).toFixed(1)}vh;--dur:${(sl?4+Math.random()*4:7+Math.random()*7).toFixed(1)}s;--tr:${sl?(sz*(2+Math.random()*3)).toFixed(0):0}px;animation-delay:${init?(Math.random()*2.2).toFixed(2):0}s`;
-  d.addEventListener('animationend',()=>d.remove());
-  L.appendChild(d)}
 /* смена трека, пока экран открыт */
 function fxSync(){
   if(!fxOn())return;const t=cur();
