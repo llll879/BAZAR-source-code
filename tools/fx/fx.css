@@ -61,3 +61,31 @@ html[data-jelly] .sw.on:active::after{transform:translateX(10px)}
 @keyframes jlToast{0%{opacity:0;transform:translateX(-50%) translateY(26px) scale(.9)}100%{opacity:1;transform:translateX(-50%)}}
 @keyframes jlView{0%{opacity:0;transform:translateY(16px) scale(.985)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html[data-jelly] *{animation-duration:.01ms!important}nav.bar .fx-lens{transition:none}}
+
+/* ---------- Желе: как на видео ---------- */
+/* экран анимирует fx.js (zoom из нажатого элемента), поэтому прежнее появление страницы и стаггер списков отключаем */
+html.fx-nav #view.enter{animation:none!important}
+html.fx-nav #view.enter :is(.post,.grow,.crow,.tcard,.cmt,.row,.hero,.compose-row,.pills,.stitle,.pick,.stats3,.ph2,.search-box,.emos){animation:none!important}
+html.fx-nav #view{transform-origin:50% 50%;will-change:auto}
+/* реакции в меню сообщения выпрыгивают по одной */
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button{animation:jlEmo .46s var(--jl) backwards}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(1){animation-delay:.12s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(2){animation-delay:.145s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(3){animation-delay:.17s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(4){animation-delay:.195s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(5){animation-delay:.22s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(6){animation-delay:.245s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(n+7){animation-delay:.27s}
+@keyframes jlEmo{0%{opacity:0;transform:translateY(10px) scale(.3)}100%{opacity:1;transform:none}}
+/* запись: плашка и кнопка отправки с пружиной, кружок «вырастает» из кнопки */
+html[data-jelly] .kv-rec.in{animation:kvInJ .5s var(--jl)}
+@keyframes kvInJ{0%{opacity:0;transform:translateX(34px) scaleX(.86)}100%{opacity:1;transform:none}}
+html[data-jelly] .kv-circ{transform-origin:50% 100%;animation:kvCircJ .6s var(--jl)}
+@keyframes kvCircJ{0%{opacity:0;transform:translateX(-50%) translate(34%,38%) scale(.15)}40%{opacity:1}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+html[data-jelly] .kv-lock{animation:kvLockJ .5s var(--jl)}
+@keyframes kvLockJ{0%{opacity:0;transform:translateY(22px) scale(.7)}100%{opacity:1;transform:none}}
+html[data-jelly] .kv-mic.kv-swap svg{animation:kvSwapJ .5s var(--jl)}
+@keyframes kvSwapJ{0%{transform:scale(.2) rotate(-80deg);opacity:0}100%{transform:none;opacity:1}}
+html[data-jelly] .kv-mic.hold,html[data-jelly] .kv-recording .kv-mic{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#6b5cff) 55%,transparent);animation:jlRing 1.3s ease-out infinite}
+@keyframes jlRing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#6b5cff) 50%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+@media (prefers-reduced-motion:reduce){html.fx-nav #view{animation:none}}

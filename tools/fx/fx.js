@@ -5,7 +5,7 @@
   const get=k=>{try{return localStorage.getItem(K[k])==='1'}catch(e){return false}};
   const set=(k,v)=>{try{localStorage.setItem(K[k],v?'1':'0')}catch(e){}};
   const reduce=()=>!!(matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-  const sync=()=>{for(const k of ['lg','jelly']){if(get(k)){if(!root.hasAttribute('data-'+k))root.setAttribute('data-'+k,'')}else root.removeAttribute('data-'+k)}lensTick()};
+  const sync=()=>{try{syncNav()}catch(e){}for(const k of ['lg','jelly']){if(get(k)){if(!root.hasAttribute('data-'+k))root.setAttribute('data-'+k,'')}else root.removeAttribute('data-'+k)}lensTick()};
 
   /* ---- «линза» под активной вкладкой нижней панели ---- */
   let lp=null,lq=0;
@@ -146,6 +146,90 @@
       if(rows.length&&rows.length<=3&&rows.every(r=>r.classList.contains('bad'))){C.prevH=C.mH;ctxBuild(bg,sh,null,C.row,true)}}
   }
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList&&n.classList.contains('sheet-bg'))onSheet(n)}).observe(document.documentElement,{childList:true,subtree:true});
+
+
+  /* ---- переходы между экранами как на видео: экран «вырастает» из нажатого элемента, при возврате схлопывается обратно; вкладки — кросс-фейд ---- */
+  const wide=()=>matchMedia&&matchMedia('(min-width:1100px)').matches;
+  const navOn=()=>get('jelly')&&!reduce()&&!wide();
+  const syncNav=()=>root.classList.toggle('fx-nav',navOn());
+  addEventListener('resize',syncNav);
+  const TABS=new Set(['','feed','boards','chats','me','notif','saved','settings','music']);
+  const parts=h=>h.replace(/^#\/?/,'').split('/');
+  const isTab=h=>{const p=parts(h);return TABS.has(p[0])&&p.length<=1};
+  let stack=[{h:location.hash||'#/'}],src=null,cur=null;
+  addEventListener('pointerdown',e=>{
+    const t=e.target&&e.target.closest&&e.target.closest('[data-href],a[href^="#"],.crow,.grow,.tcard,.post,.row');
+    if(t&&!t.closest('.sheet,nav.bar')){const r=t.getBoundingClientRect();src={cx:r.left+r.width/2,cy:r.top+r.height/2,at:performance.now()}}
+  },true);
+  const EZ='cubic-bezier(.32,.72,0,1)';
+  const SPRN=(typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)'))?'linear(0,.28 6%,.7 14%,.95 24%,1.025 34%,1.012 46%,.998 62%,1 100%)':'cubic-bezier(.2,.9,.3,1.06)';
+  function snapshot(v,vr){
+    const st=v.scrollTop,c=v.cloneNode(true);
+    c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+    c.querySelectorAll('audio,video,iframe').forEach(n=>n.remove());
+    c.classList.remove('enter');
+    c.style.cssText=v.style.cssText+';position:absolute;left:0;top:0;width:100%;height:100%;margin:0;animation:none;pointer-events:none';
+    const o=document.createElement('div');o.className='fx-nav-ov';
+    o.style.cssText='position:fixed;left:'+vr.left+'px;top:'+vr.top+'px;width:'+vr.width+'px;height:'+vr.height+'px;overflow:hidden;pointer-events:none;background:var(--bg);z-index:30;transform-origin:50% 50%;will-change:transform';
+    o.appendChild(c);document.body.appendChild(o);c.scrollTop=st;return o;
+  }
+  function endNav(){
+    if(!cur)return;const c=cur;cur=null;
+    c.els.forEach(n=>{try{n.remove()}catch(e){}});
+    try{c.v.getAnimations().forEach(a=>a.cancel())}catch(e){}c.v.style.zIndex='';
+  }
+  function play(kind,rect){
+    const v=document.getElementById('view');
+    if(!v||!document.getElementById('nav')||!v.animate)return;
+    const vr=v.getBoundingClientRect();if(!vr.width||!vr.height)return;
+    endNav();
+    const W=vr.width,H=vr.height,vcx=vr.left+W/2,vcy=vr.top+H/2;
+    const ov=snapshot(v,vr),els=[ov],anims=[];
+    cur={v,els};
+    const dim=document.createElement('div');dim.className='fx-nav-dim';
+    dim.style.cssText='position:fixed;inset:0;background:#000;pointer-events:none;z-index:25;opacity:0';
+    document.body.appendChild(dim);els.push(dim);
+    const cx=rect?rect.cx:vcx,cy=rect?rect.cy:vcy+H*.12,S=.3;
+    const dx=cx-vcx,dy=cy-vcy,R=Math.round(30/S);
+    try{
+      if(kind==='push'){
+        ov.style.zIndex=20;v.style.zIndex=30;
+        anims.push(ov.animate([{transform:'scale(1)'},{transform:'scale(.94)'}],{duration:520,easing:EZ,fill:'forwards'}));
+        anims.push(dim.animate([{opacity:0},{opacity:.5}],{duration:520,easing:EZ,fill:'forwards'}));
+        anims.push(v.animate([
+          {transform:'translate('+dx+'px,'+dy+'px) scale('+S+')',opacity:0,borderRadius:R+'px'},
+          {opacity:1,offset:.18},
+          {transform:'none',opacity:1,borderRadius:'0px'}],{duration:620,easing:SPRN}));
+      }else if(kind==='pop'){
+        const ex=W*.3,ey=-H*.03;
+        anims.push(dim.animate([{opacity:.5},{opacity:0}],{duration:560,easing:EZ,fill:'forwards'}));
+        anims.push(v.animate([{transform:'scale(.94)'},{transform:'none'}],{duration:560,easing:EZ}));
+        ov.style.borderRadius='0px';
+        anims.push(ov.animate([
+          {transform:'none',borderRadius:'0px',opacity:1},
+          {transform:'translate('+ex+'px,'+ey+'px) scale(.42)',borderRadius:'44px',opacity:1,offset:.45},
+          {transform:'translate('+dx+'px,'+dy+'px) scale('+S+')',borderRadius:R+'px',opacity:0}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}));
+      }else{
+        anims.push(ov.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.985)'}],{duration:240,easing:'ease-out',fill:'forwards'}));
+        anims.push(v.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:480,easing:SPRN}));
+      }
+    }catch(e){endNav();return}
+    const me=cur;
+    Promise.all(anims.map(a=>a.finished.catch(()=>0))).then(()=>{if(cur===me)endNav()});
+    setTimeout(()=>{if(cur===me)endNav()},1200);
+  }
+  function onNav(){
+    const h=location.hash||'#/',prev=stack[stack.length-1];
+    if(!prev||prev.h===h)return;
+    let kind,rect=null;
+    const i=stack.map(x=>x.h).lastIndexOf(h);
+    if(i>=0&&i<stack.length-1){kind='pop';rect=prev.rect||null;stack.length=i+1}
+    else if(isTab(h)&&isTab(prev.h)){kind='tab';stack=[{h}]}
+    else{kind='push';const f=src&&performance.now()-src.at<1500?src:null;rect=f;stack.push({h,rect:f});if(stack.length>30)stack.shift()}
+    src=null;
+    if(navOn())play(kind,rect);
+  }
+  addEventListener('hashchange',onNav,true);   // capture: срабатывает ДО render(), пока старый экран ещё на месте
 
   /* ---- панель в настройках ---- */
   function panel(){
