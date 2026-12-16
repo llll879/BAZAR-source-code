@@ -45,3 +45,8 @@ async function rxPanel(bg,i){
     if(!p.isConnected)return;
     p.querySelector('.rxpk').innerHTML=packs.map(x=>block(x.title,x.items.map(s=>':em'+s.id+':'))).join('')}catch(e){toast(e.message,1)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rxmore');if(!b)return;const bg=b.closest('.sheet-bg');if(bg){e.stopPropagation();rxPanel(bg,+b.dataset.rxi)}},true);
+/* ===== опросы в группах и каналах (tools/poll/poll.js, бэкенд — forum_groups.py: /groups/poll/create и /groups/poll/vote) =====
+   • POLL.card(m, mine, tk) — карточка опроса в чате (по образцу giftBubble): сообщение приходит с сервера с полем m.poll.
+   • POLL.paint(log)        — после отрисовки списка: полоски плавно «доезжают» до новых значений (только transform/opacity).
+   • POLL.tap(m, i, io)     — тап по варианту (i = -1 — отозвать голос): голос виден сразу, на сервер уходит в фоне, при ошибке откатывается.
+   • POLL.create(send)      — окно «Опрос» из меню вложений («скрепка»). */

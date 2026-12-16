@@ -1,16 +1,16 @@
 /* ===== ПК: спокойный плоский дизайн. Вся разница тем — в переменных ===== */
 .dx-pill,.dx-tog,.dx-pal{display:none}
 @media (min-width:1100px){
-html{--d-bg:#111214;--d-side:#17181b;--d-line:#2a2c31;--d-tx:#ececee;--d-dim:#8d9099;--d-acc:#e8a13a;--d-on:#141414;--d-r:8px}
+html{--d-bg:#111214;--d-side:#17181b;--d-line:#2a2c31;--d-tx:#ececee;--d-dim:#8d9099;--d-r:8px}
 html[data-theme=amoled]{--d-bg:#000;--d-side:#000;--d-line:#222}
-html[data-theme=light]{--d-bg:#fff;--d-side:#f5f5f3;--d-line:#e3e3df;--d-tx:#1a1b1d;--d-dim:#6d7077;--d-acc:#b85c14;--d-on:#fff}
-html[data-theme=tg]{--d-bg:#0e1621;--d-side:#17212b;--d-line:#25313f;--d-acc:#5ea7e0;--d-on:#08121c}
-html[data-theme=ios]{--d-bg:#000;--d-side:#1c1c1e;--d-line:#38383a;--d-acc:#0a84ff;--d-on:#fff;--d-r:14px}
-html[data-theme=ios][data-ios=light]{--d-bg:#fff;--d-side:#f2f2f7;--d-line:#d1d1d6;--d-tx:#000;--d-acc:#007aff}
-html[data-theme=xp]{--d-bg:#fff;--d-side:#ece9d8;--d-line:#aca899;--d-tx:#111;--d-dim:#555;--d-acc:#316ac5;--d-on:#fff;--d-r:3px}
+html[data-theme=light]{--d-bg:#fff;--d-side:#f5f5f3;--d-line:#e3e3df;--d-tx:#1a1b1d;--d-dim:#6d7077;}
+html[data-theme=tg]{--d-bg:#0e1621;--d-side:#17212b;--d-line:#25313f;}
+html[data-theme=ios]{--d-bg:#000;--d-side:#1c1c1e;--d-line:#38383a;--d-r:14px}
+html[data-theme=ios][data-ios=light]{--d-bg:#fff;--d-side:#f2f2f7;--d-line:#d1d1d6;--d-tx:#000;}
+html[data-theme=xp]{--d-bg:#fff;--d-side:#ece9d8;--d-line:#aca899;--d-tx:#111;--d-dim:#555;--d-r:3px}
 html body{background:var(--d-bg)!important;color:var(--d-tx)}
 body::before,body::after{display:none!important}
-html #app{max-width:none;--txt:var(--d-tx);--dim:var(--d-dim);--acc:var(--d-acc);--line:var(--d-line);--line2:var(--d-line);--sbw:240px;--rw:320px;transition:grid-template-columns .28s cubic-bezier(.2,.8,.2,1)}
+html #app{max-width:none;--txt:var(--d-tx);--dim:var(--d-dim);--line:var(--d-line);--line2:var(--d-line);--sbw:240px;--rw:320px;transition:grid-template-columns .28s cubic-bezier(.2,.8,.2,1)}
 html #app.split{--rw:0px}
 html #app.dx-mini{--sbw:72px}
 html #app.dx-nr{--rw:0px}
@@ -70,3 +70,13 @@ html #rail .rl-m *{color:var(--d-tx)!important;-webkit-text-fill-color:var(--d-t
 html #rail ol li::before{color:var(--d-acc)!important}
 }
 @media (min-width:1100px){html #app:not(.dx-mini) nav.bar button.nb-new{width:auto!important;height:auto!important;align-self:stretch;margin-inline:0}html #app:not(.dx-mini) nav.bar button.nb-new span{display:inline!important}}
+/* акцент берётся из выбора пользователя (applyTheme), а не задаётся здесь */
+html{--d-acc:var(--acc);--d-on:var(--on-acc,#000)}
+@media (min-width:1100px){
+/* правило #view>div растягивало крутилку загрузки */
+html #app #view>.spin,html #app #view>div>.spin,html #app #lpane>div>.spin,html .sheet>.spin{display:block;width:28px;height:28px;min-height:0;max-width:28px;padding:0;margin:40px auto;flex:none;align-self:center;justify-self:center;grid-column:1/-1}
+}
+/* крутилка: один размер на любом экране и в любом контейнере (в XP это полоска) */
+html .spin{width:28px!important;height:28px!important;min-height:0!important;max-width:28px!important;padding:0!important;box-sizing:border-box;flex:none;align-self:center;justify-self:center;margin-left:auto!important;margin-right:auto!important}
+html[data-theme=xp] .spin{width:150px!important;max-width:150px!important;height:16px!important}
+@media (min-width:1100px){html[data-lgr] #app nav.bar{background:color-mix(in srgb,var(--d-side) 55%,transparent)!important}}

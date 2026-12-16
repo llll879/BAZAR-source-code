@@ -1,8 +1,3 @@
-/* ===== опросы в группах и каналах (tools/poll/poll.js, бэкенд — forum_groups.py: /groups/poll/create и /groups/poll/vote) =====
-   • POLL.card(m, mine, tk) — карточка опроса в чате (по образцу giftBubble): сообщение приходит с сервера с полем m.poll.
-   • POLL.paint(log)        — после отрисовки списка: полоски плавно «доезжают» до новых значений (только transform/opacity).
-   • POLL.tap(m, i, io)     — тап по варианту (i = -1 — отозвать голос): голос виден сразу, на сервер уходит в фоне, при ошибке откатывается.
-   • POLL.create(send)      — окно «Опрос» из меню вложений («скрепка»). */
 const POLL=(()=>{
   const seen=new Map();                              // id сообщения -> что было нарисовано в прошлый раз (чтобы анимация шла от старых значений, а не с нуля)
   const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;

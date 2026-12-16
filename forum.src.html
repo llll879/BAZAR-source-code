@@ -2788,7 +2788,7 @@ async function viewChat(el,peer,G){
       if(ico){const i=ico;ico=null;i.classList.add('out');setTimeout(()=>i.remove(),240)}
       if(node){const n=node;n.classList.remove('swp');n.classList.add('sb');n.style.transform='';setTimeout(()=>n.classList.remove('sb'),340)}
       node=null;dx=0;lock=0;hit=false};
-    log.addEventListener('touchstart',e=>{const n=e.target.closest('.mrow[data-mid]');if(!n||e.touches.length!==1||e.target.closest('.vw'))return;
+    log.addEventListener('touchstart',e=>{const n=rowAt(e.target,e.touches[0].clientY);if(!n||e.touches.length!==1||e.target.closest('.vw'))return;
       node=n;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;lock=0;fired=false;hit=false;
       /* палец на буквах — не открываем меню, даём системное выделение текста (свайп вбок для ответа остаётся) */
       if(!sel&&window.onMsgGlyph&&window.onMsgGlyph(e.target,sx,sy)){glyphAt=Date.now();return}
@@ -2806,7 +2806,7 @@ async function viewChat(el,peer,G){
       else if(lock===2)drop()},{passive:true});
     log.addEventListener('touchend',()=>{if(!node)return;const n=node,go=lock===1&&hit&&!fired;drop();if(go){lpAt=Date.now();startReply(byId(n.dataset.mid))}});
     log.addEventListener('touchcancel',drop);
-    log.addEventListener('contextmenu',e=>{const n=e.target.closest('.mrow[data-mid]');if(!n)return;if(Date.now()-glyphAt<2500)return;e.preventDefault();if(Date.now()-lpAt<900)return;lpAt=Date.now();msgMenu(n.dataset.mid)});
+    log.addEventListener('contextmenu',e=>{const n=rowAt(e.target,e.clientY);if(!n)return;if(Date.now()-glyphAt<2500)return;e.preventDefault();if(Date.now()-lpAt<900)return;lpAt=Date.now();msgMenu(n.dataset.mid)});
   })();
 
   /* ----- двойной тап / двойной клик — быстрая реакция ----- */
@@ -3650,5 +3650,118 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){
 <script>
 {{inc:desktop/desktop2.js}}
 </script>
+<script>
+/* ===== анимации как в iOS: пружины везде, только translate/scale/opacity ===== */
+(()=>{
+  const R=document.documentElement,rm=matchMedia('(prefers-reduced-motion:reduce)');
+  const on=()=>R.hasAttribute('data-jelly')&&!rm.matches&&!document.hidden;
+  const css=n=>getComputedStyle(R).getPropertyValue(n).trim()||'cubic-bezier(.2,.9,.3,1)';
+  const go=(n,from,d=520,delay=0,e='--jl')=>{try{n.animate([from,{opacity:getComputedStyle(n).opacity,translate:'0 0',scale:1}],{duration:d,delay,easing:css(e),fill:'backwards'})}catch(x){}};
+  const LIST='.post,.crow,.grow,.tcard,.cmt,.stI,.stitle,.compose-row,.pills,.hero,.search-box';
+  const POP='.badge,.stTile,.lk-c,.lk-e,.cz-p,.cz-s,.skp,.gtile';
+  let fresh=performance.now()+1500,queue=[],raf=0;
+  addEventListener('hashchange',()=>fresh=performance.now()+1200);
+  function flush(){
+    raf=0;const q=queue;queue=[];let i=0,p=0;
+    for(const n of q){
+      if(!n.isConnected)continue;
+      const r=n.getBoundingClientRect();if(!r.width||r.top>innerHeight||r.bottom<0)continue;
+      if(n.matches(POP)){if(p<20)go(n,{opacity:0,scale:.5},520,p++*22,'--jb')}
+      else if(i<12)go(n,{opacity:0,translate:n.matches('.stI')?'24px 0':'0 22px',scale:.97},560,i++*32)
+    }
+  }
+  /* закрытие: шторка уезжает вниз, окна историй растворяются */
+  function exit(n){
+    const real=n.remove.bind(n);
+    n.remove=()=>{
+      if(!on()||!n.isConnected||n.classList.contains('fx-ctx'))return real();
+      if(n._x)return;n._x=1;n.style.pointerEvents='none';
+      const o={duration:240,easing:'cubic-bezier(.4,0,.8,.4)',fill:'forwards'},sh=n.querySelector(':scope>.sheet');
+      if(sh)sh.animate([{translate:'0 0'},{translate:'0 100%'}],o);
+      n.animate(sh?[{opacity:1},{opacity:0}]:[{opacity:1,scale:1},{opacity:0,scale:.9,translate:'0 40px'}],o);
+      setTimeout(real,240)};
+  }
+  new MutationObserver(ms=>{
+    for(const m of ms)for(const n of m.addedNodes){
+      if(n.nodeType!==1)continue;
+      if(n.matches('.sheet-bg,.stV,.stC'))exit(n);
+      if(!on())continue;
+      if(n.matches('.stV,.stC'))go(n,{opacity:0,scale:.86,translate:'0 30px'},560);
+      else if(n.matches('.cz'))go(n,{translate:'0 100%'},600);
+      const fr=performance.now()<fresh;
+      for(const x of [n,...n.querySelectorAll(LIST+','+POP)])if(x.matches(POP)||(fr&&x.matches(LIST)))queue.push(x);
+    }
+    if(queue.length&&!raf)raf=requestAnimationFrame(flush);
+  }).observe(R,{childList:true,subtree:true});
+  /* значок вкладки, лайк и переключатели подпрыгивают */
+  addEventListener('click',e=>{
+    if(!on())return;const b=e.target.closest&&e.target.closest('nav.bar button,[data-like],.like,.rxbar button,.tab,.pill,.sw');if(!b)return;
+    const t=b.querySelector('svg')||b;
+    try{t.animate([{scale:.6},{scale:1}],{duration:600,easing:css('--jb')})}catch(x){}
+  },true);
+})();
+</script>
+<script>
+/* ===== эмодзи интерфейса → единые SVG-иконки. Переписку, реакции, стикеры и выбор эмодзи не трогаем ===== */
+(()=>{
+  const c=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,p=d=>`<path d="${d}"/>`;
+  const heart=p('M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z');
+  const star=p('M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z');
+  const bell=p('M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4');
+  const I={
+    '📷':p('M4 8h3l2-3h6l2 3h3v11H4z')+c(12,13,3.5),
+    '🎬':p('M3 6h13v12H3zM16 10l5-3v10l-5-3'),
+    '✍':p('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'),'✏':p('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'),
+    '🖼':p('M3 5h18v14H3zM21 16l-5-5-8 8')+c(8.5,9.5,1.5),
+    '📢':p('M3 10v4h4l9 5V5l-9 5zM19 9v6'),
+    '👥':c(9,8,3.5)+p('M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.5M18 14a6 6 0 0 1 3.5 6'),
+    '🔖':p('M6 3h12v18l-6-4-6 4z'),
+    '🎁':p('M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C8 7 6 3 9 3s3 4 3 4 0-4 3-4 1 4-3 4'),
+    '📌':p('M9 3h6l-1 6 4 4H6l4-4zM12 13v8'),
+    '✅':c(12,12,9)+p('M8 12l3 3 5-6'),'🚫':c(12,12,9)+p('M6 6l12 12'),
+    '🔒':p('M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'),
+    '🔇':p('M3 10v4h4l5 4V6l-5 4zM16 9l5 6M21 9l-5 6'),
+    '🔕':bell+p('M3 3l18 18'),
+    '⏱':c(12,13,8)+p('M12 13V9M9 2h6'),'🕘':c(12,12,9)+p('M12 7v5l3 2'),
+    '👁':p('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z')+c(12,12,3),
+    '💬':p('M4 5h16v12H10l-5 4v-4H4z'),
+    '🗑':p('M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14'),
+    '➤':p('M4 4l17 8-17 8 3-8zM7 12h14'),'✕':p('M6 6l12 12M18 6L6 18'),
+    '❤':heart,'💞':heart,'💌':p('M3 6h18v13H3zM3 7l9 7 9-7'),
+    '🔥':p('M12 3c1 5 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 3 3 4 2-2 2-5 1-8z'),
+    '👑':p('M3 7l5 4 4-7 4 7 5-4-2 12H5z'),
+    '🎉':p('M4 20l5-13 8 8zM14 4v3M18 6l-2 2M20 11h-3'),
+    '⭐':star,'📈':p('M3 17l6-6 4 4 8-8M15 7h6v6'),
+    '🎨':c(12,12,9)+c(8,10,1)+c(12,7.5,1)+c(16,10,1),
+    '📖':p('M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14'),
+    '🎵':p('M9 18V5l11-2v13')+c(6,18,3)+c(17,16,3),
+    '😀':c(12,12,9)+p('M8 14c2 3 6 3 8 0M9 9v1M15 9v1'),
+    '⚙':c(12,12,3)+p('M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2')
+  };
+  const RE=new RegExp('('+Object.keys(I).join('|')+')\\uFE0F?','g');
+  const UI='button,.toast,.tag,.sheet .row,.xfoot,.xrow,.stTile,.pgi,.lbl,.cpv-card,.gm-top,.tchip,.bchip,.lk-ban,.stitle,.crow small,#rpBar';
+  const NO='.mrow,.rxbar,.fx-rx,.sps,.emos,.lk-e,[data-e],[data-em],[data-s],input,textarea,select,option,[contenteditable="true"],.stTxt,.stCap,script,style,svg,.em-ui';
+  function fix(t){
+    const el=t.parentElement;RE.lastIndex=0;
+    if(!el||!RE.test(t.nodeValue))return;
+    /* служебные подписи в ленте: просмотры, комментарии, метки у времени */
+    if(!el.closest('.xfoot,.mrow .msg>small')&&(el.closest(NO)||!el.closest(UI)))return;
+    const f=document.createDocumentFragment();
+    t.nodeValue.split(RE).forEach((x,i)=>{
+      if(!(i%2)){if(x)f.append(x);return}
+      const n=document.createElement('span');n.className='em-ui';n.setAttribute('aria-hidden','true');
+      n.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[x]}</svg>`;f.append(n)});
+    t.replaceWith(f);
+  }
+  function scan(n){
+    if(n.nodeType===3)return fix(n);if(n.nodeType!==1||(n.closest(NO)&&!n.closest('.mrow')))return;
+    const w=document.createTreeWalker(n,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix);
+  }
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(scan)}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+  scan(document.body);
+})();
+</script>
+<style>.em-ui{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;line-height:0}.em-ui svg{width:100%!important;height:100%!important}.stTile .em-ui,.pgi .em-ui{width:1em;height:1em}</style>
 </body>
 </html>

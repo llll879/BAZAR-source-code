@@ -44,15 +44,16 @@
   watch();addEventListener('resize',lensTick);addEventListener('hashchange',lensTick);
 
   /* ---- желе: лёгкое сжатие при нажатии и пружина при отпускании (свойство scale не мешает transform) ---- */
-  const SEL='nav.bar button,.ib,.btn,.tab,.pill,.chip,.tchip,.rxbar button,.pal i,.sps button';
+  const SEL='button,.btn,.tab,.pill,.chip,.pal i,.crow,.grow,.post,.tcard,.sheet .row,.stI,.av[data-href]';
   let held=null;
   const down=e=>{
-    if(!get('jelly')||reduce())return;const t=e.target.closest&&e.target.closest(SEL);if(!t||!t.animate)return;
-    release();try{held={t,a:t.animate([{scale:'1'},{scale:'.92'}],{duration:110,easing:'ease-out',fill:'forwards'})}}catch(x){held=null}
+    if(!get('jelly')||reduce())return;const t=e.target.closest&&e.target.closest(SEL);if(!t||!t.animate||t.matches('.cz-grab'))return;
+    release();const w=t.offsetWidth,k=w>240?.975:w>90?.955:.9;
+    try{held={t,k,a:t.animate([{scale:1},{scale:k}],{duration:160,delay:w>240?60:0,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'})}}catch(x){held=null}
   };
   function release(){
-    if(!held)return;const {t,a}=held;held=null;
-    try{a.cancel();if(t.isConnected)t.animate([{scale:'.92'},{scale:'1.06',offset:.4},{scale:'.985',offset:.7},{scale:'1'}],{duration:460,easing:'ease-out'})}catch(x){}
+    if(!held)return;const {t,k,a}=held;held=null;
+    try{const now=getComputedStyle(t).scale;a.cancel();if(t.isConnected)t.animate([{scale:now==='none'?1:now},{scale:1}],{duration:500,easing:getComputedStyle(root).getPropertyValue('--jb').trim()||'ease-out'})}catch(x){}
   }
   addEventListener('pointerdown',down,true);
   for(const ev of ['pointerup','pointercancel','dragstart'])addEventListener(ev,release,{capture:true,passive:true});
@@ -90,9 +91,9 @@
   /* ---- меню сообщения: как на видео ---- */
   let lastRow=null,lastT=0,C=null;
   const ctxOn=()=>true;
-  const mem=e=>{const r=e.target&&e.target.closest&&e.target.closest('.mrow[data-mid]');if(r){lastRow=r;lastT=performance.now()}};
+  const mem=e=>{const r=rowAt(e.target,e.touches?e.touches[0].clientY:e.clientY);if(r){lastRow=r;lastT=performance.now()}};
   for(const ev of ['touchstart','pointerdown','contextmenu'])addEventListener(ev,mem,true);
-  const SPR='cubic-bezier(.3,.9,.35,1)';
+  const SPR=(CSS.supports('transition-timing-function','linear(0,1)'))?'linear(0.000,0.018,0.065,0.131,0.208,0.291,0.374,0.456,0.534,0.605,0.671,0.729,0.780,0.824,0.862,0.894,0.921,0.943,0.960,0.974,0.985,0.994,1.000,1.005,1.008,1.010,1.011,1.011,1.011,1.011,1.010,1.009,1.008,1.007,1.006,1.005,1.005,1.004,1.003,1.003,1.000)':'cubic-bezier(.3,.9,.35,1)';
   const endCtx=()=>{if(C){if(C.row)C.row.style.visibility='';C=null}};
   const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
   function ctxBuild(bg,sh,rx,row,second){

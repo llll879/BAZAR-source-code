@@ -12,8 +12,17 @@ const STORIES=(()=>{
   const me=()=>S.me||{id:0,name:'Я'};
   const ava=u=>`<span class="av l">${esc((u.name||'?').trim().charAt(0).toUpperCase())}${u.av===false?'':`<img data-bsrc="/forum/api/avatar/${u.id}${S.avv?'?v='+S.avv:''}" onerror="this.remove()" alt="">`}</span>`;
   const groups=()=>[...(data.mine.length?[{user:me(),items:data.mine,mine:true}]:[]),...data.users];
-  async function load(){try{const r=await api('/stories');data={mine:r.mine||[],users:r.users||[]}}catch(e){}}
+  async function load(){try{const r=await api('/stories');data={mine:r.mine||[],users:r.users||[]};rings()}catch(e){}}
 
+  /* кольцо вокруг аватарок всех, у кого есть активная история */
+  function rings(){
+    let st=document.getElementById('stRings');
+    if(!st){st=document.createElement('style');st.id='stRings';document.head.appendChild(st)}
+    const sel=[...(data.mine.length?[me().id]:[]),...data.users.map(g=>g.user.id)].map(Number).filter(Boolean).flatMap(i=>{const a='/forum/api/avatar/'+i;
+      return [`.av[data-href="#/u/${i}"]`,`:has(>[data-bsrc="${a}"])`,`:has(>[data-bsrc^="${a}?"])`]});
+    st.textContent=sel.length?`:is(${sel.join(',')}):not(.stA *):not(.stTop *){animation:stRing 1.6s linear infinite!important}`:'';
+  }
+  setTimeout(function poll(){const n=S.token&&!document.hidden;(n?load():Promise.resolve()).then(()=>setTimeout(poll,S.token?45000:2000))},1500);
   /* ---------- ряд кружков ---------- */
   function draw(){
     if(!cur||!cur.box.isConnected)return;
@@ -47,20 +56,30 @@ const STORIES=(()=>{
       q('.stBars').innerHTML=g.items.map((_,k)=>`<i><b style="width:${k<ii?100:0}%"></b></i>`).join('');
       q('.stTop').innerHTML=`${ava(g.user)}<span class="stN"><b>${esc(g.mine?'Моя история':g.user.name)}</b><small>${esc(ago(it.ts))}</small></span>${g.mine?'<button class="stBtn" data-del type="button" aria-label="Удалить">🗑</button>':''}<button class="stBtn" data-x type="button" aria-label="Закрыть">${SVGX}</button>`;
       const med=q('.stMed');
-      if(it.kind==='photo'){med.className='stMed ph';med.style.background='';med.innerHTML=`<span class="stSp"></span><img data-bsrc="${esc(it.img)}" alt="">`}
+      if(it.kind==='video'){med.className='stMed ph';med.style.background='';med.innerHTML=`<span class="stSp"></span><video data-bsrc="${esc(it.img)}" playsinline webkit-playsinline preload="auto"></video>`}
+      else if(it.kind==='photo'){med.className='stMed ph';med.style.background='';med.innerHTML=`<span class="stSp"></span><img data-bsrc="${esc(it.img)}" alt="">`}
       else{const p=String(it.bg||'').split(','),a=HEX.test(p[0])?p[0]:'#6a46e0',b=HEX.test(p[1])?p[1]:a,n=it.text.length;
         med.className='stMed tx';med.style.background=`linear-gradient(160deg,${a},${b})`;
         med.innerHTML=`<div class="stTxt" style="font-size:${n>160?20:n>70?26:34}px">${esc(it.text)}</div>`}
-      q('.stCap').innerHTML=it.kind==='photo'&&it.text?esc(it.text):'';
+      q('.stCap').innerHTML=it.kind!=='text'&&it.text?esc(it.text):'';
       q('.stBot').innerHTML=g.mine?`<button class="stViews" data-vw type="button">👁 ${it.views||0}</button>`
         :`<input class="stIn" maxlength="500" placeholder="Ответить…" autocomplete="off"><button class="stBtn" data-lk type="button" aria-label="Нравится">❤️</button><button class="stBtn" data-sd type="button" aria-label="Отправить">➤</button>`;
       if(!g.mine&&!it.seen){it.seen=true;g.unseen=g.items.filter(x=>!x.seen).length;post_('/stories/view',{id:it.id}).catch(()=>{})}
       const img=med.querySelector('img');
       const go=()=>{if(my!==tok)return;const sp=med.querySelector('.stSp');if(sp)sp.remove();dur=it.kind==='photo'?6000:Math.min(12000,3500+it.text.length*55);el_=0;t0=performance.now();raf=requestAnimationFrame(tick)};
-      if(img){img.onload=go;img.onerror=()=>{if(my===tok){toast('Не удалось загрузить историю',1);next()}}}else go();
+      const vd=med.querySelector('video');
+      if(vd){vd.onloadeddata=go;vd.onerror=()=>{if(my===tok){toast('Это видео не воспроизводится на устройстве',1);next()}}}
+      else if(img){img.onload=go;img.onerror=()=>{if(my===tok){toast('Не удалось загрузить историю',1);next()}}}else go();
     }
     function tick(now){
       if(done)return;
+      const pv=q('.stMed video');
+      if(pv){const b=q('.stBars i:nth-child('+(ii+1)+') b');
+        if(paused.size)pv.pause();
+        else if(pv.paused&&!pv.ended&&!pv.dataset.busy){pv.dataset.busy=1;pv.play().catch(()=>{pv.muted=true;return pv.play()}).catch(()=>{}).then(()=>delete pv.dataset.busy)}
+        if(pv.ended){next();return}
+        if(b&&pv.duration<Infinity)b.style.width=pv.currentTime/pv.duration*100+'%';
+        raf=requestAnimationFrame(tick);return}
       if(paused.size){t0=now-el_;raf=requestAnimationFrame(tick);return}
       el_=now-t0;const bar=q('.stBars i:nth-child('+(ii+1)+') b');if(bar)bar.style.width=Math.min(100,el_/dur*100)+'%';
       if(el_>=dur){next();return}
@@ -107,21 +126,25 @@ const STORIES=(()=>{
   }
 
   /* ---------- создание ---------- */
-  async function menu(){
-    const r=await sheet([{ic:'img',t:'Фото из галереи',k:'p'},{t:'Текстовая история',k:'t'}],'Новая история');
-    if(!r)return;
-    if(r.k==='t')return compose('text');
-    pickFiles('image/*',async fs=>{
-      const ok=(await Promise.all([...fs].map(fixType))).filter(f=>f&&/^image\//.test(f.type));
-      if(!ok.length){toast('Нужна картинка (JPEG, PNG, WebP, GIF)',1);return}
-      compose('photo',ok[0])})
+  function menu(){
+    const bg=document.createElement('div');bg.className='sheet-bg';
+    const tile=(k,ic,t,s)=>`<button type="button" class="stTile ${k}" data-k="${k}"><i>${ic}</i><b>${t}</b><small>${s}</small></button>`;
+    bg.innerHTML=`<div class="sheet stMenu"><div class="cs-grip"></div><h3>Новая история</h3><div class="stTiles">${tile('p','📷','Фото','из галереи')}${tile('v','🎬','Видео','до 25 МБ')}${tile('t','✍️','Текст','на цветном фоне')}</div></div>`;
+    document.body.appendChild(bg);
+    bg.onclick=e=>{const b=e.target.closest('[data-k]');if(!b){if(e.target===bg)bg.remove();return}
+      bg.remove();const k=b.dataset.k;if(k==='t')return compose('text');
+      const kind=k==='v'?'video':'image';
+      pickFiles(kind+'/*',async fs=>{const f=await fixType(fs[0]);
+        if(!f||!f.type.startsWith(kind+'/'))return toast(k==='v'?'Нужно видео (MP4, MOV, WebM)':'Нужна картинка',1);
+        if(k==='v'&&f.size>25*1024*1024)return toast('Видео должно быть до 25 МБ',1);
+        compose(k==='v'?'video':'photo',f)})};
   }
   function compose(mode,file){
     const c=document.createElement('div');c.className='stC';
     let pi=0,hours=24;const url=file?URL.createObjectURL(file):'';
     c.innerHTML=`<div class="stCt"><button class="stBtn" data-x type="button" aria-label="Закрыть">${SVGX}</button><b>Новая история</b><span style="width:40px"></span></div>
-      <div class="stCm ${mode==='text'?'tx':'ph'}">${mode==='photo'?`<img src="${url}" alt="">`:'<textarea class="stTa" maxlength="400" placeholder="Напишите что-нибудь…"></textarea>'}</div>
-      <div class="stCf">${mode==='photo'?'<input class="stIn" maxlength="200" placeholder="Подпись (необязательно)" autocomplete="off">':'<div class="stPal">'+PAL.map((p,i)=>`<i data-pal="${i}" class="${i?'':'on'}" style="background:linear-gradient(135deg,${p[0]},${p[1]})"></i>`).join('')+'</div>'}
+      <div class="stCm ${mode==='text'?'tx':'ph'}">${mode==='video'?`<video src="${url}" autoplay muted loop playsinline controls></video>`:mode==='photo'?`<img src="${url}" alt="">`:'<textarea class="stTa" maxlength="400" placeholder="Напишите что-нибудь…"></textarea>'}</div>
+      <div class="stCf">${mode!=='text'?'<input class="stIn" maxlength="200" placeholder="Подпись (необязательно)" autocomplete="off">':'<div class="stPal">'+PAL.map((p,i)=>`<i data-pal="${i}" class="${i?'':'on'}" style="background:linear-gradient(135deg,${p[0]},${p[1]})"></i>`).join('')+'</div>'}
       <div class="stHr">Показывать: ${[6,12,24,48].map(h=>`<button type="button" data-h="${h}" class="${h===24?'on':''}">${h} ч</button>`).join('')}</div>
       <button class="btn" data-pub type="button">Опубликовать</button></div>`;
     document.body.appendChild(c);document.body.classList.add('stOpen');
@@ -133,8 +156,8 @@ const STORIES=(()=>{
       const hb=e.target.closest('[data-h]');if(hb){hours=+hb.dataset.h;c.querySelectorAll('[data-h]').forEach(n=>n.classList.toggle('on',n===hb));return}
       if(!e.target.closest('[data-pub]'))return;
       const btn=q('[data-pub]'),fd=new FormData();fd.append('hours',hours);
-      if(mode==='photo'){fd.append('text',q('.stIn').value.trim());const f=await compress(file);
-        if(f.size>4*1024*1024){toast('Картинка слишком большая (до 4 МБ)',1);return}
+      if(mode!=='text'){fd.append('text',q('.stIn').value.trim());const f=mode==='video'?file:await compress(file);
+        if(mode==='photo'&&f.size>4*1024*1024){toast('Картинка слишком большая (до 4 МБ)',1);return}
         fd.append('file',f,f.name||'s.jpg')}
       else{const t=q('.stTa').value.trim();if(!t){toast('Напишите текст истории',1);return}fd.append('text',t);fd.append('bg',PAL[pi].join(','))}
       btn.disabled=true;btn.textContent='Публикую…';

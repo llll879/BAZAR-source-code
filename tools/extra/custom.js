@@ -134,7 +134,28 @@ async function CUSTOM(el,gid){
       if(q.down!==undefined)move(+q.down,+q.down+1);
       if(q.hide)t.hide=t.hide.includes(q.hide)?t.hide.filter(k=>k!==q.hide):[...t.hide,q.hide];
       draw();apply()};
+    dragSheet(panel,'.cz-grab,.cz-top',()=>{if(!panel.classList.contains('min'))panel.querySelector('.cz-grab').click()});
     draw();apply();
   }
   obs.observe(el,{childList:true});apply();
+}
+/* потянуть за верх: вверх — на весь экран, вниз — свернуть/закрыть */
+function dragSheet(p,handle,down){
+  let y=null,h=0,moved=false;
+  const hit=e=>typeof handle==='string'?e.target.closest(handle):handle.contains(e.target)&&handle;
+  p.addEventListener('pointerdown',e=>{const t=hit(e);moved=false;if(!t||e.target.closest('button:not(.cz-grab)'))return;y=e.clientY;h=p.offsetHeight});
+  p.addEventListener('pointermove',e=>{if(y===null)return;const d=y-e.clientY;if(Math.abs(d)>8)moved=true;if(moved){if(!p.hasPointerCapture(e.pointerId))p.setPointerCapture(e.pointerId);p.style.height=Math.max(90,h+d)+'px';p.style.maxHeight='100%'}});
+  const end=e=>{if(y===null)return;const d=y-e.clientY,from=p.offsetHeight;y=null;p.style.height=p.style.maxHeight='';
+    if(moved&&document.documentElement.hasAttribute('data-jelly'))requestAnimationFrame(()=>{if(p.isConnected)p.animate([{height:from+'px'},{height:p.offsetHeight+'px'}],{duration:480,easing:getComputedStyle(document.documentElement).getPropertyValue('--jl').trim()||'ease-out'})});
+    if(d>50){if(p.classList.contains('min'))p.querySelector('.cz-grab').click();else p.classList.add('full')}
+    else if(d<-50){if(p.classList.contains('full'))p.classList.remove('full');else down()}};
+  p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
+}
+/* сообщение под пальцем: и по самому пузырю, и по пустому месту в той же строке */
+function rowAt(t,y){
+  if(!t||!t.closest)return null;
+  const r=t.closest('.mrow[data-mid]');if(r)return r;
+  const log=t.closest('#log');if(!log||t.closest('button,a,input,.mrow'))return null;
+  for(const n of log.querySelectorAll('.mrow[data-mid]')){const b=n.getBoundingClientRect();if(y>=b.top&&y<=b.bottom)return n}
+  return null;
 }

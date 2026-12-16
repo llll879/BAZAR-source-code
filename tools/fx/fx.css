@@ -46,7 +46,7 @@ html[data-lg] .sheet-bg.fx-ctx .fx-rx{background:var(--lg-fill);border:1px solid
 
 /* ---------- Желе ---------- */
 html[data-jelly]{--jl:cubic-bezier(.34,1.4,.64,1)}
-@supports (transition-timing-function:linear(0,1)){html[data-jelly]{--jl:linear(0,.2 5%,.62 12%,1.05 24%,1.12 30%,.97 44%,.99 56%,1.01 70%,1 100%)}}
+@supports (transition-timing-function:linear(0,1)){html[data-jelly]{--jl:linear(0.000,0.018,0.065,0.131,0.208,0.291,0.374,0.456,0.534,0.605,0.671,0.729,0.780,0.824,0.862,0.894,0.921,0.943,0.960,0.974,0.985,0.994,1.000,1.005,1.008,1.010,1.011,1.011,1.011,1.011,1.010,1.009,1.008,1.007,1.006,1.005,1.005,1.004,1.003,1.003,1.000);--jb:linear(0.000,0.032,0.112,0.224,0.350,0.480,0.605,0.718,0.817,0.898,0.963,1.012,1.046,1.068,1.080,1.084,1.081,1.075,1.065,1.055,1.044,1.033,1.024,1.016,1.009,1.003,0.999,0.996,0.994,0.993,0.993,0.993,0.994,0.995,0.995,0.996,0.997,0.998,0.999,0.999,1.000)}}
 html[data-jelly] .sheet{transform-origin:50% 100%;animation:jlSheet .55s var(--jl) both}
 html[data-jelly] .sheet-bg{animation:fadeIn .25s ease both}
 html[data-jelly] .rxbar button,html[data-jelly] .sheet .row{animation:jlItem .5s var(--jl) backwards}
@@ -60,7 +60,7 @@ html[data-jelly] #view.enter{animation:jlView .42s var(--jl) both}
 html[data-jelly] .sw::after{transition:transform .45s var(--jl),width .2s ease-out}
 html[data-jelly] .sw:active::after{width:30px}
 html[data-jelly] .sw.on:active::after{transform:translateX(10px)}
-@keyframes jlSheet{0%{transform:translateY(34px) scale(.96,.92);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes jlSheet{0%{transform:translateY(100%);opacity:1}100%{transform:none;opacity:1}}
 @keyframes jlItem{0%{opacity:0;transform:translateY(10px) scale(.9)}100%{opacity:1;transform:none}}
 @keyframes jlToast{0%{opacity:0;transform:translateX(-50%) translateY(26px) scale(.9)}100%{opacity:1;transform:translateX(-50%)}}
 @keyframes jlView{0%{opacity:0;transform:translateY(16px) scale(.985)}100%{opacity:1;transform:none}}

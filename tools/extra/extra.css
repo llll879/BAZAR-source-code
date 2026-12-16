@@ -3,7 +3,6 @@
 .xbox{max-height:80vh;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 .xbox textarea,.xbox input[type=datetime-local]{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px}
 .xrow{display:flex;gap:8px;align-items:center;justify-content:space-between;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
-.xbar{background:none;border:0;font-size:20px;padding:0 4px}
 .xban{align-self:stretch;aspect-ratio:3/1;border-radius:16px;background:var(--acc-soft) center/cover no-repeat}
 .xdot{width:32px;height:32px;border-radius:50%;border:1px solid var(--dim);color:inherit}
 .xt>*{flex-shrink:0}.xt .ph2{background:transparent}

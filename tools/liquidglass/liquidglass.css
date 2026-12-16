@@ -6,3 +6,36 @@ html[data-lgr]:is([data-theme=light],[data-ios=light]){--lg-fill:color-mix(in sr
 html[data-lgr] .sheet,html[data-lgr] .cs-panel{background:color-mix(in srgb,var(--solid,#16161a) 46%,transparent)!important}
 html[data-lgr] nav.bar,html[data-lgr] .toast,html[data-lgr] .nbn{box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 0 0 1px var(--lg-edge),inset 0 -10px 18px -12px rgba(255,255,255,.22),0 14px 34px -12px var(--lg-shadow)!important}
 html[data-lgr] nav.bar .fx-lens{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2),0 6px 16px -6px rgba(0,0,0,.45)}
+.xbar{background:none;border:0;font-size:20px;padding:0 4px}
+</style>
+
+<style>
+.cz-grab,.cz-top,.lk-h{touch-action:none;cursor:grab}
+.cz.full,.sheet.full{height:100%!important;max-height:100%!important;border-radius:0!important;padding-top:var(--safe-t)}
+.sheet-bg:has(.sheet.lk){align-items:flex-end}
+.sheet.lk{max-height:85%}
+.lk-h{position:sticky;top:-14px;z-index:2;background:var(--solid);margin:-14px -14px 0;padding:12px 14px 6px}
+.lk-top{display:flex;justify-content:space-between;align-items:center}
+.lk-ban{flex:none;height:140px;border-radius:18px;background:var(--line2) center/cover;display:grid;place-items:center;cursor:pointer}
+.lk-ban span{background:rgba(0,0,0,.55);color:#fff;border-radius:20px;padding:8px 14px}
+.lk-rm{background:none;border:0;color:#e5484d;font:inherit}
+.lk-name{text-align:center;font-size:1.3rem;font-weight:700}
+.lk-row{display:flex;gap:10px;flex-wrap:wrap}
+.lk-c,.lk-e{width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--c,transparent);color:inherit;font-size:19px}
+.lk-row .on{outline:2px solid var(--txt);outline-offset:2px}
+.lk input[data-e]{flex:none;height:44px;border-radius:14px;border:1px solid var(--line2);background:transparent;color:inherit;padding:0 14px;font:inherit}
+.stMed video,.stCm video{max-width:100%;max-height:100%}
+.sheet.stMenu{padding:10px 14px calc(18px + var(--safe-b))}
+.stMenu h3{text-align:center;margin:4px 0 16px}
+.stTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stTile{border:0;border-radius:22px;padding:18px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font:inherit;cursor:pointer;background:linear-gradient(150deg,#6228d7,#ee2a7b)}
+.stTile.v{background:linear-gradient(150deg,#ee2a7b,#f7971e)}.stTile.t{background:linear-gradient(150deg,#1e6fd9,#3ddc97)}
+.stTile:active{transform:scale(.95)}
+.stTile i{font-style:normal;font-size:30px}.stTile small{font-size:.7rem;opacity:.85}
+</style>
+
+<style>
+@keyframes stRing{0%{box-shadow:0 0 0 2px var(--bg),0 -2px 0 3.5px #f9ce34,2px 0 0 3.5px #ee2a7b,0 2px 0 3.5px #6228d7,-2px 0 0 3.5px #2f8cff}25%{box-shadow:0 0 0 2px var(--bg),0 -2px 0 3.5px #2f8cff,2px 0 0 3.5px #f9ce34,0 2px 0 3.5px #ee2a7b,-2px 0 0 3.5px #6228d7}50%{box-shadow:0 0 0 2px var(--bg),0 -2px 0 3.5px #6228d7,2px 0 0 3.5px #2f8cff,0 2px 0 3.5px #f9ce34,-2px 0 0 3.5px #ee2a7b}75%{box-shadow:0 0 0 2px var(--bg),0 -2px 0 3.5px #ee2a7b,2px 0 0 3.5px #6228d7,0 2px 0 3.5px #2f8cff,-2px 0 0 3.5px #f9ce34}100%{box-shadow:0 0 0 2px var(--bg),0 -2px 0 3.5px #f9ce34,2px 0 0 3.5px #ee2a7b,0 2px 0 3.5px #6228d7,-2px 0 0 3.5px #2f8cff}}
+@property --stA{syntax:'<angle>';inherits:false;initial-value:0deg}
+.stA.new{background:conic-gradient(from var(--stA),#f9ce34,#ee2a7b,#6228d7,#2f8cff,#f9ce34);animation:stTurn 2s linear infinite}
+@keyframes stTurn{to{--stA:360deg}}

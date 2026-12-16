@@ -45,16 +45,34 @@ const EXTRA=(()=>{
       const t=$('h2',h);if(l.color){t.style.color=l.color;h.style.borderBottom='3px solid '+l.color}
       if(l.emoji)t.append(' '+l.emoji);
       if(l.banner){const b=document.createElement('div');b.className='xban';b.dataset.bbg='/forum/api/groups/banner/'+gid+'?v='+l.banner;h.prepend(b)}
-      if(i.admin){const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.textContent='🎨 Оформление';b.onclick=edit;h.append(b)}};
+      if(i.admin){const b=document.createElement('button');b.type='button';b.className='btn ghost sm';b.textContent='🖼 Баннер и значок';b.onclick=edit;b.classList.add('xlook');h.insertBefore(b,h.querySelector('.xfull'))}};
     function edit(){
-      const box=modal();let color=l.color,remove=false;
-      box.innerHTML=`<b>Оформление</b><label>Баннер (лучше широкий)<br><input type="file" accept="image/jpeg,image/png,image/webp"></label>${l.banner?'<label><input type="checkbox"> Убрать баннер</label>':''}<div class="xrow">${XC.map(c=>`<button type="button" class="xdot" data-c="${c}" style="background:${c||'transparent'}">${c===color?'✓':c?'':'∅'}</button>`).join('')}</div><textarea rows="1" data-e placeholder="Эмодзи-статус, например 🔥">${esc(l.emoji)}</textarea><button class="btn">Сохранить</button>`;
-      box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{color=b.dataset.c;box.querySelectorAll('[data-c]').forEach(x=>x.textContent=x===b?'✓':x.dataset.c?'':'∅')});
-      box.querySelector('.btn').onclick=async()=>{const fd=new FormData(),f=box.querySelector('[type=file]').files[0],rm=box.querySelector('[type=checkbox]');
-        fd.append('id',gid);fd.append('color',color);fd.append('emoji',box.querySelector('[data-e]').value);
-        if(rm&&rm.checked)fd.append('remove','1');else if(f)fd.append('file',f);
-        try{l=await api('/groups/look',{method:'POST',form:fd});box.parentNode.remove();
-          const h=$('.ginfo-h',el);h.querySelectorAll('.xban,.btn').forEach(n=>n.remove());const t=$('h2',h);t.textContent=i.title=(await api('/groups/info?id='+gid)).title;t.style.color=h.style.borderBottom='';delete h.dataset.xl;put()}catch(e){fail(e)}};
+      const box=modal();let color=l.color||'',remove=false,file=null,url='';box.classList.add('lk');
+      const old=l.banner?'/forum/api/groups/banner/'+gid+'?v='+l.banner:'';
+      box.innerHTML=`<div class="lk-h"><div class="cs-grip"></div><div class="lk-top"><b>Баннер и значок</b><button type="button" class="btn sm" data-ok>Сохранить</button></div></div>
+        <label class="lk-ban"${old?` data-bbg="${old}"`:''}><input type="file" accept="image/jpeg,image/png,image/webp" hidden><span>📷 Выбрать баннер</span></label>
+        ${old?'<button type="button" class="lk-rm" data-rm>Убрать баннер</button>':''}
+        <div class="lk-name"></div>
+        <b class="lk-l">Цвет названия</b><div class="lk-row">${XC.map(c=>`<button type="button" class="lk-c" data-c="${c}" style="--c:${c||'transparent'}" aria-label="${c||'Без цвета'}">${c?'':'∅'}</button>`).join('')}</div>
+        <b class="lk-l">Значок</b><div class="lk-row">${['','⭐','🔥','💎','🚀','🎮','🎵','❤️','👑'].map(x=>`<button type="button" class="lk-e" data-em="${x}">${x||'∅'}</button>`).join('')}</div>
+        <input data-e maxlength="8" placeholder="Или свой эмодзи" value="${esc(l.emoji||'')}">`;
+      const q=s=>box.querySelector(s),ban=q('.lk-ban');
+      const paint=()=>{const n=q('.lk-name');n.textContent=i.title+' '+q('[data-e]').value;n.style.color=color;
+        box.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c===color));
+        box.querySelectorAll('[data-em]').forEach(x=>x.classList.toggle('on',x.dataset.em===q('[data-e]').value))};
+      q('[type=file]').onchange=e=>{file=e.target.files[0]||null;if(file){remove=false;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);ban.removeAttribute('data-bbg');ban.style.backgroundImage=`url("${url}")`}};
+      q('[data-e]').oninput=paint;
+      box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+        if('c' in b.dataset){color=b.dataset.c;paint()}
+        else if('em' in b.dataset){q('[data-e]').value=b.dataset.em;paint()}
+        else if('rm' in b.dataset){remove=true;file=null;ban.removeAttribute('data-bbg');ban.style.backgroundImage='';b.remove()}
+        else if('ok' in b.dataset){const fd=new FormData();fd.append('id',gid);fd.append('color',color);fd.append('emoji',q('[data-e]').value);
+          if(remove)fd.append('remove','1');else if(file)fd.append('file',file);
+          b.disabled=true;
+          try{l=await api('/groups/look',{method:'POST',form:fd});box.parentNode.remove();
+            const h=$('.ginfo-h',el);h.querySelectorAll('.xban,.btn').forEach(n=>n.remove());const t=$('h2',h);t.textContent=i.title=(await api('/groups/info?id='+gid)).title;t.style.color=h.style.borderBottom='';delete h.dataset.xl;put()}
+          catch(er){toast(er.message,1);b.disabled=false}}};
+      paint();dragSheet(box,box.querySelector('.lk-h'),()=>box.parentNode.remove());
     }
     new MutationObserver(put).observe(el,{childList:true,subtree:true});put();
   }
