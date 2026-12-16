@@ -2722,7 +2722,7 @@ async function viewChat(el,peer,G){
     else if(r.k==='del')askDelete([m])}
 
   /* ----- жесты: свайп влево — ответ, долгое нажатие / правый клик — меню ----- */
-  (()=>{const TH=56;let sx=0,sy=0,node=null,dx=0,lock=0,timer=null,lpT=null,fired=false,hit=false,ico=null;
+  (()=>{const TH=56;let glyphAt=0,sx=0,sy=0,node=null,dx=0,lock=0,timer=null,lpT=null,fired=false,hit=false,ico=null;
     const damp=x=>{const a=Math.min(-x,260);return -(a<=TH?a:TH+(a-TH)*.28)};
     const drop=()=>{clearTimeout(timer);clearTimeout(lpT);if(node)node.classList.remove('lp');
       if(ico){const i=ico;ico=null;i.classList.add('out');setTimeout(()=>i.remove(),240)}
@@ -2730,6 +2730,8 @@ async function viewChat(el,peer,G){
       node=null;dx=0;lock=0;hit=false};
     log.addEventListener('touchstart',e=>{const n=e.target.closest('.mrow[data-mid]');if(!n||e.touches.length!==1||e.target.closest('.vw'))return;
       node=n;sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;lock=0;fired=false;hit=false;
+      /* палец на буквах — не открываем меню, даём системное выделение текста (свайп вбок для ответа остаётся) */
+      if(!sel&&window.onMsgGlyph&&window.onMsgGlyph(e.target,sx,sy)){glyphAt=Date.now();return}
       lpT=setTimeout(()=>{if(node===n&&!lock)n.classList.add('lp')},170);
       timer=setTimeout(()=>{if(node===n&&!lock){fired=true;lpAt=Date.now();const id=n.dataset.mid;drop();msgMenu(id)}},480)},{passive:true});
     log.addEventListener('touchmove',e=>{if(!node)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
@@ -2744,7 +2746,7 @@ async function viewChat(el,peer,G){
       else if(lock===2)drop()},{passive:true});
     log.addEventListener('touchend',()=>{if(!node)return;const n=node,go=lock===1&&hit&&!fired;drop();if(go){lpAt=Date.now();startReply(byId(n.dataset.mid))}});
     log.addEventListener('touchcancel',drop);
-    log.addEventListener('contextmenu',e=>{const n=e.target.closest('.mrow[data-mid]');if(!n)return;e.preventDefault();if(Date.now()-lpAt<900)return;lpAt=Date.now();msgMenu(n.dataset.mid)});
+    log.addEventListener('contextmenu',e=>{const n=e.target.closest('.mrow[data-mid]');if(!n)return;if(Date.now()-glyphAt<2500)return;e.preventDefault();if(Date.now()-lpAt<900)return;lpAt=Date.now();msgMenu(n.dataset.mid)});
   })();
 
   /* ----- двойной тап / двойной клик — быстрая реакция ----- */

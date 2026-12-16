@@ -72,7 +72,19 @@
   /* ---- в шторках и меню текст не выделяется (после долгого нажатия палец оказывался на пункте меню и выделял его) ---- */
   const elOf=t=>t&&(t.nodeType===1?t:t.parentElement);
   const inSheet=t=>{const e=elOf(t);return !!(e&&e.closest&&e.closest('.sheet-bg')&&!e.closest('input,textarea,[contenteditable=""],[contenteditable="true"]'))};
-  addEventListener('selectstart',e=>{if(inSheet(e.target))e.preventDefault()},true);
+  const editable=t=>{const e=elOf(t);return !!(e&&e.closest&&e.closest('input,textarea,[contenteditable=""],[contenteditable="true"],.cform .mtx'))};
+  const inMsg=t=>{const e=elOf(t);return !!(e&&e.closest&&e.closest('.mrow .msg'))};
+  addEventListener('selectstart',e=>{if(!editable(e.target)&&!inMsg(e.target))e.preventDefault()},true);
+  addEventListener('copy',e=>{let a=null;try{const g=getSelection();a=g&&g.anchorNode}catch(x){}
+    if(!editable(e.target)&&!editable(document.activeElement)&&!inMsg(a))e.preventDefault()},true);
+  /* палец лежит прямо на буквах сообщения? тогда долгое нажатие — это выделение текста, а не меню */
+  const SKIP='small,button,.mf,.vw,.mi,.mt,.rq,.pq,.lkc,.kn';
+  window.onMsgGlyph=(t,x,y)=>{
+    const m=elOf(t)&&elOf(t).closest&&elOf(t).closest('.mrow .msg');if(!m)return false;
+    const w=document.createTreeWalker(m,NodeFilter.SHOW_TEXT,{acceptNode:n=>{if(!/\S/.test(n.nodeValue))return 3;const p=n.parentElement;return p&&p.closest(SKIP)?3:1}});
+    const r=document.createRange();let n;
+    while(n=w.nextNode()){r.selectNodeContents(n);for(const q of r.getClientRects())if(x>=q.left-3&&x<=q.right+3&&y>=q.top-3&&y<=q.bottom+3)return true}
+    return false};
   addEventListener('contextmenu',e=>{if(inSheet(e.target))e.preventDefault()},true);
 
   /* ---- меню сообщения: как на видео ---- */
