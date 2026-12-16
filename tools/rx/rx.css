@@ -1,0 +1,13 @@
+.rxbar,html[data-lg] .rxbar{display:flex;align-items:center;gap:2px;width:min(344px,calc(100vw - 20px));box-sizing:border-box}
+.sheet>.rxbar{width:auto}
+.rxbar .rxsc{flex:1;min-width:0;display:flex;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none}
+.rxbar .rxsc::-webkit-scrollbar{display:none}
+.rxbar .rxsc button{flex:0 0 42px}
+.rxbar .rxmore{flex:0 0 36px;min-height:36px;height:36px;border-radius:50%;background:var(--card2);color:var(--txt);font-size:1rem;display:grid;place-items:center}
+.rxbar img,.rx-panel img{width:28px;height:28px;object-fit:contain;vertical-align:middle;pointer-events:none}
+.rxs .rx img,.rxpop img{width:1.3em;height:1.3em;object-fit:contain}
+.rx-panel{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(10px + var(--safe-b));max-width:420px;margin:0 auto;max-height:52vh;overflow-y:auto;overscroll-behavior:contain;background:var(--solid);color:var(--txt);border:1px solid var(--line2);border-radius:22px;padding:4px 10px 10px}
+.rx-panel h4{margin:10px 4px 6px;font-size:.8rem;font-weight:600;color:var(--dim)}
+.rx-panel div{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}
+.rx-panel button{height:44px;border:0;background:none;border-radius:12px;font-size:1.6rem;line-height:1;cursor:pointer;padding:0}
+.rx-panel button:active{background:var(--card2)}

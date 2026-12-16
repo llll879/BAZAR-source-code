@@ -907,7 +907,7 @@ async def a_gmsg_react(request):
     await ctx(me, gid, "member")
     mid = to_int(d.get("id"))
     emoji = str(d.get("emoji") or "").strip()
-    if emoji and emoji not in F.MSG_REACTIONS:
+    if emoji and not await F.reaction_ok(emoji):
         raise FErr(400, "bad_emoji", "Такой реакции нет")
     if not mid or not await P().fetchval("SELECT 1 FROM forum_group_msgs WHERE id=$1 AND group_id=$2", mid, gid):
         raise FErr(404, "not_found", "Сообщение не найдено")

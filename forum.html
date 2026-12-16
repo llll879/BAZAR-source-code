@@ -4626,6 +4626,19 @@ pre.mono{display:block;margin:4px 0;padding:8px 10px;font-size:.88em;line-height
 .rx-pexp b{font-weight:700;letter-spacing:.02em}
 .rx-pexp svg{width:16px;height:16px}
 .rx-pexp:active{background:var(--txt);color:var(--bg)}
+.rxbar,html[data-lg] .rxbar{display:flex;align-items:center;gap:2px;width:min(344px,calc(100vw - 20px));box-sizing:border-box}
+.sheet>.rxbar{width:auto}
+.rxbar .rxsc{flex:1;min-width:0;display:flex;overflow-x:auto;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none}
+.rxbar .rxsc::-webkit-scrollbar{display:none}
+.rxbar .rxsc button{flex:0 0 42px}
+.rxbar .rxmore{flex:0 0 36px;min-height:36px;height:36px;border-radius:50%;background:var(--card2);color:var(--txt);font-size:1rem;display:grid;place-items:center}
+.rxbar img,.rx-panel img{width:28px;height:28px;object-fit:contain;vertical-align:middle;pointer-events:none}
+.rxs .rx img,.rxpop img{width:1.3em;height:1.3em;object-fit:contain}
+.rx-panel{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(10px + var(--safe-b));max-width:420px;margin:0 auto;max-height:52vh;overflow-y:auto;overscroll-behavior:contain;background:var(--solid);color:var(--txt);border:1px solid var(--line2);border-radius:22px;padding:4px 10px 10px}
+.rx-panel h4{margin:10px 4px 6px;font-size:.8rem;font-weight:600;color:var(--dim)}
+.rx-panel div{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}
+.rx-panel button{height:44px;border:0;background:none;border-radius:12px;font-size:1.6rem;line-height:1;cursor:pointer;padding:0}
+.rx-panel button:active{background:var(--card2)}
 </style>
 </head>
 <body>
@@ -5219,7 +5232,7 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===
 function saveBlob(path,name){toast('Загрузка…');blobOf(path).then(u=>{const a=document.createElement('a');a.href=u;a.download=name||'file';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}).catch(()=>toast('Не удалось скачать файл',1))}
 KV.init({heard:id=>post_('/messages/heard',{id}).catch(()=>{}),toast:(t,e)=>toast(t,e),res:p=>blobOf(p)});
 const RX=['👍','❤️','🔥','😂','😮','😢','🙏','👎'];
-function sheet(items,title){return new Promise(res=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet">${title?`<div class="sh-m">${esc(title)}</div>`:''}${items.map((x,i)=>x.rx?`<div class="rxbar">${RX.map(e=>`<button type="button" class="${x.cur===e?'on':''}" data-i="${i}" data-e="${e}" aria-label="Реакция ${e}">${e}</button>`).join('')}</div>`:`<div class="row ${x.bad?'bad':''}" data-i="${i}">${x.ic&&IC[x.ic]?IC[x.ic]:''}<span class="t"><b>${x.t}</b></span></div>`).join('')}</div>`;bg.onclick=e=>{const r=e.target.closest('[data-i]');if(!r&&e.target.closest('.rxbar'))return;bg.remove();res(r?(r.dataset.e?{...items[+r.dataset.i],k:'rx',e:r.dataset.e}:items[+r.dataset.i]):null)};document.body.appendChild(bg)})}
+function sheet(items,title){return new Promise(res=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet">${title?`<div class="sh-m">${esc(title)}</div>`:''}${items.map((x,i)=>x.rx?rxBar(i,x.cur):`<div class="row ${x.bad?'bad':''}" data-i="${i}">${x.ic&&IC[x.ic]?IC[x.ic]:''}<span class="t"><b>${x.t}</b></span></div>`).join('')}</div>`;bg.onclick=e=>{const r=e.target.closest('[data-i]');if(!r&&e.target.closest('.rxbar'))return;bg.remove();res(r?(r.dataset.e?{...items[+r.dataset.i],k:'rx',e:r.dataset.e}:items[+r.dataset.i]):null)};document.body.appendChild(bg)})}
 function confirmBox(t){return sheet([{t:t,k:'y',bad:true},{t:'Отмена',k:'n'}]).then(x=>x&&x.k==='y')}
 const head=(title,right='',back='history.back()')=>`<div class="ph2"><button class="ib round" onclick="${back}">${IC.back}</button><h2>${title}</h2><span class="sp"></span>${right}</div>`;
 const emptyBox=(ic,t)=>`<div class="empty"><div class="big">${IC[ic]}</div>${t}</div>`;
@@ -6337,7 +6350,7 @@ async function viewChat(el,peer,G){
     if(q.gone)return `<div class="pq gone"><div class="pqt"><span class="pqa">Ответ на пост</span><b>Пост удалён</b></div></div>`;
     return `<div class="pq" data-href="#/p/${q.id}">${q.img?`<img data-bsrc="/forum/api/img/${q.img}" alt="">`:''}<div class="pqt"><span class="pqa">Пост · ${esc(q.author)}</span><b>${q.title?esc(q.title):fmtPrev(q.text||'Пост')}</b>${q.title&&q.text?`<span>${fmtPrev(q.text)}</span>`:''}</div></div>`};
   const fwdHtml=m=>m.fwd?`<div class="fw">↪ Переслано от <b>${esc(m.fwd)}</b></div>`:'';
-  const rxHtml=m=>m.rx&&m.rx.length?`<div class="rxs">${m.rx.map(r=>`<button type="button" class="rx${r.mine?' on':''}" data-rx="${esc(r.e)}"><span>${esc(r.e)}</span>${r.n>1?`<b>${r.n}</b>`:''}</button>`).join('')}</div>`:'';
+  const rxHtml=m=>m.rx&&m.rx.length?`<div class="rxs">${m.rx.map(r=>`<button type="button" class="rx${r.mine?' on':''}" data-rx="${esc(r.e)}"><span>${rxFace(r.e)}</span>${r.n>1?`<b>${r.n}</b>`:''}</button>`).join('')}</div>`:'';
   const rowHtml=(m,sn)=>{
     if(m.mine&&G&&grp&&grp.kind==='channel')m=Object.assign({},m,{nv:1});   // в канале свои посты выглядят так же, как у подписчиков: слева и цветом «входящих»
     const vme=m.mine&&!m.nv;
@@ -6524,8 +6537,9 @@ async function viewChat(el,peer,G){
   async function react(m,e){
     if(G&&!(grp&&grp.member))return toast('Вступите, чтобы ставить реакции',1);
     const n=log.querySelector('[data-mid="'+m.id+'"]'),old=m.rx,had=(old||[]).some(r=>r.mine&&r.e===e);
+    if(!had)rxUsed(e);
     m.rx=nextRx(old,e);patchRx(n,m);
-    if(!had&&n){const p=document.createElement('i');p.className='rxpop';p.textContent=e;n.appendChild(p);setTimeout(()=>p.remove(),850)}
+    if(!had&&n){const p=document.createElement('i');p.className='rxpop';p.innerHTML=rxFace(e);n.appendChild(p);setTimeout(()=>p.remove(),850)}
     vib(8);busy=true;
     try{await post_(X.ep('react'),X.body({id:m.id,emoji:e}))}catch(er){m.rx=old;patchRx(n,m);toast(er.message,1)}
     busy=false;try{await draw()}catch(_){}}
@@ -10831,6 +10845,24 @@ const MQ=(()=>{
     w.appendChild(b)}
   window.RICH={open,attach};
 })();
+/* ===== реакции: прокручиваемая строка + меню всех эмодзи (tools/rx/rx.js) ===== */
+function rxFace(e){const m=/^:em(\d{1,9}):$/.exec(e);return m?`<img data-bsrc="/forum/api/stickers/img/${m[1]}" alt="🙂" draggable="false">`:esc(e)}
+function rxRecent(){try{return JSON.parse(ls.get('rx_recent')||'[]')}catch(e){return []}}
+function rxUsed(e){ls.set('rx_recent',JSON.stringify([e,...rxRecent().filter(x=>x!==e)].slice(0,16)))}
+function rxButton(e,i,cur){return `<button type="button" class="${cur===e?'on':''}" data-i="${i}" data-e="${esc(e)}" aria-label="Реакция">${rxFace(e)}</button>`}
+function rxBar(i,cur){
+  const list=[...new Set([cur,...RX,...rxRecent()].filter(Boolean))];
+  return `<div class="rxbar"><div class="rxsc">${list.map(e=>rxButton(e,i,cur)).join('')}</div><button type="button" class="rxmore" data-rxi="${i}" aria-label="Все эмодзи">▾</button></div>`}
+async function rxPanel(bg,i){
+  const old=bg.querySelector(':scope>.rx-panel');if(old){old.remove();return}
+  const p=document.createElement('div');p.className='rx-panel';
+  const block=(t,a)=>a.length?`<h4>${esc(t)}</h4><div>${a.map(e=>rxButton(e,i,'')).join('')}</div>`:'';
+  p.innerHTML=block('Недавние',rxRecent())+'<span class="rxpk"></span>'+block('Смайлики',[...new Set([...RX,...EMO])]);
+  p.addEventListener('click',e=>{if(!e.target.closest('[data-i]'))e.stopPropagation()});   // клик мимо эмодзи меню не закрывает
+  bg.appendChild(p);
+  try{const packs=(await api('/stickers/mine')).packs.filter(x=>x.kind==='emoji'&&x.items.length);
+    p.querySelector('.rxpk').innerHTML=packs.map(x=>block(x.title,x.items.map(s=>':em'+s.id+':'))).join('')}catch(e){toast(e.message,1)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rxmore');if(!b)return;const bg=b.closest('.sheet-bg');if(bg){e.stopPropagation();rxPanel(bg,+b.dataset.rxi)}},true);
 
 /* ---------- поиск ---------- */
 async function viewSearch(el,q){

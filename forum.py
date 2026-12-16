@@ -15,6 +15,7 @@ BAZAR — вторая часть проекта: форум / соцсеть, �
 """
 from __future__ import annotations
 
+import unicodedata
 import asyncio
 import difflib
 import gzip
@@ -2071,6 +2072,24 @@ async def a_lpimg(request):
 MSG_REACTIONS = ("👍", "❤️", "🔥", "😂", "😮", "😢", "🙏", "👎")
 
 
+async def reaction_ok(e):
+    """Любой эмодзи или эмодзи из пака (:em123:)."""
+    m = EM_RE.fullmatch(e)
+    if m:
+        return bool(await P().fetchval(
+            "SELECT 1 FROM forum_stickers s JOIN forum_stickerpacks p ON p.id=s.pack_id WHERE s.id=$1 AND p.kind='emoji'", int(m.group(1))))
+    if not e or len(e) > 16:
+        return False
+    base = False
+    for c in e:
+        cat = unicodedata.category(c)
+        if cat == "So" or c in "‼⁉〰↔\u20e3" or ord(c) >= 0x1F000:
+            base = True
+        elif not (cat in ("Mn", "Me", "Cf", "Sk") or c in "0123456789#*"):
+            return False
+    return base
+
+
 @api
 async def a_message_react(request):
     """Реакция на сообщение личного чата. Одна реакция на человека: та же — снимает, другая — заменяет. emoji пустой — снять."""
@@ -2078,7 +2097,7 @@ async def a_message_react(request):
     d = await jbody(request)
     mid = to_int(d.get("id"))
     emoji = str(d.get("emoji") or "").strip()
-    if emoji and emoji not in MSG_REACTIONS:
+    if emoji and not await reaction_ok(emoji):
         raise FErr(400, "bad_emoji", "Такой реакции нет")
     if not mid or not await P().fetchval("SELECT 1 FROM direct_messages WHERE id=$1 AND (sender_id=$2 OR recipient_id=$2)", mid, me):
         raise FErr(404, "not_found", "Сообщение не найдено")

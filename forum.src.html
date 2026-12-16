@@ -1092,6 +1092,7 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:marquee/marquee.css}}
 {{inc:fx/fx.css}}
 {{inc:rich/rich.css}}
+{{inc:rx/rx.css}}
 </style>
 </head>
 <body>
@@ -1685,7 +1686,7 @@ new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===
 function saveBlob(path,name){toast('Загрузка…');blobOf(path).then(u=>{const a=document.createElement('a');a.href=u;a.download=name||'file';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}).catch(()=>toast('Не удалось скачать файл',1))}
 KV.init({heard:id=>post_('/messages/heard',{id}).catch(()=>{}),toast:(t,e)=>toast(t,e),res:p=>blobOf(p)});
 const RX=['👍','❤️','🔥','😂','😮','😢','🙏','👎'];
-function sheet(items,title){return new Promise(res=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet">${title?`<div class="sh-m">${esc(title)}</div>`:''}${items.map((x,i)=>x.rx?`<div class="rxbar">${RX.map(e=>`<button type="button" class="${x.cur===e?'on':''}" data-i="${i}" data-e="${e}" aria-label="Реакция ${e}">${e}</button>`).join('')}</div>`:`<div class="row ${x.bad?'bad':''}" data-i="${i}">${x.ic&&IC[x.ic]?IC[x.ic]:''}<span class="t"><b>${x.t}</b></span></div>`).join('')}</div>`;bg.onclick=e=>{const r=e.target.closest('[data-i]');if(!r&&e.target.closest('.rxbar'))return;bg.remove();res(r?(r.dataset.e?{...items[+r.dataset.i],k:'rx',e:r.dataset.e}:items[+r.dataset.i]):null)};document.body.appendChild(bg)})}
+function sheet(items,title){return new Promise(res=>{const bg=document.createElement('div');bg.className='sheet-bg';bg.innerHTML=`<div class="sheet">${title?`<div class="sh-m">${esc(title)}</div>`:''}${items.map((x,i)=>x.rx?rxBar(i,x.cur):`<div class="row ${x.bad?'bad':''}" data-i="${i}">${x.ic&&IC[x.ic]?IC[x.ic]:''}<span class="t"><b>${x.t}</b></span></div>`).join('')}</div>`;bg.onclick=e=>{const r=e.target.closest('[data-i]');if(!r&&e.target.closest('.rxbar'))return;bg.remove();res(r?(r.dataset.e?{...items[+r.dataset.i],k:'rx',e:r.dataset.e}:items[+r.dataset.i]):null)};document.body.appendChild(bg)})}
 function confirmBox(t){return sheet([{t:t,k:'y',bad:true},{t:'Отмена',k:'n'}]).then(x=>x&&x.k==='y')}
 const head=(title,right='',back='history.back()')=>`<div class="ph2"><button class="ib round" onclick="${back}">${IC.back}</button><h2>${title}</h2><span class="sp"></span>${right}</div>`;
 const emptyBox=(ic,t)=>`<div class="empty"><div class="big">${IC[ic]}</div>${t}</div>`;
@@ -2526,7 +2527,7 @@ async function viewChat(el,peer,G){
     if(q.gone)return `<div class="pq gone"><div class="pqt"><span class="pqa">Ответ на пост</span><b>Пост удалён</b></div></div>`;
     return `<div class="pq" data-href="#/p/${q.id}">${q.img?`<img data-bsrc="/forum/api/img/${q.img}" alt="">`:''}<div class="pqt"><span class="pqa">Пост · ${esc(q.author)}</span><b>${q.title?esc(q.title):fmtPrev(q.text||'Пост')}</b>${q.title&&q.text?`<span>${fmtPrev(q.text)}</span>`:''}</div></div>`};
   const fwdHtml=m=>m.fwd?`<div class="fw">↪ Переслано от <b>${esc(m.fwd)}</b></div>`:'';
-  const rxHtml=m=>m.rx&&m.rx.length?`<div class="rxs">${m.rx.map(r=>`<button type="button" class="rx${r.mine?' on':''}" data-rx="${esc(r.e)}"><span>${esc(r.e)}</span>${r.n>1?`<b>${r.n}</b>`:''}</button>`).join('')}</div>`:'';
+  const rxHtml=m=>m.rx&&m.rx.length?`<div class="rxs">${m.rx.map(r=>`<button type="button" class="rx${r.mine?' on':''}" data-rx="${esc(r.e)}"><span>${rxFace(r.e)}</span>${r.n>1?`<b>${r.n}</b>`:''}</button>`).join('')}</div>`:'';
   const rowHtml=(m,sn)=>{
     if(m.mine&&G&&grp&&grp.kind==='channel')m=Object.assign({},m,{nv:1});   // в канале свои посты выглядят так же, как у подписчиков: слева и цветом «входящих»
     const vme=m.mine&&!m.nv;
@@ -2713,8 +2714,9 @@ async function viewChat(el,peer,G){
   async function react(m,e){
     if(G&&!(grp&&grp.member))return toast('Вступите, чтобы ставить реакции',1);
     const n=log.querySelector('[data-mid="'+m.id+'"]'),old=m.rx,had=(old||[]).some(r=>r.mine&&r.e===e);
+    if(!had)rxUsed(e);
     m.rx=nextRx(old,e);patchRx(n,m);
-    if(!had&&n){const p=document.createElement('i');p.className='rxpop';p.textContent=e;n.appendChild(p);setTimeout(()=>p.remove(),850)}
+    if(!had&&n){const p=document.createElement('i');p.className='rxpop';p.innerHTML=rxFace(e);n.appendChild(p);setTimeout(()=>p.remove(),850)}
     vib(8);busy=true;
     try{await post_(X.ep('react'),X.body({id:m.id,emoji:e}))}catch(er){m.rx=old;patchRx(n,m);toast(er.message,1)}
     busy=false;try{await draw()}catch(_){}}
@@ -2890,6 +2892,7 @@ async function viewChat(el,peer,G){
 {{inc:tg/tg.js}}
 {{inc:fx/fx.js}}
 {{inc:rich/rich.js}}
+{{inc:rx/rx.js}}
 
 /* ---------- поиск ---------- */
 async function viewSearch(el,q){
