@@ -11317,6 +11317,36 @@ async function render(){
 /* ripple на кнопках */
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('.btn,.tab,.send');if(!el||el.disabled)return;const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2;const s=document.createElement('span');s.className='rp';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;el.appendChild(s);setTimeout(()=>s.remove(),650)},{passive:true});
 window.addEventListener('hashchange',render);
+/* ===== «Назад» = один шаг внутри приложения, а не выход =====
+   Системная кнопка (треугольник) и жест-свайп вызывают history.back(). Если под текущим экраном нет записи истории
+   (вход по уведомлению/ссылке, перезапуск, location.replace) — Android закрывал приложение.
+   Поэтому в начале сессии ставим «страж»: base + cur. Когда пользователь доходит до base, вместо выхода
+   открываем родительский экран (чат → список чатов → лента), и только на ленте просим нажать «Назад» ещё раз. */
+(()=>{
+  const parent=h=>{h=String(h||'').replace(/^#\/?/,'');const [r,a]=h.split('/');
+    if(!r||r==='feed'||r==='login')return null;
+    if(r==='c'||r==='g'||r==='sc'||r==='gnew'||r==='gfind'||r==='stickers'||r==='pack'||r==='n')return '#/chats';
+    if(r==='ginfo')return a?'#/g/'+a:'#/chats';
+    if(r==='b')return '#/boards';
+    if(r==='fl')return a?'#/u/'+a:'#/';
+    if(r==='edit-profile'||r==='settings'||r==='couple')return '#/me';
+    if(r==='notif-set'||r==='blocks'||r==='privacy'||r==='security'||r==='legal'||r==='premium')return '#/settings';
+    return '#/'};
+  let exitAt=0;
+  const guard=h=>{try{history.replaceState({bz:'base'},'',h);history.pushState({bz:'cur'},'',h)}catch(e){}};
+  const st=history.state;
+  if(!(st&&st.bz))guard(location.hash||(S.token?'#/':'#/login'));
+  addEventListener('popstate',e=>{
+    const s=e.state;if(!s||s.bz!=='base')return;          // обычные шаги по истории обрабатывает hashchange → render
+    const h=location.hash||'#/',p=parent(h);
+    if(p){try{history.replaceState({bz:'base'},'',p);history.pushState({bz:'cur'},'',p)}catch(er){}
+      dispatchEvent(new HashChangeEvent('hashchange'));return}
+    /* корень (лента / вход): первое нажатие — подсказка, второе в течение 2,5 с — выход */
+    if(Date.now()-exitAt<2500){exitAt=0;history.back();return}
+    exitAt=Date.now();try{history.pushState({bz:'cur'},'',h)}catch(er){}
+    try{toast('Нажмите «Назад» ещё раз, чтобы выйти')}catch(er){}
+  });
+})();
 let pingT=0;setInterval(()=>{CALL.ensure();if(!S.token)return;const gap=document.hidden?40000:8000;if(Date.now()-pingT>=gap-500){pingT=Date.now();ping()}},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){pingT=Date.now();ping();EXGPush.init()}});
 (async()=>{applyTheme();if(!location.hash)location.hash=S.token?'#/':'#/login';
