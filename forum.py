@@ -2072,21 +2072,24 @@ async def a_lpimg(request):
 MSG_REACTIONS = ("👍", "❤️", "🔥", "😂", "😮", "😢", "🙏", "👎")
 
 
+_RX_KEEP = "‼⁉〰〽ℹ↔\u20e3"   # символы-эмодзи не из категории «So»
+
+
 async def reaction_ok(e):
-    """Любой эмодзи или эмодзи из пака (:em123:)."""
+    """Любой эмодзи (в т.ч. составной: флаги, ZWJ, тона кожи, keycap) или картинка-эмодзи/стикер из любого пака (:em123:)."""
     m = EM_RE.fullmatch(e)
     if m:
-        return bool(await P().fetchval(
-            "SELECT 1 FROM forum_stickers s JOIN forum_stickerpacks p ON p.id=s.pack_id WHERE s.id=$1 AND p.kind='emoji'", int(m.group(1))))
-    if not e or len(e) > 16:
+        # картинка отдаётся по /stickers/img/<id> любому, так что достаточно, чтобы она существовала (вид пака не важен)
+        return bool(await P().fetchval("SELECT 1 FROM forum_stickers WHERE id=$1", int(m.group(1))))
+    if not e or len(e) > 32:
         return False
     base = False
     for c in e:
         cat = unicodedata.category(c)
-        if cat == "So" or c in "‼⁉〰↔\u20e3" or ord(c) >= 0x1F000:
+        if cat in ("So", "Sm", "Sc") or c in _RX_KEEP or ord(c) >= 0x1F000:
             base = True
         elif not (cat in ("Mn", "Me", "Cf", "Sk") or c in "0123456789#*"):
-            return False
+            return False        # буквы, пробелы, управляющие символы — не реакция
     return base
 
 
