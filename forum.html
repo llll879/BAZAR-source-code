@@ -4846,6 +4846,94 @@ html[data-lgr]:is([data-theme=light],[data-ios=light]){--lg-fill:color-mix(in sr
 html[data-lgr] .sheet,html[data-lgr] .cs-panel{background:color-mix(in srgb,var(--solid,#16161a) 46%,transparent)!important}
 html[data-lgr] nav.bar,html[data-lgr] .toast,html[data-lgr] .nbn{box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 0 0 1px var(--lg-edge),inset 0 -10px 18px -12px rgba(255,255,255,.22),0 14px 34px -12px var(--lg-shadow)!important}
 html[data-lgr] nav.bar .fx-lens{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2),0 6px 16px -6px rgba(0,0,0,.45)}
+/* ===== ПК: спокойный плоский дизайн. Вся разница тем — в переменных ===== */
+.dx-pill,.dx-tog,.dx-pal{display:none}
+@media (min-width:1100px){
+html{--d-bg:#111214;--d-side:#17181b;--d-line:#2a2c31;--d-tx:#ececee;--d-dim:#8d9099;--d-acc:#e8a13a;--d-on:#141414;--d-r:8px}
+html[data-theme=amoled]{--d-bg:#000;--d-side:#000;--d-line:#222}
+html[data-theme=light]{--d-bg:#fff;--d-side:#f5f5f3;--d-line:#e3e3df;--d-tx:#1a1b1d;--d-dim:#6d7077;--d-acc:#b85c14;--d-on:#fff}
+html[data-theme=tg]{--d-bg:#0e1621;--d-side:#17212b;--d-line:#25313f;--d-acc:#5ea7e0;--d-on:#08121c}
+html[data-theme=ios]{--d-bg:#000;--d-side:#1c1c1e;--d-line:#38383a;--d-acc:#0a84ff;--d-on:#fff;--d-r:14px}
+html[data-theme=ios][data-ios=light]{--d-bg:#fff;--d-side:#f2f2f7;--d-line:#d1d1d6;--d-tx:#000;--d-acc:#007aff}
+html[data-theme=xp]{--d-bg:#fff;--d-side:#ece9d8;--d-line:#aca899;--d-tx:#111;--d-dim:#555;--d-acc:#316ac5;--d-on:#fff;--d-r:3px}
+html body{background:var(--d-bg)!important;color:var(--d-tx)}
+body::before,body::after{display:none!important}
+html #app{max-width:none;--txt:var(--d-tx);--dim:var(--d-dim);--acc:var(--d-acc);--line:var(--d-line);--line2:var(--d-line);--sbw:240px;--rw:320px;transition:grid-template-columns .28s cubic-bezier(.2,.8,.2,1)}
+html #app.split{--rw:0px}
+html #app.dx-mini{--sbw:72px}
+html #app.dx-nr{--rw:0px}
+html #app.dx-nr #rail{visibility:hidden;opacity:0;transform:translateX(24px)}
+html #rail{min-width:0;border-left:1px solid var(--d-line);transition:opacity .2s,transform .28s,visibility .28s}
+html #view{background:var(--d-bg)!important}
+html #lpane{border-right:1px solid var(--d-line);background:var(--d-bg)}
+/* меню */
+html #app nav.bar{margin:0;height:100%;padding:18px 10px 12px;border:0;border-right:1px solid var(--d-line);border-radius:0;background:var(--d-side)!important;box-shadow:none;gap:2px}
+html #app nav.bar::after,html #app nav.bar button::before{display:none!important}
+html #app .nb-brand{margin:0 0 18px 8px;gap:10px;color:var(--d-tx)}
+html #app .nb-star .lg-mark{width:30px;height:30px;border-radius:7px}
+html #app .nb-w{font-size:1.15rem;font-weight:700;letter-spacing:.04em}
+html #app nav.bar button{position:relative;z-index:1;min-height:40px;padding:0 12px;gap:12px;border-radius:var(--d-r);border:0;background:none!important;color:var(--d-dim)!important;font-size:.925rem;font-weight:500;box-shadow:none!important;white-space:nowrap;overflow:hidden}
+html #app nav.bar button svg{width:20px;height:20px;transform:none}
+html #app nav.bar button:hover,html #app nav.bar button.on{color:var(--d-tx)!important}
+html #app nav.bar .dx-pill{display:block;position:absolute;left:10px;right:10px;top:0;border-radius:var(--d-r);background:color-mix(in srgb,var(--d-tx) 8%,transparent);box-shadow:inset 3px 0 var(--d-acc);transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+html #app nav.bar button.nb-new{margin-top:14px;justify-content:center;background:var(--d-acc)!important;color:var(--d-on)!important;font-weight:600}
+html #app nav.bar button.nb-new:hover{filter:brightness(1.1)}
+html #app nav.bar button.dx-tog{display:flex;margin-top:auto}
+html #app .nb-me{margin-top:6px;padding:10px 6px 0;border:0;border-top:1px solid var(--d-line);border-radius:0;background:none}
+html #app.dx-mini nav.bar button{justify-content:center;padding:0;gap:0}
+html #app.dx-mini nav.bar button>span:not(.badge),html #app.dx-mini .nb-w,html #app.dx-mini .nb-me .t{display:none}
+html #app.dx-mini nav.bar .badge{position:absolute;top:3px;right:4px}
+html #app.dx-mini .nb-brand{justify-content:center;margin-left:0}
+html #app.dx-mini .nb-me{justify-content:center}
+/* лента — сплошная колонка с разделителями */
+html #view .post{margin:0!important;border:0!important;border-bottom:1px solid var(--d-line)!important;border-radius:0!important;background:none!important;box-shadow:none!important;transition:background .15s}
+html #view .post:hover{background:color-mix(in srgb,var(--d-tx) 4%,transparent)!important}
+html #view .post::after,#nyFx u{display:none!important}
+/* правая колонка — списки без карточек */
+html #rail .glass{background:none!important;border:0!important;border-bottom:1px solid var(--d-line)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none}
+html #rail .rl-s{background:var(--d-side)!important;border:1px solid var(--d-line)!important;border-radius:var(--d-r)!important}
+html #rail h3{font-size:.8rem;font-weight:600;color:var(--d-dim)}
+/* XP: синий заголовок окна вместо логотипа */
+html[data-theme=xp] #app .nb-brand{margin:-18px -10px 12px;padding:9px 12px;background:#0a56d6;color:#fff}
+html[data-theme=xp] #app nav.bar button.nb-new{border:1px solid #003c74!important}
+/* выезжающие меню и палитра */
+.sheet-bg{align-items:stretch;justify-content:flex-end;backdrop-filter:none;animation:dkIn .18s}
+html .sheet-bg>.sheet{width:400px;max-width:92vw;height:100%;max-height:none;margin:0;border:0;border-left:1px solid var(--d-line);border-radius:0;background:var(--d-side);color:var(--d-tx);overflow-y:auto;backdrop-filter:none;animation:dxIn .26s cubic-bezier(.2,.8,.2,1)}
+.dx-pal{display:flex;position:fixed;inset:0;z-index:90;justify-content:center;align-items:flex-start;padding-top:14vh;background:rgba(0,0,0,.45);animation:dkIn .15s}
+.dx-box{width:min(520px,90vw);padding:6px;border-radius:var(--d-r);background:var(--d-side);color:var(--d-tx);border:1px solid var(--d-line);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.dx-box input{width:100%;box-sizing:border-box;padding:12px;border:0;border-bottom:1px solid var(--d-line);outline:0;background:none;color:inherit;font:inherit;margin-bottom:6px}
+.dx-box button{display:flex;justify-content:space-between;width:100%;padding:9px 12px;border:0;border-radius:var(--d-r);background:none;color:inherit;font:inherit;cursor:pointer}
+.dx-box button.sel{background:var(--d-acc);color:var(--d-on)}
+.dx-box kbd{opacity:.6;font-size:.78rem}
+#view.dx-enter>*{animation:dxUp .22s ease backwards}
+}
+@keyframes dxIn{from{transform:translateX(100%)}}
+@keyframes dxUp{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#view.dx-enter>*,.sheet-bg>.sheet{animation:none!important}html #app{transition:none}}
+@media (min-width:1100px){
+html #app nav.bar>*{order:0!important}
+html[data-theme=xp] #app .nb-brand .nb-w{color:#fff!important;-webkit-text-fill-color:#fff}
+html #rail .rl-m{background:var(--d-side)!important;border:1px solid var(--d-line)!important;border-radius:var(--d-r)!important}
+html #rail .rl-m *{color:var(--d-tx)!important;-webkit-text-fill-color:var(--d-tx)}
+html #rail ol li::before{color:var(--d-acc)!important}
+}
+@media (min-width:1100px){html #app:not(.dx-mini) nav.bar button.nb-new{width:auto!important;height:auto!important;align-self:stretch;margin-inline:0}html #app:not(.dx-mini) nav.bar button.nb-new span{display:inline!important}}
+/* ---------- плавность: самый последний слой ---------- */
+/* размытие под каждой карточкой тормозит прокрутку на телефоне (в теме iOS стекло оставлено) */
+@media (pointer:coarse){html:not([data-theme=ios]) .glass{backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* посты за пределами экрана не отрисовываются */
+.post{content-visibility:auto;contain-intrinsic-size:auto 240px}
+/* снег: без свечения; в чатах не мешает читать */
+#nyFx b{box-shadow:none;will-change:transform}
+#nyFx b:nth-of-type(2n){display:none}
+body:has(#view .chat) #nyFx{display:none}
+html.ny-pause #nyFx *{animation-play-state:paused}
+/* отклик на нажатие */
+.btn,.ib{transition:transform .12s ease,opacity .12s ease;touch-action:manipulation}
+.btn:active,.ib:active{transform:scale(.96);opacity:.85}
+@media (prefers-reduced-motion:reduce){.btn,.ib{transition:none}}
+/* гирлянда мигает только прозрачностью: без перерисовки свечения каждый кадр */
+@keyframes nyBlink{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -11747,6 +11835,7 @@ const NY=(()=>{
   return {on,paint,toggle(){ls.set('ny',on()?'0':'1');paint()}};
 })();
 setTimeout(NY.paint,0);
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('ny-pause',document.hidden));
 /* ---------- свой эмодзи-значок (Premium) ---------- */
 async function pickBadge(){
   if(!(S.me.sb||'').includes('p')){toast('Свой значок — функция BAZAR Premium ✦',1);return}
@@ -12382,6 +12471,42 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){
   const scan=r=>{if(r.matches&&r.matches(SEL))prep(r);if(r.querySelectorAll)r.querySelectorAll(SEL).forEach(prep)};
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.documentElement,{childList:true,subtree:true});
   scan(document.documentElement);
+})();
+</script>
+<script>
+(()=>{
+const wide=()=>matchMedia('(min-width:1100px)').matches,$=s=>document.querySelector(s);
+const get=k=>{try{return localStorage.getItem(k)==='1'}catch(e){return false}},set=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
+let nav,pill,pal;
+function move(){if(!nav||!pill)return;const b=nav.querySelector('button.on:not(.nb-new):not(.plus)');pill.style.opacity=b?1:0;
+  if(b){pill.style.height=b.offsetHeight+'px';pill.style.transform=`translateY(${b.offsetTop}px)`}}
+function toggle(cls,key){const a=$('#app');set(key,a.classList.toggle(cls));setTimeout(move,60)}
+function mount(){const n=$('#nav');if(!n||n===nav)return;nav=n;
+  pill=document.createElement('i');pill.className='dx-pill';n.prepend(pill);
+  const t=document.createElement('button');t.type='button';t.className='dk dx-tog';t.title='Свернуть меню (Ctrl+B)';t.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>Свернуть</span>';
+  t.onclick=()=>toggle('dx-mini','dxMini');n.insertBefore(t,n.querySelector('.nb-me'));
+  $('#app').classList.toggle('dx-mini',get('dxMini'));$('#app').classList.toggle('dx-nr',get('dxNr'));
+  new MutationObserver(move).observe(n,{subtree:true,attributes:true,attributeFilter:['class']});new ResizeObserver(move).observe(n);move()}
+new MutationObserver(mount).observe(document.getElementById('app'),{childList:true});mount();
+addEventListener('hashchange',()=>{const v=$('#view');if(!v||!wide())return;v.classList.add('dx-enter');clearTimeout(v._dx);v._dx=setTimeout(()=>v.classList.remove('dx-enter'),900)});
+const CMD=[['Главная','#/','Alt+1'],['Разделы','#/boards','Alt+2'],['Чаты','#/chats','Alt+3'],['Уведомления','#/notif','Alt+4'],['Профиль','#/me','Alt+5'],['Закладки','#/saved',''],['Настройки','#/settings',''],['Новый пост','#/new',''],['Свернуть меню',()=>toggle('dx-mini','dxMini'),'Ctrl+B'],['Правая панель',()=>toggle('dx-nr','dxNr'),'Ctrl+.']];
+const close=()=>{if(pal){pal.remove();pal=null}};
+const run=a=>{close();typeof a==='function'?a():location.hash=a};
+function open(){close();pal=document.createElement('div');pal.className='dx-pal';pal.innerHTML='<div class="dx-box"><input placeholder="Куда перейти или что найти?" aria-label="Команды"><div></div></div>';
+  const inp=pal.querySelector('input'),list=inp.nextElementSibling;let sel=0,items=[];
+  const draw=()=>{const q=inp.value.trim();items=CMD.filter(c=>c[0].toLowerCase().includes(q.toLowerCase()));
+    if(q&&$('#rlS'))items.push(['Найти: '+q,()=>{const f=$('#rlS');f.querySelector('input').value=q;f.requestSubmit()},'↵']);
+    sel=Math.max(0,Math.min(sel,items.length-1));list.textContent='';
+    items.forEach((c,i)=>{const b=document.createElement('button'),k=document.createElement('kbd');b.textContent=c[0];k.textContent=c[2];b.append(k);b.className=i===sel?'sel':'';b.onclick=()=>run(c[1]);list.append(b)})};
+  inp.oninput=()=>{sel=0;draw()};
+  inp.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+items.length)%(items.length||1);draw()}else if(e.key==='Enter'&&items[sel])run(items[sel][1])};
+  pal.onclick=e=>{if(e.target===pal)close()};document.body.append(pal);draw();inp.focus()}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&pal){e.stopPropagation();close();return}
+  if(!wide()||!nav)return;const c=e.ctrlKey||e.metaKey;
+  if(c&&e.code==='KeyK'){e.preventDefault();open()}
+  else if(c&&e.code==='KeyB'&&!e.target.closest('input,textarea,[contenteditable]')){e.preventDefault();toggle('dx-mini','dxMini')}
+  else if(c&&e.code==='Period'){e.preventDefault();toggle('dx-nr','dxNr')}
+  else if(e.altKey&&/^Digit[1-5]$/.test(e.code)){e.preventDefault();run(CMD[e.code.slice(5)-1][1])}},true);
 })();
 </script>
 </body>

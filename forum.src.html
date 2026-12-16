@@ -1097,6 +1097,8 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:extra/extra.css}}
 {{inc:stories/stories.css}}
 {{inc:liquidglass/liquidglass.css}}
+{{inc:desktop/desktop2.css}}
+{{inc:perf/perf.css}}
 </style>
 </head>
 <body>
@@ -3007,6 +3009,7 @@ const NY=(()=>{
   return {on,paint,toggle(){ls.set('ny',on()?'0':'1');paint()}};
 })();
 setTimeout(NY.paint,0);
+document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('ny-pause',document.hidden));
 /* ---------- свой эмодзи-значок (Premium) ---------- */
 async function pickBadge(){
   if(!(S.me.sb||'').includes('p')){toast('Свой значок — функция BAZAR Premium ✦',1);return}
@@ -3643,6 +3646,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.documentElement,{childList:true,subtree:true});
   scan(document.documentElement);
 })();
+</script>
+<script>
+{{inc:desktop/desktop2.js}}
 </script>
 </body>
 </html>

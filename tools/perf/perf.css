@@ -1,0 +1,16 @@
+/* ---------- плавность: самый последний слой ---------- */
+/* размытие под каждой карточкой тормозит прокрутку на телефоне (в теме iOS стекло оставлено) */
+@media (pointer:coarse){html:not([data-theme=ios]) .glass{backdrop-filter:none;-webkit-backdrop-filter:none}}
+/* посты за пределами экрана не отрисовываются */
+.post{content-visibility:auto;contain-intrinsic-size:auto 240px}
+/* снег: без свечения; в чатах не мешает читать */
+#nyFx b{box-shadow:none;will-change:transform}
+#nyFx b:nth-of-type(2n){display:none}
+body:has(#view .chat) #nyFx{display:none}
+html.ny-pause #nyFx *{animation-play-state:paused}
+/* отклик на нажатие */
+.btn,.ib{transition:transform .12s ease,opacity .12s ease;touch-action:manipulation}
+.btn:active,.ib:active{transform:scale(.96);opacity:.85}
+@media (prefers-reduced-motion:reduce){.btn,.ib{transition:none}}
+/* гирлянда мигает только прозрачностью: без перерисовки свечения каждый кадр */
+@keyframes nyBlink{50%{opacity:.25}}
