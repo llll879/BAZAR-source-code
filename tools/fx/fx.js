@@ -20,19 +20,27 @@
     const r=b.getBoundingClientRect();if(!r.width)return;
     const x=r.left-nr.left,y=r.top-nr.top,w=r.width,h=r.height;
     L.style.opacity='1';L.style.top=y+'px';L.style.height=h+'px';L.style.width=w+'px';L.style.transform='translateX('+x+'px)';
-    if(lp&&Math.abs(lp.x-x)>2&&get('jelly')&&!reduce()&&L.animate){
-      const x0=Math.min(lp.x,x),x1=Math.max(lp.x+lp.w,x+w),mx=(lp.x+x)/2;
-      try{L.animate([
-        {transform:'translateX('+lp.x+'px)',width:lp.w+'px'},
-        {transform:'translateX('+x0+'px) scale(1,.9)',width:(x1-x0)+'px',offset:.35},
-        {transform:'translateX('+x+'px) scale(1,1.04)',width:w+'px',offset:.75},
-        {transform:'translateX('+x+'px)',width:w+'px'}],{duration:520,easing:'cubic-bezier(.3,.9,.4,1)'})}catch(e){}
+    if(lp&&Math.abs(lp.x-x)>2&&!reduce()&&L.animate){
+      /* только transform (без width) — анимация идёт на композиторе и не дёргается от работы страницы */
+      const jl=get('jelly'),x0=Math.min(lp.x,x),x1=Math.max(lp.x+lp.w,x+w);
+      try{L.animate(jl?[
+        {transform:'translateX('+lp.x+'px) scaleX('+(lp.w/w)+')'},
+        {transform:'translateX('+x0+'px) scale('+((x1-x0)/w)+',.9)',offset:.35},
+        {transform:'translateX('+x+'px) scale(1,1.04)',offset:.75},
+        {transform:'translateX('+x+'px)'}]:[
+        {transform:'translateX('+lp.x+'px) scaleX('+(lp.w/w)+')'},
+        {transform:'translateX('+x+'px)'}],{duration:jl?520:380,easing:'cubic-bezier(.3,.9,.4,1)'})}catch(e){}
     }
     lp={x,w};
   }
   function lensTick(){if(!lq)lq=requestAnimationFrame(lens)}
-  const mo=new MutationObserver(lensTick);
-  const watch=()=>{if(document.body){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});lensTick()}else addEventListener('DOMContentLoaded',watch,{once:true})};
+  /* следим только за нижней панелью (а не за всем документом) — раньше каждое изменение класса где угодно запускало пересчёт линзы */
+  const mo=new MutationObserver(lensTick),moApp=new MutationObserver(()=>hook());let navEl=null;
+  function hook(){
+    const n=document.querySelector('nav.bar');
+    if(n!==navEl){navEl=n;mo.disconnect();if(n)mo.observe(n,{subtree:true,attributes:true,attributeFilter:['class','hidden']})}
+    lensTick()}
+  const watch=()=>{const a=document.getElementById('app');if(a){moApp.observe(a,{childList:true});hook()}else addEventListener('DOMContentLoaded',watch,{once:true})};
   watch();addEventListener('resize',lensTick);addEventListener('hashchange',lensTick);
 
   /* ---- желе: лёгкое сжатие при нажатии и пружина при отпускании (свойство scale не мешает transform) ---- */
@@ -61,9 +69,15 @@
   }).observe(document.documentElement,{childList:true,subtree:true});
 
 
+  /* ---- в шторках и меню текст не выделяется (после долгого нажатия палец оказывался на пункте меню и выделял его) ---- */
+  const elOf=t=>t&&(t.nodeType===1?t:t.parentElement);
+  const inSheet=t=>{const e=elOf(t);return !!(e&&e.closest&&e.closest('.sheet-bg')&&!e.closest('input,textarea,[contenteditable=""],[contenteditable="true"]'))};
+  addEventListener('selectstart',e=>{if(inSheet(e.target))e.preventDefault()},true);
+  addEventListener('contextmenu',e=>{if(inSheet(e.target))e.preventDefault()},true);
+
   /* ---- меню сообщения: как на видео ---- */
   let lastRow=null,lastT=0,C=null;
-  const ctxOn=()=>get('lg')||get('jelly');
+  const ctxOn=()=>true;
   const mem=e=>{const r=e.target&&e.target.closest&&e.target.closest('.mrow[data-mid]');if(r){lastRow=r;lastT=performance.now()}};
   for(const ev of ['touchstart','pointerdown','contextmenu'])addEventListener(ev,mem,true);
   const SPR='cubic-bezier(.3,.9,.35,1)';
@@ -139,6 +153,7 @@
   function onSheet(bg){
     if(!ctxOn())return;
     const sh=bg.querySelector(':scope>.sheet');if(!sh)return;
+    try{const g=getSelection();g&&g.removeAllRanges&&g.removeAllRanges()}catch(e){}
     const rx=sh.querySelector('.rxbar');
     if(rx){const row=lastRow&&lastRow.isConnected&&performance.now()-lastT<3000?lastRow:null;if(row){if(C)endCtx();ctxBuild(bg,sh,rx,row,false)}}
     else if(C&&C.bg&&C.bg._c&&!C.chained){
@@ -163,15 +178,28 @@
   },true);
   const EZ='cubic-bezier(.32,.72,0,1)';
   const SPRN=(typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)'))?'linear(0,.28 6%,.7 14%,.95 24%,1.025 34%,1.012 46%,.998 62%,1 100%)':'cubic-bezier(.2,.9,.3,1.06)';
+  /* всё, что целиком за пределами экрана, заменяем пустой «распоркой» той же высоты: в ленте или чате были сотни лишних узлов */
+  function prune(o,c,vr,d,fix){
+    const oc=o.children,cc=c.children,n=oc.length;
+    if(!n||n!==cc.length)return;
+    if(o.scrollTop>0)fix.push([c,o.scrollTop]);
+    const m=vr.height*.2,top=vr.top-m,bot=vr.bottom+m,rs=new Array(n);
+    for(let i=0;i<n;i++)rs[i]=oc[i].getBoundingClientRect();
+    for(let i=0;i<n;i++){
+      const r=rs[i],k=cc[i];
+      if(r.height>48&&(r.bottom<top||r.top>bot)){k.textContent='';k.style.cssText+=';height:'+r.height+'px;min-height:0;box-sizing:border-box;flex:none;overflow:hidden;visibility:hidden'}
+      else if(d<6&&r.bottom>=top&&r.top<=bot&&oc[i].children.length)prune(oc[i],k,vr,d+1,fix)}
+  }
   function snapshot(v,vr){
-    const st=v.scrollTop,c=v.cloneNode(true);
+    const st=v.scrollTop,c=v.cloneNode(true),fix=[];
+    try{prune(v,c,vr,0,fix)}catch(e){}
     c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
     c.querySelectorAll('audio,video,iframe').forEach(n=>n.remove());
     c.classList.remove('enter');
     c.style.cssText=v.style.cssText+';position:absolute;left:0;top:0;width:100%;height:100%;margin:0;animation:none;pointer-events:none';
     const o=document.createElement('div');o.className='fx-nav-ov';
     o.style.cssText='position:fixed;left:'+vr.left+'px;top:'+vr.top+'px;width:'+vr.width+'px;height:'+vr.height+'px;overflow:hidden;pointer-events:none;background:var(--bg);z-index:30;transform-origin:50% 50%;will-change:transform';
-    o.appendChild(c);document.body.appendChild(o);c.scrollTop=st;return o;
+    o.appendChild(c);document.body.appendChild(o);c.scrollTop=st;fix.forEach(f=>{try{f[0].scrollTop=f[1]}catch(e){}});return o;
   }
   function endNav(){
     if(!cur)return;const c=cur;cur=null;
@@ -185,7 +213,7 @@
     endNav();
     const W=vr.width,H=vr.height,vcx=vr.left+W/2,vcy=vr.top+H/2;
     const ov=snapshot(v,vr),els=[ov],anims=[];
-    cur={v,els};
+    cur={v,els,k:kind,t0:performance.now()};
     const dim=document.createElement('div');dim.className='fx-nav-dim';
     dim.style.cssText='position:fixed;inset:0;background:#000;pointer-events:none;z-index:25;opacity:0';
     document.body.appendChild(dim);els.push(dim);
@@ -197,18 +225,17 @@
         anims.push(ov.animate([{transform:'scale(1)'},{transform:'scale(.94)'}],{duration:520,easing:EZ,fill:'forwards'}));
         anims.push(dim.animate([{opacity:0},{opacity:.5}],{duration:520,easing:EZ,fill:'forwards'}));
         anims.push(v.animate([
-          {transform:'translate('+dx+'px,'+dy+'px) scale('+S+')',opacity:0,borderRadius:R+'px'},
+          {transform:'translate('+dx+'px,'+dy+'px) scale('+S+')',opacity:0},
           {opacity:1,offset:.18},
-          {transform:'none',opacity:1,borderRadius:'0px'}],{duration:620,easing:SPRN}));
+          {transform:'none',opacity:1}],{duration:620,easing:SPRN}));
       }else if(kind==='pop'){
         const ex=W*.3,ey=-H*.03;
         anims.push(dim.animate([{opacity:.5},{opacity:0}],{duration:560,easing:EZ,fill:'forwards'}));
         anims.push(v.animate([{transform:'scale(.94)'},{transform:'none'}],{duration:560,easing:EZ}));
-        ov.style.borderRadius='0px';
         anims.push(ov.animate([
-          {transform:'none',borderRadius:'0px',opacity:1},
-          {transform:'translate('+ex+'px,'+ey+'px) scale(.42)',borderRadius:'44px',opacity:1,offset:.45},
-          {transform:'translate('+dx+'px,'+dy+'px) scale('+S+')',borderRadius:R+'px',opacity:0}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}));
+          {transform:'none',opacity:1},
+          {transform:'translate('+ex+'px,'+ey+'px) scale(.42)',opacity:1,offset:.45},
+          {transform:'translate('+dx+'px,'+dy+'px) scale('+S+')',opacity:0}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}));
       }else{
         anims.push(ov.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.985)'}],{duration:240,easing:'ease-out',fill:'forwards'}));
         anims.push(v.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:480,easing:SPRN}));
@@ -218,6 +245,13 @@
     Promise.all(anims.map(a=>a.finished.catch(()=>0))).then(()=>{if(cur===me)endNav()});
     setTimeout(()=>{if(cur===me)endNav()},1200);
   }
+  /* render() ждёт, пока экран «въедет» (не дольше ~380 мс от старта), и только потом вставляет тяжёлый чат — иначе вёрстка сотни сообщений рвёт анимацию */
+  function navSettle(){const c=cur;if(!c||c.k!=='push')return Promise.resolve();const left=Math.max(0,380-(performance.now()-c.t0));return left?new Promise(r=>setTimeout(r,left)):Promise.resolve()}
+  /* заранее готовим обои чата (фото из IndexedDB, картинка канала) в момент касания строки чата */
+  addEventListener('pointerdown',e=>{
+    if(typeof CS==='undefined'||!CS.warm)return;
+    const t=e.target&&e.target.closest&&e.target.closest('[data-href^="#/c/"],[data-href^="#/g/"]');if(!t)return;
+    const m=/^#\/([cg])\/(\d+)/.exec(t.getAttribute('data-href')||'');if(m)CS.warm((m[1]==='g'?'g':'d')+(+m[2]),m[1]==='g'?+m[2]:0)},true);
   function onNav(){
     const h=location.hash||'#/',prev=stack[stack.length-1];
     if(!prev||prev.h===h)return;
@@ -245,6 +279,6 @@
       n.onclick=tg;n.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tg()}}
     }
   }
-  window.FX={panel,bind,sync,get};
+  window.FX={panel,bind,sync,get,settle:navSettle};
   sync();
 })();

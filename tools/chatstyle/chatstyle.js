@@ -100,7 +100,9 @@ const CS=(()=>{
     else if(w.t==='p'){const pr=PRE[w.v];if(pr.img)b.dataset.p=w.v;else{b.style.backgroundImage=pr.bg;if(pr.c)b.style.backgroundColor=pr.c}}
     else if(w.t==='img'&&String(w.v).indexOf('srv:')===0){      // фото-обои канала лежат на сервере
       if(gid){const key=w.v+'@'+gid;b.dataset.k=key;blobOf('/forum/api/groups/wallpaper/'+gid+'?v='+encodeURIComponent(String(w.v).slice(4))).then(u=>{if(b.dataset.k===key&&u)b.style.backgroundImage='url("'+u+'")'}).catch(()=>{})}}
-    else if(w.t==='img'){const [k,rev]=String(w.v).split(':');b.dataset.k=w.v;imgUrl(k,rev).then(u=>{if(b.dataset.k===w.v&&u)b.style.backgroundImage='url("'+u+'")'})}
+    else if(w.t==='img'){const [k,rev]=String(w.v).split(':');b.dataset.k=w.v;const hit=urls[k];
+      if(hit&&hit.rev===rev)b.style.backgroundImage='url("'+hit.u+'")';      // уже в памяти — сразу, без ожидания IndexedDB
+      else imgUrl(k,rev).then(u=>{if(b.dataset.k===w.v&&u)b.style.backgroundImage='url("'+u+'")'})}
     p.style.backgroundImage=w.pat!=='none'&&PATS[w.pat]?patUrl(w.pat):''}
 
   const ICON='<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>';
@@ -217,11 +219,23 @@ const CS=(()=>{
     const on=$('.cs-row .cs-tile.on',panel);if(on){const row=on.parentNode;row.scrollLeft=Math.max(0,on.offsetLeft-row.clientWidth/2+on.offsetWidth/2)}}
 
   /* привязать оформление к открытому чату; key: 'd<peer>' или 'g<id>' */
+  /* ----- заготовка чата: обои и шапка появляются сразу, пока сообщения ещё грузятся ----- */
+  const kSrv=k=>'cs_'+uid()+'_srv_'+k;       // последний стиль канала с сервера, чтобы рисовать обои канала без ожидания сети
+  const styleFor=(key,gid)=>(gid&&load(kSrv(key)))||eff(key);
+  function skeleton(key,gid,back){
+    const n=document.createElement('div');n.className='chat';n.style.height='100%';
+    n.innerHTML='<div class="chat-h"><button class="ib round" type="button" onclick="history.back()" aria-label="Назад">'+(back||'')+'</button></div><div class="chat-log"></div>';
+    apply(n,styleFor(key,gid),gid||0);return n}
+  function warm(key,gid){
+    try{const w=styleFor(key,gid).wp;if(w.t!=='img')return;
+      if(String(w.v).indexOf('srv:')===0){if(gid)blobOf('/forum/api/groups/wallpaper/'+gid+'?v='+encodeURIComponent(String(w.v).slice(4))).catch(()=>{});return}
+      const [k,rev]=String(w.v).split(':');
+      imgUrl(k,rev).then(u=>{if(u){const im=new Image();im.src=u;if(im.decode)im.decode().catch(()=>{})}}).catch(()=>{})}catch(e){}}
   function attach(node,key){
     const ctx={node,key,gid:0,admin:false,sh:null,rev:-1};apply(node,eff(key));
     /* стиль канала с сервера: применяем, только если версия новее (устаревший ответ не откатывает правку) */
-    ctx.sync=(st,rev)=>{if(rev<=ctx.rev)return;ctx.rev=rev;ctx.sh=st?merge(st):null;apply(node,ctx.sh||eff(key),ctx.gid)};
+    ctx.sync=(st,rev)=>{if(rev<=ctx.rev)return;ctx.rev=rev;ctx.sh=st?merge(st):null;try{ls.set(kSrv(key),st?JSON.stringify(st):'')}catch(e){}apply(node,ctx.sh||eff(key),ctx.gid)};
     return ctx}
 
-  return{attach,open,icon:ICON}
+  return{attach,open,icon:ICON,skeleton,warm}
 })();

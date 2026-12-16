@@ -4454,32 +4454,36 @@ html:not([data-theme=xp]):not([data-theme=ios]) #nyBtn .sw.on::after{background:
    Цвета и оформление темы НЕ меняются: стекло берёт цвет самой темы (var(--solid)) и делает его прозрачным.
    Трогаются только плавающие элементы: нижняя панель, шторки/меню, уведомления. Ставится последним слоем. */
 
+/* ---------- Шторки и меню: текст не выделяется (нужное поле ввода внутри — можно) ---------- */
+.sheet-bg,.sheet-bg *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.sheet-bg input,.sheet-bg textarea,.sheet-bg [contenteditable=""],.sheet-bg [contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
 /* ---------- Жидкое стекло ---------- */
 html[data-lg]{--lg-fill:color-mix(in srgb,var(--solid,#16161a) 46%,transparent);--lg-edge:rgba(255,255,255,.14);--lg-hi:rgba(255,255,255,.3);--lg-lens:rgba(255,255,255,.14);--lg-shadow:rgba(0,0,0,.5)}
 html[data-lg]:is([data-theme=light],[data-ios=light]){--lg-fill:color-mix(in srgb,var(--solid,#fff) 58%,transparent);--lg-edge:rgba(255,255,255,.75);--lg-hi:#fff;--lg-lens:rgba(255,255,255,.55);--lg-shadow:rgba(30,40,70,.28)}
 html[data-lg] nav.bar,html[data-lg] .toast{
-  background:var(--lg-fill)!important;-webkit-backdrop-filter:blur(20px) saturate(190%);backdrop-filter:blur(20px) saturate(190%);
+  background:var(--lg-fill)!important;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);
   border:1px solid var(--lg-edge)!important;
   box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -1px 0 rgba(255,255,255,.05),0 12px 32px -10px var(--lg-shadow)!important}
 html[data-lg] .sheet{
-  background:var(--lg-fill)!important;-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+  background:var(--lg-fill)!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
   border:1px solid var(--lg-edge)!important;border-bottom:0!important;
   box-shadow:inset 0 1px 0 var(--lg-hi),0 -10px 40px -12px var(--lg-shadow)!important}
-html[data-lg] .sheet-bg{-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%);background:rgba(0,0,0,.34)}
+html[data-lg] .sheet-bg{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgba(0,0,0,.34)}
 html[data-lg] .rxbar{background:rgba(255,255,255,.07);border:1px solid var(--lg-edge);border-radius:999px;margin:0 2px 8px;padding:3px 4px;box-shadow:inset 0 1px 0 var(--lg-hi)}
 /* «линза» под активной вкладкой: скользит между вкладками */
 nav.bar .fx-lens{position:absolute;left:0;top:0;pointer-events:none;z-index:0;border-radius:999px;
   background:linear-gradient(180deg,var(--lg-lens),rgba(255,255,255,.04));
   -webkit-backdrop-filter:blur(1px) saturate(230%) brightness(1.18);backdrop-filter:blur(1px) saturate(230%) brightness(1.18);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.14),0 4px 14px -4px rgba(0,0,0,.4);
-  transition:transform .38s cubic-bezier(.3,.9,.3,1),width .38s cubic-bezier(.3,.9,.3,1),opacity .2s}
+  transform-origin:0 50%;transition:opacity .2s}
 nav.bar.has-lens button:not(.plus){position:relative;z-index:1}
 nav.bar.has-lens button.on:not(.plus){background:none!important;box-shadow:none!important}
 
 
 /* ---------- Меню сообщения у самого сообщения (как в iOS): размытый фон, сообщение «поднимается», сверху реакции, снизу меню ---------- */
-.sheet-bg.fx-ctx{display:block;background:rgba(0,0,0,.5)}
-html[data-lg] .sheet-bg.fx-ctx{background:rgba(0,0,0,.26);-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}
+.sheet-bg.fx-ctx{display:block;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+html[data-lg] .sheet-bg.fx-ctx{background:rgba(0,0,0,.26);-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%)}
 html .sheet-bg.fx-ctx .sheet{position:fixed;animation:none;max-height:none;overflow:hidden;padding:6px;border-radius:22px;border:1px solid var(--line2);box-shadow:0 18px 50px -10px rgba(0,0,0,.6)}
 html[data-lg] .sheet-bg.fx-ctx .sheet{border:1px solid var(--lg-edge)!important;box-shadow:inset 0 1px 0 var(--lg-hi),0 18px 50px -10px var(--lg-shadow)!important}
 .sheet-bg.fx-ctx .sheet .row{animation:none;min-height:40px;border-radius:12px;padding:0 12px;font-size:.9375rem}
@@ -4488,7 +4492,7 @@ html[data-lg] .sheet-bg.fx-ctx .sheet{border:1px solid var(--lg-edge)!important;
 .sheet-bg.fx-ctx .sheet .row.fx-back{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;margin-bottom:4px}
 .sheet-bg.fx-ctx .sheet .row.fx-back svg{width:18px;height:18px}
 .sheet-bg.fx-ctx .fx-rx{position:fixed;z-index:2;display:flex;width:max-content;max-width:calc(100vw - 20px);margin:0;padding:3px 5px;gap:0;border-radius:999px;border:1px solid var(--line2);background:var(--solid);animation:none;box-shadow:0 12px 34px -10px rgba(0,0,0,.55)}
-html[data-lg] .sheet-bg.fx-ctx .fx-rx{background:var(--lg-fill);border:1px solid var(--lg-edge);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);box-shadow:inset 0 1px 0 var(--lg-hi),0 12px 34px -10px var(--lg-shadow)}
+html[data-lg] .sheet-bg.fx-ctx .fx-rx{background:var(--lg-fill);border:1px solid var(--lg-edge);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:inset 0 1px 0 var(--lg-hi),0 12px 34px -10px var(--lg-shadow)}
 .sheet-bg.fx-ctx .fx-rx button{flex:none;width:42px;min-height:42px;animation:none}
 .sheet-bg.fx-ctx .fx-ghost{pointer-events:none;opacity:.5}
 
@@ -4513,6 +4517,37 @@ html[data-jelly] .sw.on:active::after{transform:translateX(10px)}
 @keyframes jlToast{0%{opacity:0;transform:translateX(-50%) translateY(26px) scale(.9)}100%{opacity:1;transform:translateX(-50%)}}
 @keyframes jlView{0%{opacity:0;transform:translateY(16px) scale(.985)}100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html[data-jelly] *{animation-duration:.01ms!important}nav.bar .fx-lens{transition:none}}
+
+/* ---------- Желе: как на видео ---------- */
+/* экран анимирует fx.js (zoom из нажатого элемента), поэтому прежнее появление страницы и стаггер списков отключаем */
+html.fx-nav #view.enter{animation:none!important}
+html.fx-nav #view.enter :is(.post,.grow,.crow,.tcard,.cmt,.row,.hero,.compose-row,.pills,.stitle,.pick,.stats3,.ph2,.search-box,.emos){animation:none!important}
+html.fx-nav #view{transform-origin:50% 50%;will-change:auto}
+/* реакции в меню сообщения выпрыгивают по одной */
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button{animation:jlEmo .46s var(--jl) backwards}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(1){animation-delay:.12s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(2){animation-delay:.145s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(3){animation-delay:.17s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(4){animation-delay:.195s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(5){animation-delay:.22s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(6){animation-delay:.245s}
+html[data-jelly] .sheet-bg.fx-ctx .fx-rx button:nth-child(n+7){animation-delay:.27s}
+@keyframes jlEmo{0%{opacity:0;transform:translateY(10px) scale(.3)}100%{opacity:1;transform:none}}
+/* запись: плашка и кнопка отправки с пружиной, кружок «вырастает» из кнопки */
+html[data-jelly] .kv-rec.in{animation:kvInJ .5s var(--jl)}
+@keyframes kvInJ{0%{opacity:0;transform:translateX(34px) scaleX(.86)}100%{opacity:1;transform:none}}
+html[data-jelly] .kv-circ{transform-origin:50% 100%;animation:kvCircJ .6s var(--jl)}
+@keyframes kvCircJ{0%{opacity:0;transform:translateX(-50%) translate(34%,38%) scale(.15)}40%{opacity:1}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+html[data-jelly] .kv-lock{animation:kvLockJ .5s var(--jl)}
+@keyframes kvLockJ{0%{opacity:0;transform:translateY(22px) scale(.7)}100%{opacity:1;transform:none}}
+html[data-jelly] .kv-mic.kv-swap svg{animation:kvSwapJ .5s var(--jl)}
+@keyframes kvSwapJ{0%{transform:scale(.2) rotate(-80deg);opacity:0}100%{transform:none;opacity:1}}
+html[data-jelly] .kv-mic.hold,html[data-jelly] .kv-recording .kv-mic{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#6b5cff) 55%,transparent);animation:jlRing 1.3s ease-out infinite}
+@keyframes jlRing{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc,#6b5cff) 50%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+@media (prefers-reduced-motion:reduce){html.fx-nav #view{animation:none}}
+
+/* снимок старого экрана при переходах — отдельный слой, без пересчёта вёрстки на каждом кадре */
+.fx-nav-ov{contain:layout paint style}
 </style>
 </head>
 <body>
@@ -7185,7 +7220,9 @@ const CS=(()=>{
     else if(w.t==='p'){const pr=PRE[w.v];if(pr.img)b.dataset.p=w.v;else{b.style.backgroundImage=pr.bg;if(pr.c)b.style.backgroundColor=pr.c}}
     else if(w.t==='img'&&String(w.v).indexOf('srv:')===0){      // фото-обои канала лежат на сервере
       if(gid){const key=w.v+'@'+gid;b.dataset.k=key;blobOf('/forum/api/groups/wallpaper/'+gid+'?v='+encodeURIComponent(String(w.v).slice(4))).then(u=>{if(b.dataset.k===key&&u)b.style.backgroundImage='url("'+u+'")'}).catch(()=>{})}}
-    else if(w.t==='img'){const [k,rev]=String(w.v).split(':');b.dataset.k=w.v;imgUrl(k,rev).then(u=>{if(b.dataset.k===w.v&&u)b.style.backgroundImage='url("'+u+'")'})}
+    else if(w.t==='img'){const [k,rev]=String(w.v).split(':');b.dataset.k=w.v;const hit=urls[k];
+      if(hit&&hit.rev===rev)b.style.backgroundImage='url("'+hit.u+'")';      // уже в памяти — сразу, без ожидания IndexedDB
+      else imgUrl(k,rev).then(u=>{if(b.dataset.k===w.v&&u)b.style.backgroundImage='url("'+u+'")'})}
     p.style.backgroundImage=w.pat!=='none'&&PATS[w.pat]?patUrl(w.pat):''}
 
   const ICON='<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>';
@@ -7302,13 +7339,25 @@ const CS=(()=>{
     const on=$('.cs-row .cs-tile.on',panel);if(on){const row=on.parentNode;row.scrollLeft=Math.max(0,on.offsetLeft-row.clientWidth/2+on.offsetWidth/2)}}
 
   /* привязать оформление к открытому чату; key: 'd<peer>' или 'g<id>' */
+  /* ----- заготовка чата: обои и шапка появляются сразу, пока сообщения ещё грузятся ----- */
+  const kSrv=k=>'cs_'+uid()+'_srv_'+k;       // последний стиль канала с сервера, чтобы рисовать обои канала без ожидания сети
+  const styleFor=(key,gid)=>(gid&&load(kSrv(key)))||eff(key);
+  function skeleton(key,gid,back){
+    const n=document.createElement('div');n.className='chat';n.style.height='100%';
+    n.innerHTML='<div class="chat-h"><button class="ib round" type="button" onclick="history.back()" aria-label="Назад">'+(back||'')+'</button></div><div class="chat-log"></div>';
+    apply(n,styleFor(key,gid),gid||0);return n}
+  function warm(key,gid){
+    try{const w=styleFor(key,gid).wp;if(w.t!=='img')return;
+      if(String(w.v).indexOf('srv:')===0){if(gid)blobOf('/forum/api/groups/wallpaper/'+gid+'?v='+encodeURIComponent(String(w.v).slice(4))).catch(()=>{});return}
+      const [k,rev]=String(w.v).split(':');
+      imgUrl(k,rev).then(u=>{if(u){const im=new Image();im.src=u;if(im.decode)im.decode().catch(()=>{})}}).catch(()=>{})}catch(e){}}
   function attach(node,key){
     const ctx={node,key,gid:0,admin:false,sh:null,rev:-1};apply(node,eff(key));
     /* стиль канала с сервера: применяем, только если версия новее (устаревший ответ не откатывает правку) */
-    ctx.sync=(st,rev)=>{if(rev<=ctx.rev)return;ctx.rev=rev;ctx.sh=st?merge(st):null;apply(node,ctx.sh||eff(key),ctx.gid)};
+    ctx.sync=(st,rev)=>{if(rev<=ctx.rev)return;ctx.rev=rev;ctx.sh=st?merge(st):null;try{ls.set(kSrv(key),st?JSON.stringify(st):'')}catch(e){}apply(node,ctx.sh||eff(key),ctx.gid)};
     return ctx}
 
-  return{attach,open,icon:ICON}
+  return{attach,open,icon:ICON,skeleton,warm}
 })();
 /* ===== BAZAR WAVE — раздел «как Яндекс Музыка» =====
    Единственный источник — Яндекс Музыка (токен YANDEX_MUSIC_TOKEN на сервере, id треков вида «y123», звук идёт редиректом через /music/stream).
@@ -10112,7 +10161,7 @@ const MQ=(()=>{
   const get=k=>{try{return localStorage.getItem(K[k])==='1'}catch(e){return false}};
   const set=(k,v)=>{try{localStorage.setItem(K[k],v?'1':'0')}catch(e){}};
   const reduce=()=>!!(matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-  const sync=()=>{for(const k of ['lg','jelly']){if(get(k)){if(!root.hasAttribute('data-'+k))root.setAttribute('data-'+k,'')}else root.removeAttribute('data-'+k)}lensTick()};
+  const sync=()=>{try{syncNav()}catch(e){}for(const k of ['lg','jelly']){if(get(k)){if(!root.hasAttribute('data-'+k))root.setAttribute('data-'+k,'')}else root.removeAttribute('data-'+k)}lensTick()};
 
   /* ---- «линза» под активной вкладкой нижней панели ---- */
   let lp=null,lq=0;
@@ -10127,19 +10176,27 @@ const MQ=(()=>{
     const r=b.getBoundingClientRect();if(!r.width)return;
     const x=r.left-nr.left,y=r.top-nr.top,w=r.width,h=r.height;
     L.style.opacity='1';L.style.top=y+'px';L.style.height=h+'px';L.style.width=w+'px';L.style.transform='translateX('+x+'px)';
-    if(lp&&Math.abs(lp.x-x)>2&&get('jelly')&&!reduce()&&L.animate){
-      const x0=Math.min(lp.x,x),x1=Math.max(lp.x+lp.w,x+w),mx=(lp.x+x)/2;
-      try{L.animate([
-        {transform:'translateX('+lp.x+'px)',width:lp.w+'px'},
-        {transform:'translateX('+x0+'px) scale(1,.9)',width:(x1-x0)+'px',offset:.35},
-        {transform:'translateX('+x+'px) scale(1,1.04)',width:w+'px',offset:.75},
-        {transform:'translateX('+x+'px)',width:w+'px'}],{duration:520,easing:'cubic-bezier(.3,.9,.4,1)'})}catch(e){}
+    if(lp&&Math.abs(lp.x-x)>2&&!reduce()&&L.animate){
+      /* только transform (без width) — анимация идёт на композиторе и не дёргается от работы страницы */
+      const jl=get('jelly'),x0=Math.min(lp.x,x),x1=Math.max(lp.x+lp.w,x+w);
+      try{L.animate(jl?[
+        {transform:'translateX('+lp.x+'px) scaleX('+(lp.w/w)+')'},
+        {transform:'translateX('+x0+'px) scale('+((x1-x0)/w)+',.9)',offset:.35},
+        {transform:'translateX('+x+'px) scale(1,1.04)',offset:.75},
+        {transform:'translateX('+x+'px)'}]:[
+        {transform:'translateX('+lp.x+'px) scaleX('+(lp.w/w)+')'},
+        {transform:'translateX('+x+'px)'}],{duration:jl?520:380,easing:'cubic-bezier(.3,.9,.4,1)'})}catch(e){}
     }
     lp={x,w};
   }
   function lensTick(){if(!lq)lq=requestAnimationFrame(lens)}
-  const mo=new MutationObserver(lensTick);
-  const watch=()=>{if(document.body){mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});lensTick()}else addEventListener('DOMContentLoaded',watch,{once:true})};
+  /* следим только за нижней панелью (а не за всем документом) — раньше каждое изменение класса где угодно запускало пересчёт линзы */
+  const mo=new MutationObserver(lensTick),moApp=new MutationObserver(()=>hook());let navEl=null;
+  function hook(){
+    const n=document.querySelector('nav.bar');
+    if(n!==navEl){navEl=n;mo.disconnect();if(n)mo.observe(n,{subtree:true,attributes:true,attributeFilter:['class','hidden']})}
+    lensTick()}
+  const watch=()=>{const a=document.getElementById('app');if(a){moApp.observe(a,{childList:true});hook()}else addEventListener('DOMContentLoaded',watch,{once:true})};
   watch();addEventListener('resize',lensTick);addEventListener('hashchange',lensTick);
 
   /* ---- желе: лёгкое сжатие при нажатии и пружина при отпускании (свойство scale не мешает transform) ---- */
@@ -10168,9 +10225,15 @@ const MQ=(()=>{
   }).observe(document.documentElement,{childList:true,subtree:true});
 
 
+  /* ---- в шторках и меню текст не выделяется (после долгого нажатия палец оказывался на пункте меню и выделял его) ---- */
+  const elOf=t=>t&&(t.nodeType===1?t:t.parentElement);
+  const inSheet=t=>{const e=elOf(t);return !!(e&&e.closest&&e.closest('.sheet-bg')&&!e.closest('input,textarea,[contenteditable=""],[contenteditable="true"]'))};
+  addEventListener('selectstart',e=>{if(inSheet(e.target))e.preventDefault()},true);
+  addEventListener('contextmenu',e=>{if(inSheet(e.target))e.preventDefault()},true);
+
   /* ---- меню сообщения: как на видео ---- */
   let lastRow=null,lastT=0,C=null;
-  const ctxOn=()=>get('lg')||get('jelly');
+  const ctxOn=()=>true;
   const mem=e=>{const r=e.target&&e.target.closest&&e.target.closest('.mrow[data-mid]');if(r){lastRow=r;lastT=performance.now()}};
   for(const ev of ['touchstart','pointerdown','contextmenu'])addEventListener(ev,mem,true);
   const SPR='cubic-bezier(.3,.9,.35,1)';
@@ -10246,6 +10309,7 @@ const MQ=(()=>{
   function onSheet(bg){
     if(!ctxOn())return;
     const sh=bg.querySelector(':scope>.sheet');if(!sh)return;
+    try{const g=getSelection();g&&g.removeAllRanges&&g.removeAllRanges()}catch(e){}
     const rx=sh.querySelector('.rxbar');
     if(rx){const row=lastRow&&lastRow.isConnected&&performance.now()-lastT<3000?lastRow:null;if(row){if(C)endCtx();ctxBuild(bg,sh,rx,row,false)}}
     else if(C&&C.bg&&C.bg._c&&!C.chained){
@@ -10253,6 +10317,109 @@ const MQ=(()=>{
       if(rows.length&&rows.length<=3&&rows.every(r=>r.classList.contains('bad'))){C.prevH=C.mH;ctxBuild(bg,sh,null,C.row,true)}}
   }
   new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&n.classList&&n.classList.contains('sheet-bg'))onSheet(n)}).observe(document.documentElement,{childList:true,subtree:true});
+
+
+  /* ---- переходы между экранами как на видео: экран «вырастает» из нажатого элемента, при возврате схлопывается обратно; вкладки — кросс-фейд ---- */
+  const wide=()=>matchMedia&&matchMedia('(min-width:1100px)').matches;
+  const navOn=()=>get('jelly')&&!reduce()&&!wide();
+  const syncNav=()=>root.classList.toggle('fx-nav',navOn());
+  addEventListener('resize',syncNav);
+  const TABS=new Set(['','feed','boards','chats','me','notif','saved','settings','music']);
+  const parts=h=>h.replace(/^#\/?/,'').split('/');
+  const isTab=h=>{const p=parts(h);return TABS.has(p[0])&&p.length<=1};
+  let stack=[{h:location.hash||'#/'}],src=null,cur=null;
+  addEventListener('pointerdown',e=>{
+    const t=e.target&&e.target.closest&&e.target.closest('[data-href],a[href^="#"],.crow,.grow,.tcard,.post,.row');
+    if(t&&!t.closest('.sheet,nav.bar')){const r=t.getBoundingClientRect();src={cx:r.left+r.width/2,cy:r.top+r.height/2,at:performance.now()}}
+  },true);
+  const EZ='cubic-bezier(.32,.72,0,1)';
+  const SPRN=(typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('transition-timing-function','linear(0,1)'))?'linear(0,.28 6%,.7 14%,.95 24%,1.025 34%,1.012 46%,.998 62%,1 100%)':'cubic-bezier(.2,.9,.3,1.06)';
+  /* всё, что целиком за пределами экрана, заменяем пустой «распоркой» той же высоты: в ленте или чате были сотни лишних узлов */
+  function prune(o,c,vr,d,fix){
+    const oc=o.children,cc=c.children,n=oc.length;
+    if(!n||n!==cc.length)return;
+    if(o.scrollTop>0)fix.push([c,o.scrollTop]);
+    const m=vr.height*.2,top=vr.top-m,bot=vr.bottom+m,rs=new Array(n);
+    for(let i=0;i<n;i++)rs[i]=oc[i].getBoundingClientRect();
+    for(let i=0;i<n;i++){
+      const r=rs[i],k=cc[i];
+      if(r.height>48&&(r.bottom<top||r.top>bot)){k.textContent='';k.style.cssText+=';height:'+r.height+'px;min-height:0;box-sizing:border-box;flex:none;overflow:hidden;visibility:hidden'}
+      else if(d<6&&r.bottom>=top&&r.top<=bot&&oc[i].children.length)prune(oc[i],k,vr,d+1,fix)}
+  }
+  function snapshot(v,vr){
+    const st=v.scrollTop,c=v.cloneNode(true),fix=[];
+    try{prune(v,c,vr,0,fix)}catch(e){}
+    c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+    c.querySelectorAll('audio,video,iframe').forEach(n=>n.remove());
+    c.classList.remove('enter');
+    c.style.cssText=v.style.cssText+';position:absolute;left:0;top:0;width:100%;height:100%;margin:0;animation:none;pointer-events:none';
+    const o=document.createElement('div');o.className='fx-nav-ov';
+    o.style.cssText='position:fixed;left:'+vr.left+'px;top:'+vr.top+'px;width:'+vr.width+'px;height:'+vr.height+'px;overflow:hidden;pointer-events:none;background:var(--bg);z-index:30;transform-origin:50% 50%;will-change:transform';
+    o.appendChild(c);document.body.appendChild(o);c.scrollTop=st;fix.forEach(f=>{try{f[0].scrollTop=f[1]}catch(e){}});return o;
+  }
+  function endNav(){
+    if(!cur)return;const c=cur;cur=null;
+    c.els.forEach(n=>{try{n.remove()}catch(e){}});
+    try{c.v.getAnimations().forEach(a=>a.cancel())}catch(e){}c.v.style.zIndex='';
+  }
+  function play(kind,rect){
+    const v=document.getElementById('view');
+    if(!v||!document.getElementById('nav')||!v.animate)return;
+    const vr=v.getBoundingClientRect();if(!vr.width||!vr.height)return;
+    endNav();
+    const W=vr.width,H=vr.height,vcx=vr.left+W/2,vcy=vr.top+H/2;
+    const ov=snapshot(v,vr),els=[ov],anims=[];
+    cur={v,els,k:kind,t0:performance.now()};
+    const dim=document.createElement('div');dim.className='fx-nav-dim';
+    dim.style.cssText='position:fixed;inset:0;background:#000;pointer-events:none;z-index:25;opacity:0';
+    document.body.appendChild(dim);els.push(dim);
+    const cx=rect?rect.cx:vcx,cy=rect?rect.cy:vcy+H*.12,S=.3;
+    const dx=cx-vcx,dy=cy-vcy,R=Math.round(30/S);
+    try{
+      if(kind==='push'){
+        ov.style.zIndex=20;v.style.zIndex=30;
+        anims.push(ov.animate([{transform:'scale(1)'},{transform:'scale(.94)'}],{duration:520,easing:EZ,fill:'forwards'}));
+        anims.push(dim.animate([{opacity:0},{opacity:.5}],{duration:520,easing:EZ,fill:'forwards'}));
+        anims.push(v.animate([
+          {transform:'translate('+dx+'px,'+dy+'px) scale('+S+')',opacity:0},
+          {opacity:1,offset:.18},
+          {transform:'none',opacity:1}],{duration:620,easing:SPRN}));
+      }else if(kind==='pop'){
+        const ex=W*.3,ey=-H*.03;
+        anims.push(dim.animate([{opacity:.5},{opacity:0}],{duration:560,easing:EZ,fill:'forwards'}));
+        anims.push(v.animate([{transform:'scale(.94)'},{transform:'none'}],{duration:560,easing:EZ}));
+        anims.push(ov.animate([
+          {transform:'none',opacity:1},
+          {transform:'translate('+ex+'px,'+ey+'px) scale(.42)',opacity:1,offset:.45},
+          {transform:'translate('+dx+'px,'+dy+'px) scale('+S+')',opacity:0}],{duration:620,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}));
+      }else{
+        anims.push(ov.animate([{opacity:1,transform:'none'},{opacity:0,transform:'scale(.985)'}],{duration:240,easing:'ease-out',fill:'forwards'}));
+        anims.push(v.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:480,easing:SPRN}));
+      }
+    }catch(e){endNav();return}
+    const me=cur;
+    Promise.all(anims.map(a=>a.finished.catch(()=>0))).then(()=>{if(cur===me)endNav()});
+    setTimeout(()=>{if(cur===me)endNav()},1200);
+  }
+  /* render() ждёт, пока экран «въедет» (не дольше ~380 мс от старта), и только потом вставляет тяжёлый чат — иначе вёрстка сотни сообщений рвёт анимацию */
+  function navSettle(){const c=cur;if(!c||c.k!=='push')return Promise.resolve();const left=Math.max(0,380-(performance.now()-c.t0));return left?new Promise(r=>setTimeout(r,left)):Promise.resolve()}
+  /* заранее готовим обои чата (фото из IndexedDB, картинка канала) в момент касания строки чата */
+  addEventListener('pointerdown',e=>{
+    if(typeof CS==='undefined'||!CS.warm)return;
+    const t=e.target&&e.target.closest&&e.target.closest('[data-href^="#/c/"],[data-href^="#/g/"]');if(!t)return;
+    const m=/^#\/([cg])\/(\d+)/.exec(t.getAttribute('data-href')||'');if(m)CS.warm((m[1]==='g'?'g':'d')+(+m[2]),m[1]==='g'?+m[2]:0)},true);
+  function onNav(){
+    const h=location.hash||'#/',prev=stack[stack.length-1];
+    if(!prev||prev.h===h)return;
+    let kind,rect=null;
+    const i=stack.map(x=>x.h).lastIndexOf(h);
+    if(i>=0&&i<stack.length-1){kind='pop';rect=prev.rect||null;stack.length=i+1}
+    else if(isTab(h)&&isTab(prev.h)){kind='tab';stack=[{h}]}
+    else{kind='push';const f=src&&performance.now()-src.at<1500?src:null;rect=f;stack.push({h,rect:f});if(stack.length>30)stack.shift()}
+    src=null;
+    if(navOn())play(kind,rect);
+  }
+  addEventListener('hashchange',onNav,true);   // capture: срабатывает ДО render(), пока старый экран ещё на месте
 
   /* ---- панель в настройках ---- */
   function panel(){
@@ -10268,7 +10435,7 @@ const MQ=(()=>{
       n.onclick=tg;n.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tg()}}
     }
   }
-  window.FX={panel,bind,sync,get};
+  window.FX={panel,bind,sync,get,settle:navSettle};
   sync();
 })();
 
@@ -10872,7 +11039,9 @@ async function render(){
   v.style.paddingBottom=noNav?'0':'';MU.mount(noNav);
   const nav=({'':'feed',boards:'boards',b:'boards',music:'boards',chats:'chats',c:'chats',g:'chats',me:'me',couple:'me',notif:'notif',saved:'saved',settings:'set',u:(a==S.me.id?'me':'')})[r];
   $$('#nav button[data-n]').forEach(x=>x.classList.toggle('on',x.dataset.n===nav));
-  const st0=soft?v.scrollTop:0;if(!soft){v.scrollTop=0;v.innerHTML='<div class="spin"></div>'}
+  const st0=soft?v.scrollTop:0;if(!soft){v.scrollTop=0;v.innerHTML='<div class="spin"></div>';
+    /* чат: сразу рисуем обои и шапку, чтобы при выезде экрана (желе) обои были на месте, а не пустой фон со спиннером */
+    if(!D&&(r==='c'||r==='g')&&a&&typeof CS!=='undefined'&&CS.skeleton){try{const sk=CS.skeleton((r==='g'?'g':'d')+(+a),r==='g'?+a:0,IC.back);v.innerHTML='';v.style.overflow='hidden';v.appendChild(sk)}catch(e){}}}
   try{
     const t=document.createElement('div');
     let fn;
@@ -10912,6 +11081,7 @@ async function render(){
     else fn=()=>viewFeed(t);
     await fn();
     if(my!==rid)return;
+    if((r==='c'||r==='g')&&window.FX&&FX.settle){await FX.settle();if(my!==rid)return}
     v.innerHTML='';if(!soft){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(enT);enT=setTimeout(()=>v.classList.remove('enter'),950)}v.appendChild(t);if(soft)v.scrollTop=st0;
     paintAv('#hdrAv2');chrome();
     if(r==='c'||r==='g'||r==='sc'){v.style.overflow='hidden';t.style.height='100%';const lg=$('#log',t);if(lg)lg.scrollTop=lg.scrollHeight}else v.style.overflow='';

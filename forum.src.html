@@ -3446,7 +3446,9 @@ async function render(){
   v.style.paddingBottom=noNav?'0':'';MU.mount(noNav);
   const nav=({'':'feed',boards:'boards',b:'boards',music:'boards',chats:'chats',c:'chats',g:'chats',me:'me',couple:'me',notif:'notif',saved:'saved',settings:'set',u:(a==S.me.id?'me':'')})[r];
   $$('#nav button[data-n]').forEach(x=>x.classList.toggle('on',x.dataset.n===nav));
-  const st0=soft?v.scrollTop:0;if(!soft){v.scrollTop=0;v.innerHTML='<div class="spin"></div>'}
+  const st0=soft?v.scrollTop:0;if(!soft){v.scrollTop=0;v.innerHTML='<div class="spin"></div>';
+    /* чат: сразу рисуем обои и шапку, чтобы при выезде экрана (желе) обои были на месте, а не пустой фон со спиннером */
+    if(!D&&(r==='c'||r==='g')&&a&&typeof CS!=='undefined'&&CS.skeleton){try{const sk=CS.skeleton((r==='g'?'g':'d')+(+a),r==='g'?+a:0,IC.back);v.innerHTML='';v.style.overflow='hidden';v.appendChild(sk)}catch(e){}}}
   try{
     const t=document.createElement('div');
     let fn;
@@ -3486,6 +3488,7 @@ async function render(){
     else fn=()=>viewFeed(t);
     await fn();
     if(my!==rid)return;
+    if((r==='c'||r==='g')&&window.FX&&FX.settle){await FX.settle();if(my!==rid)return}
     v.innerHTML='';if(!soft){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(enT);enT=setTimeout(()=>v.classList.remove('enter'),950)}v.appendChild(t);if(soft)v.scrollTop=st0;
     paintAv('#hdrAv2');chrome();
     if(r==='c'||r==='g'||r==='sc'){v.style.overflow='hidden';t.style.height='100%';const lg=$('#log',t);if(lg)lg.scrollTop=lg.scrollHeight}else v.style.overflow='';
