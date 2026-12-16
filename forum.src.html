@@ -1094,6 +1094,7 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:rich/rich.css}}
 {{inc:rx/rx.css}}
 {{inc:poll/poll.css}}
+{{inc:extra/extra.css}}
 </style>
 </head>
 <body>
@@ -2545,7 +2546,7 @@ async function viewChat(el,peer,G){
     else inner=`<div class="msg ${vme?'me':''}">${fmt(m.body)}${lpSlot(m.body)}<small>${tk}</small></div>`;
     if(k==='tx'||k==='mm'||k==='mf')inner=inner.replace(/^(<div[^>]*>)/,'$1'+hd);   // цитата и «переслано» внутри пузыря
     else inner=(m.fwd?fwdHtml(m).replace('class="fw"','class="fw solo"'):'')+quoteHtml(m,true)+inner;      // у голосовых и кружков — над ними
-    return `<div class="mrow ${vme?'me':''} ${k==='mm'?'mm':''}${k==='st'?' st':''}${k==='gf'?' gf':''}${sel&&sel.has(+m.id)?' sl':''}${m.tmp&&m.state==='send'?' pend':''}${m.tmp&&m.state==='fail'?' fail':''}" data-mid="${m.id}"${m.tmp&&m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}</div>`:''}${inner}${rxHtml(m)}<i class="ck"></i></div>`};
+    return `<div class="mrow ${vme?'me':''} ${k==='mm'?'mm':''}${k==='st'?' st':''}${k==='gf'?' gf':''}${sel&&sel.has(+m.id)?' sl':''}${m.tmp&&m.state==='send'?' pend':''}${m.tmp&&m.state==='fail'?' fail':''}" data-mid="${m.id}"${m.tmp&&m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}</div>`:''}${inner}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>`};
   const dayLbl=ts=>{const d=new Date(ts*1000),n=new Date(),y=new Date(Date.now()-864e5);const same=(a,b)=>a.toDateString()===b.toDateString();
     return same(d,n)?'Сегодня':same(d,y)?'Вчера':d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:d.getFullYear()!==n.getFullYear()?'numeric':undefined})};
   const seenLbl=ts=>{const d=new Date(ts*1000),n=new Date(),s=n-d;if(s<864e5&&d.toDateString()===n.toDateString())return 'сегодня в '+clock(ts);
@@ -2572,7 +2573,8 @@ async function viewChat(el,peer,G){
     if(anim&&fresh.length&&fresh.length<=3)fresh.forEach(n=>{n.classList.add('in');n.addEventListener('animationend',()=>n.classList.remove('in'),{once:true})})};
   const renderLog=(msgs,force,smooth)=>{
     msgs=withOut(msgs);
-    const sig=msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:0)+':'+msgs.filter(m=>m.read).length+':'+msgs.map(m=>(m.edited?'e'+m.body:'')+(m.pinned?'p':'')+(m.reply&&m.reply.gone?'g':'')+(m.post&&m.post.gone?'x':'')+(m.rx?m.rx.map(r=>r.e+r.n+(r.mine?'m':'')).join(''):'')+(m.tmp?m.state:'')+(m.poll?POLL.sig(m.poll):'')).join('')+':'+pname;
+    if(G&&grp)EXTRA.bar($('.cform',el),()=>({peer,grp,ta:$('.cform textarea',el),reload:()=>draw(true)}));
+    const sig=msgs.map(m=>(m.views||0)+'.'+(m.cm||0)+(m.poll&&m.poll.closed?'c':'')).join()+msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:0)+':'+msgs.filter(m=>m.read).length+':'+msgs.map(m=>(m.edited?'e'+m.body:'')+(m.pinned?'p':'')+(m.reply&&m.reply.gone?'g':'')+(m.post&&m.post.gone?'x':'')+(m.rx?m.rx.map(r=>r.e+r.n+(r.mine?'m':'')).join(''):'')+(m.tmp?m.state:'')+(m.poll?POLL.sig(m.poll):'')).join('')+':'+pname;
     if(sig===last&&!force)return;
     const firstTime=last==='';const near=log.scrollHeight-log.scrollTop-log.clientHeight<140;last=sig;
     if(!msgs.length){log.innerHTML=G?'<div class="cempty">Здесь пока нет сообщений</div>':'<div class="cempty">Начните диалог —<br>напишите первое сообщение</div>';return}
@@ -2754,11 +2756,15 @@ async function viewChat(el,peer,G){
     if(m.mine&&!m.voice&&!m.note&&!m.sticker&&!m.poll&&(!G||grp.can_post))rows.push({ic:'pencil',t:'Изменить',k:'edit'});
     if(!G||grp.admin)rows.push({ic:'pin',t:m.pinned?'Открепить':'Закрепить',k:'pin'});
     rows.push({ic:'share',t:'Переслать',k:'fwd'});
+    if(G&&m.poll&&!m.poll.closed&&(m.mine||grp.admin))rows.push({ic:'check',t:'Завершить опрос',k:'xclose'});
+    if(G&&grp.admin&&!m.mine&&m.uid&&grp.kind!=='channel')rows.push({ic:'user',t:'Запретить писать',k:'xmute'});
     if(!G||gm){rows.push({ic:'check',t:'Выбрать',k:'sel'});rows.push({ic:'trash',t:'Удалить',k:'del',bad:true})}
     if(G&&!m.mine&&m.uid)rows.push({ic:'user',t:'Профиль автора',k:'prof'});
     const info=(G&&!m.mine?nameOf(m)+' · ':'')+'Отправлено: '+dayLbl(m.ts).toLowerCase()+' в '+clock(m.ts)+(G?'':(m.mine?(m.rts?' · прочитано в '+clock(m.rts):' · не прочитано'):''));
     const r=await sheet(rows,info);if(!r)return;
-    if(r.k==='rx')react(m,r.e);
+    if(r.k==='xclose'){try{if(await confirmBox('Завершить опрос? Голосовать будет нельзя'))await post_('/groups/mod',{id:peer,act:'close_poll',mid:m.id}),await draw(true)}catch(e){toast(e.message,1)}}
+    else if(r.k==='xmute')EXTRA.mute(peer,m.uid);
+    else if(r.k==='rx')react(m,r.e);
     else if(r.k==='reply')startReply(m);
     else if(r.k==='copy')copyText(m.body,'Скопировано');
     else if(r.k==='gif'){try{await post_('/gifs/save',G?{scope:'g',gid:peer,mid:m.id}:{scope:'dm',mid:m.id});toast('GIF сохранён')}catch(e){toast(e.message,1)}}
@@ -2815,7 +2821,8 @@ async function viewChat(el,peer,G){
     POLL.tap(m,b.dataset.pr!==undefined?-1:+b.dataset.po,{send:(mid,opts)=>track(post_('/groups/poll/vote',{id:peer,mid,opts})),paint:()=>renderLog(cur,false),sync:sched})};
   /* ----- клики по чату ----- */
   log.addEventListener('click',e=>{if(Date.now()-lpAt<700){e.preventDefault();e.stopPropagation();return}
-    if(sel){const n=e.target.closest('.mrow[data-mid]');e.preventDefault();e.stopPropagation();if(n)selToggle(n.dataset.mid);return}
+    const cm=e.target.closest('[data-cm]');if(cm&&!sel){e.preventDefault();e.stopPropagation();EXTRA.comments(peer,+cm.dataset.cm,()=>draw(true).catch(()=>{}));return}
+      if(sel){const n=e.target.closest('.mrow[data-mid]');e.preventDefault();e.stopPropagation();if(n)selToggle(n.dataset.mid);return}
     const rb=e.target.closest('[data-rx]');if(rb){e.preventDefault();e.stopPropagation();const m=byId(rb.closest('.mrow').dataset.mid);if(m)react(m,rb.dataset.rx);return}
     const po=e.target.closest('[data-po],[data-pr]');if(po){e.preventDefault();e.stopPropagation();pollTap(po);return}
     const rq=e.target.closest('[data-rq]');if(rq){jump(rq.dataset.rq);return}
@@ -2903,6 +2910,8 @@ async function viewChat(el,peer,G){
 {{inc:fx/fx.js}}
 {{inc:rich/rich.js}}
 {{inc:rx/rx.js}}
+{{inc:extra/custom.js}}
+{{inc:extra/extra.js}}
 {{inc:poll/poll.js}}
 
 /* ---------- поиск ---------- */
@@ -3530,7 +3539,7 @@ async function render(){
     else if(r==='chats')fn=split?async()=>{await lpaneMount(r,a,true);t.innerHTML=`<div class="nochat"><div class="nc-art"></div><h2>Выберите чат</h2><p>Слева — ваши диалоги и группы. Откройте любой, чтобы читать и писать.</p></div>`}:()=>viewChats(t);
     else if(r==='c')fn=async()=>{if(split)lpaneMount(r,a);await viewChat(t,+a)};
     else if(r==='g')fn=async()=>{if(split)lpaneMount(r,a);await viewChat(t,+a,true)};
-    else if(r==='ginfo')fn=()=>viewGroupInfo(t,+a);
+    else if(r==='ginfo')fn=async()=>{await viewGroupInfo(t,+a);await EXTRA.profile(t,+a);await CUSTOM(t,+a)};
     else if(r==='gnew')fn=()=>viewGroupNew(t,a,b);
     else if(r==='gfind')fn=()=>viewGroupFind(t);
     else if(r==='stickers')fn=()=>viewStickers(t);

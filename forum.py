@@ -3459,6 +3459,8 @@ def install(app, bot_module):
     r.add_post(A + "/typing", a_typing)
     import forum_groups
     forum_groups.install(r, A)
+    import forum_extra
+    forum_extra.install(r, A)
     import forum_gifs
     forum_gifs.install(r, A)
     import forum_octava
@@ -3507,6 +3509,9 @@ async def start(bot_module):
     await bm.pool.execute(forum_names.DDL)         # внутренние юзернеймы и ссылки exg/имя
     await bm.pool.execute(forum_groups.DDL)        # группы, каналы, стикеры (после forum_boards / forum_notifs / direct_messages)
     await forum_groups.backfill_names()            # старым наборам стикеров — ссылки
+    import forum_extra
+    await bm.pool.execute(forum_extra.DDL)
+    asyncio.create_task(forum_extra.loop())        # отложенные посты
     import forum_gifs
     await bm.pool.execute(forum_gifs.DDL)          # «Мои GIF»
     if not await bm.pool.fetchval("SELECT 1 FROM forum_boards LIMIT 1"):

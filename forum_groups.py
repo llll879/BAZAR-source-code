@@ -731,12 +731,15 @@ async def a_gmessages(request):
         return m
 
     g = c.g
+    out = [one(r) for r in rows]
+    import forum_extra
+    await forum_extra.decorate(me, c, out)
     return J({"group": {"id": gid, "kind": g["kind"], "title": g["title"], "descr": g["descr"], "av": bool(g["av"]), "members": n,
                         "member": c.member, "admin": c.admin, "can_post": c.can_post, "public": bool(g["is_public"]), "board": g["board_id"],
                         "muted": bool(c.m and c.m["muted"]),
                         "style": style_of(g), "style_rev": g["style_rev"] or 0},
               "users": {u: short_user(um[u]) for u in um}, "pins": pins, "typing": [tum[u]["name"].split(" ")[0] for u in typing[:3] if u in tum],
-              "recording": rec, "messages": [one(r) for r in rows]})
+              "recording": rec, "messages": out})
 
 
 async def polls_for(me, ids):
@@ -829,6 +832,9 @@ async def a_gsend(request):
         d = await jbody(request)
     gid = to_int(d.get("id"))
     c = await ctx(me, gid, "post")
+    import forum_extra
+    await forum_extra.guard(me, c)
+    silent = bool(d.get("silent")) and c.admin
     text = str(d.get("text") or "").strip()[:TEXT_MAX]
     if d.get("gif") and not fdata:              # GIF из «Моих GIF» (s<id>) или из поиска (g<id>) — уходит обычным вложением
         import forum_gifs
@@ -880,9 +886,10 @@ async def a_gsend(request):
             gid, me, text, reply_to, sticker["id"] if sticker else None)
     await P().execute("UPDATE forum_group_members SET last_read=GREATEST(last_read,$3) WHERE group_id=$1 AND user_id=$2", gid, me, mid)
     _gtyping.pop((gid, me), None)
-    asyncio.create_task(_safe(_notify_mentions(gid, me, mid, text, reply_author)))
+    if not silent:
+        asyncio.create_task(_safe(_notify_mentions(gid, me, mid, text, reply_author)))
     import forum_fcm
-    if forum_fcm.enabled():                       # системный push участникам (кроме тех, у кого чат «без звука»)
+    if forum_fcm.enabled() and not silent:        # системный push участникам (кроме тех, у кого чат «без звука»)
         fa = voice or note or attach              # (mime, имя, …)
         forum_fcm.spawn(forum_fcm.group_msg(gid, me, c.g["title"], text, fa[1] if fa else None, fa[0] if fa else None,
                                             bool(sticker), c.channel))
@@ -896,6 +903,8 @@ async def a_gpoll_create(request):
     d = await jbody(request)
     gid = to_int(d.get("id"))
     c = await ctx(me, gid, "post")
+    import forum_extra
+    await forum_extra.guard(me, c)
     q = " ".join(str(d.get("question") or "").split())[:POLL_Q_MAX]
     raw = d.get("options") if isinstance(d.get("options"), list) else []
     opts = [" ".join(str(x or "").split())[:POLL_OPT_MAX] for x in raw[:POLL_MAX + 4]]
@@ -1084,7 +1093,9 @@ async def a_gmsg_forward(request):
     ok_ids = [r["id"] for r in await P().fetch(
         f"SELECT m.id FROM forum_group_msgs m WHERE m.id=ANY($2::bigint[]) AND m.group_id=$3 AND {NOT_HIDDEN} ORDER BY m.id", me, ids, gid)]
     if d.get("to_kind") == "group":
-        await ctx(me, to, "post")
+        import forum_extra
+        if await forum_extra.guard(me, await ctx(me, to, "post")):
+            ok_ids = ok_ids[:1]
         for i in ok_ids:
             await P().execute(
                 """INSERT INTO forum_group_msgs(group_id,sender_id,body,file_data,file_mime,file_name,file_size,voice_dur,voice_wave,fwd_from,sticker_id)
@@ -1112,11 +1123,13 @@ async def a_gforward_in(request):
     me = request["fuid"]
     d = await jbody(request)
     to = to_int(d.get("to"))
-    await ctx(me, to, "post")
+    import forum_extra
+    slow = await forum_extra.guard(me, await ctx(me, to, "post"))
     ids = sorted({to_int(x) for x in (d.get("ids") if isinstance(d.get("ids"), list) else [])[:20] if to_int(x)})
     rows = await P().fetch(
         """SELECT id FROM direct_messages WHERE id=ANY($2::bigint[]) AND (sender_id=$1 OR recipient_id=$1) AND deal_id IS NULL
            AND NOT EXISTS(SELECT 1 FROM dm_hidden h WHERE h.user_id=$1 AND h.msg_id=direct_messages.id) ORDER BY id""", me, ids)
+    rows = rows[:1] if slow else rows
     for r in rows:
         await P().execute(
             """INSERT INTO forum_group_msgs(group_id,sender_id,body,file_data,file_mime,file_name,file_size,voice_dur,voice_wave,fwd_from,sticker_id)
