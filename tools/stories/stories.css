@@ -58,3 +58,6 @@ body.stOpen .sheet-bg{z-index:90}
 .stHr button.on{background:#fff;color:#000;border-color:#fff}
 .stC .btn{background:#fff;color:#000;border:0;width:100%}
 .stC .btn:disabled{opacity:.6}
+
+/* в колонке flex:1 из .stIn сплющивал поле подписи */
+.stCf .stIn{flex:none}

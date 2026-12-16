@@ -205,9 +205,10 @@ def api(fn=None, *, auth=True):
                 return J({"error": e.code, "message": e.msg}, e.status)
             except web.HTTPException:
                 raise
-            except Exception:
+            except Exception as e:
                 log.exception("forum api failed: %s", request.path)
-                return J({"error": "server", "message": "Что-то пошло не так, попробуйте позже"}, 500)
+                where = request.path.removeprefix("/forum/api/")
+                return J({"error": "server", "message": f"Что-то пошло не так, попробуйте позже (код: {where} · {type(e).__name__})"}, 500)
         return wrapper
     return deco(fn) if fn else deco
 
