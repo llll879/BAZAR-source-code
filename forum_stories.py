@@ -18,6 +18,13 @@ P = F.P
 TTL_HOURS = (6, 12, 24, 48)
 MAX_ACTIVE = 30
 CAP_MAX, TEXT_MAX = 200, 400
+VIDEO_MAX = 25 * 1024 * 1024
+
+
+def video_mime(d):
+    if d[4:8] == b"ftyp":
+        return "video/quicktime" if d[8:12] == b"qt  " else "video/mp4"
+    return "video/webm" if d[:4] == b"\x1aE\xdf\xa3" else None
 BG_RE = re.compile(r"^#[0-9a-fA-F]{6}(,#[0-9a-fA-F]{6})?$")
 IMG_OK = ("image/jpeg", "image/png", "image/webp", "image/gif")
 _clean_at = 0.0
@@ -60,7 +67,7 @@ def item(r, me, with_views=False):
     o = {"id": r["id"], "kind": r["kind"], "text": r["body"], "bg": r["bg"],
          "ts": r["created_at"].timestamp(), "exp": r["expires_at"].timestamp(),
          "seen": bool(r["seen"]) or r["user_id"] == me,
-         "img": "/forum/api/stories/img/" + r["tok"] if r["kind"] == "photo" else ""}
+         "img": "/forum/api/stories/img/" + r["tok"] if r["kind"] in ("photo", "video") else ""}
     if with_views:
         o["views"] = r["views"]
     return o
@@ -104,7 +111,7 @@ async def a_stories(request):
 @api
 async def a_story_create(request):
     me = request["fuid"]
-    form = await request.post()
+    form = await request.clone(client_max_size=VIDEO_MAX + 1024 * 1024).post()
     if not G.bm().rate_ok(("fst", me), 3):
         raise FErr(429, "too_fast", "Не так быстро")
     hours = to_int(form.get("hours")) or 24
@@ -116,10 +123,14 @@ async def a_story_create(request):
     f = form.get("file")
     if f is not None and hasattr(f, "file"):
         data = f.file.read()
-        mime = G._img_mime(data)
-        if not data or len(data) > F.IMG_MAX or mime not in IMG_OK:
+        video = video_mime(data)
+        mime = video or G._img_mime(data)
+        if video:
+            if len(data) > VIDEO_MAX:
+                raise FErr(400, "bad_video", "Видео должно быть до 25 МБ")
+        elif not data or len(data) > F.IMG_MAX or mime not in IMG_OK:
             raise FErr(400, "bad_image", "Нужна картинка до 4 МБ (JPEG, PNG, WebP, GIF)")
-        kind, text, bg = "photo", text[:CAP_MAX], ""
+        kind, text, bg = "video" if video else "photo", text[:CAP_MAX], ""
     else:
         data = mime = None
         kind, text = "text", text[:TEXT_MAX]
@@ -139,7 +150,7 @@ async def a_story_create(request):
 
 async def a_story_img(request):
     """Как аватарки: <img> не передаёт токен, поэтому доступ по длинному случайному адресу."""
-    r = await P().fetchrow("SELECT data,mime FROM forum_stories WHERE tok=$1 AND kind='photo' AND expires_at>now()",
+    r = await P().fetchrow("SELECT data,mime FROM forum_stories WHERE tok=$1 AND kind IN ('photo','video') AND expires_at>now()",
                            request.match_info.get("tok", ""))
     if not r or not r["data"]:
         raise web.HTTPNotFound()
