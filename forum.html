@@ -4557,6 +4557,50 @@ input,textarea,[contenteditable=""],[contenteditable="true"],.cform .mtx,.cform 
 .mrow .msg{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .mrow .msg :is(small,button,.mf,.vw,.mi,.mt,.rq,.pq,.lkc,.kn,img,video,svg,audio){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mrow .msg ::selection{background:color-mix(in srgb,var(--acc,#6b5cff) 45%,transparent)}
+/* ===== Рич-текст как в Telegram: разметка в сообщениях + расширенный редактор (стрелка при 3+ строках) ===== */
+.bq{display:block;margin:4px 0;padding:3px 10px;border-left:3px solid var(--acc,#8b5cf6);background:rgba(127,127,127,.14);border-radius:4px 10px 10px 4px;white-space:pre-wrap}
+code.mono,pre.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+code.mono{font-size:.9em;padding:1px 6px;border-radius:6px;background:rgba(127,127,127,.24)}
+pre.mono{display:block;margin:4px 0;padding:8px 10px;font-size:.88em;line-height:1.45;border-radius:10px;background:rgba(127,127,127,.2);white-space:pre;overflow-x:auto;max-width:100%}
+.spl{cursor:pointer;filter:blur(5px);transition:filter .25s;border-radius:4px;-webkit-user-select:none;user-select:none}
+.spl.on{filter:none}
+.msg u,.cmt u,.post u{text-underline-offset:2px}
+
+/* кнопка-стрелка над полем ввода */
+.cform .rx-exp{position:absolute;right:14px;top:-34px;width:32px;height:32px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--line2);background:var(--solid);color:var(--txt);box-shadow:0 6px 18px -8px rgba(0,0,0,.6);z-index:8;animation:rxPop .28s cubic-bezier(.3,1.3,.5,1) both}
+.cform .rx-exp[hidden]{display:none}
+.cform .rx-exp svg{width:18px;height:18px}
+@keyframes rxPop{from{opacity:0;transform:scale(.5) translateY(8px)}to{opacity:1;transform:none}}
+
+/* расширенный редактор */
+.rx-ed{position:fixed;left:0;right:0;top:0;height:100%;z-index:320;display:flex;flex-direction:column;background:var(--bg);color:var(--txt);padding-top:var(--safe-t);animation:rxUp .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes rxUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.rx-ed.out{animation:rxDn .18s ease-in both}
+@keyframes rxDn{to{transform:translateY(30px);opacity:0}}
+.rx-top{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.rx-top b{flex:1;text-align:center;font-weight:600}
+.rx-top button,.rx-tb button,.rx-bot button,.rx-link button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.rx-x{width:38px;height:38px;border-radius:50%;background:var(--card2,rgba(127,127,127,.15))!important;font-size:1.05rem}
+.rx-ok{padding:8px 16px;border-radius:999px;background:var(--txt)!important;color:var(--bg)!important;font-weight:600}
+.rx-tb{flex:none;display:flex;gap:6px;padding:8px 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.rx-tb::-webkit-scrollbar{display:none}
+.rx-tb button{flex:none;min-width:40px;height:40px;padding:0 10px;border-radius:12px;background:var(--card2,rgba(127,127,127,.15));display:flex;align-items:center;justify-content:center;font-size:1rem}
+.rx-tb button:active{background:var(--txt);color:var(--bg)}
+.rx-tb .sep{flex:none;width:1px;margin:6px 2px;background:var(--line)}
+.rx-link{flex:none;display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.rx-link[hidden]{display:none}
+.rx-link input{flex:1;min-width:0;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--card2,rgba(127,127,127,.12));color:inherit;padding:0 12px;font:inherit}
+.rx-link button{padding:0 16px;border-radius:12px;background:var(--txt);color:var(--bg);font-weight:600}
+.rx-ta{flex:1;min-height:90px;resize:none;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:1rem;line-height:1.5;padding:14px 16px;-webkit-user-select:text;user-select:text}
+.rx-pv{flex:none;max-height:36%;overflow-y:auto;border-top:1px solid var(--line);padding:8px 16px 10px;background:var(--card2,rgba(127,127,127,.08))}
+.rx-pv[hidden]{display:none}
+.rx-pv small{display:block;opacity:.55;font-size:.72rem;margin-bottom:4px}
+.rx-pb{overflow-wrap:anywhere;line-height:1.5}
+.rx-bot{flex:none;display:flex;align-items:center;gap:10px;padding:8px 12px calc(8px + var(--safe-b));border-top:1px solid var(--line)}
+.rx-cnt{flex:1;font-size:.78rem;opacity:.6}
+.rx-send{padding:9px 20px;border-radius:999px;background:var(--txt)!important;color:var(--bg)!important;font-weight:600}
+.rx-send:disabled{opacity:.4}
+.rx-ed .rx-ta,.rx-ed input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 </head>
 <body>
@@ -5018,8 +5062,22 @@ function hlDom(root,q){const re=new RegExp(reEsc(q),'gi'),out=[],nodes=[];
     while((m=re.exec(t))){if(m.index>i)f.appendChild(document.createTextNode(t.slice(i,m.index)));const k=document.createElement('mark');k.className='sm';k.textContent=m[0];f.appendChild(k);out.push(k);i=m.index+m[0].length}
     if(i<t.length)f.appendChild(document.createTextNode(t.slice(i)));n.parentNode.replaceChild(f,n)});
   return out}
-function fmt(t){let s=esc(t);s=s.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,(m,u)=>{const x=/^https?:\/\/[^\/\s]+\/exg\/(\+?[A-Za-z0-9_]{3,40})$/.exec(u);return x?'<a class="exl" href="#/n/'+encodeURIComponent(x[1])+'">exg/'+x[1]+'</a>':'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'});s=s.replace(/(^|[\s(])exg\/(\+?[A-Za-z0-9_]{3,40})/g,(m,pf,n)=>pf+'<a class="exl" href="#/n/'+encodeURIComponent(n)+'">exg/'+n+'</a>');s=s.replace(/(^|[\s(])#([\p{L}\p{N}_]{2,40})/gu,'$1<a href="#/search/%23$2">#$2</a>');s=s.replace(/(^|[\s(])@([A-Za-z0-9_]{4,32})/g,(m,pf,u)=>pf+'<a class="mn'+(S.me&&S.me.username&&S.me.username.toLowerCase()===u.toLowerCase()?' me':'')+'" href="#/n/'+u+'">@'+u+'</a>');s=s.replace(/:em(\d{1,9}):/g,'<img class="cem" data-bsrc="/forum/api/stickers/img/$1" alt="🙂" draggable="false">');s=s.replace(/\[\[wave:([A-Za-z0-9_-]{4,700})\]\]/g,(m,e)=>typeof WV!=='undefined'?WV.card(e):'');s=s.replace(/\[\[stk:(\d{1,9})\]\]/g,(m,i)=>typeof WV!=='undefined'?WV.stk(i):'');return s.replace(/\n/g,'<br>')}
-const plain=t=>String(t||'').replace(/\[\[wave:[A-Za-z0-9_-]+\]\]/g,'🎵 Трек').replace(/\[\[stk:\d+\]\]/g,'🖼 Стикер');
+function fmt(t){let s=esc(t);
+  /* рич-текст: **жирный**  *курсив*  __подчёркнутый__  ~~зачёркнутый~~  ||спойлер||  `моно`  ```блок```  [текст](https://…)  и строки «> цитата» */
+  const H=[],hold=x=>'\u0000'+(H.push(x)-1)+'\u0000';
+  const inl=x=>x.replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'<b>$1</b>').replace(/__(\S(?:[^\n]*?\S)?)__/g,'<u>$1</u>').replace(/~~(\S(?:[^\n]*?\S)?)~~/g,'<s>$1</s>').replace(/\|\|(\S(?:[^\n]*?\S)?)\|\|/g,'<span class="spl" onclick="this.classList.toggle(\'on\')">$1</span>').replace(/(^|[^*\w])\*(\S(?:[^*\n]*?\S)?)\*(?![*\w])/g,'$1<i>$2</i>');
+  s=s.replace(/```\n?([\s\S]+?)\n?```/g,(m,c)=>hold('<pre class="mono">'+c+'</pre>'));
+  s=s.replace(/`([^`\n]+)`/g,(m,c)=>hold('<code class="mono">'+c+'</code>'));
+  s=s.replace(/\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)<>]+)\)/g,(m,a,u)=>hold('<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+inl(a)+'</a>'));
+  s=inl(s);
+  s=s.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,(m,u)=>{const x=/^https?:\/\/[^\/\s]+\/exg\/(\+?[A-Za-z0-9_]{3,40})$/.exec(u);return x?'<a class="exl" href="#/n/'+encodeURIComponent(x[1])+'">exg/'+x[1]+'</a>':'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'});s=s.replace(/(^|[\s(])exg\/(\+?[A-Za-z0-9_]{3,40})/g,(m,pf,n)=>pf+'<a class="exl" href="#/n/'+encodeURIComponent(n)+'">exg/'+n+'</a>');s=s.replace(/(^|[\s(])#([\p{L}\p{N}_]{2,40})/gu,'$1<a href="#/search/%23$2">#$2</a>');s=s.replace(/(^|[\s(])@([A-Za-z0-9_]{4,32})/g,(m,pf,u)=>pf+'<a class="mn'+(S.me&&S.me.username&&S.me.username.toLowerCase()===u.toLowerCase()?' me':'')+'" href="#/n/'+u+'">@'+u+'</a>');s=s.replace(/:em(\d{1,9}):/g,'<img class="cem" data-bsrc="/forum/api/stickers/img/$1" alt="🙂" draggable="false">');s=s.replace(/\[\[wave:([A-Za-z0-9_-]{4,700})\]\]/g,(m,e)=>typeof WV!=='undefined'?WV.card(e):'');s=s.replace(/\[\[stk:(\d{1,9})\]\]/g,(m,i)=>typeof WV!=='undefined'?WV.stk(i):'');
+  const L=s.split('\n'),P=[];let q=null;
+  const fq=()=>{if(q){P.push({b:1,h:'<span class="bq">'+q.join('<br>')+'</span>'});q=null}};
+  for(const l of L){const m=/^&gt; ?(.*)$/.exec(l);if(m){(q=q||[]).push(m[1])}else{fq();P.push({h:l})}}
+  fq();
+  let o='';P.forEach((p,i)=>{if(i&&!p.b&&!P[i-1].b)o+='<br>';o+=p.h});
+  return o.replace(/\u0000(\d+)\u0000/g,(m,i)=>H[+i])}
+const plain=t=>String(t||'').replace(/```\n?([\s\S]*?)\n?```/g,'$1').replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s)]+\)/g,'$1').replace(/\*\*|__|~~|\|\||`/g,'').replace(/(^|\n)> ?/g,'$1').replace(/\[\[wave:[A-Za-z0-9_-]+\]\]/g,'🎵 Трек').replace(/\[\[stk:\d+\]\]/g,'🖼 Стикер');
 function splitTok(t){const w=[],k=[];const x=String(t||'').replace(/\[\[wave:([A-Za-z0-9_-]{4,700})\]\]/g,m=>{w.push(m);return ''}).replace(/\[\[stk:(\d{1,9})\]\]/g,(m,i)=>{k.push(+i);return ''});return{text:x.replace(/\n{3,}/g,'\n\n').trim(),waves:w,stks:k}}
 function num(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n}
 const BADGE={
@@ -10460,6 +10518,126 @@ const MQ=(()=>{
   }
   window.FX={panel,bind,sync,get,settle:navSettle};
   sync();
+})();
+/* ===== Рич-текст: расширенный редактор (стрелка появляется при 3+ строках в поле ввода) ===== */
+(()=>{
+  const FIELD='.cform .mtx,.cform textarea';
+  const SV=(p,x='')=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '+x+'>'+p+'</svg>';
+  const CHEV=SV('<path d="M6 15l6-6 6 6"/>');
+  const BTN=[
+    ['b','<b>B</b>','Жирный (Ctrl+B)'],['i','<i style="font-family:serif">I</i>','Курсив (Ctrl+I)'],['u','<u>U</u>','Подчёркнутый (Ctrl+U)'],['s','<s>S</s>','Зачёркнутый'],
+    ['sp',SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 4l16 16"/>'),'Скрытый текст (спойлер)'],
+    ['m',SV('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'),'Моно / код'],
+    ['q',SV('<path d="M4 6v12M9 8h11M9 12h11M9 16h7"/>'),'Цитата'],
+    ['l',SV('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/>'),'Ссылка'],
+    ['c',SV('<path d="M5 5h14M12 5v4M8 21l8-12M16 21l-3-4"/>'),'Убрать форматирование']
+  ];
+  const MARK={b:['**'],i:['*'],u:['__'],s:['~~'],sp:['||'],m:['`']};
+
+  /* ---------- стрелка у поля ввода ---------- */
+  const lineCount=f=>{
+    const v=String(f.value||'');if(!v.trim())return 1;const n=v.split('\n').length;if(n>=3)return n;
+    const cs=getComputedStyle(f),lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.35||22,pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+    return Math.round((f.scrollHeight-pad)/lh)};
+  function sync(f){
+    const form=f.closest&&f.closest('.cform');if(!form)return;
+    let b=form.querySelector(':scope>.rx-exp');
+    if(lineCount(f)>=3){
+      if(!b){b=document.createElement('button');b.type='button';b.className='rx-exp';b.setAttribute('aria-label','Развернуть редактор');b.innerHTML=CHEV;
+        b.addEventListener('pointerdown',e=>e.preventDefault());       // не убираем клавиатуру
+        b.addEventListener('click',()=>{const t=form.querySelector(FIELD);if(t)open(t)});form.appendChild(b)}
+      b.hidden=false}
+    else if(b)b.hidden=true}
+  document.addEventListener('input',e=>{if(e.target&&e.target.matches&&e.target.matches(FIELD))sync(e.target)},true);
+  document.addEventListener('focusin',e=>{if(e.target&&e.target.matches&&e.target.matches(FIELD))sync(e.target)},true);
+  /* поле очищают программно (после отправки) — событий нет, поэтому раз в полсекунды проверяем только видимые стрелки */
+  setInterval(()=>{document.querySelectorAll('.cform>.rx-exp:not([hidden])').forEach(b=>{const f=b.parentNode.querySelector(FIELD);if(!f||lineCount(f)<3)b.hidden=true})},500);
+
+  /* ---------- редактор ---------- */
+  function open(f){
+    if(document.querySelector('.rx-ed'))return;
+    const max=f.maxLength>0?f.maxLength:0,form=f.closest('.cform'),sendB=form&&form.querySelector('.send');
+    const box=document.createElement('div');box.className='rx-ed';
+    box.innerHTML='<div class="rx-top"><button class="rx-x" type="button" aria-label="Закрыть">✕</button><b>Редактор текста</b><button class="rx-ok" type="button">Готово</button></div>'
+      +'<div class="rx-tb" role="toolbar">'+BTN.map((x,i)=>(i===5||i===8?'<span class="sep"></span>':'')+'<button type="button" data-a="'+x[0]+'" title="'+x[2]+'" aria-label="'+x[2]+'">'+x[1]+'</button>').join('')+'</div>'
+      +'<div class="rx-link" hidden><input type="url" inputmode="url" placeholder="https://…" autocapitalize="off" autocomplete="off" spellcheck="false"><button type="button" class="rx-lok">Вставить</button></div>'
+      +'<textarea class="rx-ta" placeholder="Текст сообщения" spellcheck="true"></textarea>'
+      +'<div class="rx-pv" hidden><small>Так увидят получатели</small><div class="rx-pb"></div></div>'
+      +'<div class="rx-bot"><span class="rx-cnt"></span>'+(sendB?'<button class="rx-send" type="button">Отправить</button>':'')+'</div>';
+    document.body.appendChild(box);
+    const ta=box.querySelector('.rx-ta'),pv=box.querySelector('.rx-pv'),pb=box.querySelector('.rx-pb'),cnt=box.querySelector('.rx-cnt'),lk=box.querySelector('.rx-link'),li=lk.querySelector('input');
+    if(max)ta.maxLength=max;ta.value=String(f.value||'');
+    const refresh=()=>{const v=ta.value;pv.hidden=!v.trim();if(!pv.hidden){try{pb.innerHTML=typeof fmt==='function'?fmt(v):v}catch(e){pb.textContent=v}}
+      cnt.textContent=max?v.length+' / '+max:'';const s=box.querySelector('.rx-send');if(s)s.disabled=!v.trim()};
+    ta.addEventListener('input',refresh);refresh();
+
+    /* подгоняем высоту под экранную клавиатуру */
+    const vv=window.visualViewport,fit=()=>{box.style.height=(vv?vv.height:innerHeight)+'px';box.style.top=(vv?vv.offsetTop:0)+'px'};
+    if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}fit();
+
+    /* Назад на телефоне закрывает редактор, а не уходит из чата */
+    try{history.pushState({rx:1},'',location.href)}catch(e){}
+    let done=false;
+    const onPop=()=>finish(true,false);
+    addEventListener('popstate',onPop);
+    function finish(apply,viaBtn){
+      if(done)return;done=true;removeEventListener('popstate',onPop);
+      if(vv){vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit)}
+      if(apply)write(ta.value);
+      box.classList.add('out');setTimeout(()=>box.remove(),170);
+      if(viaBtn&&history.state&&history.state.rx){try{history.back()}catch(e){}}
+      if(apply)setTimeout(()=>focusEnd(f),40)}
+    function write(v){f.value=v;f.dispatchEvent(new Event('input',{bubbles:true}));sync(f)}
+    box.querySelector('.rx-x').onclick=()=>finish(false,true);
+    box.querySelector('.rx-ok').onclick=()=>finish(true,true);
+    const sb=box.querySelector('.rx-send');
+    if(sb)sb.onclick=()=>{if(!ta.value.trim())return;finish(true,true);setTimeout(()=>{if(sendB&&!sendB.disabled)sendB.click()},120)};
+
+    /* ----- форматирование ----- */
+    const sel=()=>[ta.selectionStart,ta.selectionEnd];
+    const set=(v,a,b)=>{ta.value=v;ta.focus();ta.setSelectionRange(a,b);refresh()};
+    function wrap(m){
+      const v=ta.value,[s,e]=sel(),x=v.slice(s,e);
+      if(s>=m.length&&v.slice(s-m.length,s)===m&&v.slice(e,e+m.length)===m)return set(v.slice(0,s-m.length)+x+v.slice(e+m.length),s-m.length,e-m.length);   // уже обёрнуто — снимаем
+      if(x.length>=2*m.length&&x.startsWith(m)&&x.endsWith(m)){const y=x.slice(m.length,x.length-m.length);return set(v.slice(0,s)+y+v.slice(e),s,s+y.length)}
+      set(v.slice(0,s)+m+x+m+v.slice(e),s+m.length,e+m.length)}
+    function mono(){
+      const v=ta.value,[s,e]=sel(),x=v.slice(s,e);
+      if(x.indexOf('\n')<0)return wrap('`');
+      const o='```\n',c='\n```';
+      if(x.startsWith(o)&&x.endsWith(c)){const y=x.slice(o.length,x.length-c.length);return set(v.slice(0,s)+y+v.slice(e),s,s+y.length)}
+      set(v.slice(0,s)+o+x+c+v.slice(e),s+o.length,e+o.length)}
+    function quote(){
+      const v=ta.value,[s,e]=sel(),a=v.lastIndexOf('\n',s-1)+1;let z=v.indexOf('\n',e);if(z<0)z=v.length;
+      const ls=v.slice(a,z).split('\n'),all=ls.every(l=>/^> ?/.test(l)),out=ls.map(l=>all?l.replace(/^> ?/,''):'> '+l).join('\n');
+      set(v.slice(0,a)+out+v.slice(z),a,a+out.length)}
+    let linkSel=[0,0];
+    function link(){linkSel=sel();lk.hidden=false;li.value='';setTimeout(()=>li.focus(),30)}
+    function linkOk(){
+      let u=li.value.trim();if(!u){lk.hidden=true;ta.focus();return}
+      if(!/^https?:\/\//i.test(u))u='https://'+u;
+      if(/[\s()<>"]/.test(u)){li.setCustomValidity('x');li.focus();return}
+      const v=ta.value,[s,e]=linkSel,x=v.slice(s,e)||u,ins='['+x.replace(/[\[\]]/g,'')+']('+u+')';
+      lk.hidden=true;set(v.slice(0,s)+ins+v.slice(e),s+ins.length,s+ins.length)}
+    function clear(){
+      const v=ta.value;let [s,e]=sel();if(s===e){s=0;e=v.length}
+      const x=v.slice(s,e).replace(/```\n?([\s\S]*?)\n?```/g,'$1').replace(/\[([^\]\n]*)\]\(https?:\/\/[^\s)]+\)/g,'$1').replace(/\*\*|__|~~|\|\||`/g,'').replace(/(^|\n)> ?/g,'$1').replace(/(^|[^*\w])\*(\S(?:[^*\n]*?\S)?)\*(?![*\w])/g,'$1$2');
+      set(v.slice(0,s)+x+v.slice(e),s,s+x.length)}
+    const act=a=>{if(MARK[a])wrap(MARK[a][0]);else if(a==='m')mono();else if(a==='q')quote();else if(a==='l')link();else if(a==='c')clear()};
+    box.querySelector('.rx-tb').addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});   // выделение в тексте не сбрасывается
+    box.querySelector('.rx-tb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;act(a==='m'?'m':a)});
+    lk.querySelector('.rx-lok').onclick=linkOk;li.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();linkOk()}});li.addEventListener('input',()=>li.setCustomValidity(''));
+    ta.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){finish(false,true);return}
+      if((e.ctrlKey||e.metaKey)&&!e.shiftKey){const k=e.key.toLowerCase();const a={b:'b',i:'i',u:'u'}[k];if(a){e.preventDefault();act(a)}}});
+    /* текстовая кнопка «M» в тулбаре — моно */
+    setTimeout(()=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)},60);
+  }
+  function focusEnd(f){
+    try{f.focus({preventScroll:true});
+      if(f.tagName!=='TEXTAREA'){const r=document.createRange();r.selectNodeContents(f);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+      else f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
+  window.RICH={open};
 })();
 
 /* ---------- поиск ---------- */

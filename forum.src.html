@@ -1088,6 +1088,7 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:couple/couple.css}}
 {{inc:marquee/marquee.css}}
 {{inc:fx/fx.css}}
+{{inc:rich/rich.css}}
 </style>
 </head>
 <body>
@@ -1549,8 +1550,22 @@ function hlDom(root,q){const re=new RegExp(reEsc(q),'gi'),out=[],nodes=[];
     while((m=re.exec(t))){if(m.index>i)f.appendChild(document.createTextNode(t.slice(i,m.index)));const k=document.createElement('mark');k.className='sm';k.textContent=m[0];f.appendChild(k);out.push(k);i=m.index+m[0].length}
     if(i<t.length)f.appendChild(document.createTextNode(t.slice(i)));n.parentNode.replaceChild(f,n)});
   return out}
-function fmt(t){let s=esc(t);s=s.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,(m,u)=>{const x=/^https?:\/\/[^\/\s]+\/exg\/(\+?[A-Za-z0-9_]{3,40})$/.exec(u);return x?'<a class="exl" href="#/n/'+encodeURIComponent(x[1])+'">exg/'+x[1]+'</a>':'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'});s=s.replace(/(^|[\s(])exg\/(\+?[A-Za-z0-9_]{3,40})/g,(m,pf,n)=>pf+'<a class="exl" href="#/n/'+encodeURIComponent(n)+'">exg/'+n+'</a>');s=s.replace(/(^|[\s(])#([\p{L}\p{N}_]{2,40})/gu,'$1<a href="#/search/%23$2">#$2</a>');s=s.replace(/(^|[\s(])@([A-Za-z0-9_]{4,32})/g,(m,pf,u)=>pf+'<a class="mn'+(S.me&&S.me.username&&S.me.username.toLowerCase()===u.toLowerCase()?' me':'')+'" href="#/n/'+u+'">@'+u+'</a>');s=s.replace(/:em(\d{1,9}):/g,'<img class="cem" data-bsrc="/forum/api/stickers/img/$1" alt="🙂" draggable="false">');s=s.replace(/\[\[wave:([A-Za-z0-9_-]{4,700})\]\]/g,(m,e)=>typeof WV!=='undefined'?WV.card(e):'');s=s.replace(/\[\[stk:(\d{1,9})\]\]/g,(m,i)=>typeof WV!=='undefined'?WV.stk(i):'');return s.replace(/\n/g,'<br>')}
-const plain=t=>String(t||'').replace(/\[\[wave:[A-Za-z0-9_-]+\]\]/g,'🎵 Трек').replace(/\[\[stk:\d+\]\]/g,'🖼 Стикер');
+function fmt(t){let s=esc(t);
+  /* рич-текст: **жирный**  *курсив*  __подчёркнутый__  ~~зачёркнутый~~  ||спойлер||  `моно`  ```блок```  [текст](https://…)  и строки «> цитата» */
+  const H=[],hold=x=>'\u0000'+(H.push(x)-1)+'\u0000';
+  const inl=x=>x.replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'<b>$1</b>').replace(/__(\S(?:[^\n]*?\S)?)__/g,'<u>$1</u>').replace(/~~(\S(?:[^\n]*?\S)?)~~/g,'<s>$1</s>').replace(/\|\|(\S(?:[^\n]*?\S)?)\|\|/g,'<span class="spl" onclick="this.classList.toggle(\'on\')">$1</span>').replace(/(^|[^*\w])\*(\S(?:[^*\n]*?\S)?)\*(?![*\w])/g,'$1<i>$2</i>');
+  s=s.replace(/```\n?([\s\S]+?)\n?```/g,(m,c)=>hold('<pre class="mono">'+c+'</pre>'));
+  s=s.replace(/`([^`\n]+)`/g,(m,c)=>hold('<code class="mono">'+c+'</code>'));
+  s=s.replace(/\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)<>]+)\)/g,(m,a,u)=>hold('<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+inl(a)+'</a>'));
+  s=inl(s);
+  s=s.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g,(m,u)=>{const x=/^https?:\/\/[^\/\s]+\/exg\/(\+?[A-Za-z0-9_]{3,40})$/.exec(u);return x?'<a class="exl" href="#/n/'+encodeURIComponent(x[1])+'">exg/'+x[1]+'</a>':'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>'});s=s.replace(/(^|[\s(])exg\/(\+?[A-Za-z0-9_]{3,40})/g,(m,pf,n)=>pf+'<a class="exl" href="#/n/'+encodeURIComponent(n)+'">exg/'+n+'</a>');s=s.replace(/(^|[\s(])#([\p{L}\p{N}_]{2,40})/gu,'$1<a href="#/search/%23$2">#$2</a>');s=s.replace(/(^|[\s(])@([A-Za-z0-9_]{4,32})/g,(m,pf,u)=>pf+'<a class="mn'+(S.me&&S.me.username&&S.me.username.toLowerCase()===u.toLowerCase()?' me':'')+'" href="#/n/'+u+'">@'+u+'</a>');s=s.replace(/:em(\d{1,9}):/g,'<img class="cem" data-bsrc="/forum/api/stickers/img/$1" alt="🙂" draggable="false">');s=s.replace(/\[\[wave:([A-Za-z0-9_-]{4,700})\]\]/g,(m,e)=>typeof WV!=='undefined'?WV.card(e):'');s=s.replace(/\[\[stk:(\d{1,9})\]\]/g,(m,i)=>typeof WV!=='undefined'?WV.stk(i):'');
+  const L=s.split('\n'),P=[];let q=null;
+  const fq=()=>{if(q){P.push({b:1,h:'<span class="bq">'+q.join('<br>')+'</span>'});q=null}};
+  for(const l of L){const m=/^&gt; ?(.*)$/.exec(l);if(m){(q=q||[]).push(m[1])}else{fq();P.push({h:l})}}
+  fq();
+  let o='';P.forEach((p,i)=>{if(i&&!p.b&&!P[i-1].b)o+='<br>';o+=p.h});
+  return o.replace(/\u0000(\d+)\u0000/g,(m,i)=>H[+i])}
+const plain=t=>String(t||'').replace(/```\n?([\s\S]*?)\n?```/g,'$1').replace(/\[([^\]\n]+)\]\(https?:\/\/[^\s)]+\)/g,'$1').replace(/\*\*|__|~~|\|\||`/g,'').replace(/(^|\n)> ?/g,'$1').replace(/\[\[wave:[A-Za-z0-9_-]+\]\]/g,'🎵 Трек').replace(/\[\[stk:\d+\]\]/g,'🖼 Стикер');
 function splitTok(t){const w=[],k=[];const x=String(t||'').replace(/\[\[wave:([A-Za-z0-9_-]{4,700})\]\]/g,m=>{w.push(m);return ''}).replace(/\[\[stk:(\d{1,9})\]\]/g,(m,i)=>{k.push(+i);return ''});return{text:x.replace(/\n{3,}/g,'\n\n').trim(),waves:w,stks:k}}
 function num(n){return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n}
 const BADGE={
@@ -2847,6 +2862,7 @@ async function viewChat(el,peer,G){
 {{inc:marquee/marquee.js}}
 {{inc:tg/tg.js}}
 {{inc:fx/fx.js}}
+{{inc:rich/rich.js}}
 
 /* ---------- поиск ---------- */
 async function viewSearch(el,q){
