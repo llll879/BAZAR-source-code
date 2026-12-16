@@ -1,0 +1,43 @@
+/* ===== опросы (tools/poll/poll.css) ===== */
+.am-i.q{background:linear-gradient(180deg,#8f6bff,#6a46e0)}
+.mrow .msg.poll{box-sizing:border-box;width:min(300px,78vw);max-width:100%;text-align:left}
+.poll .pl-q{font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.poll .pl-sub{font-size:.72rem;opacity:.65;margin:2px 0 8px}
+.poll .pl-o{appearance:none;-webkit-appearance:none;display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:9px;align-items:center;width:100%;margin:0;padding:7px 0 5px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poll .pl-o:disabled{cursor:default;opacity:1;color:inherit}
+.poll .pl-ck{grid-row:1;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1.8px solid color-mix(in srgb,currentColor 45%,transparent);display:grid;place-items:center;transition:background-color .2s,border-color .2s}
+.poll .pl-ck.sq{border-radius:6px}
+.poll .pl-ck svg{opacity:0;transform:scale(.2)}
+.poll .pl-o.on .pl-ck{border-color:currentColor;background:color-mix(in srgb,currentColor 18%,transparent)}
+.poll .pl-o.on .pl-ck svg{opacity:1;transform:scale(1)}
+.poll .pl-t{grid-row:1;grid-column:2;line-height:1.25;overflow-wrap:anywhere}
+.poll .pl-p{grid-row:1;grid-column:3;font-size:.82rem;font-variant-numeric:tabular-nums}
+.poll .pl-b{grid-row:2;grid-column:2 / 4;display:block;position:relative;height:5px;margin-top:6px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,currentColor 14%,transparent)}
+.poll .pl-f{position:absolute;inset:0;display:block;background:currentColor;opacity:.5;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.poll .pl-o.on .pl-f{opacity:.92}
+.poll .pl-w{grid-row:3;grid-column:2 / 4;margin-top:3px;font-size:.7rem;opacity:.6;overflow-wrap:anywhere}
+.poll .pl-o:active:not(:disabled) .pl-t{transform:translateX(2px)}
+.poll .pl-t{transition:transform .15s}
+.poll .pl-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:.74rem;opacity:.75}
+.poll .pl-un{appearance:none;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent}
+.poll.cl .pl-f{opacity:.4}
+.poll.cl .pl-o.on .pl-f{opacity:.8}
+/* окно создания */
+.sheet.pl-new{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+.pl-new .inp{width:100%;box-sizing:border-box}
+.pl-new .pl-h{margin:14px 2px 6px;font-size:.8rem;font-weight:600;color:var(--dim)}
+.pl-new .pl-r{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pl-new .pl-r .inp{flex:1;min-width:0}
+.pl-new .pl-x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);color:var(--txt);font-size:1.2rem;line-height:1;cursor:pointer}
+.pl-new .pl-add{width:100%;padding:10px;margin:0 0 6px;border:1px dashed var(--line2);border-radius:14px;background:none;color:var(--txt);font:inherit;cursor:pointer}
+.pl-new .pl-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;cursor:pointer}
+.pl-new .pl-sw span{display:flex;flex-direction:column;gap:2px}
+.pl-new .pl-sw small{font-size:.72rem;color:var(--dim)}
+.pl-new .pl-sw input{position:absolute;opacity:0;pointer-events:none}
+.pl-new .pl-sw i{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:var(--card2);border:1px solid var(--line2);transition:background-color .2s}
+.pl-new .pl-sw i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--txt);opacity:.7;transition:transform .25s var(--spring,cubic-bezier(.34,1.56,.64,1)),opacity .2s}
+.pl-new .pl-sw input:checked+i{background:var(--acc-soft)}
+.pl-new .pl-sw input:checked+i::after{transform:translateX(18px);opacity:1}
+.pl-new .pl-sw input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+.pl-new .pl-bt{display:flex;gap:10px;margin-top:12px}
+@media (prefers-reduced-motion:reduce){.poll .pl-ck,.poll .pl-t,.pl-new .pl-sw i,.pl-new .pl-sw i::after{transition:none}}

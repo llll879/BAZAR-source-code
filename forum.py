@@ -111,7 +111,14 @@ CREATE TABLE IF NOT EXISTS forum_chat_prefs(
     PRIMARY KEY(user_id, peer_id));
 CREATE TABLE IF NOT EXISTS forum_msg_reactions(
     msg_id BIGINT NOT NULL REFERENCES direct_messages(id) ON DELETE CASCADE, user_id BIGINT NOT NULL, emoji TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(msg_id, user_id));
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(msg_id, user_id, emoji));
+-- было «одна реакция на человека» (ключ msg_id,user_id) — теперь несколько разных; старые строки остаются как есть
+DO $$ BEGIN
+  IF (SELECT count(*) FROM pg_index i WHERE i.indrelid='forum_msg_reactions'::regclass AND i.indisprimary AND i.indnatts=2)=1 THEN
+    ALTER TABLE forum_msg_reactions DROP CONSTRAINT forum_msg_reactions_pkey;
+    ALTER TABLE forum_msg_reactions ADD PRIMARY KEY(msg_id, user_id, emoji);
+  END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS forum_msg_posts(
     msg_id BIGINT PRIMARY KEY REFERENCES direct_messages(id) ON DELETE CASCADE, post_id INT NOT NULL);
 CREATE TABLE IF NOT EXISTS forum_bookmarks(user_id BIGINT NOT NULL, post_id INT NOT NULL REFERENCES forum_posts(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(user_id, post_id));
@@ -2100,9 +2107,26 @@ async def _reaction_ok(e):
     return base
 
 
+MAX_RX = 3      # сколько разных реакций один человек может поставить на одно сообщение
+
+
+async def toggle_reaction(table, mid, me, emoji):
+    """Поставить реакцию, а если такая уже стоит — снять только её. emoji пустой — снять все свои. Возвращает список своих реакций.
+    table — только наши константы (forum_msg_reactions / forum_group_rx)."""
+    p = P()
+    if not emoji:
+        await p.execute(f"DELETE FROM {table} WHERE msg_id=$1 AND user_id=$2", mid, me)
+        return []
+    if not await p.fetchval(f"DELETE FROM {table} WHERE msg_id=$1 AND user_id=$2 AND emoji=$3 RETURNING 1", mid, me, emoji):
+        if await p.fetchval(f"SELECT count(*) FROM {table} WHERE msg_id=$1 AND user_id=$2", mid, me) >= MAX_RX:
+            raise FErr(400, "too_many_rx", "Не больше %d реакций на сообщение" % MAX_RX)
+        await p.execute(f"INSERT INTO {table}(msg_id,user_id,emoji) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", mid, me, emoji)
+    return [r["emoji"] for r in await p.fetch(f"SELECT emoji FROM {table} WHERE msg_id=$1 AND user_id=$2 ORDER BY created_at", mid, me)]
+
+
 @api
 async def a_message_react(request):
-    """Реакция на сообщение личного чата. Одна реакция на человека: та же — снимает, другая — заменяет. emoji пустой — снять."""
+    """Реакция на сообщение личного чата. До MAX_RX разных реакций от человека; та же реакция ещё раз — снимает её. emoji пустой — снять все свои."""
     me = request["fuid"]
     d = await jbody(request)
     mid = to_int(d.get("id"))
@@ -2113,16 +2137,7 @@ async def a_message_react(request):
         raise FErr(404, "not_found", "Сообщение не найдено")
     if not bm.rate_ok(("frx", me), 0.25):
         raise FErr(429, "too_fast", "Не так быстро")
-    cur = await P().fetchval("SELECT emoji FROM forum_msg_reactions WHERE msg_id=$1 AND user_id=$2", mid, me)
-    if not emoji or emoji == cur:
-        await P().execute("DELETE FROM forum_msg_reactions WHERE msg_id=$1 AND user_id=$2", mid, me)
-        mine = None
-    else:
-        await P().execute(
-            "INSERT INTO forum_msg_reactions(msg_id,user_id,emoji) VALUES($1,$2,$3) ON CONFLICT(msg_id,user_id) DO UPDATE SET emoji=EXCLUDED.emoji, created_at=now()",
-            mid, me, emoji)
-        mine = emoji
-    return J({"ok": True, "mine": mine})
+    return J({"ok": True, "mine": await toggle_reaction("forum_msg_reactions", mid, me, emoji)})
 
 
 @api

@@ -25,3 +25,4 @@
 
 .rx-panel{transform-origin:50% 100%;contain:layout paint}
 .rx-panel button{will-change:auto}
+.rx-panel button.on{background:color-mix(in srgb,var(--acc,#fff) 26%,transparent)}

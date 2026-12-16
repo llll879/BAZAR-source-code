@@ -1093,6 +1093,7 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:fx/fx.css}}
 {{inc:rich/rich.css}}
 {{inc:rx/rx.css}}
+{{inc:poll/poll.css}}
 </style>
 </head>
 <body>
@@ -2359,15 +2360,16 @@ async function pickImg(cb,accept){
   pickFiles(c.k==='f'?'':accept,async fs=>{const ok=(await Promise.all([...fs].map(fixType))).filter(Boolean);if(!ok.length){toast('Нужна картинка (PNG, WebP, GIF, JPEG)',1);return}cb(ok)})}
 function pickFiles(accept,cb){const i=document.createElement('input');i.type='file';i.multiple=true;if(accept)i.accept=accept;i.style.display='none';document.body.appendChild(i);
   i.addEventListener('change',()=>{const fs=[...i.files];i.remove();if(fs.length)cb(fs)});i.addEventListener('cancel',()=>i.remove());i.click()}
-function attachMenu(onFiles,onTrack){
+function attachMenu(onFiles,onTrack,onPoll){
   const bg=document.createElement('div');bg.className='sheet-bg';
   bg.innerHTML=`<div class="sheet"><div class="sh-t">Прикрепить</div>
   <button class="am-row" data-a="p" type="button"><span class="am-i p">${IC.img}</span><span><b>Фото</b><small>Открыть галерею</small></span></button>
   <button class="am-row" data-a="v" type="button"><span class="am-i v">${IC.video}</span><span><b>Видео</b><small>Галерея с видео</small></span></button>
   <button class="am-row" data-a="f" type="button"><span class="am-i f">${IC.file}</span><span><b>Файл</b><small>Файловый менеджер · до ${ATT_MAX/1048576} МБ</small></span></button>
-  ${onTrack?`<button class="am-row" data-a="m" type="button"><span class="am-i f">${IC.music||''}</span><span><b>Музыка</b><small>Трек из BAZAR WAVE</small></span></button>`:''}</div>`;
+  ${onTrack?`<button class="am-row" data-a="m" type="button"><span class="am-i f">${IC.music||''}</span><span><b>Музыка</b><small>Трек из BAZAR WAVE</small></span></button>`:''}
+  ${onPoll?`<button class="am-row" data-a="q" type="button"><span class="am-i q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><span><b>Опрос</b><small>Вопрос и от 2 до 6 вариантов</small></span></button>`:''}</div>`;
   bg.onclick=e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target===bg)bg.remove();return}
-    const a=b.dataset.a;bg.remove();if(a==='m'){onTrack();return}pickFiles(a==='p'?'image/*':a==='v'?'video/*':'',onFiles)};
+    const a=b.dataset.a;bg.remove();if(a==='m'){onTrack();return}if(a==='q'){onPoll();return}pickFiles(a==='p'?'image/*':a==='v'?'video/*':'',onFiles)};
   document.body.appendChild(bg)}
 /* окно подтверждения: превью, подпись, отправка по очереди */
 const canEdit=f=>{const k=kindOf(f);return (k==='image'&&!/gif/i.test((f.type||'')+(f.name||'')))||k==='video'};
@@ -2536,6 +2538,7 @@ async function viewChat(el,peer,G){
     let inner;
     if(m.note)inner=KV.knBubble(vme?'me':'',{id:m.id,url:m.note.url,dur:m.note.dur,heard:m.note.heard||m.mine,mine:vme,meta:tk});
     else if(m.voice)inner=KV.bubble('msg'+(vme?' me':''),{id:m.id,url:m.voice.url,dur:m.voice.dur,wave:m.voice.wave,heard:m.voice.heard||m.mine,mine:vme,meta:tk});
+    else if(m.poll)inner=POLL.card(m,vme,tk);
     else if(m.gift)inner=giftBubble(m.gift,vme,tk);
     else if(m.sticker)inner=`<div class="stk" data-sid="${m.sticker.id}" role="button" aria-label="Открыть набор стикеров"><img data-bsrc="/forum/api/stickers/img/${m.sticker.id}" alt=""></div><small class="stt">${tk}</small>`;
     else if(m.file)inner=attBubble(m,tk);
@@ -2569,13 +2572,13 @@ async function viewChat(el,peer,G){
     if(anim&&fresh.length&&fresh.length<=3)fresh.forEach(n=>{n.classList.add('in');n.addEventListener('animationend',()=>n.classList.remove('in'),{once:true})})};
   const renderLog=(msgs,force,smooth)=>{
     msgs=withOut(msgs);
-    const sig=msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:0)+':'+msgs.filter(m=>m.read).length+':'+msgs.map(m=>(m.edited?'e'+m.body:'')+(m.pinned?'p':'')+(m.reply&&m.reply.gone?'g':'')+(m.post&&m.post.gone?'x':'')+(m.rx?m.rx.map(r=>r.e+r.n+(r.mine?'m':'')).join(''):'')+(m.tmp?m.state:'')).join('')+':'+pname;
+    const sig=msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:0)+':'+msgs.filter(m=>m.read).length+':'+msgs.map(m=>(m.edited?'e'+m.body:'')+(m.pinned?'p':'')+(m.reply&&m.reply.gone?'g':'')+(m.post&&m.post.gone?'x':'')+(m.rx?m.rx.map(r=>r.e+r.n+(r.mine?'m':'')).join(''):'')+(m.tmp?m.state:'')+(m.poll?POLL.sig(m.poll):'')).join('')+':'+pname;
     if(sig===last&&!force)return;
     const firstTime=last==='';const near=log.scrollHeight-log.scrollTop-log.clientHeight<140;last=sig;
     if(!msgs.length){log.innerHTML=G?'<div class="cempty">Здесь пока нет сообщений</div>':'<div class="cempty">Начните диалог —<br>напишите первое сообщение</div>';return}
     const items=[];let pd='',pu=0;
     msgs.forEach(m=>{const dl=dayLbl(m.ts),nd=dl!==pd;if(nd){items.push({k:'d'+dl,h:`<div class="cday">${esc(dl)}</div>`});pd=dl}items.push({k:keyOf(m),row:1,h:rowHtml(m,G&&grp&&grp.kind!=='channel'&&!m.mine&&(nd||pu!==m.uid))});pu=m.uid||0});
-    patchLog(items,!firstTime);KV.bind(log);lpFill(log);
+    patchLog(items,!firstTime);KV.bind(log);lpFill(log);POLL.paint(log);
     if(firstTime||force||(near&&!sq)){if(smooth&&!firstTime){try{log.scrollTo({top:log.scrollHeight,behavior:'smooth'})}catch(e){log.scrollTop=log.scrollHeight}}else log.scrollTop=log.scrollHeight}
     if(sq)hlApply(true)};
   function drawPins(){
@@ -2705,15 +2708,17 @@ async function viewChat(el,peer,G){
 
   /* ----- реакции ----- */
   const QRX='❤️';   // быстрая реакция по двойному тапу
-  const nextRx=(list,e)=>{let rx=(list||[]).map(r=>({...r}));const my=rx.find(r=>r.mine);
-    if(my){my.n--;my.mine=false;rx=rx.filter(r=>r.n>0)}
-    if(!my||my.e!==e){const t=rx.find(r=>r.e===e);if(t){t.n++;t.mine=true}else rx.push({e,n:1,mine:true})}
+  const RXMAX=3;   // сколько разных реакций можно поставить на одно сообщение (как на сервере)
+  const nextRx=(list,e)=>{let rx=(list||[]).map(r=>({...r}));const t=rx.find(r=>r.e===e);
+    if(t&&t.mine){t.n--;t.mine=false;rx=rx.filter(r=>r.n>0)}      // та же реакция — снимаем только её
+    else if(t){t.n++;t.mine=true}else rx.push({e,n:1,mine:true});
     return rx};
   const patchRx=(n,m)=>{if(!n)return;const o=n.querySelector(':scope>.rxs');if(o)o.remove();const h=rxHtml(m);if(!h)return;
     const ck=n.querySelector(':scope>.ck');if(ck)ck.insertAdjacentHTML('beforebegin',h);else n.insertAdjacentHTML('beforeend',h)};
   async function react(m,e){
     if(G&&!(grp&&grp.member))return toast('Вступите, чтобы ставить реакции',1);
     const n=log.querySelector('[data-mid="'+m.id+'"]'),old=m.rx,had=(old||[]).some(r=>r.mine&&r.e===e);
+    if(!had&&(old||[]).filter(r=>r.mine).length>=RXMAX)return toast('Не больше '+RXMAX+' реакций на сообщение',1);
     if(!had)rxUsed(e);
     m.rx=nextRx(old,e);patchRx(n,m);
     if(!had&&n){const p=document.createElement('i');p.className='rxpop';p.innerHTML=rxFace(e);n.appendChild(p);setTimeout(()=>p.remove(),850)}
@@ -2741,12 +2746,12 @@ async function viewChat(el,peer,G){
     const m=byId(mid);if(!m)return;
     if(sel){selToggle(mid);return}
     vib(18);
-    const gm=G&&grp&&grp.member,my=(m.rx||[]).find(r=>r.mine),rows=[];
-    if(!G||gm)rows.push({rx:1,cur:my?my.e:''});
+    const gm=G&&grp&&grp.member,mine=(m.rx||[]).filter(r=>r.mine).map(r=>r.e),rows=[];
+    if(!G||gm)rows.push({rx:1,cur:mine});
     if(!G||grp.can_post)rows.push({ic:'reply',t:'Ответить',k:'reply'});
     if(m.body)rows.push({ic:'copy',t:'Копировать текст',k:'copy'});
     if(m.file&&m.file.gif)rows.push({ic:'plus',t:'Сохранить в мои GIF',k:'gif'});
-    if(m.mine&&!m.voice&&!m.note&&!m.sticker&&(!G||grp.can_post))rows.push({ic:'pencil',t:'Изменить',k:'edit'});
+    if(m.mine&&!m.voice&&!m.note&&!m.sticker&&!m.poll&&(!G||grp.can_post))rows.push({ic:'pencil',t:'Изменить',k:'edit'});
     if(!G||grp.admin)rows.push({ic:'pin',t:m.pinned?'Открепить':'Закрепить',k:'pin'});
     rows.push({ic:'share',t:'Переслать',k:'fwd'});
     if(!G||gm){rows.push({ic:'check',t:'Выбрать',k:'sel'});rows.push({ic:'trash',t:'Удалить',k:'del',bad:true})}
@@ -2804,10 +2809,15 @@ async function viewChat(el,peer,G){
     log.addEventListener('dblclick',e=>{if(Date.now()-tch<800)return;const n=target(e);if(n)quick(n)});
   })();
 
+  /* ----- голосование в опросе ----- */
+  const pollTap=b=>{const r=b.closest('.mrow[data-mid]'),m=r&&byId(r.dataset.mid);if(!m||!m.poll||m.tmp)return;
+    if(G&&grp&&!grp.member){toast('Вступите в чат, чтобы голосовать',1);return}
+    POLL.tap(m,b.dataset.pr!==undefined?-1:+b.dataset.po,{send:(mid,opts)=>track(post_('/groups/poll/vote',{id:peer,mid,opts})),paint:()=>renderLog(cur,false),sync:sched})};
   /* ----- клики по чату ----- */
   log.addEventListener('click',e=>{if(Date.now()-lpAt<700){e.preventDefault();e.stopPropagation();return}
     if(sel){const n=e.target.closest('.mrow[data-mid]');e.preventDefault();e.stopPropagation();if(n)selToggle(n.dataset.mid);return}
     const rb=e.target.closest('[data-rx]');if(rb){e.preventDefault();e.stopPropagation();const m=byId(rb.closest('.mrow').dataset.mid);if(m)react(m,rb.dataset.rx);return}
+    const po=e.target.closest('[data-po],[data-pr]');if(po){e.preventDefault();e.stopPropagation();pollTap(po);return}
     const rq=e.target.closest('[data-rq]');if(rq){jump(rq.dataset.rq);return}
     const sk=e.target.closest('.stk[data-sid]');if(sk){e.preventDefault();openStickerPack(+sk.dataset.sid);return}
     const t=e.target.closest('[data-gal]');if(t){e.preventDefault();openGal(log,t);return}
@@ -2856,7 +2866,7 @@ async function viewChat(el,peer,G){
     const mu=$('#gMute',b);if(mu)mu.onclick=async()=>{try{await post_('/groups/pref',{id:peer,muted:!grp.muted});gbSig='';await draw()}catch(e){toast(e.message,1)}}}
   if(grp)gBarSync();
   if(isSup)att.remove();
-  else att.onclick=()=>attachMenu(fs=>sendSheet(fs,async(f,cap)=>{sendFile(f,cap)}),()=>WV.pickTrack(t=>{const tk=WV.tokOf(t);sendNow({body:tk,payload:{text:tk}})}));      // окно закрывается сразу, файлы уходят в фоне
+  else att.onclick=()=>attachMenu(fs=>sendSheet(fs,async(f,cap)=>{sendFile(f,cap)}),()=>WV.pickTrack(t=>{const tk=WV.tokOf(t);sendNow({body:tk,payload:{text:tk}})}),G&&grp&&grp.can_post?()=>POLL.create(async p=>{await track(post_('/groups/poll/create',{id:peer,reply_to:replyTo?replyTo.id:null,...p}));replyTo=null;showBar();await draw(true)}):null);      // окно закрывается сразу, файлы уходят в фоне
   if(!isSup)KV.attach({form:$('.cform',el),ta,sendBtn:sb,log,cls:'msg me',clsN:'me',nowMeta:()=>clock(Date.now()/1000),
     typing:k=>X.typing({kind:k==='video'?'vid':'rec'}).catch(()=>{}),
     send:async r=>{const fd=new FormData();fd.append(X.idf,peer);if(replyTo)fd.append('reply_to',replyTo.id);if(r.kind==='video'){fd.append('note_dur',r.dur);fd.append('file',r.blob,'circle.'+r.ext)}else{fd.append('voice_dur',r.dur);fd.append('voice_wave',r.wave);fd.append('file',r.blob,'voice.'+r.ext)}await retryTF(()=>api(X.send,{method:'POST',form:fd}));replyTo=null;showBar();try{await draw(true)}finally{$$('[data-id^="tmp"]',log).forEach(n=>n.remove())}}});
@@ -2893,6 +2903,7 @@ async function viewChat(el,peer,G){
 {{inc:fx/fx.js}}
 {{inc:rich/rich.js}}
 {{inc:rx/rx.js}}
+{{inc:poll/poll.js}}
 
 /* ---------- поиск ---------- */
 async function viewSearch(el,q){

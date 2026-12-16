@@ -56,7 +56,13 @@ CREATE TABLE IF NOT EXISTS forum_group_hidden(user_id BIGINT NOT NULL, msg_id BI
 CREATE TABLE IF NOT EXISTS forum_group_heard(msg_id BIGINT NOT NULL REFERENCES forum_group_msgs(id) ON DELETE CASCADE, user_id BIGINT NOT NULL, PRIMARY KEY(msg_id, user_id));
 CREATE TABLE IF NOT EXISTS forum_group_rx(
     msg_id BIGINT NOT NULL REFERENCES forum_group_msgs(id) ON DELETE CASCADE, user_id BIGINT NOT NULL, emoji TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(msg_id, user_id));
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(msg_id, user_id, emoji));
+DO $$ BEGIN
+  IF (SELECT count(*) FROM pg_index i WHERE i.indrelid='forum_group_rx'::regclass AND i.indisprimary AND i.indnatts=2)=1 THEN
+    ALTER TABLE forum_group_rx DROP CONSTRAINT forum_group_rx_pkey;
+    ALTER TABLE forum_group_rx ADD PRIMARY KEY(msg_id, user_id, emoji);
+  END IF;
+END $$;
 CREATE TABLE IF NOT EXISTS forum_group_mentions(
     msg_id BIGINT NOT NULL REFERENCES forum_group_msgs(id) ON DELETE CASCADE, user_id BIGINT NOT NULL, group_id INT NOT NULL, PRIMARY KEY(msg_id, user_id));
 CREATE INDEX IF NOT EXISTS forum_group_mentions_idx ON forum_group_mentions(user_id, group_id);
@@ -80,6 +86,14 @@ CREATE TABLE IF NOT EXISTS forum_user_packs(
     user_id BIGINT NOT NULL, pack_id INT NOT NULL REFERENCES forum_stickerpacks(id) ON DELETE CASCADE, added_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY(user_id, pack_id));
 CREATE TABLE IF NOT EXISTS forum_msg_stickers(msg_id BIGINT PRIMARY KEY REFERENCES direct_messages(id) ON DELETE CASCADE, sticker_id INT NOT NULL);
+-- опросы: сам опрос (это обычное сообщение группы/канала + строка здесь) и голоса
+CREATE TABLE IF NOT EXISTS forum_polls(
+    msg_id BIGINT PRIMARY KEY REFERENCES forum_group_msgs(id) ON DELETE CASCADE, question TEXT NOT NULL, options TEXT NOT NULL,
+    anonymous BOOLEAN NOT NULL DEFAULT FALSE, multiple BOOLEAN NOT NULL DEFAULT FALSE, closes_at TIMESTAMPTZ);
+CREATE TABLE IF NOT EXISTS forum_poll_votes(
+    msg_id BIGINT NOT NULL REFERENCES forum_polls(msg_id) ON DELETE CASCADE, user_id BIGINT NOT NULL, opt SMALLINT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(msg_id, user_id, opt));
+CREATE INDEX IF NOT EXISTS forum_poll_votes_opt_idx ON forum_poll_votes(msg_id, opt);
 """
 
 TITLE_MAX, DESCR_MAX, TEXT_MAX = 60, 300, 3000
@@ -90,6 +104,7 @@ STK_MAX, EMO_MAX = 512 * 1024, 160 * 1024            # размер одной �
 STK_ANIM_MAX, EMO_ANIM_MAX = 1024 * 1024, 256 * 1024  # то же для анимации (WebM, анимированный WebP / APNG / GIF)
 STK_PER_PACK, EMO_PER_PACK = 60, 120
 PACKS_OWNED, PACKS_ADDED = 20, 100
+POLL_Q_MAX, POLL_OPT_MAX, POLL_MIN, POLL_MAX = 200, 80, 2, 6     # вопрос, длина варианта, число вариантов от и до
 EM_RE = re.compile(r":em(\d{1,9}):")
 MENTION_RE = re.compile(r"(?<![A-Za-z0-9_])@([A-Za-z0-9_]{4,32})")
 _gtyping = {}      # (группа, пользователь) -> (monotonic, 'typ'|'rec'|'vid')
@@ -658,6 +673,7 @@ async def a_gmessages(request):
     pins = [{"id": q["id"], "text": preview(q)[:120] or "Сообщение"} for q in await P().fetch(
         f"SELECT {MSG_COLS} FROM forum_group_msgs m WHERE m.group_id=$2 AND m.pinned_at IS NOT NULL AND {NOT_HIDDEN} ORDER BY m.pinned_at DESC LIMIT {MAX_PINS}", me, gid)]
     rx, heard = {}, set()
+    polls = await polls_for(me, ids)
     if ids:
         for q in await P().fetch(
                 "SELECT msg_id,emoji,count(*) n,bool_or(user_id=$2) mine FROM forum_group_rx WHERE msg_id=ANY($1::bigint[]) GROUP BY msg_id,emoji ORDER BY min(created_at)", ids, me):
@@ -704,6 +720,8 @@ async def a_gmessages(request):
             m["fwd"] = nm(r["fwd_from"])
         if r["sticker_id"]:
             m["sticker"] = {"id": r["sticker_id"]}
+        if polls.get(r["id"]):
+            m["poll"] = polls[r["id"]]
         if att:
             m["file"] = att
         if voice:
@@ -719,6 +737,46 @@ async def a_gmessages(request):
                         "style": style_of(g), "style_rev": g["style_rev"] or 0},
               "users": {u: short_user(um[u]) for u in um}, "pins": pins, "typing": [tum[u]["name"].split(" ")[0] for u in typing[:3] if u in tum],
               "recording": rec, "messages": [one(r) for r in rows]})
+
+
+async def polls_for(me, ids):
+    """Опросы для списка сообщений: {id сообщения: {q, opts[{t,n,mine,who?}], voters, anon, multi, closes, closed}}."""
+    if not ids:
+        return {}
+    rows = await P().fetch(
+        "SELECT msg_id,question,options,anonymous,multiple,closes_at,(closes_at IS NOT NULL AND closes_at<=now()) closed FROM forum_polls WHERE msg_id=ANY($1::bigint[])", ids)
+    if not rows:
+        return {}
+    pids = [r["msg_id"] for r in rows]
+    cnt = {(q["msg_id"], q["opt"]): (q["n"], q["mine"]) for q in await P().fetch(
+        "SELECT msg_id,opt,count(*)::int n,bool_or(user_id=$2) mine FROM forum_poll_votes WHERE msg_id=ANY($1::bigint[]) GROUP BY msg_id,opt", pids, me)}
+    voters = {q["msg_id"]: q["n"] for q in await P().fetch(
+        "SELECT msg_id,count(DISTINCT user_id)::int n FROM forum_poll_votes WHERE msg_id=ANY($1::bigint[]) GROUP BY msg_id", pids)}
+    who = {}
+    open_ids = [r["msg_id"] for r in rows if not r["anonymous"]]
+    if open_ids:                                  # в открытом опросе у каждого варианта — первые трое проголосовавших
+        vr = await P().fetch(
+            """SELECT msg_id,opt,user_id FROM (SELECT msg_id,opt,user_id,row_number() OVER (PARTITION BY msg_id,opt ORDER BY created_at,user_id) rn
+                 FROM forum_poll_votes WHERE msg_id=ANY($1::bigint[])) q WHERE rn<=3""", open_ids)
+        um = await users_map({q["user_id"] for q in vr}) if vr else {}
+        for q in vr:
+            who.setdefault((q["msg_id"], q["opt"]), []).append((um.get(q["user_id"]) or ghost(q["user_id"]))["name"].split(" ")[0])
+    out = {}
+    for r in rows:
+        try:
+            texts = json.loads(r["options"])
+        except ValueError:
+            texts = []
+        opts = []
+        for i, t in enumerate(texts):
+            n, mine = cnt.get((r["msg_id"], i), (0, False))
+            o = {"t": t, "n": n, "mine": bool(mine)}
+            if who.get((r["msg_id"], i)):
+                o["who"] = who[(r["msg_id"], i)]
+            opts.append(o)
+        out[r["msg_id"]] = {"q": r["question"], "opts": opts, "voters": voters.get(r["msg_id"], 0), "anon": r["anonymous"], "multi": r["multiple"],
+                            "closes": r["closes_at"].timestamp() if r["closes_at"] else None, "closed": bool(r["closed"])}
+    return out
 
 
 async def _mention_targets(gid, me, text, reply_author):
@@ -831,6 +889,80 @@ async def a_gsend(request):
     return J({"ok": True, "id": mid})
 
 
+@api
+async def a_gpoll_create(request):
+    """Создать опрос в группе или канале (в канале — только админы): вопрос, 2–6 вариантов, анонимный / несколько ответов / закрыть через 24 ч."""
+    me = request["fuid"]
+    d = await jbody(request)
+    gid = to_int(d.get("id"))
+    c = await ctx(me, gid, "post")
+    q = " ".join(str(d.get("question") or "").split())[:POLL_Q_MAX]
+    raw = d.get("options") if isinstance(d.get("options"), list) else []
+    opts = [" ".join(str(x or "").split())[:POLL_OPT_MAX] for x in raw[:POLL_MAX + 4]]
+    opts = [o for o in opts if o]
+    if not q:
+        raise FErr(400, "bad_poll", "Введите вопрос")
+    if len(opts) < POLL_MIN:
+        raise FErr(400, "bad_poll", "Нужно хотя бы %d варианта ответа" % POLL_MIN)
+    if len(opts) > POLL_MAX:
+        raise FErr(400, "bad_poll", "Не больше %d вариантов" % POLL_MAX)
+    if len({o.lower() for o in opts}) != len(opts):
+        raise FErr(400, "bad_poll", "Варианты не должны повторяться")
+    check_text(q + " " + " ".join(opts))
+    if not bm().rate_ok(("fgm", me), 0.5):
+        raise FErr(429, "too_fast", "Не так быстро")
+    reply_to = reply_author = None
+    rt = to_int(d.get("reply_to"))
+    if rt:
+        reply_author = await P().fetchval("SELECT sender_id FROM forum_group_msgs WHERE id=$1 AND group_id=$2", rt, gid)
+        reply_to = rt if reply_author else None
+    body = "📊 " + q                                    # в списке чатов, поиске и пересылке опрос выглядит как обычный текст
+    async with P().acquire() as con:
+        async with con.transaction():
+            mid = await con.fetchval("INSERT INTO forum_group_msgs(group_id,sender_id,body,reply_to) VALUES($1,$2,$3,$4) RETURNING id", gid, me, body, reply_to)
+            await con.execute(
+                """INSERT INTO forum_polls(msg_id,question,options,anonymous,multiple,closes_at)
+                   VALUES($1,$2,$3,$4,$5,CASE WHEN $6::boolean THEN now()+interval '24 hours' END)""",
+                mid, q, json.dumps(opts, ensure_ascii=False), bool(d.get("anonymous")), bool(d.get("multiple")), bool(d.get("close24")))
+    await P().execute("UPDATE forum_group_members SET last_read=GREATEST(last_read,$3) WHERE group_id=$1 AND user_id=$2", gid, me, mid)
+    _gtyping.pop((gid, me), None)
+    asyncio.create_task(_safe(_notify_mentions(gid, me, mid, q, reply_author)))
+    import forum_fcm
+    if forum_fcm.enabled():
+        forum_fcm.spawn(forum_fcm.group_msg(gid, me, c.g["title"], body, None, None, False, c.channel))
+    return J({"ok": True, "id": mid})
+
+
+@api
+async def a_gpoll_vote(request):
+    """Проголосовать. В opts — полный список выбранных вариантов (номера с нуля): прошлый голос заменяется, пустой список — отозвать голос."""
+    me = request["fuid"]
+    d = await jbody(request)
+    gid = to_int(d.get("id"))
+    mid = to_int(d.get("mid"))
+    await ctx(me, gid, "member")
+    r = await P().fetchrow(
+        """SELECT p.options,p.multiple,(p.closes_at IS NOT NULL AND p.closes_at<=now()) closed FROM forum_polls p
+           JOIN forum_group_msgs m ON m.id=p.msg_id WHERE p.msg_id=$1 AND m.group_id=$2""", mid, gid)
+    if not r:
+        raise FErr(404, "not_found", "Опрос не найден")
+    if r["closed"]:
+        raise FErr(400, "poll_closed", "Опрос уже завершён")
+    n = len(json.loads(r["options"]))
+    raw = d.get("opts") if isinstance(d.get("opts"), list) else []
+    pick = sorted({x for x in raw[:POLL_MAX + 4] if isinstance(x, int) and not isinstance(x, bool) and 0 <= x < n})
+    if len(pick) > 1 and not r["multiple"]:
+        raise FErr(400, "bad_poll", "В этом опросе можно выбрать только один вариант")
+    if not bm().rate_ok(("fpv", me), 0.25):
+        raise FErr(429, "too_fast", "Не так быстро")
+    async with P().acquire() as con:
+        async with con.transaction():
+            await con.execute("DELETE FROM forum_poll_votes WHERE msg_id=$1 AND user_id=$2", mid, me)
+            for o in pick:
+                await con.execute("INSERT INTO forum_poll_votes(msg_id,user_id,opt) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", mid, me, o)
+    return J({"ok": True, "poll": (await polls_for(me, [mid])).get(mid)})
+
+
 async def _own_msg(me, gid, mid, c, need_own=False):
     r = await P().fetchrow(f"SELECT {MSG_COLS} FROM forum_group_msgs m WHERE m.id=$1 AND m.group_id=$2", to_int(mid), gid)
     if not r:
@@ -847,7 +979,7 @@ async def a_gmsg_edit(request):
     gid = to_int(d.get("gid"))
     c = await ctx(me, gid, "post")
     r = await _own_msg(me, gid, d.get("id"), c, need_own=True)
-    if r["voice_dur"] or r["sticker_id"]:
+    if r["voice_dur"] or r["sticker_id"] or await P().fetchval("SELECT 1 FROM forum_polls WHERE msg_id=$1", r["id"]):
         raise FErr(400, "bad_message", "Это сообщение изменить нельзя")
     text = str(d.get("text") or "").strip()[:TEXT_MAX]
     if not text and not r["has_file"]:
@@ -913,15 +1045,7 @@ async def a_gmsg_react(request):
         raise FErr(404, "not_found", "Сообщение не найдено")
     if not bm().rate_ok(("fgrx", me), 0.25):
         raise FErr(429, "too_fast", "Не так быстро")
-    cur = await P().fetchval("SELECT emoji FROM forum_group_rx WHERE msg_id=$1 AND user_id=$2", mid, me)
-    if not emoji or emoji == cur:
-        await P().execute("DELETE FROM forum_group_rx WHERE msg_id=$1 AND user_id=$2", mid, me)
-        mine = None
-    else:
-        await P().execute(
-            "INSERT INTO forum_group_rx(msg_id,user_id,emoji) VALUES($1,$2,$3) ON CONFLICT(msg_id,user_id) DO UPDATE SET emoji=EXCLUDED.emoji, created_at=now()", mid, me, emoji)
-        mine = emoji
-    return J({"ok": True, "mine": mine})
+    return J({"ok": True, "mine": await F.toggle_reaction("forum_group_rx", mid, me, emoji)})
 
 
 @api
@@ -1318,6 +1442,8 @@ def install(r, A):
     r.add_post(A + "/groups/msg/pin", a_gmsg_pin)
     r.add_post(A + "/groups/msg/react", a_gmsg_react)
     r.add_post(A + "/groups/msg/heard", a_gmsg_heard)
+    r.add_post(A + "/groups/poll/create", a_gpoll_create)
+    r.add_post(A + "/groups/poll/vote", a_gpoll_vote)
     r.add_post(A + "/groups/msg/forward", a_gmsg_forward)
     r.add_post(A + "/groups/forward_in", a_gforward_in)
     r.add_get(A + "/groups/file/{mid}", a_gfile)

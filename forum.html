@@ -4659,6 +4659,50 @@ pre.mono{display:block;margin:4px 0;padding:8px 10px;font-size:.88em;line-height
 
 .rx-panel{transform-origin:50% 100%;contain:layout paint}
 .rx-panel button{will-change:auto}
+.rx-panel button.on{background:color-mix(in srgb,var(--acc,#fff) 26%,transparent)}
+/* ===== опросы (tools/poll/poll.css) ===== */
+.am-i.q{background:linear-gradient(180deg,#8f6bff,#6a46e0)}
+.mrow .msg.poll{box-sizing:border-box;width:min(300px,78vw);max-width:100%;text-align:left}
+.poll .pl-q{font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.poll .pl-sub{font-size:.72rem;opacity:.65;margin:2px 0 8px}
+.poll .pl-o{appearance:none;-webkit-appearance:none;display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:9px;align-items:center;width:100%;margin:0;padding:7px 0 5px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.poll .pl-o:disabled{cursor:default;opacity:1;color:inherit}
+.poll .pl-ck{grid-row:1;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:1.8px solid color-mix(in srgb,currentColor 45%,transparent);display:grid;place-items:center;transition:background-color .2s,border-color .2s}
+.poll .pl-ck.sq{border-radius:6px}
+.poll .pl-ck svg{opacity:0;transform:scale(.2)}
+.poll .pl-o.on .pl-ck{border-color:currentColor;background:color-mix(in srgb,currentColor 18%,transparent)}
+.poll .pl-o.on .pl-ck svg{opacity:1;transform:scale(1)}
+.poll .pl-t{grid-row:1;grid-column:2;line-height:1.25;overflow-wrap:anywhere}
+.poll .pl-p{grid-row:1;grid-column:3;font-size:.82rem;font-variant-numeric:tabular-nums}
+.poll .pl-b{grid-row:2;grid-column:2 / 4;display:block;position:relative;height:5px;margin-top:6px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,currentColor 14%,transparent)}
+.poll .pl-f{position:absolute;inset:0;display:block;background:currentColor;opacity:.5;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+.poll .pl-o.on .pl-f{opacity:.92}
+.poll .pl-w{grid-row:3;grid-column:2 / 4;margin-top:3px;font-size:.7rem;opacity:.6;overflow-wrap:anywhere}
+.poll .pl-o:active:not(:disabled) .pl-t{transform:translateX(2px)}
+.poll .pl-t{transition:transform .15s}
+.poll .pl-ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:.74rem;opacity:.75}
+.poll .pl-un{appearance:none;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent}
+.poll.cl .pl-f{opacity:.4}
+.poll.cl .pl-o.on .pl-f{opacity:.8}
+/* окно создания */
+.sheet.pl-new{max-height:88vh;overflow-y:auto;overscroll-behavior:contain}
+.pl-new .inp{width:100%;box-sizing:border-box}
+.pl-new .pl-h{margin:14px 2px 6px;font-size:.8rem;font-weight:600;color:var(--dim)}
+.pl-new .pl-r{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pl-new .pl-r .inp{flex:1;min-width:0}
+.pl-new .pl-x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);color:var(--txt);font-size:1.2rem;line-height:1;cursor:pointer}
+.pl-new .pl-add{width:100%;padding:10px;margin:0 0 6px;border:1px dashed var(--line2);border-radius:14px;background:none;color:var(--txt);font:inherit;cursor:pointer}
+.pl-new .pl-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;cursor:pointer}
+.pl-new .pl-sw span{display:flex;flex-direction:column;gap:2px}
+.pl-new .pl-sw small{font-size:.72rem;color:var(--dim)}
+.pl-new .pl-sw input{position:absolute;opacity:0;pointer-events:none}
+.pl-new .pl-sw i{position:relative;flex:none;width:44px;height:26px;border-radius:13px;background:var(--card2);border:1px solid var(--line2);transition:background-color .2s}
+.pl-new .pl-sw i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--txt);opacity:.7;transition:transform .25s var(--spring,cubic-bezier(.34,1.56,.64,1)),opacity .2s}
+.pl-new .pl-sw input:checked+i{background:var(--acc-soft)}
+.pl-new .pl-sw input:checked+i::after{transform:translateX(18px);opacity:1}
+.pl-new .pl-sw input:focus-visible+i{outline:2px solid var(--acc);outline-offset:2px}
+.pl-new .pl-bt{display:flex;gap:10px;margin-top:12px}
+@media (prefers-reduced-motion:reduce){.poll .pl-ck,.poll .pl-t,.pl-new .pl-sw i,.pl-new .pl-sw i::after{transition:none}}
 </style>
 </head>
 <body>
@@ -6202,15 +6246,16 @@ async function pickImg(cb,accept){
   pickFiles(c.k==='f'?'':accept,async fs=>{const ok=(await Promise.all([...fs].map(fixType))).filter(Boolean);if(!ok.length){toast('Нужна картинка (PNG, WebP, GIF, JPEG)',1);return}cb(ok)})}
 function pickFiles(accept,cb){const i=document.createElement('input');i.type='file';i.multiple=true;if(accept)i.accept=accept;i.style.display='none';document.body.appendChild(i);
   i.addEventListener('change',()=>{const fs=[...i.files];i.remove();if(fs.length)cb(fs)});i.addEventListener('cancel',()=>i.remove());i.click()}
-function attachMenu(onFiles,onTrack){
+function attachMenu(onFiles,onTrack,onPoll){
   const bg=document.createElement('div');bg.className='sheet-bg';
   bg.innerHTML=`<div class="sheet"><div class="sh-t">Прикрепить</div>
   <button class="am-row" data-a="p" type="button"><span class="am-i p">${IC.img}</span><span><b>Фото</b><small>Открыть галерею</small></span></button>
   <button class="am-row" data-a="v" type="button"><span class="am-i v">${IC.video}</span><span><b>Видео</b><small>Галерея с видео</small></span></button>
   <button class="am-row" data-a="f" type="button"><span class="am-i f">${IC.file}</span><span><b>Файл</b><small>Файловый менеджер · до ${ATT_MAX/1048576} МБ</small></span></button>
-  ${onTrack?`<button class="am-row" data-a="m" type="button"><span class="am-i f">${IC.music||''}</span><span><b>Музыка</b><small>Трек из BAZAR WAVE</small></span></button>`:''}</div>`;
+  ${onTrack?`<button class="am-row" data-a="m" type="button"><span class="am-i f">${IC.music||''}</span><span><b>Музыка</b><small>Трек из BAZAR WAVE</small></span></button>`:''}
+  ${onPoll?`<button class="am-row" data-a="q" type="button"><span class="am-i q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg></span><span><b>Опрос</b><small>Вопрос и от 2 до 6 вариантов</small></span></button>`:''}</div>`;
   bg.onclick=e=>{const b=e.target.closest('[data-a]');if(!b){if(e.target===bg)bg.remove();return}
-    const a=b.dataset.a;bg.remove();if(a==='m'){onTrack();return}pickFiles(a==='p'?'image/*':a==='v'?'video/*':'',onFiles)};
+    const a=b.dataset.a;bg.remove();if(a==='m'){onTrack();return}if(a==='q'){onPoll();return}pickFiles(a==='p'?'image/*':a==='v'?'video/*':'',onFiles)};
   document.body.appendChild(bg)}
 /* окно подтверждения: превью, подпись, отправка по очереди */
 const canEdit=f=>{const k=kindOf(f);return (k==='image'&&!/gif/i.test((f.type||'')+(f.name||'')))||k==='video'};
@@ -6379,6 +6424,7 @@ async function viewChat(el,peer,G){
     let inner;
     if(m.note)inner=KV.knBubble(vme?'me':'',{id:m.id,url:m.note.url,dur:m.note.dur,heard:m.note.heard||m.mine,mine:vme,meta:tk});
     else if(m.voice)inner=KV.bubble('msg'+(vme?' me':''),{id:m.id,url:m.voice.url,dur:m.voice.dur,wave:m.voice.wave,heard:m.voice.heard||m.mine,mine:vme,meta:tk});
+    else if(m.poll)inner=POLL.card(m,vme,tk);
     else if(m.gift)inner=giftBubble(m.gift,vme,tk);
     else if(m.sticker)inner=`<div class="stk" data-sid="${m.sticker.id}" role="button" aria-label="Открыть набор стикеров"><img data-bsrc="/forum/api/stickers/img/${m.sticker.id}" alt=""></div><small class="stt">${tk}</small>`;
     else if(m.file)inner=attBubble(m,tk);
@@ -6412,13 +6458,13 @@ async function viewChat(el,peer,G){
     if(anim&&fresh.length&&fresh.length<=3)fresh.forEach(n=>{n.classList.add('in');n.addEventListener('animationend',()=>n.classList.remove('in'),{once:true})})};
   const renderLog=(msgs,force,smooth)=>{
     msgs=withOut(msgs);
-    const sig=msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:0)+':'+msgs.filter(m=>m.read).length+':'+msgs.map(m=>(m.edited?'e'+m.body:'')+(m.pinned?'p':'')+(m.reply&&m.reply.gone?'g':'')+(m.post&&m.post.gone?'x':'')+(m.rx?m.rx.map(r=>r.e+r.n+(r.mine?'m':'')).join(''):'')+(m.tmp?m.state:'')).join('')+':'+pname;
+    const sig=msgs.length+':'+(msgs.length?msgs[msgs.length-1].id:0)+':'+msgs.filter(m=>m.read).length+':'+msgs.map(m=>(m.edited?'e'+m.body:'')+(m.pinned?'p':'')+(m.reply&&m.reply.gone?'g':'')+(m.post&&m.post.gone?'x':'')+(m.rx?m.rx.map(r=>r.e+r.n+(r.mine?'m':'')).join(''):'')+(m.tmp?m.state:'')+(m.poll?POLL.sig(m.poll):'')).join('')+':'+pname;
     if(sig===last&&!force)return;
     const firstTime=last==='';const near=log.scrollHeight-log.scrollTop-log.clientHeight<140;last=sig;
     if(!msgs.length){log.innerHTML=G?'<div class="cempty">Здесь пока нет сообщений</div>':'<div class="cempty">Начните диалог —<br>напишите первое сообщение</div>';return}
     const items=[];let pd='',pu=0;
     msgs.forEach(m=>{const dl=dayLbl(m.ts),nd=dl!==pd;if(nd){items.push({k:'d'+dl,h:`<div class="cday">${esc(dl)}</div>`});pd=dl}items.push({k:keyOf(m),row:1,h:rowHtml(m,G&&grp&&grp.kind!=='channel'&&!m.mine&&(nd||pu!==m.uid))});pu=m.uid||0});
-    patchLog(items,!firstTime);KV.bind(log);lpFill(log);
+    patchLog(items,!firstTime);KV.bind(log);lpFill(log);POLL.paint(log);
     if(firstTime||force||(near&&!sq)){if(smooth&&!firstTime){try{log.scrollTo({top:log.scrollHeight,behavior:'smooth'})}catch(e){log.scrollTop=log.scrollHeight}}else log.scrollTop=log.scrollHeight}
     if(sq)hlApply(true)};
   function drawPins(){
@@ -6548,15 +6594,17 @@ async function viewChat(el,peer,G){
 
   /* ----- реакции ----- */
   const QRX='❤️';   // быстрая реакция по двойному тапу
-  const nextRx=(list,e)=>{let rx=(list||[]).map(r=>({...r}));const my=rx.find(r=>r.mine);
-    if(my){my.n--;my.mine=false;rx=rx.filter(r=>r.n>0)}
-    if(!my||my.e!==e){const t=rx.find(r=>r.e===e);if(t){t.n++;t.mine=true}else rx.push({e,n:1,mine:true})}
+  const RXMAX=3;   // сколько разных реакций можно поставить на одно сообщение (как на сервере)
+  const nextRx=(list,e)=>{let rx=(list||[]).map(r=>({...r}));const t=rx.find(r=>r.e===e);
+    if(t&&t.mine){t.n--;t.mine=false;rx=rx.filter(r=>r.n>0)}      // та же реакция — снимаем только её
+    else if(t){t.n++;t.mine=true}else rx.push({e,n:1,mine:true});
     return rx};
   const patchRx=(n,m)=>{if(!n)return;const o=n.querySelector(':scope>.rxs');if(o)o.remove();const h=rxHtml(m);if(!h)return;
     const ck=n.querySelector(':scope>.ck');if(ck)ck.insertAdjacentHTML('beforebegin',h);else n.insertAdjacentHTML('beforeend',h)};
   async function react(m,e){
     if(G&&!(grp&&grp.member))return toast('Вступите, чтобы ставить реакции',1);
     const n=log.querySelector('[data-mid="'+m.id+'"]'),old=m.rx,had=(old||[]).some(r=>r.mine&&r.e===e);
+    if(!had&&(old||[]).filter(r=>r.mine).length>=RXMAX)return toast('Не больше '+RXMAX+' реакций на сообщение',1);
     if(!had)rxUsed(e);
     m.rx=nextRx(old,e);patchRx(n,m);
     if(!had&&n){const p=document.createElement('i');p.className='rxpop';p.innerHTML=rxFace(e);n.appendChild(p);setTimeout(()=>p.remove(),850)}
@@ -6584,12 +6632,12 @@ async function viewChat(el,peer,G){
     const m=byId(mid);if(!m)return;
     if(sel){selToggle(mid);return}
     vib(18);
-    const gm=G&&grp&&grp.member,my=(m.rx||[]).find(r=>r.mine),rows=[];
-    if(!G||gm)rows.push({rx:1,cur:my?my.e:''});
+    const gm=G&&grp&&grp.member,mine=(m.rx||[]).filter(r=>r.mine).map(r=>r.e),rows=[];
+    if(!G||gm)rows.push({rx:1,cur:mine});
     if(!G||grp.can_post)rows.push({ic:'reply',t:'Ответить',k:'reply'});
     if(m.body)rows.push({ic:'copy',t:'Копировать текст',k:'copy'});
     if(m.file&&m.file.gif)rows.push({ic:'plus',t:'Сохранить в мои GIF',k:'gif'});
-    if(m.mine&&!m.voice&&!m.note&&!m.sticker&&(!G||grp.can_post))rows.push({ic:'pencil',t:'Изменить',k:'edit'});
+    if(m.mine&&!m.voice&&!m.note&&!m.sticker&&!m.poll&&(!G||grp.can_post))rows.push({ic:'pencil',t:'Изменить',k:'edit'});
     if(!G||grp.admin)rows.push({ic:'pin',t:m.pinned?'Открепить':'Закрепить',k:'pin'});
     rows.push({ic:'share',t:'Переслать',k:'fwd'});
     if(!G||gm){rows.push({ic:'check',t:'Выбрать',k:'sel'});rows.push({ic:'trash',t:'Удалить',k:'del',bad:true})}
@@ -6647,10 +6695,15 @@ async function viewChat(el,peer,G){
     log.addEventListener('dblclick',e=>{if(Date.now()-tch<800)return;const n=target(e);if(n)quick(n)});
   })();
 
+  /* ----- голосование в опросе ----- */
+  const pollTap=b=>{const r=b.closest('.mrow[data-mid]'),m=r&&byId(r.dataset.mid);if(!m||!m.poll||m.tmp)return;
+    if(G&&grp&&!grp.member){toast('Вступите в чат, чтобы голосовать',1);return}
+    POLL.tap(m,b.dataset.pr!==undefined?-1:+b.dataset.po,{send:(mid,opts)=>track(post_('/groups/poll/vote',{id:peer,mid,opts})),paint:()=>renderLog(cur,false),sync:sched})};
   /* ----- клики по чату ----- */
   log.addEventListener('click',e=>{if(Date.now()-lpAt<700){e.preventDefault();e.stopPropagation();return}
     if(sel){const n=e.target.closest('.mrow[data-mid]');e.preventDefault();e.stopPropagation();if(n)selToggle(n.dataset.mid);return}
     const rb=e.target.closest('[data-rx]');if(rb){e.preventDefault();e.stopPropagation();const m=byId(rb.closest('.mrow').dataset.mid);if(m)react(m,rb.dataset.rx);return}
+    const po=e.target.closest('[data-po],[data-pr]');if(po){e.preventDefault();e.stopPropagation();pollTap(po);return}
     const rq=e.target.closest('[data-rq]');if(rq){jump(rq.dataset.rq);return}
     const sk=e.target.closest('.stk[data-sid]');if(sk){e.preventDefault();openStickerPack(+sk.dataset.sid);return}
     const t=e.target.closest('[data-gal]');if(t){e.preventDefault();openGal(log,t);return}
@@ -6699,7 +6752,7 @@ async function viewChat(el,peer,G){
     const mu=$('#gMute',b);if(mu)mu.onclick=async()=>{try{await post_('/groups/pref',{id:peer,muted:!grp.muted});gbSig='';await draw()}catch(e){toast(e.message,1)}}}
   if(grp)gBarSync();
   if(isSup)att.remove();
-  else att.onclick=()=>attachMenu(fs=>sendSheet(fs,async(f,cap)=>{sendFile(f,cap)}),()=>WV.pickTrack(t=>{const tk=WV.tokOf(t);sendNow({body:tk,payload:{text:tk}})}));      // окно закрывается сразу, файлы уходят в фоне
+  else att.onclick=()=>attachMenu(fs=>sendSheet(fs,async(f,cap)=>{sendFile(f,cap)}),()=>WV.pickTrack(t=>{const tk=WV.tokOf(t);sendNow({body:tk,payload:{text:tk}})}),G&&grp&&grp.can_post?()=>POLL.create(async p=>{await track(post_('/groups/poll/create',{id:peer,reply_to:replyTo?replyTo.id:null,...p}));replyTo=null;showBar();await draw(true)}):null);      // окно закрывается сразу, файлы уходят в фоне
   if(!isSup)KV.attach({form:$('.cform',el),ta,sendBtn:sb,log,cls:'msg me',clsN:'me',nowMeta:()=>clock(Date.now()/1000),
     typing:k=>X.typing({kind:k==='video'?'vid':'rec'}).catch(()=>{}),
     send:async r=>{const fd=new FormData();fd.append(X.idf,peer);if(replyTo)fd.append('reply_to',replyTo.id);if(r.kind==='video'){fd.append('note_dur',r.dur);fd.append('file',r.blob,'circle.'+r.ext)}else{fd.append('voice_dur',r.dur);fd.append('voice_wave',r.wave);fd.append('file',r.blob,'voice.'+r.ext)}await retryTF(()=>api(X.send,{method:'POST',form:fd}));replyTo=null;showBar();try{await draw(true)}finally{$$('[data-id^="tmp"]',log).forEach(n=>n.remove())}}});
@@ -10897,9 +10950,9 @@ const MQ=(()=>{
 function rxFace(e){const m=/^:em(\d{1,9}):$/.exec(e);return m?`<img data-bsrc="/forum/api/stickers/img/${m[1]}" alt="🙂" draggable="false">`:esc(e)}
 function rxRecent(){try{return JSON.parse(ls.get('rx_recent')||'[]')}catch(e){return []}}
 function rxUsed(e){ls.set('rx_recent',JSON.stringify([e,...rxRecent().filter(x=>x!==e)].slice(0,16)))}
-function rxButton(e,i,cur){return `<button type="button" class="${cur===e?'on':''}" data-i="${i}" data-e="${esc(e)}" aria-label="Реакция">${rxFace(e)}</button>`}
+function rxButton(e,i,cur){const on=Array.isArray(cur)?cur.includes(e):cur===e;return `<button type="button" class="${on?'on':''}" data-i="${i}" data-e="${esc(e)}" aria-label="Реакция">${rxFace(e)}</button>`}
 function rxBar(i,cur){
-  const list=[...new Set([cur,...RX,...rxRecent()].filter(Boolean))];
+  const list=[...new Set([...(Array.isArray(cur)?cur:[cur]),...RX,...rxRecent()].filter(Boolean))];
   return `<div class="rxbar"><div class="rxsc">${list.map(e=>rxButton(e,i,cur)).join('')}</div><button type="button" class="rxmore" data-rxi="${i}" aria-label="Все эмодзи" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l5 5 5-5"/><path d="M7 13l5 5 5-5"/></svg></button></div>`}
 /* меню всех эмодзи. Всё, что анимируется, — только transform/opacity (идёт на GPU и не лагает);
    тяжёлая работа (вёрстка сотен эмодзи, загрузка паков) начинается уже ПОСЛЕ старта анимации стрелки и раскрытия */
@@ -10914,10 +10967,11 @@ async function rxPanel(bg,i){
     old.animate([{transform:'scale(1)',opacity:1},{transform:'scale(.12)',opacity:0}],{duration:240,easing:'cubic-bezier(.4,0,.8,.3)',fill:'forwards'}).finished.then(()=>old.remove(),()=>old.remove());return}
   mark(true);
   const p=document.createElement('div');p.className='rx-panel';
-  const block=(t,a)=>a.length?`<h4>${esc(t)}</h4><div>${a.map(e=>rxButton(e,i,'')).join('')}</div>`:'';
+  const mine=[...bg.querySelectorAll('.rxsc button.on')].map(b=>b.dataset.e);   // уже выбранные — подсвечены и в меню
+  const block=(t,a)=>a.length?`<h4>${esc(t)}</h4><div>${a.map(e=>rxButton(e,i,mine)).join('')}</div>`:'';
   /* сразу — только то, что видно на экране; остальное дорисуем, когда анимация закончится */
   const base=[...new Set([...RX,...EMO])],FIRST=42;
-  p.innerHTML=block('Недавние',rxRecent().slice(0,14))+'<span class="rxpk"></span><h4>Смайлики</h4><div class="rxall">'+base.slice(0,FIRST).map(e=>rxButton(e,i,'')).join('')+'</div>';
+  p.innerHTML=block('Недавние',rxRecent().slice(0,14))+'<span class="rxpk"></span><h4>Смайлики</h4><div class="rxall">'+base.slice(0,FIRST).map(e=>rxButton(e,i,mine)).join('')+'</div>';
   p.addEventListener('click',e=>{if(!e.target.closest('[data-i]'))e.stopPropagation()});   // клик мимо эмодзи меню не закрывает
   bg.appendChild(p);
   let done=Promise.resolve();
@@ -10934,11 +10988,83 @@ async function rxPanel(bg,i){
   if(!p.isConnected||p.classList.contains('out'))return;
   /* остальные смайлики — пачками, чтобы не фризить прокрутку */
   const all=p.querySelector('.rxall');
-  for(let k=FIRST;k<base.length&&p.isConnected;k+=60){all.insertAdjacentHTML('beforeend',base.slice(k,k+60).map(e=>rxButton(e,i,'')).join(''));await new Promise(r=>setTimeout(r,16))}
+  for(let k=FIRST;k<base.length&&p.isConnected;k+=60){all.insertAdjacentHTML('beforeend',base.slice(k,k+60).map(e=>rxButton(e,i,mine)).join(''));await new Promise(r=>setTimeout(r,16))}
   try{const packs=(await api('/stickers/mine')).packs.filter(x=>x.kind==='emoji'&&x.items.length);
     if(!p.isConnected)return;
     p.querySelector('.rxpk').innerHTML=packs.map(x=>block(x.title,x.items.map(s=>':em'+s.id+':'))).join('')}catch(e){toast(e.message,1)}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.rxmore');if(!b)return;const bg=b.closest('.sheet-bg');if(bg){e.stopPropagation();rxPanel(bg,+b.dataset.rxi)}},true);
+/* ===== опросы в группах и каналах (tools/poll/poll.js, бэкенд — forum_groups.py: /groups/poll/create и /groups/poll/vote) =====
+   • POLL.card(m, mine, tk) — карточка опроса в чате (по образцу giftBubble): сообщение приходит с сервера с полем m.poll.
+   • POLL.paint(log)        — после отрисовки списка: полоски плавно «доезжают» до новых значений (только transform/opacity).
+   • POLL.tap(m, i, io)     — тап по варианту (i = -1 — отозвать голос): голос виден сразу, на сервер уходит в фоне, при ошибке откатывается.
+   • POLL.create(send)      — окно «Опрос» из меню вложений («скрепка»). */
+const POLL=(()=>{
+  const seen=new Map();                              // id сообщения -> что было нарисовано в прошлый раз (чтобы анимация шла от старых значений, а не с нуля)
+  const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const plural=(n,a,b,c)=>{const m=n%100,k=n%10;return m>10&&m<20?c:k===1?a:k>1&&k<5?b:c};
+  const closed=p=>!!p.closed||(!!p.closes&&p.closes<=Date.now()/1000);
+  const left=p=>{if(!p.closes||closed(p))return'';const s=Math.max(0,p.closes-Date.now()/1000),h=Math.floor(s/3600),m=Math.ceil((s%3600)/60);
+    return h>=1?'ещё '+h+' ч':'ещё '+Math.max(1,m)+' мин'};
+  /* подпись состояния для сравнения строк в чате: пока она не поменялась, карточка не перерисовывается */
+  const sig=p=>'q'+p.voters+':'+p.opts.map(o=>o.n+(o.mine?'m':'')).join(',')+(closed(p)?'c':left(p));
+  const CK='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function card(m,vme,tk){
+    const p=m.poll,cl=closed(p),tot=p.voters||0,mine=p.opts.some(o=>o.mine);
+    const rows=p.opts.map((o,i)=>{const v=tot?o.n/tot:0,pc=Math.round(v*100);
+      const w=o.who&&o.who.length?o.who.map(esc).join(', ')+(o.n>o.who.length?' +'+(o.n-o.who.length):''):'';
+      return `<button type="button" class="pl-o${o.mine?' on':''}" data-po="${i}"${cl?' disabled':''} aria-pressed="${!!o.mine}"><span class="pl-ck${p.multi?' sq':''}">${CK}</span><span class="pl-t">${esc(o.t)}</span><b class="pl-p">${pc}%</b><i class="pl-b"><i class="pl-f" data-v="${v}" style="transform:scaleX(${v})"></i></i>${w?`<small class="pl-w">${w}</small>`:''}</button>`}).join('');
+    const info=cl?'Опрос завершён':left(p);
+    return `<div class="msg poll${vme?' me':''}${cl?' cl':''}" data-pmid="${m.id}"><div class="pl-q">${esc(p.q)}</div><div class="pl-sub">${p.anon?'Анонимный опрос':'Открытый опрос'}${p.multi?' · можно несколько ответов':''}</div>${rows}`+
+      `<div class="pl-ft"><span>${tot} ${plural(tot,'голос','голоса','голосов')}${info?' · '+info:''}</span>${mine&&!cl?'<button type="button" class="pl-un" data-pr="1">Отозвать голос</button>':''}</div><small>${tk||''}</small></div>`}
+  function paint(root){
+    const quiet=calm();
+    (root||document).querySelectorAll('.poll[data-pmid]').forEach(c=>{
+      const id=c.dataset.pmid,old=seen.get(id),fs=[...c.querySelectorAll('.pl-f')],os=[...c.querySelectorAll('.pl-o')],vs=fs.map(f=>+f.dataset.v||0),ms=os.map(o=>o.classList.contains('on'));
+      seen.set(id,{v:vs,m:ms});if(seen.size>300)seen.delete(seen.keys().next().value);
+      if(quiet)return;
+      fs.forEach((f,i)=>{const a=old?old.v[i]||0:0,b=vs[i];
+        if(f.animate&&a!==b)f.animate([{transform:'scaleX('+a+')'},{transform:'scaleX('+b+')'}],{duration:640,easing:'cubic-bezier(.22,1,.36,1)'});   // только transform
+        const pe=os[i].querySelector('.pl-p');if(old&&a!==b&&pe&&pe.animate)pe.animate([{opacity:.25},{opacity:1}],{duration:420,easing:'ease-out'})});
+      os.forEach((o,i)=>{if(ms[i]&&!(old&&old.m[i])){const k=o.querySelector('.pl-ck svg');if(k&&k.animate)k.animate([{transform:'scale(.2)',opacity:0},{transform:'scale(1.25)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:380,easing:'ease-out'})}})})}
+  function tap(m,i,io){
+    const p=m.poll;if(!p||m.tmp)return;
+    if(closed(p)){toast('Опрос завершён');io.paint();return}
+    const was=p.opts.map(o=>!!o.mine);
+    let want=p.opts.map((o,k)=>i<0?false:k===i?(p.multi?!was[k]:true):(p.multi?was[k]:false));
+    if(want.every((x,k)=>x===was[k]))return;           // в опросе с одним ответом повторный тап по выбранному ничего не меняет (отозвать — отдельной кнопкой)
+    const apply=(w,prev)=>{p.opts.forEach((o,k)=>{o.n+=(w[k]?1:0)-(prev[k]?1:0);o.mine=w[k]});p.voters=Math.max(0,(p.voters||0)+(w.some(Boolean)?1:0)-(prev.some(Boolean)?1:0))};
+    apply(want,was);io.paint();typeof vib==='function'&&vib(8);
+    p._q=(p._q||Promise.resolve()).then(()=>io.send(m.id,want.map((x,k)=>x?k:-1).filter(k=>k>=0)))
+      .then(()=>io.sync(),e=>{apply(was,want);io.paint();io.sync();toast(e.message,1)})}
+  /* окно создания опроса */
+  function create(send){
+    const bg=document.createElement('div');bg.className='sheet-bg';let vals=['',''],busy=false;
+    bg.innerHTML=`<div class="sheet pl-new"><div class="sh-t">Новый опрос</div>
+      <input class="inp" id="plQ" maxlength="200" placeholder="Вопрос" autocomplete="off" enterkeyhint="next">
+      <div class="pl-h">Варианты ответа</div><div id="plO"></div>
+      <button class="pl-add" id="plA" type="button">+ Добавить вариант</button>
+      <label class="pl-sw"><span>Анонимный<small>Никто не увидит, кто как проголосовал</small></span><input type="checkbox" id="plAn"><i></i></label>
+      <label class="pl-sw"><span>Несколько ответов<small>Можно выбрать больше одного варианта</small></span><input type="checkbox" id="plMu"><i></i></label>
+      <label class="pl-sw"><span>Закрыть через 24 ч<small>Потом голосовать будет нельзя</small></span><input type="checkbox" id="plCl"><i></i></label>
+      <div class="pl-bt"><button class="btn ghost" id="plN" type="button" style="flex:1">Отмена</button><button class="btn" id="plS" type="button" style="flex:1.4" disabled>Создать</button></div></div>`;
+    const Q=bg.querySelector('#plQ'),O=bg.querySelector('#plO'),A=bg.querySelector('#plA'),S=bg.querySelector('#plS'),N=bg.querySelector('#plN');
+    const clean=()=>vals.map(v=>v.trim()).filter(Boolean);
+    const ok=()=>{const c=clean();S.disabled=busy||!Q.value.trim()||c.length<2||new Set(c.map(x=>x.toLowerCase())).size!==c.length};
+    const draw=focus=>{O.innerHTML=vals.map((v,i)=>`<div class="pl-r"><input class="inp" data-i="${i}" maxlength="80" placeholder="Вариант ${i+1}" value="${esc(v)}" autocomplete="off">${vals.length>2?`<button type="button" class="pl-x" data-x="${i}" aria-label="Убрать вариант">×</button>`:''}</div>`).join('');
+      A.hidden=vals.length>=6;if(focus!=null){const f=O.querySelector('[data-i="'+focus+'"]');if(f)f.focus()}ok()};
+    O.addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){vals[+i]=e.target.value;ok()}});
+    O.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.dataset.i==null)return;e.preventDefault();const i=+e.target.dataset.i;
+      if(i<vals.length-1)O.querySelector('[data-i="'+(i+1)+'"]').focus();else if(vals.length<6){vals.push('');draw(vals.length-1)}});
+    O.addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(!x||vals.length<=2)return;vals.splice(+x.dataset.x,1);draw()});
+    A.onclick=()=>{if(vals.length<6){vals.push('');draw(vals.length-1)}};
+    Q.oninput=ok;Q.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();const f=O.querySelector('[data-i="0"]');if(f)f.focus()}};
+    const done=()=>bg.remove();N.onclick=()=>{if(!busy)done()};bg.onclick=e=>{if(e.target===bg&&!busy)done()};
+    S.onclick=async()=>{if(S.disabled)return;busy=true;S.disabled=N.disabled=true;S.textContent='Создаём…';
+      try{await send({question:Q.value.trim(),options:clean(),anonymous:bg.querySelector('#plAn').checked,multiple:bg.querySelector('#plMu').checked,close24:bg.querySelector('#plCl').checked});done()}
+      catch(e){toast(e.message,1);busy=false;N.disabled=false;S.textContent='Создать';ok()}};
+    document.body.appendChild(bg);draw();setTimeout(()=>Q.focus(),60)}
+  return{card,paint,tap,create,sig,closed}
+})();
 
 /* ---------- поиск ---------- */
 async function viewSearch(el,q){
