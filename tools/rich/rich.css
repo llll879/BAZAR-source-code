@@ -43,6 +43,20 @@ pre.mono{display:block;margin:4px 0;padding:8px 10px;font-size:.88em;line-height
 .rx-send:disabled{opacity:.4}
 .rx-ed .rx-ta,.rx-ed input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 
+/* «живой» редактор: без отдельного предпросмотра */
+.rx-ed .rx-ta{position:relative;overflow-y:auto;overflow-x:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;-webkit-touch-callout:none;caret-color:var(--acc)}
+.rx-ed .rx-ta>div{min-height:1.5em}
+.rx-ed .rx-ta.empty::before{content:attr(data-ph);position:absolute;left:16px;top:14px;opacity:.4;pointer-events:none}
+.rx-ed .rx-ta b{font-weight:700}
+.rx-ed .rx-ta a{color:var(--acc);text-decoration:underline}
+.rx-ed .rx-ta code.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(127,127,127,.2);border-radius:5px;padding:1px 5px}
+.rx-ed .rx-ta .rxq{border-left:3px solid var(--acc);padding-left:10px;margin:2px 0;opacity:.92}
+.rx-ed .rx-ta .spl{filter:blur(5px);background:rgba(127,127,127,.25);border-radius:4px;transition:filter .15s}
+.rx-ed .rx-ta .spl.rev{filter:none}
+.rx-ed .rx-ta .rximg{position:relative;display:block;width:max-content;max-width:100%;margin:6px 0;-webkit-user-select:none;user-select:none}
+.rx-ed .rx-ta .rximg img{display:block;max-width:100%;max-height:260px;border-radius:14px}
+.rx-ed .rx-ta .rxix{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font:inherit;font-size:.85rem;line-height:1;cursor:pointer}
+.rx-pv{display:none!important}
 /* редактор в форме поста */
 .rx-pw{position:relative}
 .rx-pw textarea.inp{padding-bottom:52px}

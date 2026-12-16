@@ -2831,6 +2831,7 @@ async function viewChat(el,peer,G){
     const o={body:cap||'',file:{kind:k,name:f.name||'file',size:f.size,url:'',local:loc,gif:(f.type||'')==='image/gif'},
       form:()=>{const fd=new FormData();fd.append(X.idf,peer);if(cap)fd.append('text',cap);if(rt)fd.append('reply_to',rt.id);fd.append('file',f,f.name||'file');return fd}};
     o.reply=replyObj();replyTo=null;showBar();pushOut(o)}
+  window.__chatOut={el,file:sendFile,text:t=>sendNow({body:String(t).trim(),payload:{text:t}}),can:()=>!editing};
   log.addEventListener('click',async e=>{const n=e.target.closest('.mrow.fail[data-o]');if(!n||sel)return;e.preventDefault();e.stopPropagation();
     const o=out.find(x=>x.k===n._k);if(!o)return;
     const r=await sheet([{t:'Отправить ещё раз',k:'r'},{t:'Удалить',k:'d',bad:true}],'Не отправлено');if(!r)return;
