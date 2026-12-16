@@ -12569,7 +12569,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){
   const NO='.mrow,.rxbar,.fx-rx,.sps,.emos,.lk-e,[data-e],[data-em],[data-s],input,textarea,select,option,[contenteditable="true"],.stTxt,.stCap,script,style,svg,.em-ui';
   function fix(t){
     const el=t.parentElement;RE.lastIndex=0;
-    if(!el||!RE.test(t.nodeValue)||el.closest(NO)||!el.closest(UI))return;
+    if(!el||!RE.test(t.nodeValue))return;
+    /* служебные подписи в ленте: просмотры, комментарии, метки у времени */
+    if(!el.closest('.xfoot,.mrow .msg>small')&&(el.closest(NO)||!el.closest(UI)))return;
     const f=document.createDocumentFragment();
     t.nodeValue.split(RE).forEach((x,i)=>{
       if(!(i%2)){if(x)f.append(x);return}
@@ -12578,7 +12580,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){
     t.replaceWith(f);
   }
   function scan(n){
-    if(n.nodeType===3)return fix(n);if(n.nodeType!==1||n.closest(NO))return;
+    if(n.nodeType===3)return fix(n);if(n.nodeType!==1||(n.closest(NO)&&!n.closest('.mrow')))return;
     const w=document.createTreeWalker(n,4),a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(fix);
   }
   new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(scan)}})
