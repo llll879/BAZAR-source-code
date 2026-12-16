@@ -4225,7 +4225,7 @@ html.tg-fabhide[data-theme=tg] #newC,html.tg-fabhide[data-theme=tg] nav.bar butt
 [data-theme=light] .cpl,[data-theme=light] .cpv-hero{color:#fff}
 
 /* --- подарок в переписке --- */
-.mrow.gf{max-width:min(250px,76%)}
+.mrow.gf,.mrow.gf.me{max-width:min(250px,76%);align-self:center;align-items:center}   /* подарок — по центру чата */
 .gmsg{position:relative;width:min(230px,100%);box-sizing:border-box;border-radius:22px;padding:10px 12px 8px;text-align:center;color:#fff;cursor:pointer;overflow:hidden;
   background:radial-gradient(120% 90% at 50% 18%,color-mix(in srgb,var(--g1) 100%,#fff 8%),var(--g2));border:1px solid rgba(255,255,255,.16);
   box-shadow:0 12px 28px -14px rgba(0,0,0,.8)}
@@ -4239,12 +4239,18 @@ html.tg-fabhide[data-theme=tg] #newC,html.tg-fabhide[data-theme=tg] nav.bar butt
 .gm-t{display:block;font-size:1rem;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .gm-s{display:block;margin-top:3px;font-size:.7rem;opacity:.82}
 .gm-n{margin-top:8px;padding:7px 10px;border-radius:12px;background:rgba(0,0,0,.28);font-size:.8125rem;font-style:italic;line-height:1.35;overflow-wrap:anywhere;white-space:pre-wrap}
-.gm-tm{display:block;text-align:right;margin-top:6px;font-size:.65rem;opacity:.7}
+.gm-tm{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:6px;font-size:.65rem;opacity:.7}
+.gm-tm .tk{width:17px;height:11px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.gm-tm .tk.rd{opacity:1}
 .gmsg.r-rare{border-color:rgba(90,170,255,.8)}
 .gmsg.r-epic{border-color:rgba(190,110,255,.9);box-shadow:0 0 18px -4px rgba(190,110,255,.5),0 12px 28px -14px rgba(0,0,0,.8)}
 .gmsg.r-legendary{border-color:#f5c542;box-shadow:0 0 22px -3px rgba(245,197,66,.6),0 12px 28px -14px rgba(0,0,0,.8)}
 .cpl-mk{font-size:.8em}
 .cpv-btn:disabled{background:rgba(255,255,255,.1);color:var(--dim);opacity:1}
+
+/* конфетти при отправке подарка */
+.gfx-conf{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden}
+.gfx-conf i{position:absolute;left:0;top:0;display:block;will-change:transform,opacity;backface-visibility:hidden}
 /* ===== Бегущая строка вместо «…» (tools/marquee/marquee.js) =====
    Во всех стилях текст, который раньше обрезался многоточием, теперь помечен --mq:1 и text-overflow:clip.
    Если надпись не влезает, движок запускает у неё анимацию text-indent: пауза → текст уезжает влево
@@ -5735,7 +5741,7 @@ const GIFT={
       $$('.gtile',box).forEach(t=>t.onclick=()=>detail(cat.collections[ci].items.find(i=>i.slug===t.dataset.slug)))};
     const detail=it=>{box.innerHTML=`<div class="gdet"><img data-bsrc="/forum/api/gifts/img/${esc(it.slug)}" alt=""></div><div class="gh">${esc(it.title)}</div><div class="gsub">${esc(it.collection_title)} · ${GR[it.rarity]}<br>Выпущено ${gnum(it.minted)} из ${gnum(it.supply)}</div><input class="inp" id="gNote" maxlength="120" placeholder="Подпись к подарку (необязательно)"><div class="grow-btns"><button class="btn ghost" id="gBack" type="button">Назад</button><button class="btn" id="gSend" type="button">Подарить</button></div>`;
       $('#gBack',box).onclick=list;
-      $('#gSend',box).onclick=async()=>{const b=$('#gSend',box);b.disabled=true;try{const r=await post_('/gifts/send',{to:u.id,slug:it.slug,note:$('#gNote',box).value.trim()});bg.remove();toast('Подарок отправлен');GIFT.show(r.item.id)}catch(e){toast(e.message,1);b.disabled=false}}};
+      $('#gSend',box).onclick=async()=>{const b=$('#gSend',box);b.disabled=true;try{const r=await post_('/gifts/send',{to:u.id,slug:it.slug,note:$('#gNote',box).value.trim()});bg.remove();giftSent(u)}catch(e){toast(e.message,1);b.disabled=false}}};
     list()},
   async show(id,onChange){
     let d;try{d=await api('/gifts/item?id='+id)}catch(e){toast(e.message,1);return}
@@ -10012,6 +10018,34 @@ function giftBubble(g,mine,meta){
     <div class="gm-img"><i class="gm-sp"></i><i class="gm-sp s2"></i><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt="${esc(g.title)}"></div>
     <b class="gm-t">${esc(g.title)}</b><small class="gm-s">№ ${gnum(g.serial)} из ${gnum(g.supply)} · ${GR[g.rarity]||''}</small>
     ${g.note?`<div class="gm-n">«${esc(g.note)}»</div>`:''}<small class="gm-tm">${meta||''}</small></div>`}
+
+/* ---------- после отправки подарка: открыть чат с получателем и бросить конфетти ---------- */
+function giftConfetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+  const box=document.createElement('div');box.className='gfx-conf';document.body.appendChild(box);
+  const W=innerWidth,H=innerHeight,COL=['#ff5a6e','#ffc542','#5ad1ff','#8f6bff','#4ade80','#ff8fd8','#ffffff'];
+  const N=Math.min(110,Math.round(W/5));let end=0;
+  for(let n=0;n<N;n++){
+    const el=document.createElement('i'),s=6+Math.random()*7,wide=Math.random()<.6;
+    el.style.cssText=`width:${wide?s*.55:s}px;height:${wide?s*1.4:s}px;background:${COL[n%COL.length]};border-radius:${Math.random()<.3?'50%':'2px'}`;
+    box.appendChild(el);
+    const side=n%2?1:-1,x0=W/2+side*(W*.42),y0=H*.88,          // два залпа снизу, слева и справа
+          dx=-side*(W*(.1+Math.random()*.5)),peak=H*(.35+Math.random()*.45),
+          rot=(Math.random()<.5?-1:1)*(360+Math.random()*720),dur=1900+Math.random()*1500,dl=Math.random()*220;
+    end=Math.max(end,dur+dl);
+    el.animate([
+      {transform:`translate(${x0}px,${y0}px) rotate(0deg) scale(.6)`,opacity:1},
+      {transform:`translate(${x0+dx*.55}px,${y0-peak}px) rotate(${rot*.5}deg) scale(1)`,opacity:1,offset:.38,easing:'cubic-bezier(.2,.7,.4,1)'},
+      {transform:`translate(${x0+dx}px,${y0+H*.12}px) rotate(${rot}deg) scale(.9)`,opacity:0}
+    ],{duration:dur,delay:dl,easing:'cubic-bezier(.35,0,.7,1)',fill:'backwards'});
+  }
+  setTimeout(()=>box.remove(),end+300)}
+function giftSent(u){
+  toast('Подарок отправлен');
+  const h='#/c/'+u.id;
+  if(location.hash===h)dispatchEvent(new HashChangeEvent('hashchange'));   // уже в этом чате — перерисовать, чтобы подарок появился
+  else location.hash=h;
+  setTimeout(giftConfetti,450)}
 document.addEventListener('click',e=>{const c=e.target.closest('.gmsg[data-gid]');if(!c)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();GIFT.show(+c.dataset.gid)},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('gmsg'))e.target.click()});

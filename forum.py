@@ -2076,6 +2076,13 @@ _RX_KEEP = "‼⁉〰〽ℹ↔\u20e3"   # символы-эмодзи не из 
 
 
 async def reaction_ok(e):
+    ok = await _reaction_ok(e)
+    if not ok:
+        logging.getLogger("forum").warning("reaction rejected: %r", e)   # видно в логах, какая именно реакция не прошла
+    return ok
+
+
+async def _reaction_ok(e):
     """Любой эмодзи (в т.ч. составной: флаги, ZWJ, тона кожи, keycap) или картинка-эмодзи/стикер из любого пака (:em123:)."""
     m = EM_RE.fullmatch(e)
     if m:

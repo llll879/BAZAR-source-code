@@ -2175,7 +2175,7 @@ const GIFT={
       $$('.gtile',box).forEach(t=>t.onclick=()=>detail(cat.collections[ci].items.find(i=>i.slug===t.dataset.slug)))};
     const detail=it=>{box.innerHTML=`<div class="gdet"><img data-bsrc="/forum/api/gifts/img/${esc(it.slug)}" alt=""></div><div class="gh">${esc(it.title)}</div><div class="gsub">${esc(it.collection_title)} · ${GR[it.rarity]}<br>Выпущено ${gnum(it.minted)} из ${gnum(it.supply)}</div><input class="inp" id="gNote" maxlength="120" placeholder="Подпись к подарку (необязательно)"><div class="grow-btns"><button class="btn ghost" id="gBack" type="button">Назад</button><button class="btn" id="gSend" type="button">Подарить</button></div>`;
       $('#gBack',box).onclick=list;
-      $('#gSend',box).onclick=async()=>{const b=$('#gSend',box);b.disabled=true;try{const r=await post_('/gifts/send',{to:u.id,slug:it.slug,note:$('#gNote',box).value.trim()});bg.remove();toast('Подарок отправлен');GIFT.show(r.item.id)}catch(e){toast(e.message,1);b.disabled=false}}};
+      $('#gSend',box).onclick=async()=>{const b=$('#gSend',box);b.disabled=true;try{const r=await post_('/gifts/send',{to:u.id,slug:it.slug,note:$('#gNote',box).value.trim()});bg.remove();giftSent(u)}catch(e){toast(e.message,1);b.disabled=false}}};
     list()},
   async show(id,onChange){
     let d;try{d=await api('/gifts/item?id='+id)}catch(e){toast(e.message,1);return}

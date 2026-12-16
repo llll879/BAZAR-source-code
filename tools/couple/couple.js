@@ -145,6 +145,34 @@ function giftBubble(g,mine,meta){
     <div class="gm-img"><i class="gm-sp"></i><i class="gm-sp s2"></i><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt="${esc(g.title)}"></div>
     <b class="gm-t">${esc(g.title)}</b><small class="gm-s">№ ${gnum(g.serial)} из ${gnum(g.supply)} · ${GR[g.rarity]||''}</small>
     ${g.note?`<div class="gm-n">«${esc(g.note)}»</div>`:''}<small class="gm-tm">${meta||''}</small></div>`}
+
+/* ---------- после отправки подарка: открыть чат с получателем и бросить конфетти ---------- */
+function giftConfetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+  const box=document.createElement('div');box.className='gfx-conf';document.body.appendChild(box);
+  const W=innerWidth,H=innerHeight,COL=['#ff5a6e','#ffc542','#5ad1ff','#8f6bff','#4ade80','#ff8fd8','#ffffff'];
+  const N=Math.min(110,Math.round(W/5));let end=0;
+  for(let n=0;n<N;n++){
+    const el=document.createElement('i'),s=6+Math.random()*7,wide=Math.random()<.6;
+    el.style.cssText=`width:${wide?s*.55:s}px;height:${wide?s*1.4:s}px;background:${COL[n%COL.length]};border-radius:${Math.random()<.3?'50%':'2px'}`;
+    box.appendChild(el);
+    const side=n%2?1:-1,x0=W/2+side*(W*.42),y0=H*.88,          // два залпа снизу, слева и справа
+          dx=-side*(W*(.1+Math.random()*.5)),peak=H*(.35+Math.random()*.45),
+          rot=(Math.random()<.5?-1:1)*(360+Math.random()*720),dur=1900+Math.random()*1500,dl=Math.random()*220;
+    end=Math.max(end,dur+dl);
+    el.animate([
+      {transform:`translate(${x0}px,${y0}px) rotate(0deg) scale(.6)`,opacity:1},
+      {transform:`translate(${x0+dx*.55}px,${y0-peak}px) rotate(${rot*.5}deg) scale(1)`,opacity:1,offset:.38,easing:'cubic-bezier(.2,.7,.4,1)'},
+      {transform:`translate(${x0+dx}px,${y0+H*.12}px) rotate(${rot}deg) scale(.9)`,opacity:0}
+    ],{duration:dur,delay:dl,easing:'cubic-bezier(.35,0,.7,1)',fill:'backwards'});
+  }
+  setTimeout(()=>box.remove(),end+300)}
+function giftSent(u){
+  toast('Подарок отправлен');
+  const h='#/c/'+u.id;
+  if(location.hash===h)dispatchEvent(new HashChangeEvent('hashchange'));   // уже в этом чате — перерисовать, чтобы подарок появился
+  else location.hash=h;
+  setTimeout(giftConfetti,450)}
 document.addEventListener('click',e=>{const c=e.target.closest('.gmsg[data-gid]');if(!c)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();GIFT.show(+c.dataset.gid)},true);
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('gmsg'))e.target.click()});
