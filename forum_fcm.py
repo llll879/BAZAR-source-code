@@ -229,7 +229,7 @@ async def dm(sender, peer, body, fname, fmime):
         if await P().fetchval("SELECT 1 FROM forum_chat_prefs WHERE user_id=$1 AND peer_id=$2 AND muted", peer, sender):
             return
         who = await bm.user_name(sender)
-        text(peer, "dm", who, bm.dm_preview(body or "", fname, fmime) or "Новое сообщение", f"#/c/{sender}", f"dm-{sender}")
+        text(peer, "dm", who, bm.hide_spoilers(bm.dm_preview(body or "", fname, fmime)) or "Новое сообщение", f"#/c/{sender}", f"dm-{sender}")
     except Exception:
         log.exception("FCM dm failed")
 
@@ -245,7 +245,7 @@ async def group_msg(gid, sender, title, body, fname, fmime, sticker=False, chann
         if not rows:
             return
         who = await bm.user_name(sender)
-        pv = "🎭 Стикер" if sticker else (bm.dm_preview(body or "", fname, fmime) or "Новое сообщение")
+        pv = "🎭 Стикер" if sticker else (bm.hide_spoilers(bm.dm_preview(body or "", fname, fmime)) or "Новое сообщение")
         msg = pv if channel else f"{who}: {pv}"
         for r in rows:
             text(r["user_id"], "group", title or "Чат", msg, f"#/g/{gid}", f"g-{gid}")

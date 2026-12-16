@@ -669,6 +669,11 @@ async def user_name(uid):
     return " ".join(x for x in [u["first_name"], u["last_name"]] if x) or (("@" + u["username"]) if u["username"] else str(uid))
 
 
+def hide_spoilers(t):
+    """Заменяет ||скрытый текст|| (в том числе обрезанный, без закрытия) на ▒▒▒."""
+    return re.sub(r"\|\|(?=\S).+?(\|\||$)", "▒▒▒", t or "", flags=re.S)
+
+
 def dm_preview(body, fname, fmime):
     if body:
         return body
@@ -738,7 +743,7 @@ async def push_dm(sender_id, peer, post_id, body_txt, fname, fmime):
     if not rate_ok(("dmpush", peer, sender_id), 40):
         return
     name = await user_name(sender_id)
-    msg = f"💬 <b>{esc(name)}</b>" + (f" · объявление #{post_id}" if post_id else "") + f"\n{esc(dm_preview(body_txt, fname, fmime)[:200])}"
+    msg = f"💬 <b>{esc(name)}</b>" + (f" · объявление #{post_id}" if post_id else "") + f"\n{esc(hide_spoilers(dm_preview(body_txt, fname, fmime))[:200])}"
     kb = None
     if WEBAPP_URL.startswith("https://"):
         q = f"?chat={sender_id}" + (f"&post={post_id}" if post_id else "")
