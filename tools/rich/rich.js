@@ -110,6 +110,9 @@
     ta.addEventListener('keydown',e=>{
       if(e.key==='Escape'){finish(false,true);return}
       if((e.ctrlKey||e.metaKey)&&!e.shiftKey){const k=e.key.toLowerCase();const a={b:'b',i:'i',u:'u'}[k];if(a){e.preventDefault();act(a)}}});
+    /* системное меню «Вырезать / Копировать / Вставить» перекрывает тулбар — подавляем долгое нажатие/правый клик */
+    ta.addEventListener('contextmenu',e=>e.preventDefault());
+    ta.style.webkitTouchCallout='none';
     /* текстовая кнопка «M» в тулбаре — моно */
     setTimeout(()=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)},60);
   }
