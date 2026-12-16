@@ -3461,6 +3461,8 @@ def install(app, bot_module):
     forum_groups.install(r, A)
     import forum_extra
     forum_extra.install(r, A)
+    import forum_stories
+    forum_stories.install(r, A)                # истории как в Telegram (вверху «Чатов»)
     import forum_gifs
     forum_gifs.install(r, A)
     import forum_octava
@@ -3511,6 +3513,8 @@ async def start(bot_module):
     await forum_groups.backfill_names()            # старым наборам стикеров — ссылки
     import forum_extra
     await bm.pool.execute(forum_extra.DDL)
+    import forum_stories
+    await bm.pool.execute(forum_stories.DDL)       # истории и просмотры
     asyncio.create_task(forum_extra.loop())        # отложенные посты
     import forum_gifs
     await bm.pool.execute(forum_gifs.DDL)          # «Мои GIF»

@@ -1,0 +1,60 @@
+/* ===== истории как в Telegram (tools/stories/stories.css) ===== */
+.stR{display:flex;gap:13px;overflow-x:auto;padding:4px 16px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.stR::-webkit-scrollbar{display:none}
+.stI{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stI:active .stA{transform:scale(.94)}
+.stI small{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem;color:var(--dim)}
+.stA{position:relative;display:inline-block;padding:3px;border-radius:50%;background:var(--line2);line-height:0;transition:transform .15s}
+.stA.new{background:linear-gradient(45deg,#f9ce34,#ee2a7b 55%,#6228d7)}
+.stA.emp{background:none;box-shadow:inset 0 0 0 1.5px var(--line2)}
+.stA .av.l{width:56px;height:56px;font-size:21px;margin:0;border:2.5px solid var(--bg)}
+.stP{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:#2f8cff;color:#fff;display:grid;place-items:center;border:2px solid var(--bg);line-height:0;font-style:normal}
+
+body.stOpen .sheet-bg{z-index:90}
+.stV,.stC{position:fixed;inset:0;z-index:80;background:#000;display:flex;justify-content:center;color:#fff;animation:fadeIn .2s ease both}
+.stBox{position:relative;width:100%;max-width:520px;height:100%;background:#000;overflow:hidden;-webkit-user-select:none;user-select:none}
+.stBars{position:absolute;z-index:4;left:10px;right:10px;top:calc(8px + var(--safe-t));display:flex;gap:4px;transition:opacity .15s}
+.stBars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.stBars b{display:block;height:100%;width:0;background:#fff}
+.stTop{position:absolute;z-index:4;left:0;right:0;top:calc(18px + var(--safe-t));display:flex;align-items:center;gap:10px;padding:0 6px 18px 10px;background:linear-gradient(rgba(0,0,0,.45),transparent);transition:opacity .15s}
+.stTop .av.l{width:38px;height:38px;font-size:15px;margin:0;border:0}
+.stN{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.stN b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
+.stN small{opacity:.72;font-size:.72rem}
+.stBtn{flex:none;background:none;border:0;color:#fff;width:40px;height:40px;display:grid;place-items:center;font-size:19px;cursor:pointer;border-radius:50%}
+.stBtn:active{background:rgba(255,255,255,.15)}
+.stMed{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.stMed.ph img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.stMed.tx{padding:90px 28px 130px}
+.stTxt{font-weight:700;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.25;max-height:100%;overflow:hidden;text-shadow:0 2px 12px rgba(0,0,0,.25)}
+.stSp{position:absolute;width:34px;height:34px;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;animation:stSpin .8s linear infinite}
+@keyframes stSpin{to{transform:rotate(360deg)}}
+.stCap{position:absolute;z-index:3;left:0;right:0;bottom:calc(76px + var(--safe-b));padding:34px 18px 12px;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;background:linear-gradient(transparent,rgba(0,0,0,.6));transition:opacity .15s}
+.stCap:empty{display:none}
+.stZ{position:absolute;z-index:2;left:0;right:0;top:calc(76px + var(--safe-t));bottom:calc(84px + var(--safe-b));display:flex;touch-action:none}
+.stZ i{display:block;height:100%}
+.stZ i[data-p]{flex:1}
+.stZ i[data-n]{flex:2}
+.stBot{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 12px calc(12px + var(--safe-b));transition:opacity .15s}
+.stIn{flex:1;min-width:0;height:44px;border-radius:22px;border:1.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.35);color:#fff;padding:0 16px;font:inherit;outline:0}
+.stIn::placeholder{color:rgba(255,255,255,.65)}
+.stViews{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:22px;height:40px;padding:0 16px;font:inherit;cursor:pointer}
+.stV.held .stTop,.stV.held .stBars,.stV.held .stBot,.stV.held .stCap{opacity:0}
+
+.stC{flex-direction:column;align-items:center}
+.stCt,.stCm,.stCf{width:100%;max-width:520px}
+.stCt{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + var(--safe-t)) 8px 6px}
+.stCm{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#6a46e0,#ff5c8a)}
+.stCm.ph{background:#111}
+.stCm img{max-width:100%;max-height:100%;object-fit:contain}
+.stTa{width:100%;height:100%;resize:none;border:0;outline:0;background:transparent;color:#fff;text-align:center;font-family:inherit;font-weight:700;font-size:28px;line-height:1.3;padding:40px 24px}
+.stTa::placeholder{color:rgba(255,255,255,.6)}
+.stCf{padding:10px 12px calc(12px + var(--safe-b));display:flex;flex-direction:column;gap:10px}
+.stPal{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.stPal i{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.stPal i.on{border-color:#fff}
+.stHr{display:flex;gap:8px;justify-content:center;align-items:center;font-size:.8rem}
+.stHr button{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;cursor:pointer}
+.stHr button.on{background:#fff;color:#000;border-color:#fff}
+.stC .btn{background:#fff;color:#000;border:0;width:100%}
+.stC .btn:disabled{opacity:.6}

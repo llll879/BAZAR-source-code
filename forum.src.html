@@ -1095,6 +1095,8 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:rx/rx.css}}
 {{inc:poll/poll.css}}
 {{inc:extra/extra.css}}
+{{inc:stories/stories.css}}
+{{inc:liquidglass/liquidglass.css}}
 </style>
 </head>
 <body>
@@ -2434,9 +2436,10 @@ async function viewChats(el){
   let d=await api('/chats'),arch=false,q='',st=null,lpd=0;
   const me=S.me?S.me.id:0,dr=id=>(ls.get('draft_'+me+'_'+id)||'').replace(/\s+/g,' ').trim();
   const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-  el.innerHTML=`<div id="ch"></div><div class="search-box glass">${IC.search}<input id="cq" placeholder="Поиск" autocomplete="off"></div><div style="height:6px"></div><div id="secL"></div><div id="cl"></div><div id="sres"></div>`;
+  el.innerHTML=`<div id="ch"></div><div id="stR"></div><div class="search-box glass">${IC.search}<input id="cq" placeholder="Поиск" autocomplete="off"></div><div style="height:6px"></div><div id="secL"></div><div id="cl"></div><div id="sres"></div>`;
   SEC.fillList($('#secL',el));{const sT_=setInterval(()=>{if(!el.isConnected){clearInterval(sT_);return}SEC.fillList($('#secL',el))},6000)}
   const cl=$('#cl',el),sres=$('#sres',el);
+  STORIES.mount($('#stR',el),el);
   const items=()=>[...d.chats.map(c=>({k:'d',id:c.user.id,c,ts:c.ts,pin:c.pin,arch:c.arch,sup:c.support||c.saved,name:c.user.name})),
     ...(d.groups||[]).map(g=>({k:'g',id:g.id,g,ts:g.ts,pin:g.pin,arch:g.arch,sup:false,name:g.title}))].sort((a,b)=>(a.sup?0:1)-(b.sup?0:1)||(a.c&&a.c.saved?1:0)-(b.c&&b.c.saved?1:0)||b.pin-a.pin||b.ts-a.ts);
   const drow=c=>{const draft=dr(c.user.id),qq=q.trim();
@@ -2452,6 +2455,7 @@ async function viewChats(el){
   const lbl=x=>x.k==='g'?x.g.title:x.c.user.name;
   function paint(){
     const qq=q.trim().toLowerCase(),all=items();
+    {const sr=$('#stR',el);if(sr)sr.style.display=(arch||qq)?'none':''}
     $('#ch',el).innerHTML=arch&&!qq?`<div class="chead"><button class="ib round" id="aBack" type="button">${IC.back}</button><h2>Архив</h2><span style="width:42px"></span></div>`:`<div class="chead"><h2>Сообщения</h2><button class="ib round" id="newC" type="button" aria-label="Новый чат">${IC.compose}</button></div>`;
     const ab=$('#aBack',el);if(ab)ab.onclick=()=>{arch=false;paint()};
     const nc=$('#newC',el);if(nc)nc.onclick=newChatMenu;
@@ -2913,6 +2917,8 @@ async function viewChat(el,peer,G){
 {{inc:extra/custom.js}}
 {{inc:extra/extra.js}}
 {{inc:poll/poll.js}}
+{{inc:stories/stories.js}}
+{{inc:liquidglass/liquidglass.js}}
 
 /* ---------- поиск ---------- */
 async function viewSearch(el,q){
@@ -3583,7 +3589,8 @@ window.addEventListener('hashchange',render);
   addEventListener('hashchange',()=>{const h=location.hash||'#/',n=trail.length;
     if(n>1&&trail[n-2]===h)trail.pop();else if(trail[n-1]!==h){trail.push(h);if(trail.length>60)trail.shift()}},true);
   const closeTop=()=>{const x=document.querySelector('.rx-ed:not(.out) .rx-x');if(x){x.click();return true}
-    const sh=document.querySelector('.sheet-bg');if(sh){sh.click();return true}return false};
+    const sh=document.querySelector('.sheet-bg');if(sh){sh.click();return true}
+    const sx=document.querySelector('.stV [data-x],.stC [data-x]');if(sx){sx.click();return true}return false};
   const exitStep=()=>{if(Date.now()-exitAt<2500){exitAt=0;return false}
     exitAt=Date.now();try{toast('Нажмите «Назад» ещё раз, чтобы выйти')}catch(er){}return true};
   const goUp=p=>{trail.length=0;trail.push(p);location.replace(p)};

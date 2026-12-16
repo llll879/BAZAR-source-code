@@ -1,0 +1,8 @@
+/* ===== настоящее «жидкое стекло» (tools/liquidglass/liquidglass.css) =====
+   html[data-lgr] ставит liquidglass.js, когда включено «Жидкое стекло» и браузер умеет преломление (Chromium / WebView).
+   Подложку делаем почти прозрачной — иначе преломление не видно; текст в шторках остаётся читаемым за счёт размытия фона. */
+html[data-lgr]{--lg-fill:color-mix(in srgb,var(--solid,#16161a) 18%,transparent);--lg-edge:rgba(255,255,255,.2);--lg-hi:rgba(255,255,255,.5)}
+html[data-lgr]:is([data-theme=light],[data-ios=light]){--lg-fill:color-mix(in srgb,var(--solid,#fff) 24%,transparent);--lg-edge:rgba(255,255,255,.85);--lg-hi:#fff}
+html[data-lgr] .sheet,html[data-lgr] .cs-panel{background:color-mix(in srgb,var(--solid,#16161a) 46%,transparent)!important}
+html[data-lgr] nav.bar,html[data-lgr] .toast,html[data-lgr] .nbn{box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 0 0 1px var(--lg-edge),inset 0 -10px 18px -12px rgba(255,255,255,.22),0 14px 34px -12px var(--lg-shadow)!important}
+html[data-lgr] nav.bar .fx-lens{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2),0 6px 16px -6px rgba(0,0,0,.45)}
