@@ -6207,7 +6207,7 @@ async function viewChats(el){
   let d=await api('/chats'),arch=false,q='',st=null,lpd=0;
   const me=S.me?S.me.id:0,dr=id=>(ls.get('draft_'+me+'_'+id)||'').replace(/\s+/g,' ').trim();
   const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-  el.innerHTML=`<div id="ch"></div><div class="search-box glass">${IC.search}<input id="cq" placeholder="Поиск по чатам и сообщениям…" autocomplete="off"></div><div style="height:6px"></div><div id="secL"></div><div id="cl"></div><div id="sres"></div>`;
+  el.innerHTML=`<div id="ch"></div><div class="search-box glass">${IC.search}<input id="cq" placeholder="Поиск: чаты, люди, группы, каналы, сообщения…" autocomplete="off"></div><div style="height:6px"></div><div id="secL"></div><div id="cl"></div><div id="sres"></div>`;
   SEC.fillList($('#secL',el));{const sT_=setInterval(()=>{if(!el.isConnected){clearInterval(sT_);return}SEC.fillList($('#secL',el))},6000)}
   const cl=$('#cl',el),sres=$('#sres',el);
   const items=()=>[...d.chats.map(c=>({k:'d',id:c.user.id,c,ts:c.ts,pin:c.pin,arch:c.arch,sup:c.support||c.saved,name:c.user.name})),
@@ -6236,17 +6236,23 @@ async function viewChats(el){
       const entry=ac.length?`<div class="crow arc" data-arch="1"><span class="av">${IC.archive}</span><span class="t"><b>Архив</b><small>${esc(ac.slice(0,3).map(lbl).join(', '))}</small></span><span class="r"><span class="cnt">${ac.length}</span></span></div>`:'';
       cl.innerHTML=entry+(list.map(row).join('')||(ac.length?'':emptyBox('mail','Диалогов пока нет. Откройте чей-нибудь профиль и нажмите «Написать» или создайте группу (кнопка сверху).')))}
     if(!qq)sres.innerHTML=''}
-  async function newChatMenu(){const r=await sheet([{ic:'dm',t:'Написать человеку',k:'dm'},{ic:'users',t:'Новая группа',k:'g'},{ic:'news',t:'Новый канал',k:'c'},{ic:'verified',t:'Секретный чат (E2E)',k:'sc'},{ic:'find',t:'Найти группы и каналы',k:'f'},{ic:'smile',t:'Стикеры и эмодзи',k:'s'}]);if(!r)return;
+  async function newChatMenu(){const r=await sheet([{ic:'users',t:'Новая группа',k:'g'},{ic:'news',t:'Новый канал',k:'c'},{ic:'verified',t:'Секретный чат (E2E)',k:'sc'},{ic:'smile',t:'Стикеры и эмодзи',k:'s'}]);if(!r)return;
     if(r.k==='sc')toast('Найдите человека и в его профиле нажмите 🔒');
     location.hash=({sc:'#/search/',dm:'#/search/',g:'#/gnew/group',c:'#/gnew/channel',f:'#/gfind',s:'#/stickers'})[r.k]}
   paint();
   /* поиск по тексту сообщений (сервер) */
   let sT=null,sTok=0;
+  /* люди и публичные группы/каналы, которых ещё нет в списке чатов (раньше — «Написать человеку» и «Найти группы и каналы») */
+  const found=p=>{const gs=((p&&p.groups)||[]).filter(g=>!(d.groups||[]).some(x=>x.id===g.id)),us=((p&&p.users)||[]).filter(u=>!d.chats.some(c=>c.user.id===u.id)&&(!S.me||u.id!==S.me.id));
+    return (gs.length?`<div class="sec sp">Группы и каналы</div>`+gs.map(gItemRow).join(''):'')+(us.length?`<div class="sec sp">Люди</div>`+us.map(u=>`<div class="crow" data-href="#/c/${u.id}">${av(u,'l')}<span class="t"><b>${esc(u.name)} ${tags(u.sb)}</b><small>${u.username?'@'+esc(u.username):'Написать сообщение'}</small></span></div>`).join(''):'')};
   $('#cq',el).oninput=e=>{q=e.target.value;paint();clearTimeout(sT);const v=q.trim();
     if(v.length<2){sTok++;sres.innerHTML='';return}
-    sT=setTimeout(async()=>{const my=++sTok;let r;try{r=await api('/chats/search?q='+encodeURIComponent(v))}catch(er){return}
+    sT=setTimeout(async()=>{const my=++sTok;let r,ppl;try{const ev=encodeURIComponent(v);[r,ppl]=await Promise.all([api('/chats/search?q='+ev).catch(()=>({results:[]})),api('/search?q='+ev).catch(()=>({users:[],groups:[]}))])}catch(er){return}
       if(my!==sTok||!el.isConnected)return;
-      sres.innerHTML=r.results.length?`<div class="sec sp">Сообщения</div>`+r.results.map(m=>m.g?`<div class="crow" data-href="#/g/${m.g.id}" data-jm="${m.id}" data-jg="${m.g.id}">${gav(m.g,'l')}<span class="t"><b>${esc(m.g.title)}</b><small>${m.mine?'Вы':esc(m.user.name)}: ${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`:`<div class="crow" data-href="#/c/${m.user.id}" data-jm="${m.id}" data-jp="${m.user.id}">${av(m.user,'l')}<span class="t"><b>${esc(m.user.name)}</b><small>${m.mine?'Вы: ':''}${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`).join(''):''},320)};
+      const fh=found(ppl),mh=r.results.length?`<div class="sec sp">Сообщения</div>`+r.results.map(m=>m.g?`<div class="crow" data-href="#/g/${m.g.id}" data-jm="${m.id}" data-jg="${m.g.id}">${gav(m.g,'l')}<span class="t"><b>${esc(m.g.title)}</b><small>${m.mine?'Вы':esc(m.user.name)}: ${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`:`<div class="crow" data-href="#/c/${m.user.id}" data-jm="${m.id}" data-jp="${m.user.id}">${av(m.user,'l')}<span class="t"><b>${esc(m.user.name)}</b><small>${m.mine?'Вы: ':''}${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`).join(''):'';
+      sres.innerHTML=fh+mh;if(!fh&&!mh&&!cl.querySelector('.crow'))sres.innerHTML=emptyBox('find','Ничего не найдено')},320)};
+  /* Enter: ссылка exg/… или @имя — сразу открыть */
+  $('#cq',el).onkeydown=e=>{if(e.key==='Enter'){const v=e.target.value.trim();if(isLink(v)){e.preventDefault();location.hash='#/n/'+encodeURIComponent(linkName(v))}}};
   /* меню чата: закрепить / без звука / в архив (для групп ещё «Покинуть») */
   async function chatMenu(t){const isG=t.k==='g',c=isG?d.groups.find(x=>x.id===t.id):d.chats.find(x=>x.user.id===t.id);if(!c||c.support||c.saved)return;vib(16);
     const rows=[];if(!c.arch)rows.push({ic:'pin',t:c.pin?'Открепить':'Закрепить',k:'pin'});
