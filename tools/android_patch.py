@@ -262,7 +262,6 @@ public class MainActivity extends BridgeActivity {
         Push.channels(this);
         stash(getIntent());
         getBridge().getWebView().addJavascriptInterface(new Native(), "ExgNative");
-
         /* «Назад» (кнопка-треугольник и жест): сначала спрашиваем веб-клиент. Он сам закрывает шторку/редактор, возвращает на прошлый экран
            или на родительский, а на ленте просит нажать ещё раз. Выходим из приложения, только если клиент ответил «не моё». */
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -282,6 +281,32 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         });
+    }
+
+    /* Системное меню «Вырезать / Копировать / Вставить» прячем во всём приложении. Выделение и ползунки остаются. */
+    private android.view.ActionMode selMode;
+    private final android.os.Handler selH = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable selHide = new Runnable() {
+        public void run() {
+            if (selMode == null || Build.VERSION.SDK_INT < 23) return;
+            selMode.getMenu().clear();
+            selMode.hide(2000);
+            selH.postDelayed(this, 300);
+        }
+    };
+
+    @Override
+    public void onActionModeStarted(android.view.ActionMode mode) {
+        super.onActionModeStarted(mode);
+        selMode = mode;
+        selHide.run();
+    }
+
+    @Override
+    public void onActionModeFinished(android.view.ActionMode mode) {
+        selMode = null;
+        selH.removeCallbacks(selHide);
+        super.onActionModeFinished(mode);
     }
 
     private String permFor(String kind) {

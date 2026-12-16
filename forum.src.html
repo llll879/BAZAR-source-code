@@ -290,6 +290,9 @@ textarea.inp{resize:none;min-height:130px;height:auto}
 .crow:active{background:var(--card2)}
 .crow .t{flex:1;min-width:0}
 .crow .t b{display:flex;align-items:center;gap:6px;font-size:1.0312rem;font-weight:600}
+.crow .t small .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92em;background:rgba(127,127,127,.18);border-radius:4px;padding:0 3px}
+.crow .t small .spl{background:currentColor;color:transparent;border-radius:3px;filter:blur(3px);-webkit-user-select:none;user-select:none}
+.crow .t small b,.crow .t small i,.crow .t small u,.crow .t small s{color:inherit}
 .crow .t small{display:block;color:var(--dim);font-size:0.875rem;white-space:nowrap;overflow:hidden;text-overflow:clip;--mq:1;margin-top:2px}
 .crow .r{text-align:right;flex:none;color:var(--dim);font-size:0.8438rem}
 .vf{width:18px;height:18px;flex:none}
@@ -1542,6 +1545,22 @@ const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 /* подсветка совпадений: в строке (возвращает HTML) и прямо в DOM (возвращает список <mark>) */
 function hlStr(t,q){t=String(t||'');q=(q||'').trim();if(!q)return esc(t);const re=new RegExp(reEsc(q),'gi');let o='',i=0,m;
   while((m=re.exec(t))){o+=esc(t.slice(i,m.index))+'<mark class="sm">'+esc(m[0])+'</mark>';i=m.index+m[0].length}return o+esc(t.slice(i))}
+/* превью последнего сообщения в списке чатов: та же разметка, что и в чате, но в одну строку */
+function fmtPrev(t,q){
+  t=String(t||'').replace(/\[\[wave:[A-Za-z0-9_-]+\]\]/g,'🎵 Трек').replace(/\[\[stk:\d+\]\]/g,'🖼 Стикер')
+    .replace(/```\n?([\s\S]*?)\n?```/g,'`$1`').replace(/(^|\n)> ?/g,'$1').replace(/\s*\n+\s*/g,' ');
+  const RX=/`([^`]+)`|\[([^\]]{1,200})\]\((https?:\/\/[^\s)]+)\)|\*\*(\S(?:.*?\S)?)\*\*|__(\S(?:.*?\S)?)__|~~(\S(?:.*?\S)?)~~|\|\|(\S(?:.*?\S)?)\|\||(^|[^*\w])\*(\S(?:[^*]*?\S)?)\*(?![*\w])/;
+  const go=x=>{let o='';while(x){const m=RX.exec(x);if(!m){o+=hlStr(x,q);break}
+    o+=hlStr(x.slice(0,m.index),q);
+    if(m[1]!=null)o+='<code class="mono">'+hlStr(m[1],q)+'</code>';
+    else if(m[2]!=null)o+=go(m[2]);
+    else if(m[4]!=null)o+='<b>'+go(m[4])+'</b>';
+    else if(m[5]!=null)o+='<u>'+go(m[5])+'</u>';
+    else if(m[6]!=null)o+='<s>'+go(m[6])+'</s>';
+    else if(m[7]!=null)o+='<span class="spl">'+go(m[7])+'</span>';
+    else{o+=hlStr(m[8],q)+'<i>'+go(m[9])+'</i>'}
+    x=x.slice(m.index+m[0].length)}return o};
+  return go(t)}
 function unmark(root){root.querySelectorAll('mark.sm').forEach(m=>{const p=m.parentNode;if(!p)return;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()})}
 function hlDom(root,q){const re=new RegExp(reEsc(q),'gi'),out=[],nodes=[];
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentNode.closest('small,.rxs,.rq,.fw,mark')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
@@ -2410,18 +2429,18 @@ async function viewChats(el){
   let d=await api('/chats'),arch=false,q='',st=null,lpd=0;
   const me=S.me?S.me.id:0,dr=id=>(ls.get('draft_'+me+'_'+id)||'').replace(/\s+/g,' ').trim();
   const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-  el.innerHTML=`<div id="ch"></div><div class="search-box glass">${IC.search}<input id="cq" placeholder="Поиск: чаты, люди, группы, каналы, сообщения…" autocomplete="off"></div><div style="height:6px"></div><div id="secL"></div><div id="cl"></div><div id="sres"></div>`;
+  el.innerHTML=`<div id="ch"></div><div class="search-box glass">${IC.search}<input id="cq" placeholder="Поиск" autocomplete="off"></div><div style="height:6px"></div><div id="secL"></div><div id="cl"></div><div id="sres"></div>`;
   SEC.fillList($('#secL',el));{const sT_=setInterval(()=>{if(!el.isConnected){clearInterval(sT_);return}SEC.fillList($('#secL',el))},6000)}
   const cl=$('#cl',el),sres=$('#sres',el);
   const items=()=>[...d.chats.map(c=>({k:'d',id:c.user.id,c,ts:c.ts,pin:c.pin,arch:c.arch,sup:c.support||c.saved,name:c.user.name})),
     ...(d.groups||[]).map(g=>({k:'g',id:g.id,g,ts:g.ts,pin:g.pin,arch:g.arch,sup:false,name:g.title}))].sort((a,b)=>(a.sup?0:1)-(b.sup?0:1)||(a.c&&a.c.saved?1:0)-(b.c&&b.c.saved?1:0)||b.pin-a.pin||b.ts-a.ts);
   const drow=c=>{const draft=dr(c.user.id),qq=q.trim();
-    if(c.saved)return `<div class="crow" data-href="#/c/${SAVED}" data-id="${SAVED}">${SAVED_AV('l')}<span class="t"><b>Избранное</b><small>${draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:hlStr(c.last,qq)}</small></span><span class="r">${c.ts?ago(c.ts).replace(' назад',''):''}</span></div>`;
-    const sub=draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:`${c.mine?'Вы: ':''}${hlStr(c.last,qq)}`;
+    if(c.saved)return `<div class="crow" data-href="#/c/${SAVED}" data-id="${SAVED}">${SAVED_AV('l')}<span class="t"><b>Избранное</b><small>${draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:fmtPrev(c.last,qq)}</small></span><span class="r">${c.ts?ago(c.ts).replace(' назад',''):''}</span></div>`;
+    const sub=draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:`${c.mine?'Вы: ':''}${fmtPrev(c.last,qq)}`;
     const un=c.unread?`<span class="dot${c.muted?' mute':''}" title="${c.unread}"></span>`:(c.pin?`<span class="pn">${IC.pin}</span>`:'');
     return `<div class="crow" data-href="#/c/${c.user.id}" data-id="${c.user.id}">${c.support?'<span class="av l sup" data-href="#/u/'+c.user.id+'">BAZAR'+(c.user.av?'<img data-bsrc="/forum/api/avatar/'+c.user.id+(S.avv?'?v='+S.avv:'')+'" onerror="this.remove()" alt="">':'')+'</span>':av(c.user,'l')}<span class="t"><b>${hlStr(c.user.name,qq)}${c.support?IC.verified:tags(c.user.sb)}${c.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(c.ts).replace(' назад','')}${un}</span></div>`};
   const grow=g=>{const draft=dr('g'+g.id),qq=q.trim();
-    const sub=draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:hlStr(g.last||'Нет сообщений',qq);
+    const sub=draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:fmtPrev(g.last||'Нет сообщений',qq);
     const un=g.unread?`<span class="dot${g.muted?' mute':''}" title="${g.unread}"></span>`:(g.pin?`<span class="pn">${IC.pin}</span>`:'');
     return `<div class="crow" data-href="#/g/${g.id}" data-gid="${g.id}">${gav(g,'l')}<span class="t"><b><span class="kd">${g.kind==='channel'?IC.news:IC.users}</span>${hlStr(g.title,qq)}${g.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(g.ts).replace(' назад','')}<span class="bd">${g.ments?'<span class="at">@</span>':''}${un}</span></span></div>`};
   const row=x=>x.k==='g'?grow(x.g):drow(x.c);
