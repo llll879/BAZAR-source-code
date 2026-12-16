@@ -98,6 +98,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
@@ -260,6 +262,26 @@ public class MainActivity extends BridgeActivity {
         Push.channels(this);
         stash(getIntent());
         getBridge().getWebView().addJavascriptInterface(new Native(), "ExgNative");
+
+        /* «Назад» (кнопка-треугольник и жест): сначала спрашиваем веб-клиент. Он сам закрывает шторку/редактор, возвращает на прошлый экран
+           или на родительский, а на ленте просит нажать ещё раз. Выходим из приложения, только если клиент ответил «не моё». */
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                try {
+                    getBridge().getWebView().evaluateJavascript(
+                        "(function(){try{return window.__exgBack?window.__exgBack():false}catch(e){return false}})()",
+                        new ValueCallback<String>() {
+                            @Override
+                            public void onReceiveValue(String v) {
+                                if (!"true".equals(v)) finish();
+                            }
+                        });
+                } catch (Exception e) {
+                    finish();
+                }
+            }
+        });
     }
 
     private String permFor(String kind) {

@@ -3522,10 +3522,9 @@ async function render(){
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('.btn,.tab,.send');if(!el||el.disabled)return;const r=el.getBoundingClientRect(),d=Math.max(r.width,r.height)*2;const s=document.createElement('span');s.className='rp';s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;el.appendChild(s);setTimeout(()=>s.remove(),650)},{passive:true});
 window.addEventListener('hashchange',render);
 /* ===== «Назад» = один шаг внутри приложения, а не выход =====
-   Системная кнопка (треугольник) и жест-свайп вызывают history.back(). Если под текущим экраном нет записи истории
-   (вход по уведомлению/ссылке, перезапуск, location.replace) — Android закрывал приложение.
-   Поэтому в начале сессии ставим «страж»: base + cur. Когда пользователь доходит до base, вместо выхода
-   открываем родительский экран (чат → список чатов → лента), и только на ленте просим нажать «Назад» ещё раз. */
+   1) window.__exgBack() — для Android-оболочки (MainActivity.onBackPressed): возвращает true, если шаг сделан внутри приложения
+      (закрыт редактор/шторка, возврат на прошлый экран, переход к родителю, подсказка «ещё раз»), и false — пора выходить.
+   2) «Страж» в истории (base + cur): если «Назад» всё же дойдёт до history, приложение тоже не закроется. */
 (()=>{
   const parent=h=>{h=String(h||'').replace(/^#\/?/,'');const [r,a]=h.split('/');
     if(!r||r==='feed'||r==='login')return null;
@@ -3536,19 +3535,33 @@ window.addEventListener('hashchange',render);
     if(r==='edit-profile'||r==='settings'||r==='couple')return '#/me';
     if(r==='notif-set'||r==='blocks'||r==='privacy'||r==='security'||r==='legal'||r==='premium')return '#/settings';
     return '#/'};
-  let exitAt=0;
+  const trail=[location.hash||'#/'];let exitAt=0;
+  addEventListener('hashchange',()=>{const h=location.hash||'#/',n=trail.length;
+    if(n>1&&trail[n-2]===h)trail.pop();else if(trail[n-1]!==h){trail.push(h);if(trail.length>60)trail.shift()}},true);
+  const closeTop=()=>{const x=document.querySelector('.rx-ed:not(.out) .rx-x');if(x){x.click();return true}
+    const sh=document.querySelector('.sheet-bg');if(sh){sh.click();return true}return false};
+  const exitStep=()=>{if(Date.now()-exitAt<2500){exitAt=0;return false}
+    exitAt=Date.now();try{toast('Нажмите «Назад» ещё раз, чтобы выйти')}catch(er){}return true};
+  const goUp=p=>{trail.length=0;trail.push(p);location.replace(p)};
+  window.__exgBack=()=>{
+    try{
+      if(closeTop())return true;
+      const h=location.hash||'#/';
+      if(trail.length>1){const t=trail[trail.length-2];history.back();
+        setTimeout(()=>{if((location.hash||'#/')===h&&t){trail.pop();location.hash=t}},350);return true}
+      const p=parent(h);if(p){goUp(p);return true}
+      return exitStep()
+    }catch(e){return false}};
   const guard=h=>{try{history.replaceState({bz:'base'},'',h);history.pushState({bz:'cur'},'',h)}catch(e){}};
   const st=history.state;
   if(!(st&&st.bz))guard(location.hash||(S.token?'#/':'#/login'));
   addEventListener('popstate',e=>{
     const s=e.state;if(!s||s.bz!=='base')return;          // обычные шаги по истории обрабатывает hashchange → render
-    const h=location.hash||'#/',p=parent(h);
+    const h=trail[trail.length-1]||'#/',p=parent(h);
     if(p){try{history.replaceState({bz:'base'},'',p);history.pushState({bz:'cur'},'',p)}catch(er){}
-      dispatchEvent(new HashChangeEvent('hashchange'));return}
-    /* корень (лента / вход): первое нажатие — подсказка, второе в течение 2,5 с — выход */
-    if(Date.now()-exitAt<2500){exitAt=0;history.back();return}
-    exitAt=Date.now();try{history.pushState({bz:'cur'},'',h)}catch(er){}
-    try{toast('Нажмите «Назад» ещё раз, чтобы выйти')}catch(er){}
+      trail.length=0;trail.push(p);dispatchEvent(new HashChangeEvent('hashchange'));return}
+    if(!exitStep()){history.back();return}                 // второе нажатие — выход
+    try{history.pushState({bz:'cur'},'',h)}catch(er){}
   });
 })();
 let pingT=0;setInterval(()=>{CALL.ensure();if(!S.token)return;const gap=document.hidden?40000:8000;if(Date.now()-pingT>=gap-500){pingT=Date.now();ping()}},4000);
