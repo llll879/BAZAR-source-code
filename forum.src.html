@@ -2024,11 +2024,11 @@ async function viewCompose(el,boardId,editId){
   el.innerHTML=`${head(ed?'Редактировать пост':'Новый пост',`<button class="btn sm" id="pub">${ed?'Сохранить':'Опубликовать'}</button>`)}<div style="padding:0 16px">
   ${ed?'':`<label class="lbl">Раздел</label><div class="pick glass" id="pBoard"><span class="gi"></span><span></span>${IC.chev}</div>`}
   <label class="lbl">Заголовок (необязательно)</label><input class="inp" id="pTitle" maxlength="120" placeholder="Введите заголовок…" value="${esc(ed?ed.title:'')}">
-  <label class="lbl">Текст</label><textarea class="inp" id="pBody" maxlength="8000" placeholder="Напишите сообщение…">${esc(ed?sp0.text:'')}</textarea>
+  <label class="lbl">Текст</label><div class="rx-pw"><textarea class="inp" id="pBody" maxlength="8000" placeholder="Напишите сообщение…" data-rx-ph="Текст поста" data-rx-pv="Так увидят читатели">${esc(ed?sp0.text:'')}</textarea></div>
   <div class="tools" id="pTools"><button class="ib" id="tImg" type="button" aria-label="Фото и видео">${IC.img}</button><button class="ib" id="tFile" type="button" aria-label="Прикрепить файл">${IC.clip}</button><button class="ib" id="tWave" type="button" aria-label="Трек из BAZAR WAVE">${IC.music||'♪'}</button><button class="ib" id="tEmo" type="button" aria-label="Эмодзи и стикеры">${IC.smile}</button><button class="ib" id="tAt" type="button">${IC.at}</button>${ed?'':`<button class="ib" id="tSched" type="button" aria-label="Отложить публикацию">${IC.clockI}</button>`}</div>
   <div id="schedBox"></div><div id="pAtt"></div>
   <div class="thumbs" id="thumbs"></div><div class="mhint" id="mHint" hidden>Нажмите на фото или видео, чтобы нарисовать, обрезать кадр или длину</div><button class="addph glass" id="pAdd" type="button">${IC.camera}Фото и видео (до 10)</button></div>`;
-  const body=$('#pBody',el);
+  const body=$('#pBody',el);if(window.RICH&&RICH.attach)RICH.attach(body);
   let schedAt='';
   const tS=$('#tSched',el),paintS=()=>{const bx=$('#schedBox',el);if(!bx)return;const sb=$('#pub',el);
     if(!schedAt){bx.innerHTML='';if(sb&&!ed)sb.textContent='Опубликовать';if(tS)tS.classList.remove('on');return}

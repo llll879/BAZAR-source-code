@@ -40,12 +40,13 @@
     box.innerHTML='<div class="rx-top"><button class="rx-x" type="button" aria-label="Закрыть">✕</button><b>Редактор текста</b><button class="rx-ok" type="button">Готово</button></div>'
       +'<div class="rx-tb" role="toolbar">'+BTN.map((x,i)=>(i===5||i===8?'<span class="sep"></span>':'')+'<button type="button" data-a="'+x[0]+'" title="'+x[2]+'" aria-label="'+x[2]+'">'+x[1]+'</button>').join('')+'</div>'
       +'<div class="rx-link" hidden><input type="url" inputmode="url" placeholder="https://…" autocapitalize="off" autocomplete="off" spellcheck="false"><button type="button" class="rx-lok">Вставить</button></div>'
-      +'<textarea class="rx-ta" placeholder="Текст сообщения" spellcheck="true"></textarea>'
-      +'<div class="rx-pv" hidden><small>Так увидят получатели</small><div class="rx-pb"></div></div>'
+      +'<textarea class="rx-ta" spellcheck="true"></textarea>'
+      +'<div class="rx-pv" hidden><small></small><div class="rx-pb"></div></div>'
       +'<div class="rx-bot"><span class="rx-cnt"></span>'+(sendB?'<button class="rx-send" type="button">Отправить</button>':'')+'</div>';
     document.body.appendChild(box);
     const ta=box.querySelector('.rx-ta'),pv=box.querySelector('.rx-pv'),pb=box.querySelector('.rx-pb'),cnt=box.querySelector('.rx-cnt'),lk=box.querySelector('.rx-link'),li=lk.querySelector('input');
     if(max)ta.maxLength=max;ta.value=String(f.value||'');
+    ta.placeholder=f.dataset.rxPh||'Текст сообщения';box.querySelector('.rx-pv small').textContent=f.dataset.rxPv||'Так увидят получатели';
     const refresh=()=>{const v=ta.value;pv.hidden=!v.trim();if(!pv.hidden){try{pb.innerHTML=typeof fmt==='function'?fmt(v):v}catch(e){pb.textContent=v}}
       cnt.textContent=max?v.length+' / '+max:'';const s=box.querySelector('.rx-send');if(s)s.disabled=!v.trim()};
     ta.addEventListener('input',refresh);refresh();
@@ -116,5 +117,13 @@
     try{f.focus({preventScroll:true});
       if(f.tagName!=='TEXTAREA'){const r=document.createRange();r.selectNodeContents(f);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r)}
       else f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}
-  window.RICH={open};
+  /* ---------- поле поста: кнопка «развернуть» внутри .rx-pw (всегда видна, т.к. поле поста и так большое) ---------- */
+  function attach(f){
+    const w=f&&f.parentNode;if(!w||!w.classList.contains('rx-pw')||w.querySelector(':scope>.rx-pexp'))return;
+    const b=document.createElement('button');b.type='button';b.className='rx-pexp';b.setAttribute('aria-label','Расширенный редактор');b.title='Расширенный редактор';
+    b.innerHTML='<b>Aa</b>'+CHEV.replace('M6 15l6-6 6 6','M6 9l6 6 6-6');
+    b.addEventListener('pointerdown',e=>e.preventDefault());
+    b.addEventListener('click',()=>open(f));
+    w.appendChild(b)}
+  window.RICH={open,attach};
 })();

@@ -42,3 +42,11 @@ pre.mono{display:block;margin:4px 0;padding:8px 10px;font-size:.88em;line-height
 .rx-send{padding:9px 20px;border-radius:999px;background:var(--txt)!important;color:var(--bg)!important;font-weight:600}
 .rx-send:disabled{opacity:.4}
 .rx-ed .rx-ta,.rx-ed input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* редактор в форме поста */
+.rx-pw{position:relative}
+.rx-pw textarea.inp{padding-bottom:52px}
+.rx-pexp{position:absolute;right:10px;bottom:10px;height:34px;padding:0 10px 0 12px;border-radius:999px;display:flex;align-items:center;gap:4px;border:1px solid var(--line2);background:var(--solid);color:var(--txt);font:inherit;font-size:.8125rem;cursor:pointer;box-shadow:0 6px 18px -10px rgba(0,0,0,.6)}
+.rx-pexp b{font-weight:700;letter-spacing:.02em}
+.rx-pexp svg{width:16px;height:16px}
+.rx-pexp:active{background:var(--txt);color:var(--bg)}
