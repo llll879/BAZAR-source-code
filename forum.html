@@ -3291,6 +3291,12 @@ html[data-theme=ios] #app.ios-scrolled .top .wm{font-size:20px;letter-spacing:-.
 [data-theme=ios] .pill.on::after{display:none}
 [data-theme=ios] .pill .badge{top:6px;right:calc(50% - 28px)}
 [data-theme=ios] .badge{background:var(--ios-red);color:#fff;box-shadow:0 0 0 2px var(--bg);font-weight:700}
+/* в iOS значки не «пульсируют»: бесконечные анимации box-shadow / filter / border-color перерисовывались КАЖДЫЙ кадр —
+   а многие из них лежат внутри панелей с размытием (нижняя панель, поле ввода), и блюр пересчитывался вместе с ними */
+[data-theme=ios] .badge:not([hidden]){animation:badgePop .4s var(--spring) both}
+[data-theme=ios] .send:not(:disabled){animation:none}
+[data-theme=ios] .bi.dev,[data-theme=ios] .bi.adm{animation:none}
+[data-theme=ios] .avw.on::after,[data-theme=ios] .pstat i,[data-theme=ios] .code{animation:none}
 [data-theme=ios] .badge:not([hidden]){animation:iosPop .5s var(--ios-spring) both}
 [data-theme=ios] .compose-row{margin-top:10px}
 
@@ -3302,7 +3308,7 @@ html[data-theme=ios] #app.ios-scrolled .top .wm{font-size:20px;letter-spacing:-.
 [data-theme=ios] .tabs:not(.ios-seg) .tab.on{background:var(--card)!important;box-shadow:0 2px 6px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
 [data-theme=ios] .tabs .tab:active{transform:scale(.97)}
 .ios-thumb{position:absolute;top:2px;bottom:2px;left:0;border-radius:10px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04);z-index:0;pointer-events:none;
-  transition:transform .5s var(--ios-spring),width .5s var(--ios-spring)}
+  transition:transform .5s var(--ios-spring),width .5s var(--ios-spring);will-change:transform}
 html[data-theme=ios][data-ios=dark] .ios-thumb,html[data-theme=ios][data-ios=dark] .tabs:not(.ios-seg) .tab.on{background:#636366!important;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 /* остальные «чипы» — капсулы */
 [data-theme=ios] .chip,[data-theme=ios] .mu-chip,[data-theme=ios] .tchip,[data-theme=ios] .bchip,[data-theme=ios] .ar-chip,[data-theme=ios] .mu-wt{
@@ -3469,7 +3475,7 @@ html[data-theme=ios] nav.bar .plus.on{background:var(--acc)!important;transform:
 html[data-theme=ios] nav.bar .badge{top:3px;right:calc(50% - 22px)}
 html[data-theme=ios] nav.bar .ios-pill{position:absolute;z-index:0;left:0;top:5px;height:calc(100% - 10px);border-radius:30px;pointer-events:none;
   background:var(--fill);box-shadow:inset 0 0 0 .5px var(--edge2),inset 0 1px 0 var(--edge2);opacity:0;
-  transition:transform .6s var(--ios-spring),width .6s var(--ios-spring),opacity .25s}
+  transition:transform .6s var(--ios-spring),width .6s var(--ios-spring),opacity .25s;will-change:transform}
 html[data-theme=ios] nav.bar .ios-pill.show{opacity:1}
 /* мини-плеер BAZAR WAVE — «стеклянная» плашка над панелью */
 html[data-theme=ios] #muMini{left:16px;right:16px;bottom:calc(10px + 66px + 8px + var(--safe-b));height:60px;border-radius:22px;padding:0 10px 0 8px;gap:10px;overflow:hidden;
@@ -3491,7 +3497,20 @@ html[data-theme=ios][data-ios=dark] .sheet-bg{background:rgba(0,0,0,.5)}
   padding:22px 10px calc(14px + var(--safe-b));max-height:86%;box-shadow:inset 0 1px 0 var(--edge),0 -10px 50px rgba(0,0,0,.25);
   animation:iosSheet .55s var(--ios-ease) backwards;will-change:transform;overscroll-behavior:contain}
 [data-theme=ios] .sheet::before,[data-theme=ios] .cs-panel::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--fill2)}
-[data-theme=ios] .sheet.ios-drag{animation:none;transition:none}
+/* шторка — самый большой слой с размытием: пока она выезжает, фон под ней пересчитывался каждый кадр. Теперь она выезжает без размытия
+   (подложка на 88–90% плотная — разницы почти не видно), а размытие включается, когда шторка встала: «анимация» длиной 1 мс с задержкой.
+   В режимах «Жидкое стекло» (data-lg / data-lgr) ничего не меняем — там своя подложка и своё размытие */
+html[data-theme=ios]:not([data-lgr]):not([data-lg]) .sheet,html[data-theme=ios]:not([data-lgr]):not([data-lg]) .cs-panel{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  animation:iosSheet .55s var(--ios-ease) backwards,iosBlurOn 1ms linear .5s forwards}
+@keyframes iosBlurOn{to{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}}
+/* после первого перетаскивания (ios.js ставит ios-nofx) анимация входа больше не нужна — иначе при снятии ios-drag она запускалась заново */
+html[data-theme=ios] .sheet.ios-nofx{animation:none!important}
+html[data-theme=ios]:not([data-lgr]):not([data-lg]) .sheet.ios-nofx{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+/* пока шторку тянут пальцем — без размытия и без переходов (подложка и так почти непрозрачная) */
+html[data-theme=ios] .sheet.ios-drag{transition:none}
+html[data-theme=ios]:not([data-lgr]):not([data-lg]) .sheet.ios-drag{-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-theme=ios] .sheet-bg:has(>.sheet.ios-drag){transition:none}
 [data-theme=ios] .sheet.ios-snap{transition:transform .35s var(--ios-ease)}
 @keyframes iosSheet{from{transform:translateY(100%)}to{transform:none}}
 @keyframes iosFade{from{opacity:0}to{opacity:1}}
@@ -3528,7 +3547,14 @@ html[data-theme=ios][data-ios=dark] .sheet-bg{background:rgba(0,0,0,.5)}
 [data-theme=ios] .chat-h .ib svg{width:23px;height:23px}
 [data-theme=ios] .chat-log{background:var(--bg);gap:3px;padding:12px 12px 8px}
 :where([data-theme=ios]) .msg{border-radius:19px 19px 19px 6px;background:var(--in-bubble);color:var(--in-txt);border:0;box-shadow:none;padding:8px 13px;font-size:17px;line-height:1.3;letter-spacing:-.015em;
-  transform-origin:0 100%;animation:iosMsg .6s var(--ios-spring) both}
+  transform-origin:0 100%}
+/* пружинный «выскок» — только у НОВОЙ строки: форум сам ставит .mrow.in одному-трём свежим сообщениям и снимает по окончании.
+   Раньше анимация висела на каждом .msg: при открытии чата стартовали десятки пружин сразу (отсюда лаги при входе в чат),
+   а любая перерисовка строки — «прочитано», реакция, правка — заставляла пузырь подпрыгивать заново.
+   Анимируем именно строку (а не пузырь): форум снимает .in по первому animationend строки, поэтому у строки должна быть одна
+   анимация, и она же — пружина (точка трансформации .mrow.in задана в базовых стилях: нижний угол у пузыря). Так же «подпрыгивают» стикеры и кружки */
+[data-theme=ios] .mrow.in{animation:iosMsg .6s var(--ios-spring) both}
+[data-theme=ios] #csPrev .msg{animation:iosMsg .6s var(--ios-spring) both}
 :where([data-theme=ios]) .msg.me{border-radius:19px 19px 6px 19px;background:var(--me-bubble)!important;color:#fff!important;transform-origin:100% 100%}
 [data-theme=ios] .msg small{color:color-mix(in srgb,currentColor 55%,transparent);opacity:1;font-size:11px}
 [data-theme=ios] .msg.me small{color:rgba(255,255,255,.7)}
@@ -3609,6 +3635,12 @@ html[data-theme=ios] #view.enter .search-box,html[data-theme=ios] #view.enter .e
 /* карточки ленты и списки чуть «всплывают» по очереди — только при открытии корневых вкладок */
 html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .post,html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .grow,
 html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .tcard{animation:iosRise .6s var(--ios-spring) backwards}
+/* Появление по очереди — только у первых элементов: остальные за экраном. Раньше «всплывал» каждый пост/строка списка, и при смене вкладки
+   создавались десятки compositor-слоёв (с картинками!) под экраном — всплеск памяти и растеризации ровно в начале перехода.
+   Специфичность выше правила выше, поэтому :not(...) повторены */
+html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .post:nth-child(n+6),
+html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .grow:nth-child(n+13),
+html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .tcard:nth-child(n+11){animation:none}
 html[data-theme=ios] #view.enter .post:nth-child(2),html[data-theme=ios] #view.enter .grow:nth-child(2){animation-delay:.04s}
 html[data-theme=ios] #view.enter .post:nth-child(3),html[data-theme=ios] #view.enter .grow:nth-child(3){animation-delay:.08s}
 html[data-theme=ios] #view.enter .post:nth-child(4),html[data-theme=ios] #view.enter .grow:nth-child(4){animation-delay:.12s}
@@ -3804,6 +3836,13 @@ html[data-theme=ios] #view.enter .post:nth-child(n+6),html[data-theme=ios] #view
 /* пока переходом управляет motion.js, старая CSS-анимация появления экрана не нужна */
 html.ios-mo[data-theme=ios] #view.enter{animation:none!important}
 html[data-theme=ios] .ios-nav-ov{contain:strict}
+/* снимок экрана — статичная «картинка»: внутри ничего не должно двигаться. Клонированное дерево заново запускало все свои анимации
+   (кольца историй, шиммеры загрузки, пружины появления) — это бесплатная нагрузка на кадр ровно в момент перехода */
+html[data-theme=ios] .ios-nav-ov *,html[data-theme=ios] .ios-nav-ov *::before,html[data-theme=ios] .ios-nav-ov *::after{animation:none!important;transition:none!important}
+
+/* пока экран едет (переход или жест; класс ставит motion.js) — декоративные бесконечные анимации на главном потоке на паузе:
+   они перерисовывают свои слои каждый кадр и отнимают время у самого движения. Индикатор ожидания (.spin) не трогаем. Потом сами продолжаются */
+html.ios-mv[data-theme=ios] :is(.stA.new,.bz-ld,.vph,.mu-skel,.ly-sk i,.mu-cv .eq i,.pm-eq u,.pm-disc .mu-cv,.cd-eqb i,.np-eq i,#nyFx *){animation-play-state:paused}
 
 /* нажатие: карточка чуть «проваливается» и пружинит обратно, как кнопка на домашнем экране */
 html[data-theme=ios] .tcard,html[data-theme=ios] .grow{transition:transform .6s var(--ios-spring),background-color .2s,opacity .2s}
@@ -6704,7 +6743,9 @@ async function viewChat(el,peer,G){
   const nameOf=m=>G?((users[m.uid]||{}).name||'Участник'):pname;
   const prev=m=>m?(m.sticker?'🖼 Стикер':m.body?m.body.replace(/:em\d+:/g,'🙂'):(m.voice?'🎤 Голосовое сообщение':m.note?'📹 Видеосообщение':m.file?(m.file.kind==='image'?(m.file.gif?'GIF':'📷 Фото'):m.file.kind==='video'?'🎬 Видео':'📎 '+m.file.name):'')):'';
   const TK1='<svg class="tk sd" viewBox="0 0 17 11" aria-label="отправлено"><path d="M1.2 5.9 4.3 9 9.8 2.1"/></svg>',TK2='<svg class="tk rd" viewBox="0 0 17 11" aria-label="прочитано"><path d="M1.2 5.9 4.3 9 9.8 2.1M7.1 7 8.9 9 14.4 2.1"/></svg>';
-  const tick=m=>(m.pinned?'📌 ':'')+(m.edited?'изм. ':'')+'<span class="tm">'+clock(m.ts)+'</span>'+(m.tmp&&m.state==='send'?' <i class="sti"></i>':m.tmp&&m.state==='fail'?' ⚠ не отправлено':m.mine?(m.read?TK2:TK1):'');
+  /* статус своего сообщения — внутри пузыря, как раньше. Обёртка .mst (без стилей) нужна только для того, чтобы patchLog менял его на месте, не пересоздавая строку */
+  const mst=m=>{const x=m.tmp&&m.state==='send'?' <i class="sti"></i>':m.tmp&&m.state==='fail'?' ⚠ не отправлено':m.mine?(m.read?TK2:TK1):'';return x?'<span class="mst">'+x+'</span>':''};
+  const tick=m=>(m.pinned?'📌 ':'')+(m.edited?'изм. ':'')+'<span class="tm">'+clock(m.ts)+'</span>'+mst(m);
   const quoteHtml=(m,solo)=>{if(!m.reply)return'';const r=m.reply;return `<div class="rq${r.gone?' gone':''}${solo?' solo':''}" data-rq="${r.id}"><b>${esc(r.gone?'Ответ':(r.mine?'Вы':(r.name||pname)))}</b><span>${fmtPrev(r.text)}</span></div>`};
   const pqHtml=m=>{const q=m.post;if(!q)return'';
     if(q.gone)return `<div class="pq gone"><div class="pqt"><span class="pqa">Ответ на пост</span><b>Пост удалён</b></div></div>`;
@@ -6734,6 +6775,19 @@ async function viewChat(el,peer,G){
   /* Список сообщений обновляется точечно: меняются только изменившиеся строки, остальные (картинки, плеер голосовых, превью ссылок) не трогаем — чат не мигает и не зависает */
   const withOut=list=>{if(!out.length)return list;const ids=new Set(list.map(m=>+m.id));out=out.filter(o=>!(o.sid&&ids.has(+o.sid)));return out.length?list.concat(out):list};
   const keyOf=m=>m.tmp?m.k:(kmap.get(+m.id)||'m'+m.id);
+  /* Смена ТОЛЬКО статуса (отправляется → отправлено → прочитано, «не отправлено») и id (временный → настоящий): обновляем бейдж сбоку на месте.
+     Раньше строка пересоздавалась целиком — фото, стикер и сам пузырь перерисовывались и мигали при каждой смене статуса */
+  const ROWRE=/^(<div class="mrow[^"]*?)( pend| fail)?" data-mid="([^"]*)"( data-o="1")?/,MSTRE=/<span class="mst">([\s\S]*?)<\/span>/;
+  const splitRow=h=>{const m=ROWRE.exec(h);if(!m)return null;let s='';
+    const b=h.replace(ROWRE,'$1" data-mid=""').replace(MSTRE,(_,x)=>{s=x;return '<span class="mst"></span>'});
+    return{b,s,st:(m[2]||'').trim(),mid:m[3],o:!!m[4]}};
+  const inPlace=(n,it)=>{
+    const a=splitRow(it.h);if(!a)return false;
+    const p=n._p||(n._p=splitRow(n._h));if(!p||p.b!==a.b)return false;
+    const slot=n.querySelector('.mst');if(!slot)return false;
+    slot.innerHTML=a.s;n.classList.toggle('pend',a.st==='pend');n.classList.toggle('fail',a.st==='fail');
+    if(a.o)n.setAttribute('data-o','1');else n.removeAttribute('data-o');
+    n.dataset.mid=a.mid;n._h=it.h;n._p=a;return true};
   const patchLog=(items,anim)=>{
     const old=new Map();Array.prototype.forEach.call(log.children,n=>{if(n._k)old.set(n._k,n)});
     /* строки, которых больше нет на сервере (собеседник удалил): видимые — «пылью», остальные просто убираем */
@@ -6744,10 +6798,14 @@ async function viewChat(el,peer,G){
     const nodes=[],fresh=[],tp=document.createElement('template');
     items.forEach(it=>{const n=old.get(it.k);
       if(n&&n._h===it.h){old.delete(it.k);nodes.push(n);return}
+      if(n&&it.row&&inPlace(n,it)){old.delete(it.k);nodes.push(n);return}
       tp.innerHTML=it.h;const nn=tp.content.firstElementChild;nn._k=it.k;nn._h=it.h;
-      if(n){old.delete(it.k);n.replaceWith(nn)}else if(it.row)fresh.push(nn);
+      if(n){old.delete(it.k);nn._rp=1;n.replaceWith(nn)}else if(it.row)fresh.push(nn);
       nodes.push(nn)});
-    let cur_=log.firstChild;nodes.forEach(n=>{while(cur_&&goneN.has(cur_))cur_=cur_.nextSibling;if(n===cur_)cur_=cur_.nextSibling;else log.insertBefore(n,cur_)});
+    /* Порядок правим минимально: уже стоящие на месте строки не трогаем. Раньше любой посторонний узел в списке (служебный блок, запись голосового)
+       сбивал «курсор», и КАЖДАЯ следующая строка переставлялась insertBefore — браузер считал её вставленной заново, и весь список мигал при отправке */
+    const keepSet=new Set(nodes);
+    let cur_=log.firstChild;nodes.forEach(n=>{while(cur_&&cur_!==n&&(goneN.has(cur_)||!keepSet.has(cur_)))cur_=cur_.nextSibling;if(n===cur_)cur_=cur_.nextSibling;else log.insertBefore(n,cur_)});
     old.forEach(n=>{if(!goneN.has(n))n.remove()});
     Array.prototype.slice.call(log.children).forEach(n=>{if(!n._k&&!n.classList.contains('swr')&&!(n.dataset&&/^tmp/.test(n.dataset.id||'')))n.remove()});   // служебные узлы (пустой чат); временные записи голосовых/кружков не трогаем
     if(anim&&fresh.length&&fresh.length<=3)fresh.forEach(n=>{n.classList.add('in');n.addEventListener('animationend',()=>n.classList.remove('in'),{once:true})})};
@@ -10137,14 +10195,19 @@ const IOS=window.IOS=(()=>{
     const rows=sh.querySelectorAll(':scope>.row');
     if(rows.length>1&&/^(отмена|закрыть)$/i.test((rows[rows.length-1].textContent||'').trim()))sh.classList.add('ios-act');
     tap(10);
-    let y0=0,dy=0,t0=0,mode='';
+    let y0=0,dy=0,t0=0,mode='',raf=0,a0=.3;
+    /* запись стилей — раз в кадр: touchmove на части телефонов приходит чаще, чем рисуются кадры */
+    const paint=()=>{raf=0;sh.style.transform='translateY('+dy+'px)';bg.style.backgroundColor='rgba(0,0,0,'+(a0*(1-Math.min(1,Math.max(0,dy)/420))).toFixed(3)+')'};
     sh.addEventListener('touchstart',e=>{if(e.touches.length!==1){mode='';return}y0=e.touches[0].clientY;dy=0;t0=performance.now();mode=sh.scrollTop<=0?'wait':''},{passive:true});
     sh.addEventListener('touchmove',e=>{
       if(!mode)return;const d=e.touches[0].clientY-y0;
-      if(mode==='wait'){if(d>8&&sh.scrollTop<=0){mode='drag';sh.classList.add('ios-drag')}else if(d<-8){mode='';return}}
-      if(mode==='drag'){e.preventDefault();dy=d>0?d:d/5;sh.style.transform='translateY('+dy+'px)';bg.style.backgroundColor='rgba(0,0,0,'+(Math.max(0,.3-dy/1400)).toFixed(3)+')'}
+      /* ios-nofx — навсегда: анимация входа больше не нужна. Иначе после снятия ios-drag (animation:none) она стартует ЗАНОВО,
+         и шторка при отпускании «влетает» снизу ещё раз */
+      if(mode==='wait'){if(d>8&&sh.scrollTop<=0){mode='drag';a0=root.dataset.ios==='dark'?.5:.3;sh.classList.add('ios-drag','ios-nofx')}else if(d<-8){mode='';return}}
+      if(mode==='drag'){e.preventDefault();dy=d>0?d:d/5;if(!raf)raf=requestAnimationFrame(paint)}
     },{passive:false});
     const end=()=>{
+      if(raf){cancelAnimationFrame(raf);raf=0}
       if(mode!=='drag'){mode='';return}mode='';
       const v=dy/Math.max(1,performance.now()-t0);sh.classList.remove('ios-drag');sh.classList.add('ios-snap');
       if(dy>110||(dy>40&&v>.5)){
@@ -10159,23 +10222,36 @@ const IOS=window.IOS=(()=>{
     sh.addEventListener('touchend',end);sh.addEventListener('touchcancel',end)
   }
 
-  /* ---------- свайп от левого края — назад ---------- */
-  let ed=null;
+  /* ---------- свайп от левого края — назад ----------
+     • «блокирующий» touchmove вешается только на касание, начатое у самого края, и снимается в конце жеста
+       (раньше он висел на window всегда — и каждая обычная прокрутка ждала главный поток);
+     • transform / «живой» предыдущий экран обновляются раз в кадр (requestAnimationFrame), а не на каждый touchmove;
+     • тень у запасного режима — статичная: раньше её альфа менялась на каждом движении, и вся тень перерисовывалась каждый кадр. */
+  let ed=null,edRaf=0;
+  const edPaint=()=>{edRaf=0;if(!ed||!ed.on)return;ed.v.style.transform='translateX('+ed.dx+'px)';if(ed.snap)IOSMO.drag(ed.dx)};
+  function edMove(e){
+    if(!ed)return;const t=e.touches[0],dx=t.clientX-ed.x,dy=t.clientY-ed.y;
+    if(!ed.on){
+      if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){edDrop();return}
+      if(dx>10){ed.on=true;ed.v.style.transition='none';ed.v.style.willChange='transform';ed.snap=!!(window.IOSMO&&IOSMO.begin());ed.v.style.boxShadow=ed.snap?'none':'-12px 0 40px rgba(0,0,0,.16)'}
+      else return}
+    ed.dx=Math.max(0,dx);
+    if(!edRaf)edRaf=requestAnimationFrame(edPaint);
+    if(e.cancelable)e.preventDefault()
+  }
+  function edDrop(){ed=null;if(edRaf){cancelAnimationFrame(edRaf);edRaf=0}removeEventListener('touchmove',edMove,{passive:false})}
   addEventListener('touchstart',e=>{
-    ed=null;if(!on()||e.touches.length!==1)return;
+    if(ed&&ed.on)edEnd();else edDrop();      // второй палец посреди жеста — завершаем его как отпускание, а не бросаем экран смещённым
+    if(!on()||e.touches.length!==1)return;
     const t=e.touches[0];if(t.clientX>22||isRoot(location.hash)||document.querySelector('.sheet-bg,.gal'))return;
     const v=document.getElementById('view');if(!v)return;
-    ed={x:t.clientX,y:t.clientY,t:performance.now(),dx:0,on:false,v}
+    ed={x:t.clientX,y:t.clientY,t:performance.now(),dx:0,on:false,v};
+    addEventListener('touchmove',edMove,{passive:false})
   },{passive:true});
-  addEventListener('touchmove',e=>{
-    if(!ed)return;const t=e.touches[0],dx=t.clientX-ed.x,dy=t.clientY-ed.y;
-    if(!ed.on){if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){ed=null;return}if(dx>10){ed.on=true;ed.v.style.transition='none';ed.v.style.willChange='transform';ed.snap=!!(window.IOSMO&&IOSMO.begin())}else return}
-    ed.dx=Math.max(0,dx);ed.v.style.transform='translateX('+ed.dx+'px)';ed.v.style.boxShadow=ed.snap?'none':'-12px 0 40px rgba(0,0,0,'+Math.max(0,.22-ed.dx/1800).toFixed(3)+')';
-    if(ed.snap)IOSMO.drag(ed.dx);
-    if(e.cancelable)e.preventDefault()
-  },{passive:false});
-  const edEnd=()=>{
-    if(!ed||!ed.on){ed=null;return}
+  function edEnd(){
+    if(!ed||!ed.on){edDrop();return}
+    if(edRaf){cancelAnimationFrame(edRaf);edRaf=0;ed.v.style.transform='translateX('+ed.dx+'px)';if(ed.snap)IOSMO.drag(ed.dx)}   // последний кадр — ровно там, где отпустили
+    removeEventListener('touchmove',edMove,{passive:false});
     const {v,dx,t,snap}=ed,vel=dx/Math.max(1,performance.now()-t);ed=null;
     v.style.transition='transform .36s cubic-bezier(.32,.72,0,1),box-shadow .28s';
     const go=dx>Math.min(140,innerWidth*.33)||vel>.55;
@@ -10184,7 +10260,7 @@ const IOS=window.IOS=(()=>{
       v.style.transform='translateX(100%)';tap(6);
       setTimeout(()=>{v.style.transition='none';v.style.transform='';v.style.boxShadow='';v.style.willChange='';history.back()},320)
     }else{v.style.transition='none';v.style.transform='';v.style.boxShadow='';if(window.IOSMO&&IOSMO.spring)IOSMO.spring(v,dx);setTimeout(()=>{v.style.transition='';v.style.willChange=''},800)}
-  };
+  }
   addEventListener('touchend',edEnd,{passive:true});addEventListener('touchcancel',edEnd,{passive:true});
 
   /* ---------- настройки ---------- */
@@ -10215,13 +10291,28 @@ const IOS=window.IOS=(()=>{
     sync();if(cur!=='ios'){document.querySelectorAll('.ios-thumb,.ios-pill').forEach(n=>n.remove());document.querySelectorAll('.ios-seg').forEach(n=>n.classList.remove('ios-seg'))}
     else{st=[location.hash||'#/'];ix=0;tick()}
   }).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  /* раньше tick() (а он читает offsetWidth/offsetLeft → принудительный layout) запускался от КАЖДОЙ мутации DOM в приложении:
+     таймер плеера, «печатает…», новые сообщения — всё это каждый кадр заставляло браузер пересчитывать вёрстку.
+     Теперь — только если изменилось что-то внутри панели/сегмента или добавлен такой элемент. Собственные «таблетка» и ползунки игнорируем */
+  const SEGQ=SEG+',#nav';
+  const ours=n=>n.nodeType===1&&(n.classList.contains('ios-thumb')||n.classList.contains('ios-pill'));
+  const touches=m=>{
+    const t=m.target,ad=m.addedNodes,rm=m.removedNodes;
+    if(t.nodeType===1&&t.closest&&t.closest('.ios-thumb,.ios-pill'))return false;
+    if(ad.length+rm.length&&Array.prototype.every.call(ad,ours)&&Array.prototype.every.call(rm,ours))return false;
+    if(t.nodeType===1&&t.closest&&t.closest(SEGQ))return true;
+    for(const n of ad)if(n.nodeType===1&&(n.matches(SEGQ)||n.querySelector(SEGQ)))return true;
+    return false};
   new MutationObserver(ms=>{
     if(!on())return;
-    for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1&&n.classList&&n.classList.contains('sheet-bg'))sheetInit(n)}
-    tick()
+    let need=false;
+    for(const m of ms){
+      for(const n of m.addedNodes){if(n.nodeType===1&&n.classList&&n.classList.contains('sheet-bg'))sheetInit(n)}
+      if(!need&&touches(m))need=true}
+    if(need)tick()
   }).observe(document.body,{childList:true,subtree:true});
   /* класс .on у кнопок панели меняется без перерисовки — следим за ним отдельно */
-  const watchNav=()=>{const n=document.getElementById('nav');if(!n||n.dataset.iosw)return;n.dataset.iosw=1;new MutationObserver(tick).observe(n,{attributes:true,attributeFilter:['class','style'],subtree:true})};
+  const watchNav=()=>{const n=document.getElementById('nav');if(!n||n.dataset.iosw)return;n.dataset.iosw=1;new MutationObserver(ms=>{if(ms.some(m=>!(m.target.closest&&m.target.closest('.ios-pill,.fx-lens'))))tick()}).observe(n,{attributes:true,attributeFilter:['class','style'],subtree:true})};
   new MutationObserver(watchNav).observe(document.body,{childList:true,subtree:true});
   addEventListener('resize',tick);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(tick);
@@ -10233,7 +10324,10 @@ const IOS=window.IOS=(()=>{
      у движущегося экрана — мягкая тень по кромке; «назад» — зеркально. Кривая (.32,.72,0,1) — та самая, что у iOS;
    • свайп от левого края «живой»: под пальцем виден предыдущий экран, он едет с параллаксом и светлеет (хуки из ios.js);
    • резиновая оттяжка на краях списка (как rubber-band в iOS) и плавный возврат.
-   Всё только при data-theme="ios", не на широком экране и не при «уменьшении движения». Подключается: inc:ios/motion.js */
+   Всё только при data-theme="ios", не на широком экране и не при «уменьшении движения». Подключается: inc:ios/motion.js
+   Стабильность кадров: во время движения слои заранее выносятся на GPU (will-change только на время перехода), записи стилей жеста
+   склеиваются в один requestAnimationFrame, «блокирующий» touchmove вешается только на жест, который реально может понадобиться,
+   а бесконечные декоративные анимации на главном потоке на это время ставятся на паузу (html.ios-mv, см. motion.css). */
 (()=>{
   const root=document.documentElement,rm=matchMedia('(prefers-reduced-motion:reduce)');
   const on=()=>root.dataset.theme==='ios'&&!rm.matches;
@@ -10250,6 +10344,10 @@ const IOS=window.IOS=(()=>{
 
   const moOn=ms=>{root.classList.add('ios-mo');clearTimeout(moT);moT=setTimeout(()=>root.classList.remove('ios-mo'),ms)};
   const moOff=()=>{clearTimeout(moT);root.classList.remove('ios-mo')};
+  /* ios-mv — только пока экран реально едет (переход или жест): на это время декоративные бесконечные анимации на паузе */
+  let mvT=0;
+  const mvOn=ms=>{root.classList.add('ios-mv');clearTimeout(mvT);mvT=setTimeout(()=>root.classList.remove('ios-mv'),ms)};
+  const mvOff=()=>{clearTimeout(mvT);root.classList.remove('ios-mv')};
 
   /* ---------- снимок экрана (всё, что за пределами видимости, заменяем «распорками» — в ленте и чате сотни узлов) ---------- */
   function prune(o,c,vr,d,fix){
@@ -10287,9 +10385,11 @@ const IOS=window.IOS=(()=>{
   /* ---------- завершение перехода ---------- */
   function finish(c,keep){
     if(!c||c.done)return;c.done=true;if(cur===c)cur=null;
-    clearTimeout(c.t);try{c.mo&&c.mo.disconnect()}catch(e){}
+    clearTimeout(c.t);clearTimeout(c.w);clearTimeout(c.rrT);try{c.mo&&c.mo.disconnect()}catch(e){}
+    if(c.rr)c.rr();                       // вдруг кто-то ещё ждёт settle() — не оставляем его висеть
+    mvOff();
     for(const a of c.anims||[]){try{a.cancel()}catch(e){}}
-    const v=c.v;if(v){try{v.getAnimations().forEach(a=>a.cancel())}catch(e){}v.style.zIndex=c.z0;v.style.background=c.bg0}
+    const v=c.v;if(v){try{v.getAnimations().forEach(a=>a.cancel())}catch(e){}v.style.zIndex=c.z0;v.style.background=c.bg0;v.style.willChange=c.ww0||''}
     for(const n of [c.dim,c.edge])if(n)try{n.remove()}catch(e){}
     if(c.ov){try{c.ov.remove()}catch(e){}
       if(keep){c.ov.style.transform='';c.ov.style.zIndex='';c.ov.style.transition='';trail.push({from:c.from,to:c.to,el:c.ov});if(trail.length>4)trail.shift()}}
@@ -10302,7 +10402,9 @@ const IOS=window.IOS=(()=>{
     const W=c.vr.width,o={duration:DUR,easing:EZ,fill:'forwards'},A=c.anims=[];
     const {dim,edge}=layers(c.vr,c.kind==='push'?W:0);c.dim=dim;c.edge=edge;
     v.style.background='var(--bg)';
-    moOn(DUR+1100);
+    v.style.willChange='transform';dim.style.willChange='opacity';   // слои создаются до первого кадра, а не посреди движения
+    moOn(DUR+1100);mvOn(DUR+250);
+    c.rrT=setTimeout(c.rr,Math.round(DUR*.52));                      // к этому моменту пружина прошла ~90%: тяжёлое можно вставлять (см. settle)
     try{
       if(c.kind==='push'){
         c.ov.style.zIndex=Z.under;v.style.zIndex=Z.over;
@@ -10326,7 +10428,8 @@ const IOS=window.IOS=(()=>{
     if(cur)finish(cur);
     const vr=v.getBoundingClientRect();if(!vr.width||!vr.height)return;
     const ov=snapshot(v,vr);ov.style.zIndex=kind==='push'?Z.under:Z.over;mount(ov);
-    const c=cur={kind,from,to,v,vr,ov,started:false,z0:v.style.zIndex,bg0:v.style.background};
+    const c=cur={kind,from,to,v,vr,ov,started:false,z0:v.style.zIndex,bg0:v.style.background,ww0:v.style.willChange};
+    c.ready=new Promise(r=>{c.rr=r});
     moOn(1500);
     /* ждём настоящий контент: render() сразу кладёт спиннер, а через мгновение — страницу. Если страница не успела за 200 мс — едем со спиннером */
     const spinOnly=()=>v.children.length===1&&(v.firstElementChild.classList.contains('spin'));
@@ -10356,6 +10459,7 @@ const IOS=window.IOS=(()=>{
       const vr=v.getBoundingClientRect();
       if(Math.abs(t.el._vr.width-vr.width)>2||Math.abs(t.el._vr.height-vr.height)>2)return false;
       if(cur)finish(cur);
+      mvOn(4000);                       // после finish(): он сам снимает флаг движения
       const ov=t.el;ov.style.transition='none';ov.style.zIndex=Z.under;ov.style.transform='translateX('+(-vr.width*PAR)+'px)';mount(ov);
       const L=layers(vr,0);L.dim.style.opacity=DIM;
       drag={t,ov,v,W:vr.width,dim:L.dim,edge:L.edge,z0:v.style.zIndex,bg0:v.style.background};
@@ -10369,12 +10473,16 @@ const IOS=window.IOS=(()=>{
       d.edge.style.transform='translateX('+dx+'px)';
     },
     p:0,
+    /* render() вызывает это перед вставкой тяжёлого экрана (чат): ждём, пока push-переход почти доехал (~52% времени), и только потом
+       кладём в DOM сотни сообщений — раньше их вёрстка попадала в середину анимации и рвала её. Если перехода нет — не ждём вообще */
+    settle(){const c=cur;return c&&c.kind==='push'&&c.started&&!c.done?c.ready:Promise.resolve()},
     spring(v,dx){                      // отпустили раньше порога: экран пружинит на место с лёгким желе
       try{v.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],{duration:760,easing:SP_JELLY})}catch(e){}
     },
     end(commit,snap){
       if(commit){skip=true;clearTimeout(skipT);skipT=setTimeout(()=>{skip=false},2200)}
       const d=drag;drag=null;if(!d)return;
+      mvOn(commit?2600:1000);
       const p=d.p||0,W=d.W,dx=p*W;
       if(commit){
         moOn(2800);
@@ -10384,7 +10492,7 @@ const IOS=window.IOS=(()=>{
         setTimeout(()=>{d.ov.style.zIndex=Z.top},300);
         const clean=()=>{
           clearTimeout(d.tm);try{d.mo.disconnect()}catch(e){}
-          requestAnimationFrame(()=>{d.ov.remove();d.dim.remove();d.edge.remove();d.v.style.zIndex=d.z0;d.v.style.background=d.bg0;setTimeout(moOff,200)})};
+          requestAnimationFrame(()=>{d.ov.remove();d.dim.remove();d.edge.remove();d.v.style.zIndex=d.z0;d.v.style.background=d.bg0;mvOff();setTimeout(moOff,200)})};
         d.mo=new MutationObserver(()=>{if(d.v.children.length===1&&d.v.firstElementChild.classList.contains('spin'))return;clean()});
         setTimeout(()=>d.mo.observe(d.v,{childList:true}),300);
         d.tm=setTimeout(clean,2000);
@@ -10396,42 +10504,60 @@ const IOS=window.IOS=(()=>{
           d.edge.animate([{transform:'translateX('+dx+'px)'},{transform:'translateX(0)'}],o);
         }catch(e){}
         d.ov.style.transform='translateX('+(-W*PAR)+'px)';d.dim.style.opacity=DIM;d.edge.style.transform='translateX(0)';
-        setTimeout(()=>{d.ov.getAnimations().forEach(a=>a.cancel());d.ov.remove();d.ov.style.transition='';d.dim.remove();d.edge.remove();d.v.style.zIndex=d.z0;d.v.style.background=d.bg0},800);
+        setTimeout(()=>{d.ov.getAnimations().forEach(a=>a.cancel());d.ov.remove();d.ov.style.transition='';d.dim.remove();d.edge.remove();d.v.style.zIndex=d.z0;d.v.style.background=d.bg0;mvOff()},800);
       }
     }
   };
 
-  /* ---------- резиновая оттяжка на краях прокрутки ---------- */
-  let rb=null;
+  /* ---------- резиновая оттяжка на краях прокрутки ----------
+     • «блокирующий» (passive:false) touchmove вешается ТОЛЬКО на касание, начатое у верхнего/нижнего края списка, и снимается в конце жеста.
+       Раньше он висел на window всегда — а значит каждое касание, даже обычная прокрутка, ждало ответа главного потока;
+     • проверка «нет ли внутри горизонтального/вложенного скролла» уехала с touchstart на первое заметное движение;
+     • запись transform — один раз за кадр (touchmove на некоторых телефонах приходит чаще, чем рисуются кадры). */
+  let rb=null,rbRaf=0;
   const resist=d=>{const h=Math.max(400,innerHeight);return (1-1/(d*.55/h+1))*h};
-  addEventListener('touchstart',e=>{
-    rb=null;if(!on()||wide()||e.touches.length!==1)return;
-    const v=view(),t=e.target,p=e.touches[0];
-    if(!v||v.style.overflow==='hidden'||p.clientX<24||!v.contains(t)||v.scrollHeight<=v.clientHeight+2)return;
-    if(t.closest&&t.closest('input,textarea,[contenteditable],.sheet-bg,.gal,.stV,.cz,[data-noband]'))return;
+  const nested=(t,v)=>{
+    if(t.closest&&t.closest('input,textarea,[contenteditable],.sheet-bg,.gal,.stV,.cz,[data-noband]'))return true;
     for(let n=t;n&&n!==v;n=n.parentElement){const s=getComputedStyle(n);
-      if(((s.overflowY==='auto'||s.overflowY==='scroll')&&n.scrollHeight>n.clientHeight+1)||((s.overflowX==='auto'||s.overflowX==='scroll')&&n.scrollWidth>n.clientWidth+1))return}
-    rb={v,x:p.clientX,y:p.clientY,dir:0,off:0};
-  },{passive:true});
-  addEventListener('touchmove',e=>{
+      if(((s.overflowY==='auto'||s.overflowY==='scroll')&&n.scrollHeight>n.clientHeight+1)||((s.overflowX==='auto'||s.overflowX==='scroll')&&n.scrollWidth>n.clientWidth+1))return true}
+    return false};
+  const rbPaint=()=>{rbRaf=0;if(rb&&rb.dir)rb.v.style.transform=rb.shown?'translateY('+rb.shown.toFixed(1)+'px)':''};
+  function rbMove(e){
     if(!rb)return;const p=e.touches[0],dy=p.clientY-rb.y,dx=p.clientX-rb.x;
     if(!rb.dir){
-      if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8){rb=null;return}
+      if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8){rbStop();return}
       if(Math.abs(dy)<6)return;
       const v=rb.v;
       if(dy>0&&v.scrollTop<=0)rb.dir=1;
       else if(dy<0&&v.scrollTop+v.clientHeight>=v.scrollHeight-1)rb.dir=-1;
-      else{rb=null;return}
+      else{rbStop();return}
+      if(nested(rb.t,v)){rbStop();return}
       rb.y0=p.clientY;rb.v.getAnimations().forEach(a=>a.cancel());rb.v.style.willChange='transform';
     }
     const d=(p.clientY-rb.y0)*rb.dir;
-    if(d<=0){rb.v.style.transform='';rb.off=0;return}
-    rb.off=resist(d)*rb.dir;rb.v.style.transform='translateY('+rb.off.toFixed(1)+'px)';
+    if(d<=0){rb.off=0;rb.shown=0;if(!rbRaf)rbRaf=requestAnimationFrame(rbPaint);return}
+    rb.off=resist(d)*rb.dir;rb.shown=rb.off;
+    if(!rbRaf)rbRaf=requestAnimationFrame(rbPaint);
     if(e.cancelable)e.preventDefault();
-  },{passive:false});
+  }
+  function rbStop(){
+    if(rb&&rb.dir){rb.v.style.transform='';rb.v.style.willChange=''}      // жест прервали (второй палец и т.п.) — не оставляем экран смещённым
+    rb=null;if(rbRaf){cancelAnimationFrame(rbRaf);rbRaf=0}removeEventListener('touchmove',rbMove,{passive:false})}
+  addEventListener('touchstart',e=>{
+    if(rb)rbStop();
+    if(!on()||wide()||e.touches.length!==1)return;
+    const v=view(),t=e.target,p=e.touches[0];
+    if(!v||v.style.overflow==='hidden'||p.clientX<24||!v.contains(t)||v.scrollHeight<=v.clientHeight+2)return;
+    /* касание не у края списка — оттяжка в этом жесте невозможна (направление выбирается один раз), слушатель не нужен совсем */
+    if(v.scrollTop>1&&v.scrollTop+v.clientHeight<v.scrollHeight-2)return;
+    rb={v,t,x:p.clientX,y:p.clientY,dir:0,off:0,shown:0};
+    addEventListener('touchmove',rbMove,{passive:false});
+  },{passive:true});
   const rbEnd=()=>{
-    if(!rb)return;const {v,off}=rb;rb=null;
-    if(!off){v.style.willChange='';return}
+    if(!rb)return;const {v,off,dir}=rb;
+    if(rbRaf){cancelAnimationFrame(rbRaf);rbRaf=0}
+    rb=null;removeEventListener('touchmove',rbMove,{passive:false});
+    if(!off){if(dir){v.style.transform='';v.style.willChange=''}return}
     v.style.transform='';
     try{v.animate([{transform:'translateY('+off+'px)'},{transform:'none'}],{duration:820,easing:spring(.72)})}catch(e){}
     setTimeout(()=>{v.style.willChange=''},840);
@@ -10965,9 +11091,15 @@ const MQ=(()=>{
   /* ---- желе: новое сообщение «выпрыгивает» (только пришедшие после открытия чата, не весь список) ---- */
   let settle=0;const bump=()=>{settle=performance.now()+1200};bump();addEventListener('hashchange',bump);
   new MutationObserver(ms=>{
-    if(!get('jelly')||reduce()||performance.now()<settle)return;
+    /* «выпрыгивает» только по-настоящему НОВОЕ сообщение: строка, которую перерисовали (статус, реакция) или просто переставили в списке,
+       и пачка из нескольких строк сразу (перерисовка списка) не анимируются — иначе при отправке мигал весь чат */
+    const rows=[];
     for(const m of ms)for(const n of m.addedNodes){
-      if(n.nodeType!==1||!n.classList||!n.classList.contains('mrow')||!n.animate)continue;
+      if(n.nodeType!==1||!n.classList||!n.classList.contains('mrow'))continue;
+      if(n._jl)continue;n._jl=1;if(!n._rp)rows.push(n)}
+    if(!get('jelly')||reduce()||performance.now()<settle||rows.length>3)return;
+    for(const n of rows){
+      if(!n.animate||n.classList.contains('in'))continue;
       const me=n.classList.contains('me');
       try{n.animate([{opacity:0,scale:'.82',translate:'0 14px'},{opacity:1,scale:'1.03',translate:'0 -2px',offset:.6},{opacity:1,scale:'1',translate:'0 0'}],{duration:480,easing:'cubic-bezier(.3,.9,.4,1)'});n.style.transformOrigin=me?'100% 100%':'0 100%'}catch(x){}
     }
@@ -12729,7 +12861,8 @@ async function render(){
     else fn=()=>viewFeed(t);
     await fn();
     if(my!==rid)return;
-    if((r==='c'||r==='g')&&window.FX&&FX.settle){await FX.settle();if(my!==rid)return}
+    /* тяжёлый чат (сотни сообщений) вставляем не посреди анимации входа, а когда экран почти доехал: IOSMO.settle() — тема iOS, FX.settle() — прежний механизм */
+    if(r==='c'||r==='g'){if(window.IOSMO&&IOSMO.settle){await IOSMO.settle();if(my!==rid)return}if(window.FX&&FX.settle){await FX.settle();if(my!==rid)return}}
     v.innerHTML='';if(!soft){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(enT);enT=setTimeout(()=>v.classList.remove('enter'),950)}v.appendChild(t);if(soft)v.scrollTop=st0;
     paintAv('#hdrAv2');chrome();
     if(r==='c'||r==='g'||r==='sc'){v.style.overflow='hidden';t.style.height='100%';const lg=$('#log',t);if(lg)lg.scrollTop=lg.scrollHeight}else v.style.overflow='';

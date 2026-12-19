@@ -62,9 +62,15 @@
   /* ---- желе: новое сообщение «выпрыгивает» (только пришедшие после открытия чата, не весь список) ---- */
   let settle=0;const bump=()=>{settle=performance.now()+1200};bump();addEventListener('hashchange',bump);
   new MutationObserver(ms=>{
-    if(!get('jelly')||reduce()||performance.now()<settle)return;
+    /* «выпрыгивает» только по-настоящему НОВОЕ сообщение: строка, которую перерисовали (статус, реакция) или просто переставили в списке,
+       и пачка из нескольких строк сразу (перерисовка списка) не анимируются — иначе при отправке мигал весь чат */
+    const rows=[];
     for(const m of ms)for(const n of m.addedNodes){
-      if(n.nodeType!==1||!n.classList||!n.classList.contains('mrow')||!n.animate)continue;
+      if(n.nodeType!==1||!n.classList||!n.classList.contains('mrow'))continue;
+      if(n._jl)continue;n._jl=1;if(!n._rp)rows.push(n)}
+    if(!get('jelly')||reduce()||performance.now()<settle||rows.length>3)return;
+    for(const n of rows){
+      if(!n.animate||n.classList.contains('in'))continue;
       const me=n.classList.contains('me');
       try{n.animate([{opacity:0,scale:'.82',translate:'0 14px'},{opacity:1,scale:'1.03',translate:'0 -2px',offset:.6},{opacity:1,scale:'1',translate:'0 0'}],{duration:480,easing:'cubic-bezier(.3,.9,.4,1)'});n.style.transformOrigin=me?'100% 100%':'0 100%'}catch(x){}
     }

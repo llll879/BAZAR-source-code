@@ -2588,9 +2588,12 @@ async function viewChat(el,peer,G){
       if(n&&n._h===it.h){old.delete(it.k);nodes.push(n);return}
       if(n&&it.row&&inPlace(n,it)){old.delete(it.k);nodes.push(n);return}
       tp.innerHTML=it.h;const nn=tp.content.firstElementChild;nn._k=it.k;nn._h=it.h;
-      if(n){old.delete(it.k);n.replaceWith(nn)}else if(it.row)fresh.push(nn);
+      if(n){old.delete(it.k);nn._rp=1;n.replaceWith(nn)}else if(it.row)fresh.push(nn);
       nodes.push(nn)});
-    let cur_=log.firstChild;nodes.forEach(n=>{while(cur_&&goneN.has(cur_))cur_=cur_.nextSibling;if(n===cur_)cur_=cur_.nextSibling;else log.insertBefore(n,cur_)});
+    /* Порядок правим минимально: уже стоящие на месте строки не трогаем. Раньше любой посторонний узел в списке (служебный блок, запись голосового)
+       сбивал «курсор», и КАЖДАЯ следующая строка переставлялась insertBefore — браузер считал её вставленной заново, и весь список мигал при отправке */
+    const keepSet=new Set(nodes);
+    let cur_=log.firstChild;nodes.forEach(n=>{while(cur_&&cur_!==n&&(goneN.has(cur_)||!keepSet.has(cur_)))cur_=cur_.nextSibling;if(n===cur_)cur_=cur_.nextSibling;else log.insertBefore(n,cur_)});
     old.forEach(n=>{if(!goneN.has(n))n.remove()});
     Array.prototype.slice.call(log.children).forEach(n=>{if(!n._k&&!n.classList.contains('swr')&&!(n.dataset&&/^tmp/.test(n.dataset.id||'')))n.remove()});   // служебные узлы (пустой чат); временные записи голосовых/кружков не трогаем
     if(anim&&fresh.length&&fresh.length<=3)fresh.forEach(n=>{n.classList.add('in');n.addEventListener('animationend',()=>n.classList.remove('in'),{once:true})})};
