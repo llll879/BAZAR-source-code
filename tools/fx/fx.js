@@ -1,11 +1,12 @@
 
-/* ===== FX: ползунки «Жидкое стекло» и «Желейные анимации» (Настройки → Эффекты) ===== */
+/* ===== FX: ползунок «Жидкое стекло» (Настройки → Эффекты). «Желейные анимации» убраны; движение как в iOS — в теме «iOS» (tools/ios/motion.*) ===== */
 (()=>{
-  const root=document.documentElement,K={lg:'kf_fxlg',jelly:'kf_fxjelly'};
-  const get=k=>{try{return localStorage.getItem(K[k])==='1'}catch(e){return false}};
+  const root=document.documentElement,K={lg:'kf_fxlg'};
+  try{localStorage.removeItem('kf_fxjelly')}catch(e){}
+  const get=k=>{if(!K[k])return false;try{return localStorage.getItem(K[k])==='1'}catch(e){return false}};
   const set=(k,v)=>{try{localStorage.setItem(K[k],v?'1':'0')}catch(e){}};
   const reduce=()=>!!(matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
-  const sync=()=>{try{syncNav()}catch(e){}for(const k of ['lg','jelly']){if(get(k)){if(!root.hasAttribute('data-'+k))root.setAttribute('data-'+k,'')}else root.removeAttribute('data-'+k)}lensTick()};
+  const sync=()=>{try{syncNav()}catch(e){}root.removeAttribute('data-jelly');for(const k of ['lg']){if(get(k)){if(!root.hasAttribute('data-'+k))root.setAttribute('data-'+k,'')}else root.removeAttribute('data-'+k)}lensTick()};
 
   /* ---- «линза» под активной вкладкой нижней панели ---- */
   let lp=null,lq=0;
@@ -97,7 +98,7 @@
   const endCtx=()=>{if(C){if(C.row)C.row.style.visibility='';C=null}};
   const BACK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
   function ctxBuild(bg,sh,rx,row,second){
-    const vw=innerWidth,vh=innerHeight,jel=get('jelly')&&!reduce();
+    const vw=innerWidth,vh=innerHeight,jel=root.dataset.theme==='ios'&&!reduce();
     const prev=second?C:null;if(second&&!prev)return;
     if(second)row=prev.row;
     let R;
@@ -282,11 +283,10 @@
   function panel(){
     const row=(id,t,s,on)=>`<div class="grow glass fx-row" id="${id}" style="margin:0 0 10px" role="switch" aria-checked="${on}" tabindex="0"><span class="t"><b>${t}</b><small>${s}</small></span><i class="sw ${on?'on':''}"></i></div>`;
     return `<label class="lbl" style="margin-top:22px">Эффекты</label>`
-      +row('fxLg','Жидкое стекло','Прозрачные панели и шторки с размытием, скользящая «линза» на вкладках',get('lg'))
-      +row('fxJelly','Желейные анимации','Нажатия пружинят, шторки и сообщения выпрыгивают с отскоком',get('jelly'));
+      +row('fxLg','Жидкое стекло','Прозрачные панели и шторки с размытием, скользящая «линза» на вкладках',get('lg'));
   }
   function bind(el){
-    for(const [id,k] of [['#fxLg','lg'],['#fxJelly','jelly']]){
+    for(const [id,k] of [['#fxLg','lg']]){
       const n=el.querySelector(id);if(!n)continue;
       const tg=()=>{const v=!get(k);set(k,v);sync();n.setAttribute('aria-checked',v);const sw=n.querySelector('.sw');if(sw)sw.classList.toggle('on',v)};
       n.onclick=tg;n.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tg()}}

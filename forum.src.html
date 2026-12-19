@@ -1087,6 +1087,7 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:desktop/desktop.css}}
 {{inc:xp/xp.css}}
 {{inc:ios/ios.css}}
+{{inc:ios/motion.css}}
 {{inc:tg/tg.css}}
 {{inc:couple/couple.css}}
 {{inc:marquee/marquee.css}}
@@ -2910,6 +2911,7 @@ async function viewChat(el,peer,G){
 {{inc:secret/secret.js}}
 {{inc:xp/xp.js}}
 {{inc:ios/ios.js}}
+{{inc:ios/motion.js}}
 {{inc:couple/couple.js}}
 {{inc:marquee/marquee.js}}
 {{inc:tg/tg.js}}
@@ -3654,7 +3656,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){
 /* ===== анимации как в iOS: пружины везде, только translate/scale/opacity ===== */
 (()=>{
   const R=document.documentElement,rm=matchMedia('(prefers-reduced-motion:reduce)');
-  const on=()=>R.hasAttribute('data-jelly')&&!rm.matches&&!document.hidden;
+  const ios=()=>R.dataset.theme==='ios',on=()=>ios()&&!rm.matches&&!document.hidden;
   const css=n=>getComputedStyle(R).getPropertyValue(n).trim()||'cubic-bezier(.2,.9,.3,1)';
   const go=(n,from,d=520,delay=0,e='--jl')=>{try{n.animate([from,{opacity:getComputedStyle(n).opacity,translate:'0 0',scale:1}],{duration:d,delay,easing:css(e),fill:'backwards'})}catch(x){}};
   const LIST='.post,.crow,.grow,.tcard,.cmt,.stI,.stitle,.compose-row,.pills,.hero,.search-box';
@@ -3667,6 +3669,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){
       if(!n.isConnected)continue;
       const r=n.getBoundingClientRect();if(!r.width||r.top>innerHeight||r.bottom<0)continue;
       if(n.matches(POP)){if(p<20)go(n,{opacity:0,scale:.5},520,p++*22,'--jb')}
+      else if(ios()&&n.matches('.post,.grow,.tcard'))continue   /* их уже пружинит CSS темы iOS */
       else if(i<12)go(n,{opacity:0,translate:n.matches('.stI')?'24px 0':'0 22px',scale:.97},560,i++*32)
     }
   }
@@ -3695,9 +3698,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token){
   }).observe(R,{childList:true,subtree:true});
   /* значок вкладки, лайк и переключатели подпрыгивают */
   addEventListener('click',e=>{
-    if(!on())return;const b=e.target.closest&&e.target.closest('nav.bar button,[data-like],.like,.rxbar button,.tab,.pill,.sw');if(!b)return;
+    if(!on())return;const b=e.target.closest&&e.target.closest('nav.bar button,[data-like],.like,.rxbar button');if(!b)return;
     const t=b.querySelector('svg')||b;
-    try{t.animate([{scale:.6},{scale:1}],{duration:600,easing:css('--jb')})}catch(x){}
+    try{t.animate([{scale:.7},{scale:1}],{duration:600,easing:css('--jb')})}catch(x){}
   },true);
 })();
 </script>

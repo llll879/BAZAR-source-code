@@ -148,18 +148,21 @@ const IOS=window.IOS=(()=>{
   },{passive:true});
   addEventListener('touchmove',e=>{
     if(!ed)return;const t=e.touches[0],dx=t.clientX-ed.x,dy=t.clientY-ed.y;
-    if(!ed.on){if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){ed=null;return}if(dx>10){ed.on=true;ed.v.style.transition='none';ed.v.style.willChange='transform'}else return}
-    ed.dx=Math.max(0,dx);ed.v.style.transform='translateX('+ed.dx+'px)';ed.v.style.boxShadow='-12px 0 40px rgba(0,0,0,'+Math.max(0,.22-ed.dx/1800).toFixed(3)+')';
+    if(!ed.on){if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>10){ed=null;return}if(dx>10){ed.on=true;ed.v.style.transition='none';ed.v.style.willChange='transform';ed.snap=!!(window.IOSMO&&IOSMO.begin())}else return}
+    ed.dx=Math.max(0,dx);ed.v.style.transform='translateX('+ed.dx+'px)';ed.v.style.boxShadow=ed.snap?'none':'-12px 0 40px rgba(0,0,0,'+Math.max(0,.22-ed.dx/1800).toFixed(3)+')';
+    if(ed.snap)IOSMO.drag(ed.dx);
     if(e.cancelable)e.preventDefault()
   },{passive:false});
   const edEnd=()=>{
     if(!ed||!ed.on){ed=null;return}
-    const {v,dx,t}=ed,vel=dx/Math.max(1,performance.now()-t);ed=null;
-    v.style.transition='transform .28s cubic-bezier(.32,.72,0,1),box-shadow .28s';
-    if(dx>Math.min(140,innerWidth*.33)||vel>.55){
+    const {v,dx,t,snap}=ed,vel=dx/Math.max(1,performance.now()-t);ed=null;
+    v.style.transition='transform .36s cubic-bezier(.32,.72,0,1),box-shadow .28s';
+    const go=dx>Math.min(140,innerWidth*.33)||vel>.55;
+    if(window.IOSMO)IOSMO.end(go,snap);
+    if(go){
       v.style.transform='translateX(100%)';tap(6);
-      setTimeout(()=>{v.style.transition='none';v.style.transform='';v.style.boxShadow='';v.style.willChange='';history.back()},230)
-    }else{v.style.transform='';v.style.boxShadow='';setTimeout(()=>{v.style.transition='';v.style.willChange=''},300)}
+      setTimeout(()=>{v.style.transition='none';v.style.transform='';v.style.boxShadow='';v.style.willChange='';history.back()},320)
+    }else{v.style.transition='none';v.style.transform='';v.style.boxShadow='';if(window.IOSMO&&IOSMO.spring)IOSMO.spring(v,dx);setTimeout(()=>{v.style.transition='';v.style.willChange=''},800)}
   };
   addEventListener('touchend',edEnd,{passive:true});addEventListener('touchcancel',edEnd,{passive:true});
 

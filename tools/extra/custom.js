@@ -146,7 +146,7 @@ function dragSheet(p,handle,down){
   p.addEventListener('pointerdown',e=>{const t=hit(e);moved=false;if(!t||e.target.closest('button:not(.cz-grab)'))return;y=e.clientY;h=p.offsetHeight});
   p.addEventListener('pointermove',e=>{if(y===null)return;const d=y-e.clientY;if(Math.abs(d)>8)moved=true;if(moved){if(!p.hasPointerCapture(e.pointerId))p.setPointerCapture(e.pointerId);p.style.height=Math.max(90,h+d)+'px';p.style.maxHeight='100%'}});
   const end=e=>{if(y===null)return;const d=y-e.clientY,from=p.offsetHeight;y=null;p.style.height=p.style.maxHeight='';
-    if(moved&&document.documentElement.hasAttribute('data-jelly'))requestAnimationFrame(()=>{if(p.isConnected)p.animate([{height:from+'px'},{height:p.offsetHeight+'px'}],{duration:480,easing:getComputedStyle(document.documentElement).getPropertyValue('--jl').trim()||'ease-out'})});
+    if(moved&&document.documentElement.dataset.theme==='ios')requestAnimationFrame(()=>{if(p.isConnected)p.animate([{height:from+'px'},{height:p.offsetHeight+'px'}],{duration:480,easing:getComputedStyle(document.documentElement).getPropertyValue('--jl').trim()||'ease-out'})});
     if(d>50){if(p.classList.contains('min'))p.querySelector('.cz-grab').click();else p.classList.add('full')}
     else if(d<-50){if(p.classList.contains('full'))p.classList.remove('full');else down()}};
   p.addEventListener('pointerup',end);p.addEventListener('pointercancel',end);
