@@ -109,27 +109,31 @@
     if(second)row=prev.row;
     let R;
     if(second)R=prev.R;else{const tr=row.style.transition;row.style.transition='none';row.classList.remove('lp');R=row.getBoundingClientRect();row.style.transition=tr}
-    if(!second&&(R.height>vh*.42||R.width<10))return;
+    if(!second&&R.width<10)return;
+    /* высокое сообщение (видео, большое фото, звонок): не копируем его и не поднимаем — меню висит по центру экрана, сообщение остаётся размытым под ним */
+    const over=second?!!prev.over:R.height>vh*.42,Rh=over?0:R.height;
     bg.classList.add('fx-ctx');
     if(!second){rx.classList.add('fx-rx');bg.appendChild(rx)}
     sh.classList.add('fx-menu');if(second)sh.classList.add('fx-sub');
     const W=Math.min(250,vw-24);sh.style.cssText='width:'+W+'px;left:0;top:0';
     const rxH=rx?rx.offsetHeight:0,mH=sh.offsetHeight,GAP=8,mine=row.classList.contains('me');
     let top;
+    if(!second&&rxH+mH+GAP*2+24>vh){bg.classList.remove('fx-ctx');sh.classList.remove('fx-menu');sh.style.cssText='';rx.classList.remove('fx-rx');const t0=sh.querySelector('.sh-m');sh.insertBefore(rx,t0?t0.nextSibling:sh.firstChild);return}
     if(second)top=prev.top;
     else{
-      const min=64+rxH+GAP,max=vh-12-mH-GAP-R.height;
+      const min=over?12+rxH+GAP:64+rxH+GAP,max=vh-12-mH-GAP-Rh;
       if(max<min){ /* не помещается — обычная шторка */
         bg.classList.remove('fx-ctx');sh.classList.remove('fx-menu');sh.style.cssText='';rx.classList.remove('fx-rx');
         const t=sh.querySelector('.sh-m');sh.insertBefore(rx,t?t.nextSibling:sh.firstChild);return}
-      top=Math.min(Math.max(R.top,min),max)}
+      top=over?Math.min(Math.max(Math.round((vh-(rxH+GAP*2+mH))/2)+rxH+GAP,min),max):Math.min(Math.max(R.top,min),max)}
     const place=w=>Math.max(10,Math.min(mine?R.right-w:R.left,vw-10-w));
-    const mL=place(W),mT=top+R.height+GAP;sh.style.left=mL+'px';sh.style.top=mT+'px';sh.style.transformOrigin=(mine?'100% 0':'0 0');
+    const mL=place(W),mT=top+Rh+GAP;sh.style.left=mL+'px';sh.style.top=mT+'px';sh.style.transformOrigin=(mine?'100% 0':'0 0');
     let rL=0,rT=0;
     if(rx){rL=place(rx.offsetWidth);rT=top-GAP-rxH;rx.style.left=rL+'px';rx.style.top=rT+'px';rx.style.transformOrigin=(mine?'100% 100%':'0 100%')}
-    const clone=row.cloneNode(true);clone.classList.remove('lp','swp','sb');clone.removeAttribute('data-mid');
-    clone.style.cssText='position:fixed;margin:0;pointer-events:none;z-index:1;visibility:visible;transform:none;max-width:none;box-sizing:border-box;left:'+R.left+'px;top:'+top+'px;width:'+R.width+'px;height:'+R.height+'px';
-    bg.appendChild(clone);row.style.visibility='hidden';
+    let clone=null;
+    if(!over){clone=row.cloneNode(true);clone.classList.remove('lp','swp','sb');clone.removeAttribute('data-mid');
+      clone.style.cssText='position:fixed;margin:0;pointer-events:none;z-index:1;visibility:visible;transform:none;max-width:none;box-sizing:border-box;left:'+R.left+'px;top:'+top+'px;width:'+R.width+'px;height:'+R.height+'px';
+      bg.appendChild(clone);row.style.visibility='hidden'}
     let ghost=null;
     if(second&&prev.rxClone){ghost=prev.rxClone;ghost.classList.add('fx-ghost');bg.appendChild(ghost)}
     if(second){
@@ -138,7 +142,7 @@
       sh.insertBefore(back,sh.firstChild);
       back.addEventListener('click',e=>{e.stopPropagation();const r=row,o=prev.openedAt;bg.onclick({target:bg});
         setTimeout(()=>{if(r.isConnected)r.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))},Math.max(300,950-(performance.now()-o)))},true)}
-    const st=second?prev:{row,R,top,mH,rxClone:null,openedAt:performance.now(),chained:false};
+    const st=second?prev:{row,R,top,mH,over,rxClone:null,openedAt:performance.now(),chained:false};
     if(!second){C=st;if(rx){st.rxClone=rx.cloneNode(true);st.rxClone.style.cssText='position:fixed;margin:0;z-index:2;left:'+rL+'px;top:'+rT+'px;transform-origin:'+(mine?'100% 100%':'0 100%')}}
     st.mH=mH;st.bg=bg;
     /* появление */
@@ -146,7 +150,7 @@
       try{
         if(!second){
           const dy=R.top-top;
-          clone.animate([{transform:'translateY('+dy+'px) scale(1)'},{transform:'translateY('+(dy*-.05)+'px) scale(1.04)',offset:.55},{transform:'none'}],{duration:540,easing:SPR});
+          if(clone)clone.animate([{transform:'translateY('+dy+'px) scale(1)'},{transform:'translateY('+(dy*-.05)+'px) scale(1.04)',offset:.55},{transform:'none'}],{duration:540,easing:SPR});
           rx.animate([{opacity:0,transform:'scale(.55) translateY(16px)'},{opacity:1,transform:'scale(1.04)',offset:.6},{opacity:1,transform:'none'}],{duration:520,delay:60,easing:SPR,fill:'backwards'});
           sh.animate([{opacity:0,transform:'scale(.45,.2)'},{opacity:1,transform:'scale(1.02,1.015)',offset:.6},{opacity:1,transform:'none'}],{duration:560,delay:30,easing:SPR,fill:'backwards'});
           [...sh.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,delay:150+i*18,easing:'ease-out',fill:'backwards'}))
@@ -163,7 +167,7 @@
       if(!bg.animate){real();if(!st.chained)endCtx();return}
       try{
         bg.animate([{opacity:1},{opacity:0}],{duration:190,easing:'ease-in',fill:'forwards'});
-        clone.animate([{transform:'none'},{transform:'translateY('+(R.top-top)+'px)'}],{duration:190,easing:'ease-in-out',fill:'forwards'});
+        if(clone)clone.animate([{transform:'none'},{transform:'translateY('+(R.top-top)+'px)'}],{duration:190,easing:'ease-in-out',fill:'forwards'});
         sh.animate([{transform:'none'},{transform:'scale(.92)'}],{duration:190,fill:'forwards'});
         if(rx)rx.animate([{transform:'none'},{transform:'scale(.9)'}],{duration:190,fill:'forwards'})
       }catch(e){}

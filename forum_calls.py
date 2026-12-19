@@ -29,6 +29,7 @@ import json
 import logging
 import os
 import secrets
+import re
 import time
 from collections import deque
 
@@ -248,6 +249,15 @@ async def gcast(c, ended=False):
     ev = {"t": "gcall", "group": c["gid"], "call": None if ended else c["id"], "n": len(c["parts"]), "video": c["video"], "users": [us[i] for i in ids if i in us]}
     for r in rows:
         push(r["user_id"], ev)
+
+
+# Запись о звонке в чате — обычное сообщение с таким текстом (его пишет write_log). По тексту её узнают сервер (нельзя изменить/закрепить)
+# и клиент (рисует отдельный пузырь). Начало строки — значок 📞/📹, поэтому обычный текст человека под это почти не попадает.
+CALL_RE = re.compile(r"^(?:📞|📹) (?:(?:Групповой )?(?:Видеозвонок|Звонок)(?: · [0-9:]+)?|Звонок отклонён|Отменённый звонок|Пропущенный звонок)$|^(?:📞|📹) Групповой (?:видеозвонок|звонок) · [0-9:]+$")
+
+
+def is_call_body(body):
+    return bool(body) and bool(CALL_RE.match(str(body).strip()))
 
 
 def _dur(sec):

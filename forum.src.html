@@ -1092,6 +1092,7 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:couple/couple.css}}
 {{inc:marquee/marquee.css}}
 {{inc:fx/fx.css}}
+{{inc:callrec/callrec.css}}
 {{inc:rich/rich.css}}
 {{inc:rx/rx.css}}
 {{inc:poll/poll.css}}
@@ -1650,7 +1651,7 @@ async function api(path,o={}){const h={};if(S.token)h.Authorization='Bearer '+S.
       api(path,{...o,bg:true}).then(nd=>{if(JSON.stringify(nd)!==JSON.stringify(old)){if(o.onfresh)o.onfresh(nd);else softRefresh(rv)}}).catch(()=>{});
       return old}}
   let r,ctl,tm;
-  try{if(get&&typeof AbortController==='function'){ctl=new AbortController();opt.signal=ctl.signal;tm=setTimeout(()=>ctl.abort(),/music\/search/.test(path)?30000:18000)}
+  try{if(get&&typeof AbortController==='function'){ctl=new AbortController();opt.signal=ctl.signal;tm=setTimeout(()=>ctl.abort(),/music\/search|k=mix/.test(path)?40000:18000)}
     r=await fetch(BASE+'/forum/api'+path,opt);clearTimeout(tm)}
   catch(e){clearTimeout(tm);const slow=!!(ctl&&ctl.signal.aborted);if(!slow)netFail();const c=await cached();if(c)return c.d;throw new Error(slow?'Сервер долго отвечает. Попробуйте ещё раз':'Нет соединения. Проверьте интернет')}
   netSet(false);if(!get)lastMut=Date.now();
@@ -2544,7 +2545,7 @@ async function viewChat(el,peer,G){
     if(m.mine&&G&&grp&&grp.kind==='channel')m=Object.assign({},m,{nv:1});   // в канале свои посты выглядят так же, как у подписчиков: слева и цветом «входящих»
     const vme=m.mine&&!m.nv;
     if(m.file&&!m.tmp&&locals.has(+m.id))m=Object.assign({},m,{file:Object.assign({},m.file,{local:locals.get(+m.id)})});   // своё фото не перезагружаем с сервера
-    const tk=tick(m),hd=fwdHtml(m)+quoteHtml(m)+pqHtml(m),k=m.gift?'gf':m.sticker?'st':m.note?'kn':m.voice?'vm':m.file?(m.file.kind==='file'?'mf':'mm'):'tx';
+    const ci=!m.tmp?CR.info(m):null,tk=tick(m),hd=fwdHtml(m)+quoteHtml(m)+pqHtml(m),k=m.gift?'gf':m.sticker?'st':m.note?'kn':m.voice?'vm':m.file?(m.file.kind==='file'?'mf':'mm'):'tx';
     let inner;
     if(m.note)inner=KV.knBubble(vme?'me':'',{id:m.id,url:m.note.url,dur:m.note.dur,heard:m.note.heard||m.mine,mine:vme,meta:tk});
     else if(m.voice)inner=KV.bubble('msg'+(vme?' me':''),{id:m.id,url:m.voice.url,dur:m.voice.dur,wave:m.voice.wave,heard:m.voice.heard||m.mine,mine:vme,meta:tk});
@@ -2552,10 +2553,11 @@ async function viewChat(el,peer,G){
     else if(m.gift)inner=giftBubble(m.gift,vme,tk);
     else if(m.sticker)inner=`<div class="stk" data-sid="${m.sticker.id}" role="button" aria-label="Открыть набор стикеров"><img data-bsrc="/forum/api/stickers/img/${m.sticker.id}" alt=""></div><small class="stt">${tk}</small>`;
     else if(m.file)inner=attBubble(m,tk);
+    else if(ci)inner=CR.html(m,ci,vme,clock(m.ts));
     else inner=`<div class="msg ${vme?'me':''}">${fmt(m.body)}${lpSlot(m.body)}<small>${tk}</small></div>`;
     if(k==='tx'||k==='mm'||k==='mf')inner=inner.replace(/^(<div[^>]*>)/,'$1'+hd);   // цитата и «переслано» внутри пузыря
     else inner=(m.fwd?fwdHtml(m).replace('class="fw"','class="fw solo"'):'')+quoteHtml(m,true)+inner;      // у голосовых и кружков — над ними
-    return `<div class="mrow ${vme?'me':''} ${k==='mm'?'mm':''}${k==='st'?' st':''}${k==='gf'?' gf':''}${sel&&sel.has(+m.id)?' sl':''}${m.tmp&&m.state==='send'?' pend':''}${m.tmp&&m.state==='fail'?' fail':''}" data-mid="${m.id}"${m.tmp&&m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}</div>`:''}${inner}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>`};
+    return `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k==='mm'?'mm':''}${k==='st'?' st':''}${k==='gf'?' gf':''}${sel&&sel.has(+m.id)?' sl':''}${m.tmp&&m.state==='send'?' pend':''}${m.tmp&&m.state==='fail'?' fail':''}" data-mid="${m.id}"${m.tmp&&m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}</div>`:''}${inner}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>`};
   const dayLbl=ts=>{const d=new Date(ts*1000),n=new Date(),y=new Date(Date.now()-864e5);const same=(a,b)=>a.toDateString()===b.toDateString();
     return same(d,n)?'Сегодня':same(d,y)?'Вчера':d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:d.getFullYear()!==n.getFullYear()?'numeric':undefined})};
   const seenLbl=ts=>{const d=new Date(ts*1000),n=new Date(),s=n-d;if(s<864e5&&d.toDateString()===n.toDateString())return 'сегодня в '+clock(ts);
@@ -2683,7 +2685,7 @@ async function viewChat(el,peer,G){
   if(getDraft()){ta.value=getDraft();taSync()}
   $('#rpX',el).onclick=clearBar;
   const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-  function startReply(m){if(!m||(G&&!(grp&&grp.can_post)))return;editing=null;replyTo={id:m.id,text:prev(m)||'Сообщение',mine:m.mine,name:nameOf(m)};showBar();ta.focus();vib(12)}
+  function startReply(m){if(!m||CR.info(m)||(G&&!(grp&&grp.can_post)))return;editing=null;replyTo={id:m.id,text:prev(m)||'Сообщение',mine:m.mine,name:nameOf(m)};showBar();ta.focus();vib(12)}
   function startEdit(m){editing={id:m.id,orig:m.body||prev(m)};replyTo=null;showBar();ta.value=m.body||'';taSync();ta.focus()}
 
   /* ----- закреп ----- */
@@ -2744,6 +2746,7 @@ async function viewChat(el,peer,G){
   const patchRx=(n,m)=>{if(!n)return;const o=n.querySelector(':scope>.rxs');if(o)o.remove();const h=rxHtml(m);if(!h)return;
     const ck=n.querySelector(':scope>.ck');if(ck)ck.insertAdjacentHTML('beforebegin',h);else n.insertAdjacentHTML('beforeend',h)};
   async function react(m,e){
+    if(CR.info(m))return;
     if(G&&!(grp&&grp.member))return toast('Вступите, чтобы ставить реакции',1);
     const n=log.querySelector('[data-mid="'+m.id+'"]'),old=m.rx,had=(old||[]).some(r=>r.mine&&r.e===e);
     if(!had&&(old||[]).filter(r=>r.mine).length>=RXMAX)return toast('Не больше '+RXMAX+' реакций на сообщение',1);
@@ -2764,7 +2767,7 @@ async function viewChat(el,peer,G){
     const n=log.querySelector('[data-mid="'+id+'"]');if(n)n.classList.toggle('sl',sel.has(id));selUpdate()}
   const selMsgs=()=>[...sel].sort((x,y)=>x-y).map(byId).filter(Boolean);
   $('#selX',el).onclick=selStop;
-  $('#selF',el).onclick=async()=>{if(sel&&sel.size&&await forwardMsgs(selMsgs()))selStop()};
+  $('#selF',el).onclick=async()=>{if(!(sel&&sel.size))return;const fl=selMsgs().filter(m=>!CR.info(m));if(!fl.length)return toast('Записи о звонках пересылать нельзя',1);if(await forwardMsgs(fl))selStop()};
   $('#selD',el).onclick=async()=>{if(sel&&sel.size&&await askDelete(selMsgs()))selStop()};
   const onKey=e=>{if(!el.isConnected){document.removeEventListener('keydown',onKey);return}if(e.key==='Escape'){if(sel)selStop();else if(!sBar.hidden)closeSearch()}};
   document.addEventListener('keydown',onKey);
@@ -2787,8 +2790,18 @@ async function viewChat(el,peer,G){
     if(!G||gm){rows.push({ic:'check',t:'Выбрать',k:'sel'});rows.push({ic:'trash',t:'Удалить',k:'del',bad:true})}
     if(G&&!m.mine&&m.uid)rows.push({ic:'user',t:'Профиль автора',k:'prof'});
     const info=(G&&!m.mine?nameOf(m)+' · ':'')+'Отправлено: '+dayLbl(m.ts).toLowerCase()+' в '+clock(m.ts)+(G?'':(m.mine?(m.rts?' · прочитано в '+clock(m.rts):' · не прочитано'):''));
+    const ci=CR.info(m);
+    if(ci){   /* запись о звонке: только перезвонить, выбрать, удалить */
+      if(!IC.phone)IC.phone=KI.phone;if(!IC.vcam)IC.vcam=KI.cam;
+      rows.length=0;
+      const can=!G||(grp&&grp.member&&grp.kind!=='channel');
+      if(can){
+        if(G)rows.push({ic:ci.video?'vcam':'phone',t:'Присоединиться к звонку',k:'call'});
+        else{rows.push({ic:'phone',t:'Позвонить',k:'call'});rows.push({ic:'vcam',t:'Видеозвонок',k:'vcall'})}}
+      if(!G||gm){rows.push({ic:'check',t:'Выбрать',k:'sel'});rows.push({ic:'trash',t:'Удалить',k:'del',bad:true})}}
     const r=await sheet(rows,info);if(!r)return;
-    if(r.k==='xclose'){try{if(await confirmBox('Завершить опрос? Голосовать будет нельзя'))await post_('/groups/mod',{id:peer,act:'close_poll',mid:m.id}),await draw(true)}catch(e){toast(e.message,1)}}
+    if(r.k==='call'||r.k==='vcall')callBack(ci,r.k==='vcall'||(G&&ci.video));
+    else if(r.k==='xclose'){try{if(await confirmBox('Завершить опрос? Голосовать будет нельзя'))await post_('/groups/mod',{id:peer,act:'close_poll',mid:m.id}),await draw(true)}catch(e){toast(e.message,1)}}
     else if(r.k==='xmute')EXTRA.mute(peer,m.uid);
     else if(r.k==='rx')react(m,r.e);
     else if(r.k==='reply')startReply(m);
@@ -2815,7 +2828,7 @@ async function viewChat(el,peer,G){
       lpT=setTimeout(()=>{if(node===n&&!lock)n.classList.add('lp')},170);
       timer=setTimeout(()=>{if(node===n&&!lock){fired=true;lpAt=Date.now();const id=n.dataset.mid;drop();msgMenu(id)}},480)},{passive:true});
     log.addEventListener('touchmove',e=>{if(!node)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
-      if(!lock&&(Math.abs(x)>9||Math.abs(y)>9)){clearTimeout(timer);clearTimeout(lpT);node.classList.remove('lp');lock=(x<0&&Math.abs(x)>Math.abs(y)*1.6&&!sel)?1:2;
+      if(!lock&&(Math.abs(x)>9||Math.abs(y)>9)){clearTimeout(timer);clearTimeout(lpT);node.classList.remove('lp');lock=(x<0&&Math.abs(x)>Math.abs(y)*1.6&&!sel&&!node.querySelector(':scope>.msg.cl'))?1:2;
         if(lock===1){node.classList.remove('sb');node.classList.add('swp');
           ico=document.createElement('div');ico.className='swr';ico.innerHTML=IC.reply;
           ico.style.top=(node.offsetTop+node.offsetHeight/2)+'px';log.appendChild(ico)}}
@@ -2828,6 +2841,19 @@ async function viewChat(el,peer,G){
     log.addEventListener('touchcancel',drop);
     log.addEventListener('contextmenu',e=>{const n=rowAt(e.target,e.clientY);if(!n)return;if(Date.now()-glyphAt<2500)return;e.preventDefault();if(Date.now()-lpAt<900)return;lpAt=Date.now();msgMenu(n.dataset.mid)});
   })();
+
+  /* ----- запись о звонке: нажатие — перезвонить (тем же способом: аудио или видео) ----- */
+  function callBack(ci,video){
+    if(G&&grp&&grp.kind==='channel')return;
+    if(typeof CALL==='undefined')return toast('Звонки сейчас недоступны',1);
+    try{CALL.start(G?{group:peer,video:!!video}:{peer,video:!!video})}catch(e){toast(e.message||'Не удалось позвонить',1)}}
+  const callTap=e=>{
+    const b=e.target.closest&&e.target.closest('.msg.cl');if(!b||sel)return;
+    const n=b.closest('.mrow[data-mid]'),m=n&&byId(n.dataset.mid),ci=m&&CR.info(m);if(!ci)return;
+    if(Date.now()-lpAt<900)return;   /* только что открылось меню долгим нажатием */
+    e.stopPropagation();e.preventDefault();vib(10);callBack(ci,ci.video)};
+  log.addEventListener('click',callTap,true);
+  log.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')callTap(e)},true);
 
   /* ----- двойной тап / двойной клик — быстрая реакция ----- */
   (()=>{let id=null,t0=0,sx=0,sy=0,st=0,mv=false,tch=0;
@@ -2934,6 +2960,7 @@ async function viewChat(el,peer,G){
 {{inc:couple/couple.js}}
 {{inc:marquee/marquee.js}}
 {{inc:tg/tg.js}}
+{{inc:callrec/callrec.js}}
 {{inc:fx/fx.js}}
 {{inc:rich/rich.js}}
 {{inc:rx/rx.js}}

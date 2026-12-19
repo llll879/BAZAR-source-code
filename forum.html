@@ -4628,6 +4628,23 @@ input,textarea,[contenteditable=""],[contenteditable="true"],.cform .mtx,.cform 
 /* «резинка» на краю чата: смещение задаёт fx.js (--ovy); translate включаем только на время жеста — иначе он создавал бы лишний контекст наложения у каждой строки */
 .chat-log.ov>*{translate:0 var(--ovy,0px)}
 .chat-log.ov-back>*{transition:translate .42s cubic-bezier(.2,.8,.2,1)}
+/* записи о звонках в чате (tools/callrec) */
+.mrow .msg.cl{display:flex;align-items:center;gap:12px;min-width:min(252px,72vw);padding:9px 11px 9px 9px;white-space:normal;cursor:pointer;--cc:#3ddc84;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.mrow .msg.cl.c-bad{--cc:#ff5d5d}
+.mrow .msg.cl.c-warn{--cc:#ffb454}
+.mrow .msg.cl.c-off{--cc:#9aa0ab}
+.mrow .msg.cl .cl-i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--cc);background:color-mix(in srgb,var(--cc) 20%,transparent)}
+.mrow .msg.cl .cl-i svg{width:21px;height:21px}
+.mrow .msg.cl .cl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mrow .msg.cl .cl-t b{font-size:.95rem;font-weight:650;line-height:1.2}
+.mrow .msg.cl .cl-t>span{display:flex;align-items:center;gap:6px;font-size:.78rem;line-height:1;opacity:.8;font-variant-numeric:tabular-nums}
+.mrow .msg.cl .cl-t i{font-style:normal;font-weight:800;color:var(--cc);font-size:.9rem}
+.mrow .msg.cl .cl-t em{font-style:normal}
+.mrow .msg.cl .cl-t em.cl-d::before{content:"·";margin-right:6px;opacity:.7}
+.mrow .msg.cl .cl-b{flex:none;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;pointer-events:none;color:var(--acc,#fff);background:var(--acc-soft,rgba(255,255,255,.14))}
+.mrow .msg.cl .cl-b svg{width:19px;height:19px}
+.mrow .msg.cl:active{filter:brightness(.94)}
+@media (prefers-reduced-motion:no-preference){.mrow .msg.cl{transition:filter .15s}}
 /* ===== Рич-текст как в Telegram: разметка в сообщениях + расширенный редактор (стрелка при 3+ строках) ===== */
 .bq{display:block;margin:4px 0;padding:3px 10px;border-left:3px solid var(--acc,#8b5cf6);background:rgba(127,127,127,.14);border-radius:4px 10px 10px 4px;white-space:pre-wrap}
 code.mono,pre.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
@@ -5588,7 +5605,7 @@ async function api(path,o={}){const h={};if(S.token)h.Authorization='Bearer '+S.
       api(path,{...o,bg:true}).then(nd=>{if(JSON.stringify(nd)!==JSON.stringify(old)){if(o.onfresh)o.onfresh(nd);else softRefresh(rv)}}).catch(()=>{});
       return old}}
   let r,ctl,tm;
-  try{if(get&&typeof AbortController==='function'){ctl=new AbortController();opt.signal=ctl.signal;tm=setTimeout(()=>ctl.abort(),/music\/search/.test(path)?30000:18000)}
+  try{if(get&&typeof AbortController==='function'){ctl=new AbortController();opt.signal=ctl.signal;tm=setTimeout(()=>ctl.abort(),/music\/search|k=mix/.test(path)?40000:18000)}
     r=await fetch(BASE+'/forum/api'+path,opt);clearTimeout(tm)}
   catch(e){clearTimeout(tm);const slow=!!(ctl&&ctl.signal.aborted);if(!slow)netFail();const c=await cached();if(c)return c.d;throw new Error(slow?'Сервер долго отвечает. Попробуйте ещё раз':'Нет соединения. Проверьте интернет')}
   netSet(false);if(!get)lastMut=Date.now();
@@ -6759,7 +6776,7 @@ async function viewChat(el,peer,G){
     if(m.mine&&G&&grp&&grp.kind==='channel')m=Object.assign({},m,{nv:1});   // в канале свои посты выглядят так же, как у подписчиков: слева и цветом «входящих»
     const vme=m.mine&&!m.nv;
     if(m.file&&!m.tmp&&locals.has(+m.id))m=Object.assign({},m,{file:Object.assign({},m.file,{local:locals.get(+m.id)})});   // своё фото не перезагружаем с сервера
-    const tk=tick(m),hd=fwdHtml(m)+quoteHtml(m)+pqHtml(m),k=m.gift?'gf':m.sticker?'st':m.note?'kn':m.voice?'vm':m.file?(m.file.kind==='file'?'mf':'mm'):'tx';
+    const ci=!m.tmp?CR.info(m):null,tk=tick(m),hd=fwdHtml(m)+quoteHtml(m)+pqHtml(m),k=m.gift?'gf':m.sticker?'st':m.note?'kn':m.voice?'vm':m.file?(m.file.kind==='file'?'mf':'mm'):'tx';
     let inner;
     if(m.note)inner=KV.knBubble(vme?'me':'',{id:m.id,url:m.note.url,dur:m.note.dur,heard:m.note.heard||m.mine,mine:vme,meta:tk});
     else if(m.voice)inner=KV.bubble('msg'+(vme?' me':''),{id:m.id,url:m.voice.url,dur:m.voice.dur,wave:m.voice.wave,heard:m.voice.heard||m.mine,mine:vme,meta:tk});
@@ -6767,10 +6784,11 @@ async function viewChat(el,peer,G){
     else if(m.gift)inner=giftBubble(m.gift,vme,tk);
     else if(m.sticker)inner=`<div class="stk" data-sid="${m.sticker.id}" role="button" aria-label="Открыть набор стикеров"><img data-bsrc="/forum/api/stickers/img/${m.sticker.id}" alt=""></div><small class="stt">${tk}</small>`;
     else if(m.file)inner=attBubble(m,tk);
+    else if(ci)inner=CR.html(m,ci,vme,clock(m.ts));
     else inner=`<div class="msg ${vme?'me':''}">${fmt(m.body)}${lpSlot(m.body)}<small>${tk}</small></div>`;
     if(k==='tx'||k==='mm'||k==='mf')inner=inner.replace(/^(<div[^>]*>)/,'$1'+hd);   // цитата и «переслано» внутри пузыря
     else inner=(m.fwd?fwdHtml(m).replace('class="fw"','class="fw solo"'):'')+quoteHtml(m,true)+inner;      // у голосовых и кружков — над ними
-    return `<div class="mrow ${vme?'me':''} ${k==='mm'?'mm':''}${k==='st'?' st':''}${k==='gf'?' gf':''}${sel&&sel.has(+m.id)?' sl':''}${m.tmp&&m.state==='send'?' pend':''}${m.tmp&&m.state==='fail'?' fail':''}" data-mid="${m.id}"${m.tmp&&m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}</div>`:''}${inner}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>`};
+    return `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k==='mm'?'mm':''}${k==='st'?' st':''}${k==='gf'?' gf':''}${sel&&sel.has(+m.id)?' sl':''}${m.tmp&&m.state==='send'?' pend':''}${m.tmp&&m.state==='fail'?' fail':''}" data-mid="${m.id}"${m.tmp&&m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}</div>`:''}${inner}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>`};
   const dayLbl=ts=>{const d=new Date(ts*1000),n=new Date(),y=new Date(Date.now()-864e5);const same=(a,b)=>a.toDateString()===b.toDateString();
     return same(d,n)?'Сегодня':same(d,y)?'Вчера':d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:d.getFullYear()!==n.getFullYear()?'numeric':undefined})};
   const seenLbl=ts=>{const d=new Date(ts*1000),n=new Date(),s=n-d;if(s<864e5&&d.toDateString()===n.toDateString())return 'сегодня в '+clock(ts);
@@ -6898,7 +6916,7 @@ async function viewChat(el,peer,G){
   if(getDraft()){ta.value=getDraft();taSync()}
   $('#rpX',el).onclick=clearBar;
   const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
-  function startReply(m){if(!m||(G&&!(grp&&grp.can_post)))return;editing=null;replyTo={id:m.id,text:prev(m)||'Сообщение',mine:m.mine,name:nameOf(m)};showBar();ta.focus();vib(12)}
+  function startReply(m){if(!m||CR.info(m)||(G&&!(grp&&grp.can_post)))return;editing=null;replyTo={id:m.id,text:prev(m)||'Сообщение',mine:m.mine,name:nameOf(m)};showBar();ta.focus();vib(12)}
   function startEdit(m){editing={id:m.id,orig:m.body||prev(m)};replyTo=null;showBar();ta.value=m.body||'';taSync();ta.focus()}
 
   /* ----- закреп ----- */
@@ -6959,6 +6977,7 @@ async function viewChat(el,peer,G){
   const patchRx=(n,m)=>{if(!n)return;const o=n.querySelector(':scope>.rxs');if(o)o.remove();const h=rxHtml(m);if(!h)return;
     const ck=n.querySelector(':scope>.ck');if(ck)ck.insertAdjacentHTML('beforebegin',h);else n.insertAdjacentHTML('beforeend',h)};
   async function react(m,e){
+    if(CR.info(m))return;
     if(G&&!(grp&&grp.member))return toast('Вступите, чтобы ставить реакции',1);
     const n=log.querySelector('[data-mid="'+m.id+'"]'),old=m.rx,had=(old||[]).some(r=>r.mine&&r.e===e);
     if(!had&&(old||[]).filter(r=>r.mine).length>=RXMAX)return toast('Не больше '+RXMAX+' реакций на сообщение',1);
@@ -6979,7 +6998,7 @@ async function viewChat(el,peer,G){
     const n=log.querySelector('[data-mid="'+id+'"]');if(n)n.classList.toggle('sl',sel.has(id));selUpdate()}
   const selMsgs=()=>[...sel].sort((x,y)=>x-y).map(byId).filter(Boolean);
   $('#selX',el).onclick=selStop;
-  $('#selF',el).onclick=async()=>{if(sel&&sel.size&&await forwardMsgs(selMsgs()))selStop()};
+  $('#selF',el).onclick=async()=>{if(!(sel&&sel.size))return;const fl=selMsgs().filter(m=>!CR.info(m));if(!fl.length)return toast('Записи о звонках пересылать нельзя',1);if(await forwardMsgs(fl))selStop()};
   $('#selD',el).onclick=async()=>{if(sel&&sel.size&&await askDelete(selMsgs()))selStop()};
   const onKey=e=>{if(!el.isConnected){document.removeEventListener('keydown',onKey);return}if(e.key==='Escape'){if(sel)selStop();else if(!sBar.hidden)closeSearch()}};
   document.addEventListener('keydown',onKey);
@@ -7002,8 +7021,18 @@ async function viewChat(el,peer,G){
     if(!G||gm){rows.push({ic:'check',t:'Выбрать',k:'sel'});rows.push({ic:'trash',t:'Удалить',k:'del',bad:true})}
     if(G&&!m.mine&&m.uid)rows.push({ic:'user',t:'Профиль автора',k:'prof'});
     const info=(G&&!m.mine?nameOf(m)+' · ':'')+'Отправлено: '+dayLbl(m.ts).toLowerCase()+' в '+clock(m.ts)+(G?'':(m.mine?(m.rts?' · прочитано в '+clock(m.rts):' · не прочитано'):''));
+    const ci=CR.info(m);
+    if(ci){   /* запись о звонке: только перезвонить, выбрать, удалить */
+      if(!IC.phone)IC.phone=KI.phone;if(!IC.vcam)IC.vcam=KI.cam;
+      rows.length=0;
+      const can=!G||(grp&&grp.member&&grp.kind!=='channel');
+      if(can){
+        if(G)rows.push({ic:ci.video?'vcam':'phone',t:'Присоединиться к звонку',k:'call'});
+        else{rows.push({ic:'phone',t:'Позвонить',k:'call'});rows.push({ic:'vcam',t:'Видеозвонок',k:'vcall'})}}
+      if(!G||gm){rows.push({ic:'check',t:'Выбрать',k:'sel'});rows.push({ic:'trash',t:'Удалить',k:'del',bad:true})}}
     const r=await sheet(rows,info);if(!r)return;
-    if(r.k==='xclose'){try{if(await confirmBox('Завершить опрос? Голосовать будет нельзя'))await post_('/groups/mod',{id:peer,act:'close_poll',mid:m.id}),await draw(true)}catch(e){toast(e.message,1)}}
+    if(r.k==='call'||r.k==='vcall')callBack(ci,r.k==='vcall'||(G&&ci.video));
+    else if(r.k==='xclose'){try{if(await confirmBox('Завершить опрос? Голосовать будет нельзя'))await post_('/groups/mod',{id:peer,act:'close_poll',mid:m.id}),await draw(true)}catch(e){toast(e.message,1)}}
     else if(r.k==='xmute')EXTRA.mute(peer,m.uid);
     else if(r.k==='rx')react(m,r.e);
     else if(r.k==='reply')startReply(m);
@@ -7030,7 +7059,7 @@ async function viewChat(el,peer,G){
       lpT=setTimeout(()=>{if(node===n&&!lock)n.classList.add('lp')},170);
       timer=setTimeout(()=>{if(node===n&&!lock){fired=true;lpAt=Date.now();const id=n.dataset.mid;drop();msgMenu(id)}},480)},{passive:true});
     log.addEventListener('touchmove',e=>{if(!node)return;const x=e.touches[0].clientX-sx,y=e.touches[0].clientY-sy;
-      if(!lock&&(Math.abs(x)>9||Math.abs(y)>9)){clearTimeout(timer);clearTimeout(lpT);node.classList.remove('lp');lock=(x<0&&Math.abs(x)>Math.abs(y)*1.6&&!sel)?1:2;
+      if(!lock&&(Math.abs(x)>9||Math.abs(y)>9)){clearTimeout(timer);clearTimeout(lpT);node.classList.remove('lp');lock=(x<0&&Math.abs(x)>Math.abs(y)*1.6&&!sel&&!node.querySelector(':scope>.msg.cl'))?1:2;
         if(lock===1){node.classList.remove('sb');node.classList.add('swp');
           ico=document.createElement('div');ico.className='swr';ico.innerHTML=IC.reply;
           ico.style.top=(node.offsetTop+node.offsetHeight/2)+'px';log.appendChild(ico)}}
@@ -7043,6 +7072,19 @@ async function viewChat(el,peer,G){
     log.addEventListener('touchcancel',drop);
     log.addEventListener('contextmenu',e=>{const n=rowAt(e.target,e.clientY);if(!n)return;if(Date.now()-glyphAt<2500)return;e.preventDefault();if(Date.now()-lpAt<900)return;lpAt=Date.now();msgMenu(n.dataset.mid)});
   })();
+
+  /* ----- запись о звонке: нажатие — перезвонить (тем же способом: аудио или видео) ----- */
+  function callBack(ci,video){
+    if(G&&grp&&grp.kind==='channel')return;
+    if(typeof CALL==='undefined')return toast('Звонки сейчас недоступны',1);
+    try{CALL.start(G?{group:peer,video:!!video}:{peer,video:!!video})}catch(e){toast(e.message||'Не удалось позвонить',1)}}
+  const callTap=e=>{
+    const b=e.target.closest&&e.target.closest('.msg.cl');if(!b||sel)return;
+    const n=b.closest('.mrow[data-mid]'),m=n&&byId(n.dataset.mid),ci=m&&CR.info(m);if(!ci)return;
+    if(Date.now()-lpAt<900)return;   /* только что открылось меню долгим нажатием */
+    e.stopPropagation();e.preventDefault();vib(10);callBack(ci,ci.video)};
+  log.addEventListener('click',callTap,true);
+  log.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')callTap(e)},true);
 
   /* ----- двойной тап / двойной клик — быстрая реакция ----- */
   (()=>{let id=null,t0=0,sx=0,sy=0,st=0,mv=false,tch=0;
@@ -8224,12 +8266,25 @@ function playAt(i){
   else go(t.src||t.u||fbUrl(t.id));
   hist=[t].concat(hist.filter(x=>x.id!==t.id)).slice(0,40);ls.set('mu_hist',JSON.stringify(hist));if(subsFn)subsFn();
   paint();session()}
+/* Адрес звука у Яндекса сервер запрашивает при каждом новом треке — это основная задержка перед началом.
+   Поэтому, пока играет текущий, заранее «будим» следующий: сервер получит и запомнит его адрес, а по нажатию он откроется сразу. */
+let preN=-1,preQ=null,preT=0;const preDone=new Set();
+function prefetchNext(){
+  try{
+    if(!Q.length||qi<0||offline())return;
+    let n;
+    if(shuf&&Q.length>1){if(!(preN>=0&&preN!==qi&&Q[preN]===preQ)){do{n=Math.floor(Math.random()*Q.length)}while(n===qi);preN=n;preQ=Q[n]}n=preN}
+    else n=qi+1;
+    const t=Q[n];if(!t||t.src||t.u||dlHas(t.id)||preDone.has(t.id))return;
+    preDone.add(t.id);if(preDone.size>60)preDone.delete(preDone.values().next().value);
+    fetch(fbUrl(t.id),{redirect:'manual',cache:'no-store',credentials:'omit'}).catch(()=>{})
+  }catch(e){}}
 function toggle(){if(qi<0)return;if(A.paused){const p=A.play();if(p&&p.catch)p.catch(()=>{})}else A.pause()}
 function next(auto){
   if(!Q.length)return;
   if(auto&&rep===2){A.currentTime=0;const p=A.play();if(p&&p.catch)p.catch(()=>{});return}
   let n;
-  if(shuf&&Q.length>1){do{n=Math.floor(Math.random()*Q.length)}while(n===qi)}else n=qi+1;
+  if(shuf&&Q.length>1){if(preN>=0&&preN!==qi&&Q[preN]===preQ)n=preN;else{do{n=Math.floor(Math.random()*Q.length)}while(n===qi)}}else n=qi+1;
   if(n>=Q.length){
     if(wave){loadWave(true);return}
     if(rep===1||!auto)n=0;else{try{A.pause()}catch(e){}A.currentTime=0;paint();return}}
@@ -8251,10 +8306,10 @@ async function loadWave(append,w){
   document.body.classList.add('mu-loading');
   try{
     let l,pers=false;
-    if(w)l=await ymOr({k:'search',q:wavePick(w),limit:50});      /* тематическая волна: запрос Яндекса */
+    if(w)l=await ymOr({k:'mix',q:wavePick(w),v:Math.floor(Math.random()*6),limit:50});      /* тематическая волна: запрос Яндекса */
     else{
       l=await recoWave(append);pers=!!l;
-      if(!l){const g=GENRES[Math.floor(Math.random()*GENRES.length)][0];l=await ymOr({k:'search',q:GQ[g]||'русские хиты',limit:50})}}
+      if(!l){const g=GENRES[Math.floor(Math.random()*GENRES.length)][0];l=await ymOr({k:'mix',q:GQ[g]||'русские хиты',limit:50})}}
     l=l.filter(x=>!blocked(x));
     if(!pers)l=shuffled(l);if(!l.length)throw new Error('empty');
     if(append&&wave){
@@ -8326,6 +8381,7 @@ A.addEventListener('durationchange',()=>{posState();nat()});
 A.addEventListener('ratechange',posState);
 A.addEventListener('waiting',()=>document.body.classList.add('mu-loading'));
 A.addEventListener('canplay',()=>document.body.classList.remove('mu-loading'));
+A.addEventListener('playing',()=>{const t=cur();if(!t)return;clearTimeout(preT);preT=setTimeout(prefetchNext,1200)});
 A.addEventListener('ended',()=>{if(slp.eot){slpClear('Таймер сна: музыка остановлена');return}next(true)});
 A.addEventListener('timeupdate',progress);
 A.addEventListener('seeked',()=>{lyI=-2;lyTick();posState();nat(true)});
@@ -8666,24 +8722,24 @@ function view(el){
     $$('.mu-chip',body).forEach(b=>b.onclick=()=>{st.genre=b.dataset.g;home()});
     const w=$('#muWorld',body);if(w)w.onclick=()=>goCard(cardOf('world'));
     const tr=$('#muTr',body);
-    try{const l=await ymOr(g?{k:'search',q:GQ[g]||g}:{k:'chart',c:'russia'});if(my!==seq)return;
+    try{const l=await ymOr(g?{k:'mix',q:GQ[g]||g}:{k:'chart',c:'russia'});if(my!==seq)return;
       if(!l.length){tr.innerHTML='<div class="empty" style="padding:24px">Здесь пока пусто</div>'}else{tr.innerHTML=listHtml(l);wire(tr,l)}}
     catch(e){if(my===seq)bad(tr,home);return}
     if(g)return;
-    fill(my,'muNew',()=>ymOr({k:'search',q:'новинки русской музыки',limit:15}));
-    fill(my,'muTop',()=>ymOr({k:'search',q:'русские хиты',limit:15}));
+    fill(my,'muNew',()=>ymOr({k:'mix',q:'новинки русской музыки',limit:15}));
+    fill(my,'muTop',()=>ymOr({k:'mix',q:'русские хиты',limit:15}));
     fill(my,'muWd',()=>ymOr({k:'chart',c:'world',limit:10}))}
   async function world(){
     const my=++seq,g=st.wgenre||'';
     body.innerHTML=`<div class="mu-h"><h3>Зарубежная подборка</h3></div>${chips(g)}<div id="muTr">${skel(6)}</div>`;
     $$('.mu-chip',body).forEach(b=>b.onclick=()=>{st.wgenre=b.dataset.g;world()});
     const tr=$('#muTr',body);
-    try{const l=await ymOr(g?{k:'search',q:GQW[g]||g}:{k:'chart',c:'world'});if(my!==seq)return;
+    try{const l=await ymOr(g?{k:'mix',q:GQW[g]||g}:{k:'chart',c:'world'});if(my!==seq)return;
       if(!l.length){tr.innerHTML='<div class="empty" style="padding:24px">Здесь пока пусто</div>'}else{tr.innerHTML=listHtml(l);wire(tr,l)}}
     catch(e){if(my===seq)bad(tr,world)}}
   /* подборки-карточки «Караоке 2007», «Ностальгия 2010-х»: поиск по Яндексу */
   const plData=c=>{let p=plMemo.get(c.k);if(p&&Date.now()-p.t<600000)return p.p;
-    p={t:Date.now(),p:ymOr({k:'search',q:c.q,limit:40})};plMemo.set(c.k,p);p.p.catch(()=>plMemo.delete(c.k));return p.p};
+    p={t:Date.now(),p:ymOr({k:'mix',q:c.q,limit:40})};plMemo.set(c.k,p);p.p.catch(()=>plMemo.delete(c.k));return p.p};
   async function plist(c){
     const my=++seq;
     body.innerHTML=`<div class="mu-h"><h3>${esc(c.t)}</h3><button class="btn sm" id="muAll" hidden>${MI.play}Слушать</button><button class="btn sm ghost" id="muSh" hidden>${MI.shuf}</button></div><div id="muLs">${skel(7)}</div>`;
@@ -9324,8 +9380,8 @@ let auBusy=0,auTm=0;
 const auNetOk=()=>{try{const c=navigator.connection;return !(AU.wifi&&c&&c.type==='cellular')}catch(e){return true}};
 const auPick=()=>{const g=Object.keys(GQ),r=Math.random();
   if(r<.22)return{k:'chart',c:'russia',limit:50};if(r<.34)return{k:'chart',c:'world',limit:50};
-  if(r<.44)return{k:'search',q:'новинки русской музыки',limit:50};
-  return{k:'search',q:GQ[g[Math.floor(Math.random()*g.length)]],limit:50}};
+  if(r<.44)return{k:'mix',q:'новинки русской музыки',limit:50};
+  return{k:'mix',q:GQ[g[Math.floor(Math.random()*g.length)]],limit:50}};
 async function auFill(force){
   if(auBusy||(!AU.on&&!force)||!(typeof S!=='undefined'&&S.token))return;
   if(offline()||!auNetOk())return;
@@ -11031,6 +11087,31 @@ const MQ=(()=>{
   new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
   window.addEventListener('hashchange',kick);kick();
 })();
+/* ===== Записи о звонках в чате (tools/callrec). Сервер пишет их обычным сообщением («📞 Звонок · 3:21», «📞 Пропущенный звонок»…, см. forum_calls.write_log),
+   здесь они узнаются по тексту и рисуются отдельным пузырём: значок состояния, заголовок с направлением, время и длительность, кнопка «перезвонить».
+   Такую запись нельзя изменить, закрепить, переслать, ответить на неё или поставить реакцию — только перезвонить, выбрать и удалить (сервер тоже не даст изменить/закрепить). ===== */
+const CR=(()=>{
+  const RE=/^(📞|📹) (?:(Групповой )?([Вв]идеозвонок|[Зз]вонок)(?: · ([0-9:]+))?|(Звонок отклонён)|(Отменённый звонок)|(Пропущенный звонок))$/;
+  const info=m=>{
+    if(!m||!m.body||m.file||m.voice||m.note||m.sticker||m.poll||m.gift)return null;
+    const x=RE.exec(String(m.body).trim());if(!x)return null;
+    const video=x[1]==='📹'||/идеозвонок/.test(x[3]||'');
+    const kind=x[5]?'declined':x[6]?'cancel':x[7]?'missed':'ok';
+    return{video,group:!!x[2],kind,dur:x[4]||''}};
+  /* что показать: заголовок, цвет, стрелка направления */
+  const look=(ci,mine)=>{
+    const v=ci.video;
+    if(ci.group)return{t:v?'Групповой видеозвонок':'Групповой звонок',c:'ok',ar:''};
+    if(ci.kind==='ok')return{t:(mine?'Исходящий ':'Входящий ')+(v?'видеозвонок':'звонок'),c:'ok',ar:mine?'↗':'↙'};
+    if(ci.kind==='missed')return mine?{t:'Нет ответа',c:'warn',ar:'↗'}:{t:'Пропущенный '+(v?'видеозвонок':'звонок'),c:'bad',ar:'↙'};
+    if(ci.kind==='cancel')return mine?{t:'Отменённый '+(v?'видеозвонок':'звонок'),c:'off',ar:'↗'}:{t:'Пропущенный '+(v?'видеозвонок':'звонок'),c:'bad',ar:'↙'};
+    return mine?{t:'Звонок отклонён',c:'off',ar:'↗'}:{t:'Вы отклонили звонок',c:'off',ar:'↙'}};
+  const html=(m,ci,mine,time)=>{
+    const L=look(ci,mine),ic=ci.video?KI.cam:KI.phone;
+    const sub=(L.ar?`<i>${L.ar}</i>`:'')+`<em>${time}</em>`+(ci.dur?`<em class="cl-d">${ci.dur}</em>`:'');
+    return `<div class="msg cl ${mine?'me ':''}c-${L.c}" role="button" tabindex="0" data-callrec="1" aria-label="${L.t}. Нажмите, чтобы позвонить"><span class="cl-i">${ic}</span><span class="cl-t"><b>${L.t}</b><span>${sub}</span></span><button class="cl-b" type="button" tabindex="-1" aria-hidden="true">${ci.video?KI.cam:KI.phone}</button></div>`};
+  return{info,html,look}
+})();
 /* ===== FX: ползунок «Жидкое стекло» (Настройки → Эффекты). «Желейные анимации» убраны; движение как в iOS — в теме «iOS» (tools/ios/motion.*) ===== */
 (()=>{
   const root=document.documentElement,K={lg:'kf_fxlg'};
@@ -11141,27 +11222,31 @@ const MQ=(()=>{
     if(second)row=prev.row;
     let R;
     if(second)R=prev.R;else{const tr=row.style.transition;row.style.transition='none';row.classList.remove('lp');R=row.getBoundingClientRect();row.style.transition=tr}
-    if(!second&&(R.height>vh*.42||R.width<10))return;
+    if(!second&&R.width<10)return;
+    /* высокое сообщение (видео, большое фото, звонок): не копируем его и не поднимаем — меню висит по центру экрана, сообщение остаётся размытым под ним */
+    const over=second?!!prev.over:R.height>vh*.42,Rh=over?0:R.height;
     bg.classList.add('fx-ctx');
     if(!second){rx.classList.add('fx-rx');bg.appendChild(rx)}
     sh.classList.add('fx-menu');if(second)sh.classList.add('fx-sub');
     const W=Math.min(250,vw-24);sh.style.cssText='width:'+W+'px;left:0;top:0';
     const rxH=rx?rx.offsetHeight:0,mH=sh.offsetHeight,GAP=8,mine=row.classList.contains('me');
     let top;
+    if(!second&&rxH+mH+GAP*2+24>vh){bg.classList.remove('fx-ctx');sh.classList.remove('fx-menu');sh.style.cssText='';rx.classList.remove('fx-rx');const t0=sh.querySelector('.sh-m');sh.insertBefore(rx,t0?t0.nextSibling:sh.firstChild);return}
     if(second)top=prev.top;
     else{
-      const min=64+rxH+GAP,max=vh-12-mH-GAP-R.height;
+      const min=over?12+rxH+GAP:64+rxH+GAP,max=vh-12-mH-GAP-Rh;
       if(max<min){ /* не помещается — обычная шторка */
         bg.classList.remove('fx-ctx');sh.classList.remove('fx-menu');sh.style.cssText='';rx.classList.remove('fx-rx');
         const t=sh.querySelector('.sh-m');sh.insertBefore(rx,t?t.nextSibling:sh.firstChild);return}
-      top=Math.min(Math.max(R.top,min),max)}
+      top=over?Math.min(Math.max(Math.round((vh-(rxH+GAP*2+mH))/2)+rxH+GAP,min),max):Math.min(Math.max(R.top,min),max)}
     const place=w=>Math.max(10,Math.min(mine?R.right-w:R.left,vw-10-w));
-    const mL=place(W),mT=top+R.height+GAP;sh.style.left=mL+'px';sh.style.top=mT+'px';sh.style.transformOrigin=(mine?'100% 0':'0 0');
+    const mL=place(W),mT=top+Rh+GAP;sh.style.left=mL+'px';sh.style.top=mT+'px';sh.style.transformOrigin=(mine?'100% 0':'0 0');
     let rL=0,rT=0;
     if(rx){rL=place(rx.offsetWidth);rT=top-GAP-rxH;rx.style.left=rL+'px';rx.style.top=rT+'px';rx.style.transformOrigin=(mine?'100% 100%':'0 100%')}
-    const clone=row.cloneNode(true);clone.classList.remove('lp','swp','sb');clone.removeAttribute('data-mid');
-    clone.style.cssText='position:fixed;margin:0;pointer-events:none;z-index:1;visibility:visible;transform:none;max-width:none;box-sizing:border-box;left:'+R.left+'px;top:'+top+'px;width:'+R.width+'px;height:'+R.height+'px';
-    bg.appendChild(clone);row.style.visibility='hidden';
+    let clone=null;
+    if(!over){clone=row.cloneNode(true);clone.classList.remove('lp','swp','sb');clone.removeAttribute('data-mid');
+      clone.style.cssText='position:fixed;margin:0;pointer-events:none;z-index:1;visibility:visible;transform:none;max-width:none;box-sizing:border-box;left:'+R.left+'px;top:'+top+'px;width:'+R.width+'px;height:'+R.height+'px';
+      bg.appendChild(clone);row.style.visibility='hidden'}
     let ghost=null;
     if(second&&prev.rxClone){ghost=prev.rxClone;ghost.classList.add('fx-ghost');bg.appendChild(ghost)}
     if(second){
@@ -11170,7 +11255,7 @@ const MQ=(()=>{
       sh.insertBefore(back,sh.firstChild);
       back.addEventListener('click',e=>{e.stopPropagation();const r=row,o=prev.openedAt;bg.onclick({target:bg});
         setTimeout(()=>{if(r.isConnected)r.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))},Math.max(300,950-(performance.now()-o)))},true)}
-    const st=second?prev:{row,R,top,mH,rxClone:null,openedAt:performance.now(),chained:false};
+    const st=second?prev:{row,R,top,mH,over,rxClone:null,openedAt:performance.now(),chained:false};
     if(!second){C=st;if(rx){st.rxClone=rx.cloneNode(true);st.rxClone.style.cssText='position:fixed;margin:0;z-index:2;left:'+rL+'px;top:'+rT+'px;transform-origin:'+(mine?'100% 100%':'0 100%')}}
     st.mH=mH;st.bg=bg;
     /* появление */
@@ -11178,7 +11263,7 @@ const MQ=(()=>{
       try{
         if(!second){
           const dy=R.top-top;
-          clone.animate([{transform:'translateY('+dy+'px) scale(1)'},{transform:'translateY('+(dy*-.05)+'px) scale(1.04)',offset:.55},{transform:'none'}],{duration:540,easing:SPR});
+          if(clone)clone.animate([{transform:'translateY('+dy+'px) scale(1)'},{transform:'translateY('+(dy*-.05)+'px) scale(1.04)',offset:.55},{transform:'none'}],{duration:540,easing:SPR});
           rx.animate([{opacity:0,transform:'scale(.55) translateY(16px)'},{opacity:1,transform:'scale(1.04)',offset:.6},{opacity:1,transform:'none'}],{duration:520,delay:60,easing:SPR,fill:'backwards'});
           sh.animate([{opacity:0,transform:'scale(.45,.2)'},{opacity:1,transform:'scale(1.02,1.015)',offset:.6},{opacity:1,transform:'none'}],{duration:560,delay:30,easing:SPR,fill:'backwards'});
           [...sh.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,delay:150+i*18,easing:'ease-out',fill:'backwards'}))
@@ -11195,7 +11280,7 @@ const MQ=(()=>{
       if(!bg.animate){real();if(!st.chained)endCtx();return}
       try{
         bg.animate([{opacity:1},{opacity:0}],{duration:190,easing:'ease-in',fill:'forwards'});
-        clone.animate([{transform:'none'},{transform:'translateY('+(R.top-top)+'px)'}],{duration:190,easing:'ease-in-out',fill:'forwards'});
+        if(clone)clone.animate([{transform:'none'},{transform:'translateY('+(R.top-top)+'px)'}],{duration:190,easing:'ease-in-out',fill:'forwards'});
         sh.animate([{transform:'none'},{transform:'scale(.92)'}],{duration:190,fill:'forwards'});
         if(rx)rx.animate([{transform:'none'},{transform:'scale(.9)'}],{duration:190,fill:'forwards'})
       }catch(e){}

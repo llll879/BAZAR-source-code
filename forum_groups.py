@@ -981,6 +981,13 @@ async def _own_msg(me, gid, mid, c, need_own=False):
     return r
 
 
+async def _no_call(mid):
+    """Записи о звонках нельзя изменять и закреплять."""
+    import forum_calls
+    if forum_calls.is_call_body(await P().fetchval("SELECT body FROM forum_group_msgs WHERE id=$1", mid)):
+        raise FErr(400, "call_record", "Запись о звонке нельзя изменить или закрепить")
+
+
 @api
 async def a_gmsg_edit(request):
     me = request["fuid"]
@@ -988,6 +995,7 @@ async def a_gmsg_edit(request):
     gid = to_int(d.get("gid"))
     c = await ctx(me, gid, "post")
     r = await _own_msg(me, gid, d.get("id"), c, need_own=True)
+    await _no_call(r["id"])
     if r["voice_dur"] or r["sticker_id"] or await P().fetchval("SELECT 1 FROM forum_polls WHERE msg_id=$1", r["id"]):
         raise FErr(400, "bad_message", "Это сообщение изменить нельзя")
     text = str(d.get("text") or "").strip()[:TEXT_MAX]
@@ -1031,6 +1039,7 @@ async def a_gmsg_pin(request):
     gid = to_int(d.get("gid"))
     c = await ctx(me, gid, "admin")
     r = await _own_msg(me, gid, d.get("id"), c)
+    await _no_call(r["id"])
     if d.get("pin", True):
         if await P().fetchval("SELECT count(*) FROM forum_group_msgs WHERE group_id=$1 AND pinned_at IS NOT NULL", gid) >= MAX_PINS and not r["pinned_at"]:
             raise FErr(400, "too_many_pins", "Закреплено слишком много сообщений")

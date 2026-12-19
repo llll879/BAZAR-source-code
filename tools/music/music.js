@@ -296,12 +296,25 @@ function playAt(i){
   else go(t.src||t.u||fbUrl(t.id));
   hist=[t].concat(hist.filter(x=>x.id!==t.id)).slice(0,40);ls.set('mu_hist',JSON.stringify(hist));if(subsFn)subsFn();
   paint();session()}
+/* Адрес звука у Яндекса сервер запрашивает при каждом новом треке — это основная задержка перед началом.
+   Поэтому, пока играет текущий, заранее «будим» следующий: сервер получит и запомнит его адрес, а по нажатию он откроется сразу. */
+let preN=-1,preQ=null,preT=0;const preDone=new Set();
+function prefetchNext(){
+  try{
+    if(!Q.length||qi<0||offline())return;
+    let n;
+    if(shuf&&Q.length>1){if(!(preN>=0&&preN!==qi&&Q[preN]===preQ)){do{n=Math.floor(Math.random()*Q.length)}while(n===qi);preN=n;preQ=Q[n]}n=preN}
+    else n=qi+1;
+    const t=Q[n];if(!t||t.src||t.u||dlHas(t.id)||preDone.has(t.id))return;
+    preDone.add(t.id);if(preDone.size>60)preDone.delete(preDone.values().next().value);
+    fetch(fbUrl(t.id),{redirect:'manual',cache:'no-store',credentials:'omit'}).catch(()=>{})
+  }catch(e){}}
 function toggle(){if(qi<0)return;if(A.paused){const p=A.play();if(p&&p.catch)p.catch(()=>{})}else A.pause()}
 function next(auto){
   if(!Q.length)return;
   if(auto&&rep===2){A.currentTime=0;const p=A.play();if(p&&p.catch)p.catch(()=>{});return}
   let n;
-  if(shuf&&Q.length>1){do{n=Math.floor(Math.random()*Q.length)}while(n===qi)}else n=qi+1;
+  if(shuf&&Q.length>1){if(preN>=0&&preN!==qi&&Q[preN]===preQ)n=preN;else{do{n=Math.floor(Math.random()*Q.length)}while(n===qi)}}else n=qi+1;
   if(n>=Q.length){
     if(wave){loadWave(true);return}
     if(rep===1||!auto)n=0;else{try{A.pause()}catch(e){}A.currentTime=0;paint();return}}
@@ -323,10 +336,10 @@ async function loadWave(append,w){
   document.body.classList.add('mu-loading');
   try{
     let l,pers=false;
-    if(w)l=await ymOr({k:'search',q:wavePick(w),limit:50});      /* тематическая волна: запрос Яндекса */
+    if(w)l=await ymOr({k:'mix',q:wavePick(w),v:Math.floor(Math.random()*6),limit:50});      /* тематическая волна: запрос Яндекса */
     else{
       l=await recoWave(append);pers=!!l;
-      if(!l){const g=GENRES[Math.floor(Math.random()*GENRES.length)][0];l=await ymOr({k:'search',q:GQ[g]||'русские хиты',limit:50})}}
+      if(!l){const g=GENRES[Math.floor(Math.random()*GENRES.length)][0];l=await ymOr({k:'mix',q:GQ[g]||'русские хиты',limit:50})}}
     l=l.filter(x=>!blocked(x));
     if(!pers)l=shuffled(l);if(!l.length)throw new Error('empty');
     if(append&&wave){
@@ -398,6 +411,7 @@ A.addEventListener('durationchange',()=>{posState();nat()});
 A.addEventListener('ratechange',posState);
 A.addEventListener('waiting',()=>document.body.classList.add('mu-loading'));
 A.addEventListener('canplay',()=>document.body.classList.remove('mu-loading'));
+A.addEventListener('playing',()=>{const t=cur();if(!t)return;clearTimeout(preT);preT=setTimeout(prefetchNext,1200)});
 A.addEventListener('ended',()=>{if(slp.eot){slpClear('Таймер сна: музыка остановлена');return}next(true)});
 A.addEventListener('timeupdate',progress);
 A.addEventListener('seeked',()=>{lyI=-2;lyTick();posState();nat(true)});
@@ -738,24 +752,24 @@ function view(el){
     $$('.mu-chip',body).forEach(b=>b.onclick=()=>{st.genre=b.dataset.g;home()});
     const w=$('#muWorld',body);if(w)w.onclick=()=>goCard(cardOf('world'));
     const tr=$('#muTr',body);
-    try{const l=await ymOr(g?{k:'search',q:GQ[g]||g}:{k:'chart',c:'russia'});if(my!==seq)return;
+    try{const l=await ymOr(g?{k:'mix',q:GQ[g]||g}:{k:'chart',c:'russia'});if(my!==seq)return;
       if(!l.length){tr.innerHTML='<div class="empty" style="padding:24px">Здесь пока пусто</div>'}else{tr.innerHTML=listHtml(l);wire(tr,l)}}
     catch(e){if(my===seq)bad(tr,home);return}
     if(g)return;
-    fill(my,'muNew',()=>ymOr({k:'search',q:'новинки русской музыки',limit:15}));
-    fill(my,'muTop',()=>ymOr({k:'search',q:'русские хиты',limit:15}));
+    fill(my,'muNew',()=>ymOr({k:'mix',q:'новинки русской музыки',limit:15}));
+    fill(my,'muTop',()=>ymOr({k:'mix',q:'русские хиты',limit:15}));
     fill(my,'muWd',()=>ymOr({k:'chart',c:'world',limit:10}))}
   async function world(){
     const my=++seq,g=st.wgenre||'';
     body.innerHTML=`<div class="mu-h"><h3>Зарубежная подборка</h3></div>${chips(g)}<div id="muTr">${skel(6)}</div>`;
     $$('.mu-chip',body).forEach(b=>b.onclick=()=>{st.wgenre=b.dataset.g;world()});
     const tr=$('#muTr',body);
-    try{const l=await ymOr(g?{k:'search',q:GQW[g]||g}:{k:'chart',c:'world'});if(my!==seq)return;
+    try{const l=await ymOr(g?{k:'mix',q:GQW[g]||g}:{k:'chart',c:'world'});if(my!==seq)return;
       if(!l.length){tr.innerHTML='<div class="empty" style="padding:24px">Здесь пока пусто</div>'}else{tr.innerHTML=listHtml(l);wire(tr,l)}}
     catch(e){if(my===seq)bad(tr,world)}}
   /* подборки-карточки «Караоке 2007», «Ностальгия 2010-х»: поиск по Яндексу */
   const plData=c=>{let p=plMemo.get(c.k);if(p&&Date.now()-p.t<600000)return p.p;
-    p={t:Date.now(),p:ymOr({k:'search',q:c.q,limit:40})};plMemo.set(c.k,p);p.p.catch(()=>plMemo.delete(c.k));return p.p};
+    p={t:Date.now(),p:ymOr({k:'mix',q:c.q,limit:40})};plMemo.set(c.k,p);p.p.catch(()=>plMemo.delete(c.k));return p.p};
   async function plist(c){
     const my=++seq;
     body.innerHTML=`<div class="mu-h"><h3>${esc(c.t)}</h3><button class="btn sm" id="muAll" hidden>${MI.play}Слушать</button><button class="btn sm ghost" id="muSh" hidden>${MI.shuf}</button></div><div id="muLs">${skel(7)}</div>`;
@@ -1396,8 +1410,8 @@ let auBusy=0,auTm=0;
 const auNetOk=()=>{try{const c=navigator.connection;return !(AU.wifi&&c&&c.type==='cellular')}catch(e){return true}};
 const auPick=()=>{const g=Object.keys(GQ),r=Math.random();
   if(r<.22)return{k:'chart',c:'russia',limit:50};if(r<.34)return{k:'chart',c:'world',limit:50};
-  if(r<.44)return{k:'search',q:'новинки русской музыки',limit:50};
-  return{k:'search',q:GQ[g[Math.floor(Math.random()*g.length)]],limit:50}};
+  if(r<.44)return{k:'mix',q:'новинки русской музыки',limit:50};
+  return{k:'mix',q:GQ[g[Math.floor(Math.random()*g.length)]],limit:50}};
 async function auFill(force){
   if(auBusy||(!AU.on&&!force)||!(typeof S!=='undefined'&&S.token))return;
   if(offline()||!auNetOk())return;

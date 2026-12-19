@@ -1,0 +1,17 @@
+/* записи о звонках в чате (tools/callrec) */
+.mrow .msg.cl{display:flex;align-items:center;gap:12px;min-width:min(252px,72vw);padding:9px 11px 9px 9px;white-space:normal;cursor:pointer;--cc:#3ddc84;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.mrow .msg.cl.c-bad{--cc:#ff5d5d}
+.mrow .msg.cl.c-warn{--cc:#ffb454}
+.mrow .msg.cl.c-off{--cc:#9aa0ab}
+.mrow .msg.cl .cl-i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--cc);background:color-mix(in srgb,var(--cc) 20%,transparent)}
+.mrow .msg.cl .cl-i svg{width:21px;height:21px}
+.mrow .msg.cl .cl-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.mrow .msg.cl .cl-t b{font-size:.95rem;font-weight:650;line-height:1.2}
+.mrow .msg.cl .cl-t>span{display:flex;align-items:center;gap:6px;font-size:.78rem;line-height:1;opacity:.8;font-variant-numeric:tabular-nums}
+.mrow .msg.cl .cl-t i{font-style:normal;font-weight:800;color:var(--cc);font-size:.9rem}
+.mrow .msg.cl .cl-t em{font-style:normal}
+.mrow .msg.cl .cl-t em.cl-d::before{content:"·";margin-right:6px;opacity:.7}
+.mrow .msg.cl .cl-b{flex:none;width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;pointer-events:none;color:var(--acc,#fff);background:var(--acc-soft,rgba(255,255,255,.14))}
+.mrow .msg.cl .cl-b svg{width:19px;height:19px}
+.mrow .msg.cl:active{filter:brightness(.94)}
+@media (prefers-reduced-motion:no-preference){.mrow .msg.cl{transition:filter .15s}}
