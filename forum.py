@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import unicodedata
 import asyncio
+import contextvars
 import difflib
 import gzip
 import hashlib
@@ -31,7 +32,7 @@ import secrets
 import socket
 import time
 from html.parser import HTMLParser
-from urllib.parse import urlencode, urljoin, urlsplit
+from urllib.parse import quote, urlencode, urljoin, urlsplit
 from datetime import datetime, timezone
 
 import aiohttp
@@ -2364,7 +2365,9 @@ async def _ym_list(q, limit):
         ch = await c.chart(opt)
         tracks = [ts.track for ts in (ch.chart.tracks or []) if getattr(ts, "track", None)]
     elif k == "mix":
-        return await _ym_mix(q, limit)
+        out, mode = await _ym_mix(q, limit)
+        _mix_mode.set(mode)
+        return out
     elif k == "search":
         text = q.get("q", "").strip()[:100]
         if not text:
@@ -2488,22 +2491,32 @@ async def a_music_get(request):
         lim = min(int(lim), 50) if lim.isdigit() else 30
         ck = "ym?" + urlencode(sorted((k, v) for k, v in q.items() if k in ("k", "c", "q", "v")) + [("limit", lim)])
         hit = _mu_cache.get(ck)
-        if hit and now - hit[0] < (3600 if q.get("k") == "mix" else 600):
+        if hit and now - hit[0] < (1800 if q.get("k") == "mix" else 600):
             return web.Response(text=hit[1], content_type="application/json", charset="utf-8")
+        _mix_mode.set("")
         try:
-            text = json.dumps({"data": await _ym_list(q, lim)}, ensure_ascii=False)
+            tr = await _ym_list(q, lim)
         except FErr:
             raise
         except Exception as e:
             log.warning("ym get failed: %s", e)
             raise FErr(502, "music_unavailable", "Яндекс Музыка сейчас недоступна")
-        _mu_cache[ck] = (time.monotonic(), text)
+        body = {"data": tr}
+        mode = _mix_mode.get() if q.get("k") == "mix" else ""
+        if mode:
+            body["mode"] = mode                      # ai+wave | ai | wave | search — видно в ответе, чем собрана подборка
+        degraded = mode == "search"
+        if degraded:
+            body["deg"] = 1                          # запасной вариант (поиск по названиям): не кэшируем ни на сервере, ни в клиенте
+        text = json.dumps(body, ensure_ascii=False)
+        if not degraded:
+            _mu_cache[ck] = (time.monotonic(), text)
         return web.Response(text=text, content_type="application/json", charset="utf-8")
     raise FErr(400, "bad_input", "Неверный запрос")
 
 
 # ---------------------------------------------------------------------------- подборки «по смыслу»
-# k=mix&q=описание — подборка для волн, жанров, настроений, эпох и карточек. Раньше это был обычный текстовый поиск Яндекса: он ищет слова в НАЗВАНИЯХ,
+# k=mix&q=описание — подборка для волн, жанров, настроений, эпох и карточек (сборка — ниже, в _ym_mix). Раньше это был обычный текстовый поиск Яндекса: он ищет слова в НАЗВАНИЯХ,
 # поэтому на «русский рэп» или «грустные песни» приходили треки с такими словами в названии. Теперь «редактор» (ИИ) выбирает реальные песни по звучанию,
 # смыслу текстов и настроению, а каталог Яндекса проверяет, что песня существует (и название совпадает), и отдаёт трек. Если ИИ недоступен — старый поиск.
 MIX_SYSTEM = (
@@ -2535,11 +2548,134 @@ async def _ym_resolve_pick(c, artist, title):
     return None
 
 
-async def _ym_mix(q, lim):
-    theme = re.sub(r"\s+", " ", q.get("q", "")).strip()[:120]
-    if not theme:
-        raise FErr(400, "bad_input", "Неверный запрос")
-    c = await _ym()
+# --- как собирается подборка (k=mix) ---
+# Два независимых источника «по содержанию», они работают одновременно и не зависят друг от друга:
+#   1) «Моя волна» Яндекса (rotor): станции жанров, настроений, занятий и эпох. Их строит рекомендательная система самого Яндекса по звучанию
+#      и тексту треков — это и есть подбор «по мелодии», а не по словам в названии.
+#   2) ИИ-редактор (MIX_SYSTEM): выбирает песни по смыслу текстов, настроению и звучанию; каталог Яндекса проверяет, что песня существует.
+# Результаты перемешиваются. Поиск по названиям — только крайний случай (оба источника молчат), такой список помечается deg и не кэшируется.
+_mix_mode = contextvars.ContextVar("mix_mode", default="")
+
+# (регулярка по теме, [станции по убыванию предпочтения]). Жанры проверяются раньше настроений: «грустный русский рок» — это рок.
+_RT_GENRE = [
+    (r"панк|punk", ["genre:punk", "genre:rusrock", "genre:rock"]),
+    (r"метал|metal|тяжёл|тяжел", ["genre:metal"]),
+    (r"(?<![а-яё])рок|\brock\b", ["genre:rusrock", "genre:rock"]),
+    (r"рэп|хип-?хоп|трэп|hip.?hop|\brap\b|trap", ["genre:rusrap", "genre:rap"]),
+    (r"r&b|рнб|нео-?соул|\bsoul\b", ["genre:rnb"]),
+    (r"электрон|хаус|\bhouse\b|техно|electro|танцевальн|\bdance\b", ["genre:electronics"]),
+    (r"инди|indie", ["genre:indie"]),
+    (r"джаз|jazz", ["genre:jazz"]),
+    (r"блюз|blues", ["genre:blues"]),
+    (r"шансон", ["genre:shanson", "genre:rusbard"]),
+    (r"фолк|народн|этно|folk", ["genre:folk", "genre:rusfolk"]),
+    (r"эмбиент|ambient|лаунж|lounge|чиллаут|\bchill", ["genre:ambient", "genre:lounge"]),
+    (r"\bпоп\b|поп-|попс|эстрад|\bpop\b", ["genre:rusestrada", "genre:ruspop", "genre:pop"]),
+]
+_RT_OTHER = [
+    (r"груст|печал|тоск|расстав|слёз|слез|меланхол|\bsad\b", ["mood:sad"]),
+    (r"весёл|весел|позитив|хорошего настроения|радост|\bhappy\b", ["mood:happy"]),
+    (r"спокойн|тих[иео]|нежн|расслаб|\bcalm\b|relax", ["mood:calm"]),
+    (r"бодр|энергич|взбодр|мотив|сдавать|сил[ауыё]\b|сильн|\benergetic\b", ["mood:energetic"]),
+    (r"тренир|спорт|\bбег|фитнес|workout|\bзал\b", ["activity:workout"]),
+    (r"работ|учёб|учеб|фокус|концентр|study|focus", ["activity:work-background", "activity:focus"]),
+    (r"засып|\bсон\b|sleep", ["activity:fall-asleep"]),
+    (r"дорог|путешеств|поездк|road", ["activity:road-trip"]),
+    (r"утр|просып|зарядк", ["activity:wake-up"]),
+    (r"вечеринк|тусов|party", ["activity:party"]),
+    (r"90-х|90х|девяност|nineties", ["epoch:nineties"]),
+    (r"80-х|80х|восьмидес|eighties", ["epoch:eighties"]),
+    (r"70-х|70х|семидес|seventies", ["epoch:seventies"]),
+    (r"60-х|60х|шестидес|sixties", ["epoch:sixties"]),
+    (r"за всё время|за все время|классик|хиты|hits|greatest", ["epoch:the-greatest-hits"]),
+]
+
+
+def _rt_pick(theme):
+    """Тема -> список станций-кандидатов (первая сработавшая группа). [] — подходящей станции нет, остаётся ИИ."""
+    low = str(theme or "").lower()
+    for rules in (_RT_GENRE, _RT_OTHER):
+        for rx, tags in rules:
+            if re.search(rx, low):
+                return list(tags)
+    return []
+
+
+_rt_cat = {"t": 0.0, "tags": set(), "retry": 0.0}
+
+
+async def _rt_known(c):
+    """Какие станции реально есть у Яндекса (кэш на сутки). Пусто — не удалось узнать, тогда пробуем кандидатов вслепую."""
+    now = time.monotonic()
+    if _rt_cat["tags"] and now - _rt_cat["t"] < 86400:
+        return _rt_cat["tags"]
+    if now < _rt_cat["retry"]:
+        return set()
+    try:
+        res = await asyncio.wait_for(c.rotor_stations_list(language="ru"), 8)
+        tags = set()
+        for r in res or []:
+            i = getattr(getattr(r, "station", None), "id", None)
+            if i is not None and getattr(i, "type", None) and getattr(i, "tag", None):
+                tags.add(f"{i.type}:{i.tag}")
+        if tags:
+            _rt_cat.update(t=now, tags=tags)
+            return tags
+    except Exception as e:
+        log.info("rotor stations list failed: %s", e)
+    _rt_cat["retry"] = now + 300
+    return set()
+
+
+async def _rt_tracks(c, tag, want):
+    """Треки станции «Моей волны». Партии по ~10, следующая — от последнего трека."""
+    out, seen, queue = [], set(), None
+    for _ in range(5):
+        res = await asyncio.wait_for(c.rotor_station_tracks(tag, settings2=True, queue=queue), 8)
+        seq = [getattr(s_, "track", None) for s_ in (getattr(res, "sequence", None) or [])]
+        seq = [t for t in seq if t is not None]
+        if not seq:
+            break
+        full = []
+        for t in seq:
+            if getattr(t, "title", None) is None and hasattr(t, "fetch_track_async"):
+                try:
+                    t = await asyncio.wait_for(t.fetch_track_async(), 6)
+                except Exception:
+                    continue
+            full.append(t)
+        for t in _ym_norm(full):
+            if t["id"] not in seen:
+                seen.add(t["id"])
+                out.append(t)
+        last = str(getattr(seq[-1], "id", "") or "").split(":")[0]
+        if len(out) >= want or not last or last == queue:
+            break
+        queue = last
+    return out
+
+
+async def _mix_rotor(c, theme, want):
+    cands = _rt_pick(theme)
+    if not cands:
+        return []
+    try:
+        known = await _rt_known(c)
+        order = [t for t in cands if t in known] if known else cands[:2]
+        for tag in order:
+            try:
+                got = await asyncio.wait_for(_rt_tracks(c, tag, want), 20)
+            except Exception as e:
+                log.info("rotor %s failed: %s", tag, e)
+                continue
+            if got:
+                return got
+    except Exception as e:
+        log.warning("mix rotor failed: %s", e)
+    return []
+
+
+async def _mix_ai(c, theme, lim, variant):
     chart_now = []
     if re.search(r"нов|сейчас|свеж|актуал|202\d|new|latest", theme.lower()):
         try:
@@ -2547,39 +2683,96 @@ async def _ym_mix(q, lim):
             chart_now = [f"{t['a']} — {t['t']}" for t in _ym_norm([ts.track for ts in (ch.chart.tracks or []) if getattr(ts, "track", None)])[:30]]
         except Exception as e:
             log.info("mix chart ctx failed: %s", e)
-    payload = {"theme": theme, "count": min(max(lim, 20), 40), "variant": re.sub(r"[^0-9]", "", q.get("v", ""))[:2] or "0", "chart_now": chart_now}
-    ai = None
+    payload = {"theme": theme, "count": min(max(lim, 16), 30), "variant": variant, "chart_now": chart_now}
     try:
-        ai = await _gemini_json(MIX_SYSTEM, json.dumps(payload, ensure_ascii=False), budget=14.0, max_tokens=1800)
+        # 30 песен — это ~800 токенов; прежние 9 с на попытку и 40 песен у медленных моделей не успевали и тихо уводили в поиск по названиям
+        ai = await _gemini_json(MIX_SYSTEM, json.dumps(payload, ensure_ascii=False), budget=26.0, max_tokens=1500, per_try=16.0)
     except Exception as e:
         log.warning("mix ai failed: %s", e)
-    songs = []
-    if isinstance(ai, dict):
-        songs = [(str(x.get("artist") or "").strip()[:80], str(x.get("title") or "").strip()[:100]) for x in (ai.get("songs") or []) if isinstance(x, dict)][:45]
-        songs = [x for x in songs if x[0] and x[1]]
-    out, seen, per = [], set(), {}
-    if songs:
-        sem = asyncio.Semaphore(8)
+        return []
+    if not isinstance(ai, dict):
+        log.warning("mix ai: нет ответа от ИИ (ключ Octava/Gemini не задан, перегрузка или таймаут) — тема %r", theme)
+        return []
+    songs = [(str(x.get("artist") or "").strip()[:80], str(x.get("title") or "").strip()[:100]) for x in (ai.get("songs") or []) if isinstance(x, dict)][:45]
+    songs = [x for x in songs if x[0] and x[1]]
+    if not songs:
+        return []
+    sem = asyncio.Semaphore(8)
 
-        async def one(a, t):
-            async with sem:
-                return await _ym_resolve_pick(c, a, t)
-        rs = await asyncio.gather(*[one(a, t) for a, t in songs], return_exceptions=True)
-        for t in rs:
-            if not isinstance(t, dict) or t["id"] in seen:
-                continue
+    async def one(a, t):
+        async with sem:
+            return await _ym_resolve_pick(c, a, t)
+    tasks = [asyncio.ensure_future(one(a, t)) for a, t in songs]
+    await asyncio.wait(tasks, timeout=14)
+    out = []
+    for t in tasks:
+        if t.done() and not t.cancelled() and t.exception() is None and isinstance(t.result(), dict):
+            out.append(t.result())
+        elif not t.done():
+            t.cancel()
+    return out
+
+
+def _mix_merge(ai, rt, lim, theme):
+    """Редактор и «волна» поровну, не больше двух песен одного исполнителя. Для «русского» — сначала то, что на кириллице."""
+    ru = bool(re.search(r"русск|росси|на русском", str(theme).lower()))
+    cyr = lambda t: bool(re.search(r"[а-яё]", (t["a"] + t["t"]).lower()))
+    if ru:
+        for name in ("ai", "rt"):
+            lst = ai if name == "ai" else rt
+            ok = [t for t in lst if cyr(t)]
+            if len(ok) >= 8:
+                lst[:] = ok
+    out, seen, per = [], set(), {}
+
+    def take(src):
+        while src:
+            t = src.pop(0)
             key = t.get("ai") or _nn(t["a"])
-            if per.get(key, 0) >= 2:
+            if t["id"] in seen or per.get(key, 0) >= 2:
                 continue
-            per[key] = per.get(key, 0) + 1
             seen.add(t["id"])
+            per[key] = per.get(key, 0) + 1
             out.append(t)
-    if len(out) < 8:                                # ИИ недоступен или почти ничего не нашлось — прежнее поведение (поиск Яндекса), чтобы экран не был пустым
-        for t in await _ym_list({"k": "search", "q": theme}, lim):
-            if t["id"] not in seen:
-                seen.add(t["id"])
-                out.append(t)
-    return out[:lim]
+            return True
+        return False
+    ai, rt = list(ai), list(rt)
+    while (ai or rt) and len(out) < lim:
+        take(ai)
+        if len(out) < lim:
+            take(rt)
+    return out
+
+
+def _mix_clean_search(tracks, theme):
+    """Запасной поиск находит песни, у которых название — это сама тема («Русский рэп»). Такие отбрасываем."""
+    return [t for t in tracks if not _title_like(t["t"], theme)]
+
+
+async def _ym_mix(q, lim):
+    """-> (треки, режим). Режим: ai+wave | ai | wave | search (запасной, не кэшируется)."""
+    theme = re.sub(r"\s+", " ", q.get("q", "")).strip()[:120]
+    if not theme:
+        raise FErr(400, "bad_input", "Неверный запрос")
+    c = await _ym()
+    t0 = time.monotonic()
+    variant = re.sub(r"[^0-9]", "", q.get("v", ""))[:2] or "0"
+    ai, rt = await asyncio.gather(_mix_ai(c, theme, lim, variant), _mix_rotor(c, theme, max(lim, 30)), return_exceptions=True)
+    ai = ai if isinstance(ai, list) else []
+    rt = rt if isinstance(rt, list) else []
+    out = _mix_merge(ai, rt, lim, theme)
+    mode = "ai+wave" if ai and rt else "ai" if ai else "wave" if rt else "search"
+    if len(out) < 8:                                # оба источника дали мало — добавляем поиск Яндекса, чтобы экран не был пустым; такой список не кэшируем
+        seen = {t["id"] for t in out}
+        try:
+            extra = _mix_clean_search(await _ym_list({"k": "search", "q": theme}, lim), theme)
+        except Exception as e:
+            log.info("mix search fallback failed: %s", e)
+            extra = []
+        out += [t for t in extra if t["id"] not in seen]
+        mode = "search"
+    log.info("mix %r: ai=%d wave=%d -> %d, режим %s, %.1f с", theme, len(ai), len(rt), len(out), mode, time.monotonic() - t0)
+    return out[:lim], mode
 
 
 # ---------------------------------------------------------------------------- умный поиск
@@ -2737,12 +2930,12 @@ GM_SYSTEM = (
     "если не уверен — верни пустые списки. Предпочитай русскоязычную музыку, популярную в СНГ.")
 
 
-async def _gemini_json(system, user, budget=12.0, max_tokens=700):
+async def _gemini_json(system, user, budget=12.0, max_tokens=700, per_try=9.0):
     """JSON-ответ Gemini. Повторы с экспоненциальной паузой при 429/5xx (в т.ч. 503), запасные модели, общий бюджет, «автомат» при провале."""
     global _gm_down, _gm_sem
     import forum_octava
     if forum_octava.enabled():                 # основной ИИ — Octava (DeepSeek); при неудаче идём к Gemini
-        obj = await forum_octava.chat_json(system, user, budget=budget * 0.6, max_tokens=max_tokens, session=getattr(bm, "HTTP", None))
+        obj = await forum_octava.chat_json(system, user, budget=budget * 0.6, max_tokens=max_tokens, per_try=min(per_try, budget * 0.6), session=getattr(bm, "HTTP", None))
         if obj:
             return obj
     if _gm_sem is None:
@@ -2764,7 +2957,7 @@ async def _gemini_json(system, user, budget=12.0, max_tokens=700):
                 body = {"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": user}]}], "generationConfig": cfg}
                 try:
                     async with bm.HTTP.post(f"{bm.GEMINI_BASE}/models/{model}:generateContent", json=body, headers={"x-goog-api-key": bm.GEMINI_KEY},
-                                            timeout=aiohttp.ClientTimeout(total=min(9, left))) as resp:
+                                            timeout=aiohttp.ClientTimeout(total=min(per_try, left))) as resp:
                         if resp.status == 200:
                             data = await resp.json(content_type=None)
                             try:
@@ -2916,7 +3109,7 @@ async def a_music_search(request):
 
 
 # ---------------------------------------------------------------------------- тексты песен
-# /music/lyrics?id=&t=&a=&d= -> {"sync":[[сек,"строка"],…],"plain":"текст","src":"ym|lrclib"} (пусто, если текста нет).
+# /music/lyrics?id=&t=&a=&d= -> {"sync":[[сек,"строка"],…],"plain":"текст","src":"ym|lrclib|textyl|genius|lyrics.ovh"} (пусто, если текста нет).
 # Источники по порядку: Яндекс Музыка (для треков y…; LRC с таймкодами, иначе обычный текст) -> lrclib.net (открытая база, без ключа,
 # есть синхронные тексты для любых треков, в том числе для загруженных файлов). Кэш: найдено — 1 день, не найдено — 20 минут.
 _LRC_TS = re.compile(r"\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]")
@@ -2989,6 +3182,147 @@ async def _lrclib(title, artist, dur):
     return {"sync": sync, "plain": plain, "src": "lrclib"} if (sync or plain) else None
 
 
+# --- дополнительные источники текстов (когда в lrclib нет синхронного текста) ---
+# Genius (поиск + страница песни; с GENIUS_ACCESS_TOKEN поиск идёт через официальный API, без токена — через публичный поиск сайта),
+# Textyl (тексты с таймкодами) и lyrics.ovh (обычный текст). Все запросы идут параллельно, любой может не ответить — это не ошибка.
+GENIUS_TOKEN = os.getenv("GENIUS_ACCESS_TOKEN", "").strip()
+_LY_UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Mobile Safari/537.36",
+          "Accept-Language": "ru,en;q=0.8"}
+
+
+def _first_artist(artist):
+    return re.split(r",|&| feat\.? | ft\.? | x ", artist or "", maxsplit=1, flags=re.I)[0].strip() or (artist or "")
+
+
+def _genius_pick(results, title, artist):
+    """Из ответа поиска Genius -> путь страницы нужной песни. Переводы («Genius Russian Translations») и чужие песни отбрасываются."""
+    a1, core = _first_artist(artist), _title_core(title)
+    for r in results or []:
+        if not isinstance(r, dict):
+            continue
+        name = str((r.get("primary_artist") or {}).get("name") or r.get("artist_names") or "")
+        rt = str(r.get("title") or "")
+        if re.search(r"genius|translation|перевод", name + " " + rt, re.I) or r.get("lyrics_state") not in (None, "complete"):
+            continue
+        path = str(r.get("path") or "")
+        if path.startswith("/") and _title_like(rt, core) and (not a1 or _match(name or str(r.get("artist_names") or ""), [a1])):
+            return path
+    return None
+
+
+def _genius_extract(page):
+    """HTML страницы песни -> обычный текст. Контейнеры <div data-lyrics-container="true"> режем по балансу div-ов."""
+    out = []
+    rx = re.compile(r"<(/?)div\b[^>]*>")
+    for m in re.finditer(r'<div[^>]*data-lyrics-container="true"[^>]*>', page or ""):
+        depth, pos, end = 1, m.end(), len(page)
+        while True:
+            t = rx.search(page, pos)
+            if not t:
+                break
+            depth += -1 if t.group(1) else 1
+            if depth == 0:
+                end = t.start()
+                break
+            pos = t.end()
+        inner = page[m.end():end]
+        inner = re.sub(r"<br\s*/?>", "\n", inner)
+        inner = re.sub(r"</(p|div)>", "\n", inner)
+        txt = _html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+        if txt:
+            out.append(txt)
+    text = "\n\n".join(out)
+    text = re.sub(r"(?im)^\s*(?:\[?текст песни[^\n]*|[^\n]*\blyrics\])\s*$\n?", "", text)
+    text = re.sub(r"\d*Embed\s*$", "", text).strip()
+    return _plain_clean(text)
+
+
+async def _ly_get(ses, url, **kw):
+    try:
+        async with ses.get(url, **kw) as r:
+            if r.status != 200:
+                return None
+            return await r.text()
+    except (asyncio.TimeoutError, aiohttp.ClientError, ValueError):
+        return None
+
+
+async def _genius(title, artist):
+    q = f"{_first_artist(artist)} {_title_core(title)}".strip()
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8), trust_env=False, headers=_LY_UA) as ses:
+        if GENIUS_TOKEN:
+            txt = await _ly_get(ses, "https://api.genius.com/search?" + urlencode({"q": q}), headers={"Authorization": "Bearer " + GENIUS_TOKEN})
+        else:
+            txt = await _ly_get(ses, "https://genius.com/api/search/multi?" + urlencode({"q": q, "per_page": 6}))
+        try:
+            d = json.loads(txt or "{}").get("response") or {}
+        except ValueError:
+            return None
+        hits = list(d.get("hits") or [])
+        for sec in d.get("sections") or []:
+            hits += sec.get("hits") or [] if sec.get("type") in ("song", "top_hit") else []
+        path = _genius_pick([(h or {}).get("result") for h in hits if isinstance(h, dict) and (h.get("type") in (None, "song"))], title, artist)
+        if not path:
+            return None
+        plain = _genius_extract(await _ly_get(ses, "https://genius.com" + path))
+    return {"sync": [], "plain": plain, "src": "genius"} if len(plain) >= 20 else None
+
+
+async def _textyl(title, artist):
+    q = f"{_first_artist(artist)} {_title_core(title)}".strip()
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=7), trust_env=False, headers=_LY_UA) as ses:
+        txt = await _ly_get(ses, "https://api.textyl.co/api/lyrics?" + urlencode({"q": q}))
+    try:
+        arr = json.loads(txt or "[]")
+    except ValueError:
+        return None
+    sync = [[round(float(x["seconds"]), 2), str(x.get("lyrics") or "").strip()[:300]] for x in arr if isinstance(x, dict) and "seconds" in x] if isinstance(arr, list) else []
+    sync.sort(key=lambda x: x[0])
+    if len([x for x in sync if x[1]]) < 4:
+        return None
+    return {"sync": sync[:600], "plain": "\n".join(x[1] for x in sync if x[1]), "src": "textyl"}
+
+
+async def _lyrics_ovh(title, artist):
+    a1, core = _first_artist(artist), _title_core(title)
+    if not a1 or not core:
+        return None
+    async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8), trust_env=False, headers=_LY_UA) as ses:
+        txt = await _ly_get(ses, "https://api.lyrics.ovh/v1/%s/%s" % (quote(a1, safe=""), quote(core, safe="")))
+    try:
+        plain = _plain_clean(str(json.loads(txt or "{}").get("lyrics") or ""))
+    except ValueError:
+        return None
+    plain = re.sub(r"^(Paroles de la chanson[^\n]*|Lyrics for[^\n]*)\n+", "", plain).strip()
+    return {"sync": [], "plain": plain, "src": "lyrics.ovh"} if len(plain) >= 20 else None
+
+
+async def _find_lyrics(title, artist, dur):
+    """lrclib; если там нет текста с таймкодами — параллельно Textyl, Genius, lyrics.ovh. Порядок выбора: текст с таймкодами, затем обычный
+    (lrclib, Genius, lyrics.ovh). None — нигде не нашли."""
+    first = None
+    try:
+        first = await _lrclib(title, artist, dur)
+    except Exception as e:
+        log.info("lrclib failed: %s", e)
+    if first and first["sync"]:
+        return first
+
+    async def safe(coro):
+        try:
+            return await asyncio.wait_for(coro, 9)
+        except Exception as e:
+            log.info("lyrics source failed: %s", e)
+            return None
+    textyl, genius, ovh = await asyncio.gather(safe(_textyl(title, artist)), safe(_genius(title, artist)), safe(_lyrics_ovh(title, artist)))
+    if textyl:
+        return textyl
+    for cand in (first, genius, ovh):
+        if cand and cand.get("plain"):
+            return cand
+    return None
+
+
 async def _ym_lyrics(tid):
     c = await _ym()
     tr = (await c.tracks([tid]))[0]
@@ -3041,9 +3375,9 @@ async def a_music_lyrics(request):
             log.info("ym lyrics failed: %s", e)
     if not data:
         try:
-            data = await asyncio.wait_for(_lrclib(title, artist, dur), 12)
+            data = await asyncio.wait_for(_find_lyrics(title, artist, dur), 20)
         except Exception as e:
-            log.warning("lrclib failed: %s", e)
+            log.warning("lyrics failed: %s", e)
             raise FErr(502, "music_unavailable", "Тексты сейчас недоступны")
     text = json.dumps(data or {}, ensure_ascii=False)
     _mu_cache[ck] = (time.monotonic(), text)
@@ -3090,7 +3424,7 @@ async def _lyrics_plain(tid, title, artist, dur=0):
             data = None
     if not data:
         try:
-            data = await asyncio.wait_for(_lrclib(title, artist, dur), 8)
+            data = await asyncio.wait_for(_find_lyrics(title, artist, dur), 14)
         except Exception:
             data = None
     _mu_cache[ck] = (time.monotonic(), json.dumps(data or {}, ensure_ascii=False))

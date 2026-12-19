@@ -253,10 +253,10 @@ async def chat(messages, system=None, *, temperature=0.3, max_tokens=1200, json_
     return None
 
 
-async def chat_json(system, user, *, budget=12.0, max_tokens=700, temperature=0.2, session=None):
+async def chat_json(system, user, *, budget=12.0, max_tokens=700, temperature=0.2, per_try=9.0, session=None):
     """Ответ-объект JSON или None."""
     txt = await chat([{"role": "user", "content": user}], system, temperature=temperature, max_tokens=max_tokens,
-                     json_mode=True, budget=budget, per_try=9.0, session=session)
+                     json_mode=True, budget=budget, per_try=per_try, session=session)
     return parse_json(txt) if txt else None
 
 

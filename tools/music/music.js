@@ -128,6 +128,7 @@ async function aj(p){
   const qs=new URLSearchParams(p).toString(),c=cache.get(qs);
   if(c&&Date.now()-c.t<300000)return c.d;
   const d=await api('/music/get?'+qs),arr=(d&&d.data)||[];if(!Array.isArray(arr))throw new Error('Пустой ответ');
+  if(d.deg)return arr;                       /* запасной список (поиск по названиям) не запоминаем — в следующий раз сервер соберёт нормальный */
   cache.set(qs,{t:Date.now(),d:arr});if(cache.size>80)cache.delete(cache.keys().next().value);return arr}
 function norm(t){return{id:String(t.id),t:t.t||'Без названия',a:t.a||'Неизвестный исполнитель',img:t.img||'',d:t.d|0,u:t.u||'',ai:t.ai||'',ax:Array.isArray(t.ax)?t.ax:null}}
 const tracks=async p=>(await aj(p)).filter(t=>t&&t.id).map(norm);
