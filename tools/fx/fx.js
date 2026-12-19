@@ -298,6 +298,35 @@
       n.onclick=tg;n.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tg()}}
     }
   }
+  /* ---- «резинка» на краю чата (как в Telegram для Android): тянем дальше конца переписки — сообщения чуть смещаются вслед за пальцем
+     с затуханием, отпустили — быстро возвращаются на место. Работает во всех чатах (личные, группы, каналы, поддержка) — у всех один .chat-log ---- */
+  (()=>{
+    let log=null,sx=0,sy=0,py=0,vert=null,mode=0,pull=0,tm=0;
+    const MAX=18,off=d=>MAX*(1-Math.exp(-d/70));
+    const clear=()=>{clearTimeout(tm);if(log){log.classList.remove('ov','ov-back');log.style.removeProperty('--ovy')}};
+    const done=()=>{const l=log;log=null;if(!l||!l.classList.contains('ov'))return;
+      l.classList.add('ov-back');l.style.setProperty('--ovy','0px');
+      tm=setTimeout(()=>{l.classList.remove('ov','ov-back');l.style.removeProperty('--ovy')},460)};
+    addEventListener('touchstart',e=>{
+      const t=e.target&&e.target.closest&&e.target.closest('.chat-log');
+      if(log&&log!==t)clear();
+      if(!t||e.touches.length!==1||reduce()){log=null;return}
+      if(log===t)clear();log=t;
+      sx=e.touches[0].clientX;sy=py=e.touches[0].clientY;vert=null;mode=0;pull=0},{passive:true,capture:true});
+    addEventListener('touchmove',e=>{
+      if(!log)return;
+      if(e.touches.length!==1){done();return}
+      const x=e.touches[0].clientX,y=e.touches[0].clientY,dy=y-py;py=y;
+      if(vert===null&&(Math.abs(x-sx)>6||Math.abs(y-sy)>6))vert=Math.abs(y-sy)>Math.abs(x-sx);
+      if(vert===false)return;                                   // горизонтальный жест (свайп «ответить») не трогаем
+      const atB=log.scrollHeight-log.scrollTop-log.clientHeight<=1,atT=log.scrollTop<=0;
+      if(!mode){if(atB&&dy<0)mode=1;else if(atT&&dy>0)mode=-1;else return}
+      pull+=mode===1?-dy:dy;
+      if(pull<=0){pull=0;mode=0}
+      log.classList.add('ov');log.style.setProperty('--ovy',(-mode*off(pull)).toFixed(1)+'px')},{passive:true,capture:true});
+    for(const ev of ['touchend','touchcancel'])addEventListener(ev,()=>done(),{passive:true,capture:true});
+  })();
+
   window.FX={panel,bind,sync,get,settle:navSettle};
   sync();
 })();

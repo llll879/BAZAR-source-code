@@ -105,3 +105,6 @@ input,textarea,[contenteditable=""],[contenteditable="true"],.cform .mtx,.cform 
 .mrow .msg{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .mrow .msg :is(small,button,.mf,.vw,.mi,.mt,.rq,.pq,.lkc,.kn,img,video,svg,audio){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .mrow .msg ::selection{background:color-mix(in srgb,var(--acc,#6b5cff) 45%,transparent)}
+/* «резинка» на краю чата: смещение задаёт fx.js (--ovy); translate включаем только на время жеста — иначе он создавал бы лишний контекст наложения у каждой строки */
+.chat-log.ov>*{translate:0 var(--ovy,0px)}
+.chat-log.ov-back>*{transition:translate .42s cubic-bezier(.2,.8,.2,1)}
