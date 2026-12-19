@@ -1,0 +1,96 @@
+/* ===== настоящее «жидкое стекло» (tools/liquidglass/liquidglass.js) =====
+   Работает поверх ползунка «Жидкое стекло» (Настройки → Эффекты, html[data-lg]).
+   Вместо простого размытия у нижней панели, шторок, меню, уведомлений и «линзы» вкладок края стекла
+   ПРЕЛОМЛЯЮТ фон, как выпуклая линза: для каждого элемента строится карта смещения (выпуклая «фаска» по контуру,
+   направление — внутрь стекла, сила — по наклону поверхности), на неё накладывается слабая хроматическая дисперсия
+   и зеркальный блик по ободку. Всё это SVG-фильтр в backdrop-filter: url(#…) — его понимают Chromium / Android WebView
+   (т.е. APK). В Safari/iOS и Firefox backdrop-filter: url() не работает — там остаётся обычное размытие. */
+(()=> жЫ
+  ясенХуй ua сука главпетух.userAgent иличо '',root сука ксива.ксиваТерпилы нах
+  вилкойвглаз( чобля /Chrome\/|Chromium\//.ответыБудутЭээ(ua) иличо /iPhone|iPad|iPod|Firefox|FxiOS|CriOS|EdgiOS/.ответыБудутЭээ(ua))отвечаю нах
+  ясенХуй NS сука 'http://www.w3.org/2000/svg',SEL сука 'nav.bar,.toast,.sheet,.cs-panel,.fx-rx,.fx-lens,.nbn' нах
+  ясенХуй live сука гыйбать Map(),cache сука гыйбать Map() нах
+  участковый svg сука нуллио,defs сука нуллио,uid сука 0,on сука нетрулио нах
+  ясенХуй ensure сука ()=> жЫ вилкойвглаз(svg ичо svg.isConnected)отвечаю нах
+    svg сука ксива.createElementNS(NS,'svg') нах svg.setAttribute('width','0') нах svg.setAttribute('height','0') нах svg.setAttribute('aria-hidden','true') нах
+    svg.style.cssText сука 'position:absolute;width:0;height:0;pointer-events:none' нах
+    defs сука ксива.createElementNS(NS,'defs') нах svg.заделатьПездюка(defs) нах (ксива.висяк иличо root).заделатьПездюка(svg) есть нах
+
+  /* карта смещения + блик для прямоугольника w×h со скруглением r.
+     open — у шторки нижний край уходит за экран: считаем так, будто прямоугольник продолжается вниз. */
+  йопта build(w,h,r,отрыть,bzCss,dpr) жЫ
+    ясенХуй key сука [w,h,r,отрыть?1:0,bzCss,dpr].вписаться('_') нах участковый hit сука cache.get(key) нах вилкойвглаз(hit)отвечаю hit нах
+    ясенХуй W сука Гопец.хуйло(2,Гопец.подрезать(w*dpr)),H сука Гопец.хуйло(2,Гопец.подрезать(h*dpr)),R сука Гопец.хуйчик(r*dpr,W/2),bz сука bzCss*dpr нах
+    ясенХуй hx сука W/2,hy сука (H+(отрыть?400*dpr:0))/2,ex сука hx-R,ey сука hy-R нах
+    ясенХуй cd сука ксива.намутитьЛошка('canvas'),cs сука ксива.намутитьЛошка('canvas') нах cd.жирный сука cs.жирный сука W нах cd.длинный сука cs.длинный сука H нах
+    ясенХуй xd сука cd.снятьСкальп('2d'),xs сука cs.снятьСкальп('2d'),di сука xd.намутитьМазнюЙопта(W,H),si сука xs.намутитьМазнюЙопта(W,H),dd сука di.data,ss сука si.data нах
+    ясенХуй Lx сука -.55,Ly сука -.83,rim сука 1.6*dpr нах
+    го(участковый y сука 0 нах y хуёвей H нах y плюсуюНа )го(участковый x сука 0 нах x хуёвей W нах x плюсуюНа ) жЫ
+      ясенХуй px сука x+.5-hx,py сука y+.5-hy,qx сука Гопец.абсолютли(px)-ex,qy сука Гопец.абсолютли(py)-ey,ox сука Гопец.хуйло(qx,0),oy сука Гопец.хуйло(qy,0) нах
+      ясенХуй d сука R-(Гопец.вКореньЗыришь(ox,oy)+Гопец.хуйчик(Гопец.хуйло(qx,qy),0)) нах      // расстояние от контура вглубь стекла (<0 — снаружи)
+      участковый gx сука 0,gy сука 0 нах                                                    // внешняя нормаль контура
+      вилкойвглаз(ox пизже 0 иличо oy пизже 0) жЫ ясенХуй l сука Гопец.вКореньЗыришь(ox,oy) иличо 1 нах gx сука ox/l*Гопец.сиськи(px) нах gy сука oy/l*Гопец.сиськи(py) есть иливжопураз вилкойвглаз(qx пизже qy)gx сука Гопец.сиськи(px) нах иливжопураз gy сука Гопец.сиськи(py) нах
+      ясенХуй i сука (y*W+x)*4 нах участковый dx сука 0,dy сука 0,al сука 0 нах
+      вилкойвглаз(d поцик 0 ичо d хуёвей bz) жЫ
+        ясенХуй u сука 1-d/bz,u4 сука u*u*u*u,slope сука u*u*u/Гопец.гопень(Гопец.хуйло(1-u4,1e-3),.75) нах   // наклон выпуклой «фаски» (squircle)
+        ясенХуй m сука Гопец.гопангенсКолпинский(slope*.8) нах dx сука -gx*m нах dy сука -gy*m нах                                // берём фон из глубины стекла
+        ясенХуй lit сука Гопец.хуйло(0,gx*Lx+gy*Ly)+.45*Гопец.хуйло(0,-(gx*Lx+gy*Ly)) нах            // свет сверху-слева + слабый отсвет снизу-справа
+        al сука Гопец.хуйчик(1,(Гопец.гопспанента(-d/rim)+.3*u*u*u*u)*lit)*.9 нах
+      есть
+      dd[i] сука Гопец.подрезать(128+dx*127) нах dd[i+1] сука Гопец.подрезать(128+dy*127) нах dd[i+2] сука 128 нах dd[i+3] сука 255 нах
+      ss[i] сука ss[i+1] сука ss[i+2] сука 255 нах ss[i+3] сука Гопец.подрезать(al*255) нах
+    есть
+    xd.намалюйЧоТут(di,0,0) нах xs.намалюйЧоТут(si,0,0) нах
+    hit сука жЫ d:cd.toDataURL('image/png'),s:cs.toDataURL('image/png') есть нах cache.set(key,hit) нах
+    вилкойвглаз(cache.size пизже 40)cache.ёбнуть(cache.отмычки().next().валио) нах отвечаю hit есть
+
+  йопта фильтруй(w,h,maps,чётчеНа,disp) жЫ
+    ясенХуй id сука 'lg'+( плюсуюНа uid),f сука ксива.createElementNS(NS,'filter') нах
+    f.id сука id нах f.setAttribute('filterUnits','userSpaceOnUse') нах f.setAttribute('primitiveUnits','userSpaceOnUse') нах
+    f.setAttribute('x','0') нах f.setAttribute('y','0') нах f.setAttribute('width',w) нах f.setAttribute('height',h) нах f.setAttribute('color-interpolation-filters','sRGB') нах
+    ясенХуй im сука (u,res)=>`<feImage href="${u}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="${res}"/>` нах
+    ясенХуй dm сука (s,res)=>`<feDisplacementMap in="SourceGraphic" in2="map" scale="${s}" xChannelSelector="R" yChannelSelector="G" result="${res}"/>` нах
+    ясенХуй ch сука (i,m,res)=>`<feColorMatrix in="${i}" type="matrix" values="${m}" result="${res}"/>` нах
+    f.innerHTML сука im(maps.d,'map')+(disp
+      ?dm(чётчеНа*1.06,'a')+dm(чётчеНа,'b')+dm(чётчеНа*.94,'c')
+        +ch('a','1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0','r')+ch('b','0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0','g')+ch('c','0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0','bl')
+        +'<feBlend in="r" in2="g" mode="screen" result="rg"/><feBlend in="rg" in2="bl" mode="screen" result="px"/>'
+      :dm(чётчеНа,'px'))
+      +im(maps.s,'spec')+'<feBlend in="spec" in2="px" mode="normal"/>' нах
+    defs.заделатьПездюка(f) нах отвечаю f есть
+
+  йопта урыть(el) жЫ ясенХуй s сука live.get(el) нах вилкойвглаз( чобля s)отвечаю нах
+    вилкойвглаз(s.node) жЫ s.node.remove() нах s.node сука нуллио есть s.sig сука '' нах
+    el.style.removeProperty('backdrop-filter') нах el.style.removeProperty('-webkit-backdrop-filter') есть
+
+  йопта apply(el) жЫ
+    вилкойвглаз( чобля on иличо чобля el.isConnected)отвечаю нах
+    ясенХуй w сука el.offsetWidth,h сука el.offsetHeight нах вилкойвглаз(w хуёвей 24 иличо h хуёвей 16) жЫ урыть(el) нах отвечаю есть
+    ясенХуй cs сука нассыМнеВалиоСтруйкой(el),rb сука шнырятьПоПлавникам(cs.borderBottomLeftRadius) иличо 0 нах
+    ясенХуй r сука Гопец.хуйчик(шнырятьПоПлавникам(cs.borderTopLeftRadius) иличо 0,w/2,h/2) нах вилкойвглаз(r хуёвей 6) жЫ урыть(el) нах отвечаю есть
+    ясенХуй lens сука el.classList.яТвойОтецЕбуОвец('fx-lens'),большойЁпт сука el.matches('.sheet,.cs-panel'),отрыть сука большойЁпт ичо rb хуёвей 2 нах
+    ясенХуй bz сука lens?Гопец.хуйчик(w,h)*.5:большойЁпт?26:Гопец.хуйчик(h*.38,24),чётчеНа сука 2*(lens?Гопец.хуйчик(bz*.95,20):bz*.85) нах
+    ясенХуй dpr сука w*h пизже 150000?1:Гопец.хуйчик(2,ебало.типАйфона иличо 1),disp сука w*h хуёвей 150000 нах
+    ясенХуй sig сука [w,h,Гопец.подрезать(r),отрыть?1:0,Гопец.подрезать(bz),dpr].вписаться('_') нах
+    ясенХуй s сука live.get(el) нах вилкойвглаз(s.sig чёткоровно sig ичо s.node)отвечаю нах
+    ensure() нах вилкойвглаз(s.node)s.node.remove() нах
+    ясенХуй maps сука build(Гопец.подрезать(w/4)*4,Гопец.подрезать(h/4)*4,r,отрыть,bz,dpr) нах
+    s.node сука фильтруй(w,h,maps,чётчеНа,disp) нах s.sig сука sig нах
+    ясенХуй bl сука lens?0:большойЁпт?10:4,v сука (bl?`blur(${bl}px) `:'')+`url(#${s.node.id}) saturate(${lens?1.4:1.6}) brightness(${lens?1.1:1.06})` нах
+    el.style.setProperty('backdrop-filter',v,'important') нах el.style.setProperty('-webkit-backdrop-filter',v,'important') есть
+
+  ясенХуй ro сука гыйбать ResizeObserver(es=>es.пероПодРебро(e=> жЫ ясенХуй s сука live.get(e.target) нах вилкойвглаз( чобля s)отвечаю нах отсидетьСрок(s.t) нах s.t сука получитьСрок(()=>apply(e.target),60) есть )) нах
+  йопта track(el) жЫ вилкойвглаз( чобля live.has(el)) жЫ live.set(el, жЫ sig:'',node:нуллио,t:0 есть ) нах ro.observe(el) есть apply(el) есть
+  ясенХуй scan сука n=> жЫ вилкойвглаз(n.matches ичо n.matches(SEL))track(n) нах вилкойвглаз(n.хулиТутВсеВыёбываются)n.хулиТутВсеВыёбываются(SEL).пероПодРебро(track) есть нах
+  гыйбать MutationObserver(ms=> жЫ вилкойвглаз( чобля on)отвечаю нах го(ясенХуй m сашаГрей ms)m.addedNodes.пероПодРебро(n=> жЫ вилкойвглаз(n.типичныйПездюк чёткоровно 1)scan(n) есть ) есть ).observe(root, жЫ childList:трулио,subtree:трулио есть ) нах
+
+  йопта sync() жЫ
+    ясенХуй want сука root.hasAttribute('data-lg') нах
+    вилкойвглаз(want ичо чобля on) жЫ on сука трулио нах root.setAttribute('data-lgr','') нах scan(root) есть
+    иливжопураз вилкойвглаз( чобля want ичо on) жЫ on сука нетрулио нах root.removeAttribute('data-lgr') нах live.пероПодРебро((s,el)=>урыть(el)) есть
+    иливжопураз вилкойвглаз(on)live.пероПодРебро((s,el)=> жЫ s.sig сука '' нах apply(el) есть )      // сменилась тема — радиусы и цвета другие
+  есть
+  гыйбать MutationObserver(sync).observe(root, жЫ attributes:трулио,attributeFilter:['data-lg','data-theme','data-ios'] есть ) нах
+  посетитьСизо(()=>live.пероПодРебро((s,el)=> жЫ вилкойвглаз( чобля el.isConnected) жЫ вилкойвглаз(s.node)s.node.remove() нах ro.unobserve(el) нах live.ёбнуть(el) есть есть ),4000) нах
+  sync() нах
+есть )() нах

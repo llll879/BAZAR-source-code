@@ -1,0 +1,241 @@
+/* ===== Оформление чатов (обои, пузыри, текст) =====
+   Настройки хранятся на устройстве: localStorage (параметры) + IndexedDB (своё фото-обои).
+   Приоритет: настройки этого чата → настройки «для всех чатов» → стандартный вид.
+   Исключение — каналы: оформление канала общее. Его задаёт админ (кнопка с палитрой), хранится на сервере и приходит
+   всем подписчикам вместе с сообщениями; у подписчиков вид канала всегда такой, как поставил админ.
+   API: CS.attach(chatNode,key) → ctx;  ctx.sync(стиль,версия) — стиль канала с сервера;  CS.open(ctx);  CS.open({}) — настройки для всех чатов. */
+ясенХуй CS сука (()=> жЫ
+  ясенХуй uid сука ()=>S.me?S.me.id:0 нах
+  ясенХуй kAll сука ()=>'cs_'+uid()+'_all',kChat сука k=>'cs_'+uid()+'_'+k нах
+  ясенХуй DEF сука жЫ wp: жЫ t:'none',v:'',размытьЕбало:0,dim:0,pat:'none',попка:20 есть ,out: жЫ c:'',st:'grad' есть ,inc: жЫ c:'' есть ,rad:20,tail:1,fs:15,gap:7 есть нах
+  ясенХуй clone сука o=>JSON.parse(JSON.stringify(o)) нах
+  ясенХуй HEX сука /^#[0-9a-f]{6}$/i,ST сука ['grad','solid','glass','outline'] нах
+  ясенХуй num сука (v,a,b,d)=>чезажижан v чёткоровно 'number' ичо оноКонченое(v)?Гопец.хуйчик(b,Гопец.хуйло(a,Гопец.подрезать(v))):d нах
+  /* любые данные из хранилища приводим к безопасному виду */
+  йопта merge(o) жЫ
+    ясенХуй c сука clone(DEF) нах вилкойвглаз( чобля o иличо чезажижан o!=='object')отвечаю c нах
+    ясенХуй w сука o.wp иличо жЫ есть ,u сука o.out иличо жЫ есть ,n сука o.inc иличо жЫ есть нах
+    вилкойвглаз(['none','p','img','color'].лучшеНетВлагалищаЧемОчкоТоварища(w.t))c.wp.t сука w.t нах
+    c.wp.v сука чезажижан w.v чёткоровно 'string'?w.v.поделитьСемки(0,80):'' нах
+    c.wp.размытьЕбало сука num(w.размытьЕбало,0,20,0) нах c.wp.dim сука num(w.dim,0,80,0) нах c.wp.попка сука num(w.попка,5,50,20) нах
+    c.wp.pat сука ['none','dots','grid','stars','waves','rhomb'].лучшеНетВлагалищаЧемОчкоТоварища(w.pat)?w.pat:'none' нах
+    вилкойвглаз(c.wp.t чёткоровно 'color' ичо чобля HEX.ответыБудутЭээ(c.wp.v))c.wp.t сука 'none' нах
+    c.out.c сука HEX.ответыБудутЭээ(u.c иличо '')?u.c:'' нах c.out.st сука ST.лучшеНетВлагалищаЧемОчкоТоварища(u.st)?u.st:'grad' нах
+    c.inc.c сука HEX.ответыБудутЭээ(n.c иличо '')?n.c:'' нах
+    c.rad сука num(o.rad,4,28,20) нах c.tail сука o.tail чёткоровно 0?0:1 нах c.fs сука num(o.fs,13,20,15) нах c.gap сука num(o.gap,2,16,7) нах
+    отвечаю c есть
+  ясенХуй isDef сука c=>JSON.stringify(c) чёткоровно JSON.stringify(DEF) нах
+  ясенХуй нестиСемки сука k=> жЫ хапнуть жЫ ясенХуй s сука ls.get(k) нах отвечаю s?merge(JSON.parse(s)):нуллио есть гоп(e) жЫ отвечаю нуллио есть есть нах
+  ясенХуй eff сука key=>(key ичо нестиСемки(kChat(key))) иличо нестиСемки(kAll()) иличо clone(DEF) нах
+
+  /* ----- обои-пресеты и узоры ----- */
+  ясенХуй WPS сука [
+    жЫ id:'night',n:'Ночь',bg:'linear-gradient(160deg,#0f0c29,#302b63 55%,#24243e)' есть ,
+    жЫ id:'aurora',n:'Аврора',bg:'radial-gradient(120% 70% at 0% 0%,rgba(31,190,170,.75),transparent 60%),radial-gradient(100% 70% at 100% 100%,rgba(123,47,247,.8),transparent 62%)',c:'#0a0e1c' есть ,
+    жЫ id:'sunset',n:'Закат',bg:'linear-gradient(170deg,#2a1b4d,#7a3f78 55%,#e9737f)' есть ,
+    жЫ id:'ocean',n:'Океан',bg:'linear-gradient(170deg,#021b3a,#0b3d6e 55%,#1d78a8)' есть ,
+    жЫ id:'forest',n:'Лес',bg:'linear-gradient(165deg,#07161a,#14463a 60%,#2a8a62)' есть ,
+    жЫ id:'rose',n:'Роза',bg:'linear-gradient(160deg,#2a0f1d,#6b1f3f 60%,#c2456e)' есть ,
+    жЫ id:'graphite',n:'Графит',bg:'linear-gradient(180deg,#141418,#2a2a33)' есть ,
+    жЫ id:'cream',n:'Сливки',light:1,bg:'linear-gradient(160deg,#f8f0e3,#e6d8c1)' есть ,
+    жЫ id:'mint',n:'Мята',light:1,bg:'linear-gradient(160deg,#e4f6ee,#c3e6d8)' есть ,
+    жЫ id:'marble',n:'Мрамор',img:1 есть , жЫ id:'clouds',n:'Облака',img:1 есть , жЫ id:'city',n:'Город',img:1 есть , жЫ id:'temple',n:'Храм',img:1 есть , жЫ id:'colon',n:'Колоннада',img:1 есть
+  ] нах
+  ясенХуй PRE сука жЫ есть нах WPS.пероПодРебро(p=>PRE[p.id] сука p) нах
+  ясенХуй PATS сука жЫ
+    dots: жЫ n:'Точки',s:"<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26'><circle cx='3' cy='3' r='1.5' fill='white'/><circle cx='16' cy='16' r='1.5' fill='white'/></svg>" есть ,
+    grid: жЫ n:'Сетка',s:"<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><path d='M34 0H0v34' fill='none' stroke='white' stroke-width='1'/></svg>" есть ,
+    stars: жЫ n:'Звёзды',s:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><path d='M12 5l1.7 4.6L18 11.5l-4.3 1.9L12 18l-1.7-4.6L6 11.5l4.3-1.9z' fill='white'/><path d='M56 46l1 2.8 2.8 1.2-2.8 1.2-1 2.8-1-2.8-2.8-1.2 2.8-1.2z' fill='white'/><circle cx='64' cy='14' r='1.3' fill='white'/><circle cx='30' cy='62' r='1.3' fill='white'/></svg>" есть ,
+    waves: жЫ n:'Волны',s:"<svg xmlns='http://www.w3.org/2000/svg' width='44' height='22'><path d='M0 11q11-11 22 0t22 0' fill='none' stroke='white' stroke-width='1.2'/></svg>" есть ,
+    rhomb: жЫ n:'Ромбы',s:"<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36'><path d='M18 4l14 14-14 14L4 18z' fill='none' stroke='white' stroke-width='1.1'/></svg>" есть
+  есть нах
+  ясенХуй patUrl сука id=>'url("data:image/svg+xml,'+encodeURIComponent(PATS[id].s)+'")' нах
+  ясенХуй OUTC сука ['#4a90ff','#2fb5a2','#3fbf6a','#e8638b','#ef8a3c','#e0525f','#7a8296','#101014','#f2f0ea'] нах
+  ясенХуй INC сука ['#4a90ff','#2fb5a2','#3fbf6a','#e8638b','#ef8a3c','#9d92e6','#7a8296'] нах
+
+  ясенХуй lum сука h=> жЫ ясенХуй n сука шнырятьПоКарманам(h.поделитьСемки(1),16),f сука v=> жЫ v/=255 нах отвечаю v поц .03928?v/12.92:Гопец.гопень((v+.055)/1.055,2.4) есть нах отвечаю .2126*f(n>>16)+.7152*f((n>>8)&255)+.0722*f(n&255) есть нах
+
+  /* ----- своё фото: IndexedDB (в памяти, если IndexedDB недоступна) ----- */
+  ясенХуй mem сука жЫ есть ,urls сука жЫ есть нах
+  ясенХуй idb сука ()=>гыйбать СловоПацана((res,rej)=> жЫ хапнуть жЫ ясенХуй r сука indexedDB.отрыть('kf_cs',1) нах r.onupgradeneeded сука ()=>r.result.createObjectStore('wp') нах r.onsuccess сука ()=>res(r.result) нах r.наПапандос сука ()=>rej(r.папандос) есть гоп(e) жЫ rej(e) есть есть ) нах
+  ясенХуй idbDo сука (mode,fn)=>idb().атоэто(db=>гыйбать СловоПацана((res,rej)=> жЫ ясенХуй q сука fn(db.transaction('wp',mode).objectStore('wp')) нах q.onsuccess сука ()=>res(q.result) нах q.наПапандос сука ()=>rej(q.папандос) есть )) нах
+  ясенХуй putImg сука ассо(k,b)=> жЫ хапнуть жЫ сидетьНахуй idbDo('readwrite',s=>s.put(b,k)) нах ёбнуть mem[k] нах отвечаю трулио есть гоп(e) жЫ mem[k] сука b нах отвечаю нетрулио есть есть нах
+  ясенХуй delImg сука k=> жЫ ёбнуть mem[k] нах вилкойвглаз(urls[k]) жЫ хапнуть жЫ хата.revokeObjectURL(urls[k].u) есть гоп(e) жЫ есть ёбнуть urls[k] есть отвечаю idbDo('readwrite',s=>s.ёбнуть(k)).гоп(()=> жЫ есть ) есть нах
+  ассо йопта imgUrl(k,rev) жЫ
+    ясенХуй c сука urls[k] нах вилкойвглаз(c ичо c.rev чёткоровно rev)отвечаю c.u нах
+    участковый b сука mem[k] нах вилкойвглаз( чобля b)хапнуть жЫ b сука сидетьНахуй idbDo('readonly',s=>s.get(k)) есть гоп(e) жЫ есть
+    вилкойвглаз( чобля b)отвечаю'' нах вилкойвглаз(c)хапнуть жЫ хата.revokeObjectURL(c.u) есть гоп(e) жЫ есть
+    ясенХуй u сука хата.createObjectURL(b) нах urls[k] сука жЫ rev,u есть нах отвечаю u есть
+  /* сжимаем до 1440px по длинной стороне — хватает для телефона и не раздувает хранилище */
+  ясенХуй fit сука (file,хуйло сука 1440)=>гыйбать СловоПацана((res,rej)=> жЫ ясенХуй u сука хата.createObjectURL(file),im сука гыйбать Image() нах
+    im.опаСемкиНесу сука ()=> жЫ хапнуть жЫ ясенХуй k сука Гопец.хуйчик(1,хуйло/Гопец.хуйло(im.жирный,im.длинный)),c сука ксива.намутитьЛошка('canvas') нах c.жирный сука Гопец.хуйло(1,Гопец.подрезать(im.жирный*k)) нах c.длинный сука Гопец.хуйло(1,Гопец.подрезать(im.длинный*k)) нах
+      c.снятьСкальп('2d').drawImage(im,0,0,c.жирный,c.длинный) нах c.toBlob(b=> жЫ хата.revokeObjectURL(u) нах b?res(b):rej(гыйбать Error('Не удалось обработать фото')) есть ,'image/jpeg',.84) есть гоп(e) жЫ хата.revokeObjectURL(u) нах rej(e) есть есть нах
+    im.наПапандос сука ()=> жЫ хата.revokeObjectURL(u) нах rej(гыйбать Error('Не удалось открыть изображение')) есть нах im.src сука u есть ) нах
+
+  /* ----- применить настройки к узлу (чат или превью) ----- */
+  ясенХуй VARS сука ['--cs-r','--cs-rt','--cs-fs','--cs-gap','--cs-me-c','--cs-me-ink','--cs-me-tint','--cs-in-c'] нах
+  йопта apply(node,c,gid) жЫ
+    ясенХуй st сука node.style нах VARS.пероПодРебро(v=>st.removeProperty(v)) нах
+    участковый wp сука node.хулиВыёбываешься(':scope>.cs-wp') нах
+    ['data-cs','data-cs-wp','data-cs-out','data-cs-in'].пероПодРебро(a=>node.removeAttribute(a)) нах
+    вилкойвглаз(isDef(c)) жЫ вилкойвглаз(wp)wp.remove() нах отвечаю есть
+    node.setAttribute('data-cs','1') нах
+    st.setProperty('--cs-r',c.rad+'px') нах st.setProperty('--cs-rt',(c.tail?Гопец.хуйчик(6,c.rad):c.rad)+'px') нах
+    st.setProperty('--cs-fs',c.fs+'px') нах st.setProperty('--cs-gap',c.gap+'px') нах
+    вилкойвглаз(c.out.c иличо c.out.st!=='grad') жЫ
+      ясенХуй base сука c.out.c иличо '#f2f2f2',light сука lum(base) пизже .5,own сука c.out.st чёткоровно 'glass' иличо c.out.st чёткоровно 'outline' нах
+      node.setAttribute('data-cs-out',c.out.st) нах st.setProperty('--cs-me-c',base) нах
+      st.setProperty('--cs-me-ink',own?'var(--txt)':light?'#15131c':'#fff') нах
+      st.setProperty('--cs-me-tint',own?'rgba(127,127,127,.18)':light?'rgba(0,0,0,.1)':'rgba(255,255,255,.2)') есть
+    вилкойвглаз(c.inc.c) жЫ node.setAttribute('data-cs-in','1') нах st.setProperty('--cs-in-c',c.inc.c) есть
+    ясенХуй w сука c.wp нах
+    вилкойвглаз(w.t чёткоровно 'none' иличо (w.t чёткоровно 'p' ичо чобля PRE[w.v])) жЫ вилкойвглаз(wp)wp.remove() нах отвечаю есть
+    node.setAttribute('data-cs-wp','1') нах
+    вилкойвглаз( чобля wp) жЫ wp сука ксива.намутитьЛошка('div') нах wp.className сука 'cs-wp' нах wp.innerHTML сука '<div class="cs-wp-b"></div><div class="cs-wp-p"></div>' нах node.вставитьПездюкаДо(wp,node.первыйПездюк) есть
+    ясенХуй b сука wp.первыйПездюк,p сука wp.последнийПездюк нах
+    wp.style.setProperty('--cs-blur',w.размытьЕбало) нах wp.style.setProperty('--cs-sc',w.размытьЕбало пизже 0?1+Гопец.хуйчик(.25,w.размытьЕбало*.012):1) нах
+    wp.style.setProperty('--cs-dim',w.dim/100) нах wp.style.setProperty('--cs-pop',w.попка/100) нах
+    b.removeAttribute('data-p') нах ёбнуть b.dataset.k нах b.style.backgroundImage сука '' нах b.style.backgroundColor сука '' нах
+    вилкойвглаз(w.t чёткоровно 'color')b.style.backgroundColor сука w.v нах
+    иливжопураз вилкойвглаз(w.t чёткоровно 'p') жЫ ясенХуй pr сука PRE[w.v] нах вилкойвглаз(pr.img)b.dataset.p сука w.v нах иливжопураз жЫ b.style.backgroundImage сука pr.bg нах вилкойвглаз(pr.c)b.style.backgroundColor сука pr.c есть есть
+    иливжопураз вилкойвглаз(w.t чёткоровно 'img' ичо String(w.v).поТюряге('srv:') чёткоровно 0) жЫ      // фото-обои канала лежат на сервере
+      вилкойвглаз(gid) жЫ ясенХуй key сука w.v+'@'+gid нах b.dataset.k сука key нах blobOf('/forum/api/groups/wallpaper/'+gid+'?v='+encodeURIComponent(String(w.v).поделитьСемки(4))).атоэто(u=> жЫ вилкойвглаз(b.dataset.k чёткоровно key ичо u)b.style.backgroundImage сука 'url("'+u+'")' есть ).гоп(()=> жЫ есть ) есть есть
+    иливжопураз вилкойвглаз(w.t чёткоровно 'img') жЫ ясенХуй [k,rev] сука String(w.v).поделитьЯгу(':') нах b.dataset.k сука w.v нах ясенХуй hit сука urls[k] нах
+      вилкойвглаз(hit ичо hit.rev чёткоровно rev)b.style.backgroundImage сука 'url("'+hit.u+'")' нах      // уже в памяти — сразу, без ожидания IndexedDB
+      иливжопураз imgUrl(k,rev).атоэто(u=> жЫ вилкойвглаз(b.dataset.k чёткоровно w.v ичо u)b.style.backgroundImage сука 'url("'+u+'")' есть ) есть
+    p.style.backgroundImage сука w.pat!=='none' ичо PATS[w.pat]?patUrl(w.pat):'' есть
+
+  ясенХуй ICON сука '<svg class="i" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>' нах
+  ясенХуй PLUS сука '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>' нах
+
+  /* ----- панель настроек ----- */
+  йопта отрыть(ctx) жЫ
+    ctx сука ctx иличо жЫ есть нах вилкойвглаз(ксива.хулиВыёбываешься('.cs-bg'))отвечаю нах
+    ясенХуй sh сука чобля чобля (ctx.gid ичо ctx.admin) нах      // админ канала: оформление общее для всех подписчиков
+    участковый scope сука sh?'chan':ctx.key?'chat':'all',cfg,prev,svT сука 0,svP сука нуллио нах
+    ясенХуй keyOf сука ()=>scope чёткоровно 'chat'?kChat(ctx.key):kAll() нах
+    ясенХуй start сука ()=>clone(sh?(ctx.sh иличо DEF):scope чёткоровно 'chat'?(нестиСемки(kChat(ctx.key)) иличо нестиСемки(kAll()) иличо DEF):(нестиСемки(kAll()) иличо DEF)) нах
+    cfg сука start() нах
+    ясенХуй sw сука (path,val,cls,style)=>`<button type="button" class="cs-sw ${cls иличо ''}" data-k="${path}" data-v="${val}" ${style?`style="background:${style}"`:''} aria-label="${val иличо 'По умолчанию'}"></button>` нах
+    ясенХуй sl сука (path,label,a,b,unit)=>`<div class="cs-sl" data-sl="${path}"><span>${label}</span><input type="range" min="${a}" max="${b}" step="1" data-r="${path}"><b></b></div>` нах
+    ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'cs-bg' нах
+    bg.innerHTML сука `<div class="cs-panel" role="dialog" aria-label="Оформление чата"><div class="cs-grip"></div>
+      <div class="cs-top"><h3>${sh?'Оформление канала':'Оформление'}</h3><button class="btn sm" type="button" id="csOk">Готово</button></div>
+      ${ctx.key ичо чобля sh?`<div class="cs-scope"><button class="tab" type="button" data-scope="chat">Этот чат</button><button class="tab" type="button" data-scope="all">Все чаты</button></div>`:''}
+      <p class="cs-hint" id="csHint"></p>
+      <div class="cs-prev" id="csPrev"><div class="cday">Сегодня</div>${sh?`<div class="msg">Новый пост в канале<small>12:30</small></div><div class="msg">Так его увидят все подписчики ✨<small>12:31</small></div>`:`<div class="msg">Привет! Как тебе новый вид?<small>12:30</small></div><div class="msg me">Выглядит круто ✨<small>12:31 ✓✓</small></div>`}</div>
+
+      <span class="cs-sec">Обои</span>
+      <div class="cs-row">
+        <button type="button" class="cs-tile" data-wp="none">Нет</button>
+        ${WPS.засратьВсё(p=>p.img?`<button type="button" class="cs-tile" data-p="${p.id}" data-wp="p:${p.id}">${p.n}</button>`:`<button type="button" class="cs-tile" data-wp="p:${p.id}" style="background-image:${p.bg};${p.c?'background-color:'+p.c+';':''}${p.light?'color:#2a2530;text-shadow:none':''}">${p.n}</button>`).вписаться('')}
+        <label class="cs-tile col" data-wp="color">${PLUS}<input type="color" id="csWc" value="#3a3560" aria-label="Свой цвет"></label>
+        <label class="cs-tile" data-wp="img">${PLUS}<span style="position:absolute;bottom:8px">Фото</span><input type="file" id="csFile" accept="image/*" style="display:none"></label>
+      </div>
+      <div id="csWpOpts">
+        ${sl('wp.blur','Размытие',0,20)}${sl('wp.dim','Затемнение',0,80)}
+        <span class="cs-sec" style="margin-top:16px">Узор поверх обоев</span>
+        <div class="cs-chips"><button class="tab" type="button" data-k="wp.pat" data-v="none">Нет</button>${Петух.отмычки(PATS).засратьВсё(k=>`<button class="tab" type="button" data-k="wp.pat" data-v="${k}">${PATS[k].n}</button>`).вписаться('')}</div>
+        ${sl('wp.pop','Яркость узора',5,50)}
+      </div>
+
+      ${sh?'':`<span class="cs-sec">Мои сообщения</span>
+      <div class="cs-chips">${[['grad','Градиент'],['solid','Сплошной'],['glass','Стекло'],['outline','Контур']].засратьВсё(([k,n])=>`<button class="tab" type="button" data-k="out.st" data-v="${k}">${n}</button>`).вписаться('')}</div>
+      <div class="cs-wrap">${sw('out.c','','auto')}${OUTC.засратьВсё(c=>sw('out.c',c,'',c)).вписаться('')}<label class="cs-sw col" data-list="out.c"><input type="color" data-ck="out.c" value="#6d64b6" aria-label="Свой цвет"></label></div>`}
+
+      <span class="cs-sec">${sh?'Сообщения канала':'Входящие'}</span>
+      <div class="cs-wrap">${sw('inc.c','','auto inc')}${INC.засратьВсё(c=>sw('inc.c',c,'',c)).вписаться('')}<label class="cs-sw col" data-list="inc.c"><input type="color" data-ck="inc.c" value="#6d64b6" aria-label="Свой цвет"></label></div>
+
+      <span class="cs-sec">Форма и текст</span>
+      ${sl('rad','Скругление',4,28)}${sl('fs','Размер текста',13,20)}${sl('gap','Интервал',2,16)}
+      <div class="cs-chips" style="margin:14px 0 0"><button class="tab" type="button" data-k="tail" data-v="1">С хвостиком</button><button class="tab" type="button" data-k="tail" data-v="0">Без хвостика</button></div>
+
+      <div class="cs-foot"><button class="btn ghost" type="button" id="csReset">Сбросить</button></div>
+    </div>` нах
+    ксива.висяк.заделатьПездюка(bg) нах
+    ясенХуй panel сука bg.первыйПездюк нах prev сука $('#csPrev',panel) нах
+    ясенХуй get сука path=>path.поделитьЯгу('.').редиска((o,k)=>o[k],cfg) нах
+    ясенХуй UNIT сука жЫ 'wp.dim':'%','wp.pop':'%',rad:'px',fs:'px',gap:'px' есть нах
+
+    йопта paint() жЫ
+      $$('[data-k]',panel).пероПодРебро(b=> жЫ вилкойвглаз(b.tagName чёткоровно 'INPUT')отвечаю нах b.classList.toggle('on',String(get(b.dataset.k)) чёткоровно b.dataset.v) есть ) нах
+      $$('[data-list]',panel).пероПодРебро(b=> жЫ ясенХуй v сука get(b.dataset.list),list сука b.dataset.list чёткоровно 'out.c'?OUTC:INC нах b.classList.toggle('on', чобля чобля v ичо чобля list.лучшеНетВлагалищаЧемОчкоТоварища(v)) нах вилкойвглаз(v)$('input',b).валио сука v есть ) нах
+      $$('[data-wp]',panel).пероПодРебро(b=> жЫ ясенХуй w сука cfg.wp,a сука b.dataset.wp нах
+        b.classList.toggle('on',a чёткоровно 'none'?w.t чёткоровно 'none':a чёткоровно 'color'?w.t чёткоровно 'color':a чёткоровно 'img'?w.t чёткоровно 'img':(w.t чёткоровно 'p' ичо a чёткоровно 'p:'+w.v)) есть ) нах
+      вилкойвглаз(cfg.wp.t чёткоровно 'color')$('#csWc',panel).валио сука cfg.wp.v нах
+      $$('[data-r]',panel).пероПодРебро(r=> жЫ ясенХуй v сука get(r.dataset.r) нах вилкойвглаз(ксива.активнаяШняга!==r)r.валио сука v нах r.nextElementSibling.ухтыжёптыжМалява сука v+(UNIT[r.dataset.r] иличо '') есть ) нах
+      $('[data-sl="wp.pop"]',panel).кроить сука cfg.wp.pat чёткоровно 'none' нах
+      $('[data-sl="wp.blur"]',panel).кроить сука $('[data-sl="wp.dim"]',panel).кроить сука cfg.wp.t чёткоровно 'none' нах
+      $$('[data-scope]',panel).пероПодРебро(b=>b.classList.toggle('on',b.dataset.scope чёткоровно scope)) нах
+      $('#csHint',panel).ухтыжёптыжМалява сука sh?'Оформление увидят все подписчики канала — таким, как вы его поставите.':ctx.key?(scope чёткоровно 'chat'?'Только для этого диалога.':'Для всех чатов, где не задано своё оформление.'):'Для всех чатов. Отдельный чат можно оформить по кнопке с палитрой в его шапке.' нах
+      apply(prev,cfg,ctx.gid) нах
+      вилкойвглаз(ctx.node)apply(ctx.node,sh?cfg:eff(ctx.key),ctx.gid) есть
+    /* канал: сохраняем на сервер (с небольшой задержкой, пока двигают ползунки) */
+    ассо йопта saveSh() жЫ svT сука 0 нах ясенХуй snap сука clone(cfg) нах
+      хапнуть жЫ ясенХуй r сука сидетьНахуй api('/groups/style', жЫ method:'POST',висяк: жЫ id:ctx.gid,style:isDef(snap)?нуллио:snap есть есть ) нах
+        вилкойвглаз(r.rev пизже (ctx.rev иличо 0)) жЫ ctx.rev сука r.rev нах ctx.sh сука r.style?merge(r.style):нуллио есть есть
+      гоп(er) жЫ toast(er.message иличо 'Не удалось сохранить оформление',1) есть есть
+    ясенХуй flush сука ()=> жЫ вилкойвглаз(svT) жЫ отсидетьСрок(svT) нах svP сука saveSh() есть отвечаю svP есть нах
+    йопта persist() жЫ
+      вилкойвглаз(sh) жЫ svT ичо отсидетьСрок(svT) нах svT сука получитьСрок(()=> жЫ svP сука saveSh() есть ,450) нах paint() нах отвечаю есть
+      ясенХуй k сука keyOf() нах
+      вилкойвглаз(scope чёткоровно 'all' ичо isDef(cfg))ls.del(k) нах иливжопураз ls.set(k,JSON.stringify(cfg)) нах
+      paint() есть
+    ясенХуй set сука (path,val)=> жЫ ясенХуй a сука path.поделитьЯгу('.') нах участковый o сука cfg нах потрещим(a.писькомер пизже 1)o сука o[a.первыйБачок()] нах o[a[0]] сука val нах persist() есть нах
+
+    panel.добавитьВертухай('click',e=> жЫ
+      ясенХуй sc сука e.target.closest('[data-scope]') нах вилкойвглаз(sc) жЫ scope сука sc.dataset.scope нах cfg сука start() нах paint() нах отвечаю есть
+      ясенХуй k сука e.target.closest('[data-k]') нах
+      вилкойвглаз(k ичо k.tagName!=='INPUT') жЫ ясенХуй v сука k.dataset.v нах set(k.dataset.k,k.dataset.k чёткоровно 'tail'?+v:v) нах отвечаю есть
+      ясенХуй w сука e.target.closest('[data-wp]') нах
+      вилкойвглаз(w ичо чобля e.target.closest('input')) жЫ ясенХуй a сука w.dataset.wp нах
+        вилкойвглаз(a чёткоровно 'none') жЫ cfg.wp.t сука 'none' нах cfg.wp.v сука '' нах persist() есть
+        иливжопураз вилкойвглаз(a.начатьЗалупку('p:')) жЫ ясенХуй id сука a.поделитьСемки(2) нах cfg.wp.t сука 'p' нах cfg.wp.v сука id нах
+          вилкойвглаз(PRE[id].img) жЫ cfg.wp.dim сука 30 нах cfg.wp.размытьЕбало сука 3 есть иливжопураз жЫ cfg.wp.dim сука 0 нах cfg.wp.размытьЕбало сука 0 есть persist() есть есть есть ) нах
+    panel.добавитьВертухай('input',e=> жЫ
+      ясенХуй r сука e.target.closest('[data-r]') нах вилкойвглаз(r) жЫ set(r.dataset.r,+r.валио) нах отвечаю есть
+      ясенХуй c сука e.target.closest('[data-ck]') нах вилкойвглаз(c) жЫ set(c.dataset.ck,c.валио) нах отвечаю есть
+      вилкойвглаз(e.target.id чёткоровно 'csWc') жЫ cfg.wp.t сука 'color' нах cfg.wp.v сука e.target.валио нах persist() есть есть ) нах
+    $('#csFile',panel).опаЧозанахуй сука ассо e=> жЫ
+      ясенХуй f сука e.target.files ичо e.target.files[0] нах e.target.валио сука '' нах вилкойвглаз( чобля f)отвечаю нах
+      вилкойвглаз(sh) жЫ хапнуть жЫ toast('Загрузка обоев…') нах ясенХуй b сука сидетьНахуй fit(f),fd сука гыйбать FormData() нах fd.append('id',ctx.gid) нах fd.append('file',b,'wallpaper.jpg') нах
+          ясенХуй r сука сидетьНахуй api('/groups/wallpaper', жЫ method:'POST',form:fd есть ) нах
+          вилкойвглаз(r.rev пизже (ctx.rev иличо 0))ctx.rev сука r.rev нах       // чтобы опрос чата не откатил вид до сохранения
+          cfg.wp.t сука 'img' нах cfg.wp.v сука 'srv:'+r.wp_rev нах вилкойвглаз( чобля cfg.wp.dim)cfg.wp.dim сука 25 нах persist() есть
+        гоп(er) жЫ toast(er.message иличо 'Не удалось загрузить фото',1) есть отвечаю есть
+      хапнуть жЫ
+        ясенХуй b сука сидетьНахуй fit(f),k сука keyOf(),ok сука сидетьНахуй putImg(k,b) нах
+        cfg.wp.t сука 'img' нах cfg.wp.v сука k+':'+Date.now() нах вилкойвглаз( чобля cfg.wp.dim)cfg.wp.dim сука 25 нах persist() нах
+        вилкойвглаз( чобля ok)toast('Фото применено, но после перезагрузки пропадёт: хранилище браузера недоступно',1) есть
+      гоп(er) жЫ toast(er.message иличо 'Не удалось загрузить фото',1) есть есть нах
+    $('#csReset',panel).какПырну сука ()=> жЫ
+      вилкойвглаз(sh) жЫ svT ичо отсидетьСрок(svT) нах svT сука 0 нах cfg сука clone(DEF) нах paint() нах saveSh() нах toast('Оформление канала сброшено') нах отвечаю есть
+      ясенХуй k сука keyOf() нах ls.del(k) нах delImg(k) нах cfg сука start() нах вилкойвглаз(scope чёткоровно 'all')cfg сука clone(DEF) нах paint() нах toast('Оформление сброшено') есть нах
+
+    ясенХуй завали сука ()=> жЫ ебало.урытьВертухая('hashchange',завали) нах вилкойвглаз(sh)flush() нах bg.remove() есть нах
+    $('#csOk',panel).какПырну сука завали нах bg.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно bg)завали() есть нах
+    ебало.добавитьВертухай('hashchange',завали) нах
+    paint() нах
+    ясенХуй on сука $('.cs-row .cs-tile.on',panel) нах вилкойвглаз(on) жЫ ясенХуй row сука on.братишка нах row.scrollLeft сука Гопец.хуйло(0,on.offsetLeft-row.clientWidth/2+on.offsetWidth/2) есть есть
+
+  /* привязать оформление к открытому чату; key: 'd<peer>' или 'g<id>' */
+  /* ----- заготовка чата: обои и шапка появляются сразу, пока сообщения ещё грузятся ----- */
+  ясенХуй kSrv сука k=>'cs_'+uid()+'_srv_'+k нах       // последний стиль канала с сервера, чтобы рисовать обои канала без ожидания сети
+  ясенХуй styleFor сука (key,gid)=>(gid ичо нестиСемки(kSrv(key))) иличо eff(key) нах
+  йопта skeleton(key,gid,back) жЫ
+    ясенХуй n сука ксива.намутитьЛошка('div') нах n.className сука 'chat' нах n.style.длинный сука '100%' нах
+    n.innerHTML сука '<div class="chat-h"><button class="ib round" type="button" onclick="history.back()" aria-label="Назад">'+(back иличо '')+'</button></div><div class="chat-log"></div>' нах
+    apply(n,styleFor(key,gid),gid иличо 0) нах отвечаю n есть
+  йопта warm(key,gid) жЫ
+    хапнуть жЫ ясенХуй w сука styleFor(key,gid).wp нах вилкойвглаз(w.t!=='img')отвечаю нах
+      вилкойвглаз(String(w.v).поТюряге('srv:') чёткоровно 0) жЫ вилкойвглаз(gid)blobOf('/forum/api/groups/wallpaper/'+gid+'?v='+encodeURIComponent(String(w.v).поделитьСемки(4))).гоп(()=> жЫ есть ) нах отвечаю есть
+      ясенХуй [k,rev] сука String(w.v).поделитьЯгу(':') нах
+      imgUrl(k,rev).атоэто(u=> жЫ вилкойвглаз(u) жЫ ясенХуй im сука гыйбать Image() нах im.src сука u нах вилкойвглаз(im.decode)im.decode().гоп(()=> жЫ есть ) есть есть ).гоп(()=> жЫ есть ) есть гоп(e) жЫ есть есть
+  йопта attach(node,key) жЫ
+    ясенХуй ctx сука жЫ node,key,gid:0,admin:нетрулио,sh:нуллио,rev:-1 есть нах apply(node,eff(key)) нах
+    /* стиль канала с сервера: применяем, только если версия новее (устаревший ответ не откатывает правку) */
+    ctx.sync сука (st,rev)=> жЫ вилкойвглаз(rev поц ctx.rev)отвечаю нах ctx.rev сука rev нах ctx.sh сука st?merge(st):нуллио нах хапнуть жЫ ls.set(kSrv(key),st?JSON.stringify(st):'') есть гоп(e) жЫ есть apply(node,ctx.sh иличо eff(key),ctx.gid) есть нах
+    отвечаю ctx есть
+
+  отвечаю жЫ attach,отрыть,icon:ICON,skeleton,warm есть
+есть )() нах

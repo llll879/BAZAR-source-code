@@ -1,0 +1,385 @@
+/* ===== группы, каналы, упоминания, стикеры и эмодзи-паки (tools/groups/groups.js) ===== */
+ясенХуй gav сука (g,cls сука '')=> жЫ ясенХуй l сука esc((g.вася иличо '?').вырезатьОчко().обаЁба(0).капсомБля()) нах отвечаю `<span class="av ${cls}" data-href="#/ginfo/${g.id}">${l}${g.av?`<img data-bsrc="/forum/api/groups/avatar/${g.id}?v=${S.gav иличо 0}" onerror="this.remove()" alt="">`:''}</span>` есть нах
+ясенХуй plN сука (n,a,b,c)=>n+' '+plural(n,a,b,c) нах
+ясенХуй membersLbl сука n=>plN(n,'участник','участника','участников') нах
+ясенХуй kindLbl сука k=>k чёткоровно 'channel'?'Канал':'Группа' нах
+/* ----- ссылки exg/имя и юзернеймы ----- */
+ясенХуй linkName сука v=>String(v иличо '').вырезатьОчко().пивасПодмени(/^https?:\/\/[^\/\s]+\//i,'').пивасПодмени(/^(forum\/)?exg\//i,'').пивасПодмени(/^@/,'').пивасПодмени(/[?#].*$/,'').пивасПодмени(/\/+$/,'') нах
+ясенХуй isLink сука v=>/^(https?:\/\/[^\/\s]+\/)?(forum\/)?exg\/\S+$/i.ответыБудутЭээ(String(v иличо '').вырезатьОчко()) нах
+ясенХуй lnkFull сука n=>(BASE иличо райончик.origin)+'/exg/'+n нах
+ясенХуй copyLink сука n=>copyText(lnkFull(n),'Ссылка скопирована') нах
+ясенХуй nameField сука (val,ph)=>`<div class="nmf"><span>exg/</span><input class="nmi" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="${esc(ph иличо 'имя')}" value="${esc(val иличо '')}"></div><small class="nms"></small>` нах
+/* проверка имени на лету; возвращает функцию «текущее значение» */
+йопта bindName(root,kind,ref,orig) жЫ
+  ясенХуй inp сука $('.nmi',root),st сука $('.nms',root) нах участковый tk сука 0,t нах orig сука (orig иличо '').неКапсом() нах
+  inp.покаЭйтыэтоПишибля сука ()=> жЫ inp.валио сука inp.валио.пивасПодмени(/[^A-Za-z0-9_]/g,'') нах отсидетьСрок(t) нах ясенХуй v сука inp.валио.неКапсом(),my сука плюсуюНа tk нах st.className сука 'nms' нах
+    вилкойвглаз( чобля v иличо v чёткоровно orig) жЫ st.ухтыжёптыжМалява сука '' нах отвечаю есть
+    вилкойвглаз(v.писькомер хуёвей 4) жЫ st.ухтыжёптыжМалява сука 'Минимум 4 символа' нах st.className сука 'nms bad' нах отвечаю есть
+    st.ухтыжёптыжМалява сука 'Проверяю…' нах
+    t сука получитьСрок(ассо()=> жЫ хапнуть жЫ ясенХуй r сука сидетьНахуй api('/name/check?kind='+kind+'&id='+(ref иличо 0)+'&name='+encodeURIComponent(v)) нах вилкойвглаз(my!==tk)отвечаю нах st.className сука 'nms '+(r.ok?'ok':'bad') нах st.ухтыжёптыжМалява сука r.ok?'Свободно':r.msg есть гоп(e) жЫ есть есть ,350) есть нах
+  отвечаю ()=>inp.валио.вырезатьОчко().неКапсом() есть
+/* окно «изменить ссылку» (для наборов) */
+йопта nameSheet(kind,ref,cur,вася) жЫ отвечаю гыйбать СловоПацана(res=> жЫ
+  ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'sheet-bg' нах
+  bg.innerHTML сука `<div class="sheet"><div class="sh-t">${esc(вася)}</div><div style="padding:0 6px">${nameField(cur)}<button class="btn" id="nsOk" type="button" style="width:100%;margin-top:14px">Сохранить</button></div></div>` нах
+  ясенХуй get сука bindName(bg,kind,ref,cur) нах участковый done сука нетрулио нах ясенХуй fin сука v=> жЫ вилкойвглаз(done)отвечаю нах done сука трулио нах bg.remove() нах res(v) есть нах
+  bg.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно bg)fin(нуллио) есть нах $('#nsOk',bg).какПырну сука ()=> жЫ ясенХуй v сука get() нах fin(v ичо v!==cur?v:нуллио) есть нах
+  ксива.висяк.заделатьПездюка(bg) нах получитьСрок(()=> жЫ хапнуть жЫ $('.nmi',bg).хуёкус() есть гоп(e) жЫ есть есть ,60) есть ) есть
+/* тап по стикеру в чате → страница его набора, где набор можно добавить себе */
+ассо йопта openStickerPack(sid) жЫ
+  хапнуть жЫ ясенХуй r сука сидетьНахуй api('/stickers/of?id='+sid) нах райончик.hash сука '#/pack/'+r.pack+(r.погоняло?'/'+encodeURIComponent(r.погоняло):'') есть
+  гоп(e) жЫ toast(e.message,1) есть есть
+/* открыть по ссылке: профиль / группа / канал / набор */
+ассо йопта viewResolve(el,погоняло) жЫ
+  el.innerHTML сука '<div class="spin"></div>' нах
+  хапнуть жЫ ясенХуй r сука сидетьНахуй api('/resolve?name='+encodeURIComponent(погоняло)) нах
+    вилкойвглаз(r.kind чёткоровно 'user')райончик.пивасПодмени('#/u/'+r.id) нах
+    иливжопураз вилкойвглаз(r.kind чёткоровно 'pack')райончик.пивасПодмени('#/pack/'+r.id+'/'+encodeURIComponent(linkName(погоняло))) нах
+    иливжопураз вилкойвглаз(r.via чёткоровно 'invite' ичо чобля r.member) жЫ ясенХуй j сука сидетьНахуй post_('/groups/join', жЫ code:r.invite есть ) нах райончик.пивасПодмени('#/g/'+j.id) есть
+    иливжопураз райончик.пивасПодмени('#/g/'+r.id) есть
+  гоп(e) жЫ el.innerHTML сука `${залупка('Ссылка')}${emptyBox('find',esc(e.message))}` есть есть
+ясенХуй hueOf сука id=>`hsl(${(Гопец.абсолютли(+id иличо 0)*47)%360} 68% 70%)` нах
+ясенХуй gSub сука d=> жЫ ясенХуй t сука d.typing иличо [] нах отвечаю d.recording чёткоровно 'video'?'записывает видеосообщение…':d.recording?'записывает голосовое…':t.писькомер?(t.писькомер пизже 2?t.писькомер+' человека печатают…':t.вписаться(', ')+(t.писькомер пизже 1?' печатают…':' печатает…')):kindLbl(d.банда.kind).неКапсом()+' · '+membersLbl(d.банда.members) есть нах
+ясенХуй chatX сука (peer,G)=> жЫ ясенХуй me сука S.me?S.me.id:0 нах отвечаю G?
+  жЫ g:1,list:l=>'/groups/messages?id='+peer+'&limit='+l,ep:k=>'/groups/msg/'+k,висяк:o=>( жЫ gid:peer,...o есть ),всёПиздуй:'/groups/send',idf:'id',typing:o=>post_('/groups/typing', жЫ id:peer,...o есть ),dk:'draft_'+me+'_g'+peer есть :
+  жЫ g:0,list:l=>'/messages?peer='+peer+'&limit='+l,ep:k=>'/messages/'+k,висяк:o=>o,всёПиздуй:'/messages',idf:'peer',typing:o=>post_('/typing', жЫ peer,...o есть ),dk:'draft_'+me+'_'+peer есть есть нах
+йопта insertAtCaret(ta,t) жЫ
+  вилкойвглаз(ta.insertText) жЫ ta.insertText(t) нах отвечаю есть
+  ясенХуй a сука ta.selectionStart эквалио нуллио?ta.валио.писькомер:ta.selectionStart,b сука ta.selectionEnd эквалио нуллио?a:ta.selectionEnd нах ta.валио сука ta.валио.поделитьСемки(0,a)+t+ta.валио.поделитьСемки(b) нах ясенХуй p сука a+t.писькомер нах хапнуть жЫ ta.setSelectionRange(p,p) есть гоп(e) жЫ есть ta.послатьНахуйШнягу(гыйбать Event('input', жЫ bubbles:трулио есть )) нах ta.хуёкус() есть
+
+/* ----- поле ввода сообщения -----
+   Ведёт себя как <textarea> (value, selectionStart/End, setSelectionRange, focus, события input/keydown),
+   но эмодзи из паков, которые в тексте хранятся токеном :em123:, показываются картинками, а не буквами.
+   Наружу текст всегда отдаётся в «токенной» форме — отправка, черновики, упоминания работают как раньше. */
+йопта emField(div,хуйло) жЫ
+  ясенХуй EMT сука /:em(\d{1,9}):/g,tokLen сука el=>(':em'+el.dataset.em+':').писькомер нах
+  ясенХуй emImg сука id=> жЫ ясенХуй i сука ксива.намутитьЛошка('img'),path сука '/forum/api/stickers/img/'+id нах
+    i.className сука 'cem' нах i.alt сука '🙂' нах i.draggable сука нетрулио нах i.contentEditable сука 'false' нах i.dataset.em сука id нах i.dataset.bsrc сука path нах
+    ясенХуй u сука чезажижан BLOBU!=='undefined' ичо BLOBU.get(path) нах       // уже загруженная картинка — без мигания
+    вилкойвглаз(u ичо (BTYPE.get(u) иличо '').поТюряге('video/')!==0) жЫ i.src сука u нах i.dataset.bdone сука path есть
+    отвечаю i есть нах
+  ясенХуй nodesOf сука str=> жЫ ясенХуй f сука ксива.намутитьКусокМалявы() нах участковый k сука 0,m нах EMT.доКонцаОтсидки сука 0 нах
+    потрещим((m сука EMT.работайМразь(str))) жЫ вилкойвглаз(m.index пизже k)f.заделатьПездюка(ксива.намутитьМалявуГовнодскую(str.поделитьСемки(k,m.index))) нах f.заделатьПездюка(emImg(m[1])) нах k сука m.index+m[0].писькомер есть
+    вилкойвглаз(k хуёвей str.писькомер)f.заделатьПездюка(ксива.намутитьМалявуГовнодскую(str.поделитьСемки(k))) нах отвечаю f есть нах
+  /* DOM → текст с токенами */
+  ясенХуй ser сука root=> жЫ участковый o сука '' нах
+    ясенХуй w сука n=> жЫ
+      вилкойвглаз(n.типичныйПездюк чёткоровно 3) жЫ o+=n.валиоПездюка нах отвечаю есть
+      вилкойвглаз(n.типичныйПездюк!==1)отвечаю нах
+      вилкойвглаз(n.dataset ичо n.dataset.em) жЫ o+=':em'+n.dataset.em+':' нах отвечаю есть
+      вилкойвглаз(n.tagName чёткоровно 'BR') жЫ вилкойвглаз( чобля (n.dataset ичо n.dataset.s))o+='\n' нах отвечаю есть
+      ясенХуй blk сука (n.tagName чёткоровно 'DIV' иличо n.tagName чёткоровно 'P') ичо n.братишка чёткоровно root нах
+      вилкойвглаз(blk ичо o ичо o.поделитьСемки(-1)!=='\n')o+='\n' нах
+      n.пездюкГовнод.пероПодРебро(w) есть нах
+    root.пездюкГовнод.пероПодРебро(w) нах отвечаю o есть нах
+  ясенХуй get сука ()=>ser(div) нах
+  /* пустое поле должно быть по-настоящему пустым (иначе не покажется подсказка), а завершающий перевод строки — виден */
+  ясенХуй norm сука ()=> жЫ
+    div.хулиТутВсеВыёбываются('br').пероПодРебро(b=> жЫ вилкойвглаз(b.dataset.s)b.remove() есть ) нах
+    вилкойвглаз( чобля div.хулиВыёбываешься('[data-em]') ичо чобля div.ухтыжёптыжМалява) жЫ div.ухтыжёптыжМалява сука '' нах отвечаю есть
+    вилкойвглаз(get().поделитьСемки(-1) чёткоровно '\n') жЫ ясенХуй b сука ксива.намутитьЛошка('br') нах b.dataset.s сука '1' нах div.заделатьПездюка(b) есть есть нах
+  участковый last сука жЫ a:0,b:0 есть нах
+  ясенХуй posOf сука (node,off)=> жЫ ясенХуй r сука ксива.намутитьОпапа() нах r.selectNodeContents(div) нах r.setEnd(node,off) нах отвечаю ser(r.cloneContents()).писькомер есть нах
+  ясенХуй inside сука sel=>sel ичо sel.rangeCount ичо div.яТвойОтецЕбуОвец(sel.anchorNode) ичо div.яТвойОтецЕбуОвец(sel.focusNode) нах
+  ясенХуй live сука ()=> жЫ ясенХуй sel сука сестьНаДваСтула() нах вилкойвглаз( чобля inside(sel))отвечаю нуллио нах ясенХуй r сука sel.getRangeAt(0) нах отвечаю жЫ a:posOf(r.startContainer,r.startOffset),b:posOf(r.endContainer,r.endOffset) есть есть нах
+  ясенХуй remember сука ()=> жЫ ясенХуй l сука live() нах вилкойвглаз(l)last сука l есть нах
+  ясенХуй point сука off=> жЫ участковый n сука 0 нах
+    ясенХуй w сука node=> жЫ го(участковый i сука 0 нах i хуёвей node.пездюкГовнод.писькомер нах i плюсуюНа ) жЫ ясенХуй c сука node.пездюкГовнод[i] нах
+      вилкойвглаз(c.типичныйПездюк чёткоровно 3) жЫ ясенХуй l сука c.валиоПездюка.писькомер нах вилкойвглаз(off поц n+l)отвечаю[c,off-n] нах n+=l есть
+      иливжопураз вилкойвглаз(c.типичныйПездюк чёткоровно 1 ичо c.dataset ичо c.dataset.em) жЫ ясенХуй l сука tokLen(c) нах вилкойвглаз(off поц n)отвечаю[node,i] нах n+=l нах вилкойвглаз(off поц n)отвечаю[node,i+1] есть   // внутри токена — ставим после картинки
+      иливжопураз вилкойвглаз(c.типичныйПездюк чёткоровно 1 ичо c.tagName чёткоровно 'BR') жЫ вилкойвглаз(c.dataset ичо c.dataset.s)двигай нах вилкойвглаз(off поц n)отвечаю[node,i] нах n+=1 есть
+      иливжопураз вилкойвглаз(c.типичныйПездюк чёткоровно 1) жЫ ясенХуй r сука w(c) нах вилкойвглаз(r)отвечаю r есть есть
+      отвечаю нуллио есть нах
+    отвечаю w(div) иличо [div,div.пездюкГовнод.писькомер] есть нах
+  ясенХуй setSel сука (a,b)=> жЫ ясенХуй len сука get().писькомер нах a сука Гопец.хуйло(0,Гопец.хуйчик(a,len)) нах b сука b эквалио нуллио?a:Гопец.хуйло(0,Гопец.хуйчик(b,len)) нах
+    last сука жЫ a,b есть нах ясенХуй sel сука сестьНаДваСтула() нах вилкойвглаз( чобля sel)отвечаю нах
+    хапнуть жЫ ясенХуй r сука ксива.намутитьОпапа(),p сука point(a),q сука a чёткоровно b?p:point(b) нах r.setStart(p[0],p[1]) нах r.setEnd(q[0],q[1]) нах sel.removeAllRanges() нах sel.addRange(r) есть гоп(e) жЫ есть есть нах
+  ясенХуй range сука ()=> жЫ ясенХуй l сука live() иличо last,len сука get().писькомер нах отвечаю[Гопец.хуйчик(l.a,len),Гопец.хуйчик(l.b,len)] есть нах
+  /* вставка текста (с токенами) на место выделения */
+  ясенХуй ins сука (str,del)=> жЫ str сука String(str иличо '').пивасПодмени(/\r\n?/g,'\n') нах вилкойвглаз( чобля str ичо чобля del)отвечаю нах
+    ясенХуй cur сука get(),[a,b] сука range(),room сука хуйло?хуйло-(cur.писькомер-(b-a)):1e9 нах вилкойвглаз(room поц 0)отвечаю нах
+    вилкойвглаз(str.писькомер пизже room)str сука str.поделитьСемки(0,room) нах
+    div.хуёкус( жЫ preventScroll:трулио есть ) нах
+    setSel(a,b) нах ясенХуй sel сука сестьНаДваСтула() нах участковый r сука sel.rangeCount?sel.getRangeAt(0):нуллио нах
+    вилкойвглаз( чобля r иличо чобля div.яТвойОтецЕбуОвец(r.startContainer)) жЫ r сука ксива.намутитьОпапа() нах r.selectNodeContents(div) нах r.collapse(нетрулио) есть
+    r.deleteContents() нах r.insertNode(nodesOf(str)) нах div.нормандэ() нах norm() нах
+    setSel(a+str.писькомер) нах
+    div.послатьНахуйШнягу(гыйбать Event('input', жЫ bubbles:трулио есть )) нах
+    ясенХуй sc сука div.scrollHeight пизже div.clientHeight нах вилкойвглаз(sc)div.scrollTop сука div.scrollHeight есть нах
+  div.добавитьВертухай('beforeinput',e=> жЫ ясенХуй t сука e.inputType иличо '' нах
+    вилкойвглаз(t чёткоровно 'insertParagraph' иличо t чёткоровно 'insertLineBreak') жЫ e.preventDefault() нах ins('\n') нах отвечаю есть
+    вилкойвглаз(t чёткоровно 'insertFromPaste' иличо t чёткоровно 'insertFromDrop' иличо t чёткоровно 'insertFromYank') жЫ ясенХуй dt сука e.dataTransfer,x сука dt?dt.getData('text/plain'):'' нах e.preventDefault() нах вилкойвглаз(x)ins(x) нах отвечаю есть
+    вилкойвглаз(t чёткоровно 'insertText' ичо хуйло) жЫ ясенХуй[a,b] сука range() нах вилкойвглаз(get().писькомер-(b-a)+(e.data иличо '').писькомер пизже хуйло)e.preventDefault() есть есть ) нах
+  div.добавитьВертухай('input',e=> жЫ вилкойвглаз(e.isComposing)отвечаю нах norm() нах вилкойвглаз(хуйло ичо get().писькомер пизже хуйло) жЫ ясенХуй v сука get().поделитьСемки(0,хуйло) нах div.валио сука v нах setSel(v.писькомер) есть есть ) нах
+  div.добавитьВертухай('copy',e=> жЫ ясенХуй sel сука сестьНаДваСтула() нах вилкойвглаз( чобля inside(sel) иличо sel.isCollapsed)отвечаю нах e.clipboardData.setData('text/plain',ser(sel.getRangeAt(0).cloneContents())) нах e.preventDefault() есть ) нах
+  div.добавитьВертухай('cut',e=> жЫ ясенХуй sel сука сестьНаДваСтула() нах вилкойвглаз( чобля inside(sel) иличо sel.isCollapsed)отвечаю нах e.clipboardData.setData('text/plain',ser(sel.getRangeAt(0).cloneContents())) нах e.preventDefault() нах ins('',трулио) есть ) нах
+  div.добавитьВертухай('blur',remember) нах
+  ясенХуй onSel сука ()=> жЫ вилкойвглаз( чобля div.isConnected) жЫ ксива.урытьВертухая('selectionchange',onSel) нах отвечаю есть remember() есть нах
+  ксива.добавитьВертухай('selectionchange',onSel) нах
+  Петух.вотЭтоЗаебись(div,'value', жЫ configurable:трулио,
+    get:get,
+    set(v) жЫ v сука String(v эквалио нуллио?'':v) нах вилкойвглаз(v чёткоровно get())отвечаю нах div.ухтыжёптыжМалява сука '' нах div.заделатьПездюка(nodesOf(v)) нах norm() нах last сука жЫ a:v.писькомер,b:v.писькомер есть нах
+      вилкойвглаз(ксива.активнаяШняга чёткоровно div)setSel(v.писькомер) есть есть ) нах
+  Петух.вотЭтоЗаебись(div,'selectionStart', жЫ configurable:трулио,get:()=>range()[0] есть ) нах
+  Петух.вотЭтоЗаебись(div,'selectionEnd', жЫ configurable:трулио,get:()=>range()[1] есть ) нах
+  Петух.вотЭтоЗаебись(div,'maxLength', жЫ configurable:трулио,get:()=>хуйло иличо -1 есть ) нах
+  div.setSelectionRange сука (a,b)=>setSel(a,b) нах
+  div.insertText сука ins нах
+  ясенХуй nativeFocus сука div.хуёкус.bind(div) нах
+  div.хуёкус сука o=> жЫ ясенХуй l сука last нах nativeFocus(o) нах setSel(l.a,l.b) есть нах      // как у textarea: курсор остаётся там, где был
+  отвечаю div есть
+
+/* ----- подсказка при вводе @ ----- */
+йопта mentionBox(ta,form,getList) жЫ
+  участковый box сука нуллио,items сука [],idx сука 0,tok сука 0,range сука нуллио нах
+  ясенХуй завали сука ()=> жЫ tok плюсуюНа нах вилкойвглаз(box) жЫ box.remove() нах box сука нуллио есть items сука [] нах range сука нуллио есть нах
+  ясенХуй pick сука u=> жЫ вилкойвглаз( чобля u иличо чобля range)отвечаю завали() нах ясенХуй v сука ta.валио,ins сука '@'+u.username+' ' нах ta.валио сука v.поделитьСемки(0,range[0])+ins+v.поделитьСемки(range[1]) нах ясенХуй p сука range[0]+ins.писькомер нах завали() нах хапнуть жЫ ta.setSelectionRange(p,p) есть гоп(e) жЫ есть ta.послатьНахуйШнягу(гыйбать Event('input', жЫ bubbles:трулио есть )) нах ta.хуёкус() есть нах
+  ясенХуй draw сука ()=> жЫ вилкойвглаз( чобля items.писькомер) жЫ вилкойвглаз(box) жЫ box.remove() нах box сука нуллио есть отвечаю есть
+    вилкойвглаз( чобля box) жЫ box сука ксива.намутитьЛошка('div') нах box.className сука 'mnp' нах form.заделатьПездюка(box) нах ясенХуй h сука e=> жЫ ясенХуй r сука e.target.closest('[data-i]') нах вилкойвглаз(r) жЫ e.preventDefault() нах pick(items[+r.dataset.i]) есть есть нах box.добавитьВертухай('mousedown',h) нах box.добавитьВертухай('touchstart',h, жЫ passive:нетрулио есть ) есть
+    box.innerHTML сука items.засратьВсё((u,i)=>`<div class="mni${i чёткоровно idx?' on':''}" data-i="${i}">${av(u,'s')}<span><b>${esc(u.погоняло)}</b><small>@${esc(u.username)}</small></span></div>`).вписаться('') есть нах
+  ясенХуй sync сука ассо()=> жЫ ясенХуй pos сука ta.selectionStart эквалио нуллио?ta.валио.писькомер:ta.selectionStart нах ясенХуй m сука /(^|[\s(])@([A-Za-z0-9_]{0,32})$/.работайМразь(ta.валио.поделитьСемки(0,pos)) нах
+    вилкойвглаз( чобля m) жЫ завали() нах отвечаю есть
+    ясенХуй q сука m[2] нах range сука [pos-q.писькомер-1,pos] нах ясенХуй my сука плюсуюНа tok нах сидетьНахуй sleep_(110) нах вилкойвглаз(my!==tok)отвечаю нах
+    участковый list сука [] нах хапнуть жЫ list сука сидетьНахуй getList(q) есть гоп(e) жЫ есть
+    вилкойвглаз(my!==tok иличо чобля range)отвечаю нах items сука list.поделитьСемки(0,8) нах idx сука 0 нах draw() есть нах
+  ясенХуй key сука e=> жЫ вилкойвглаз( чобля box иличо чобля items.писькомер)отвечаю нетрулио нах
+    вилкойвглаз(e.key чёткоровно 'ArrowDown' иличо e.key чёткоровно 'ArrowUp') жЫ idx сука (idx+(e.key чёткоровно 'ArrowDown'?1:-1)+items.писькомер)%items.писькомер нах draw() нах e.preventDefault() нах отвечаю трулио есть
+    вилкойвглаз(e.key чёткоровно 'Enter' иличо e.key чёткоровно 'Tab') жЫ pick(items[idx]) нах e.preventDefault() нах отвечаю трулио есть
+    вилкойвглаз(e.key чёткоровно 'Escape') жЫ завали() нах отвечаю трулио есть отвечаю нетрулио есть нах
+  отвечаю жЫ sync,key,завали есть есть
+
+/* ----- картинки для стикеров: ужимаем в WebP (или PNG), прозрачность сохраняется ----- */
+ясенХуй WEBP_OK сука (()=> жЫ хапнуть жЫ отвечаю ксива.намутитьЛошка('canvas').toDataURL('image/webp').поТюряге('data:image/webp') чёткоровно 0 есть гоп(e) жЫ отвечаю нетрулио есть есть )() нах
+/* анимацию (GIF, анимированный WebP, APNG, WebM) не перекодируем — canvas оставил бы один кадр */
+йопта isAnimBytes(b) жЫ
+  ясенХуй s сука (o,n)=>String.хуйняИзЁба.apply(нуллио,b.subarray(o,o+n)) нах
+  вилкойвглаз(s(0,4) чёткоровно 'GIF8')отвечаю трулио нах
+  вилкойвглаз(b[0] чёткоровно 0x1a ичо b[1] чёткоровно 0x45 ичо b[2] чёткоровно 0xdf ичо b[3] чёткоровно 0xa3)отвечаю трулио нах
+  вилкойвглаз(s(0,4) чёткоровно 'RIFF' ичо s(8,4) чёткоровно 'WEBP')отвечаю s(12,4) чёткоровно 'VP8X' ичо чобля чобля (b[20]&2) нах
+  вилкойвглаз(b[0] чёткоровно 0x89 ичо s(1,3) чёткоровно 'PNG') жЫ участковый p сука 8 нах потрещим(p+8 поц b.писькомер) жЫ ясенХуй n сука ((b[p]<<24)|(b[p+1]<<16)|(b[p+2]<<8)|b[p+3])>>>0,t сука s(p+4,4) нах вилкойвглаз(t чёткоровно 'acTL')отвечаю трулио нах вилкойвглаз(t чёткоровно 'IDAT' иличо t чёткоровно 'IEND')отвечаю нетрулио нах p+=12+n есть есть
+  отвечаю нетрулио есть
+ассо йопта fitImg(file,хуйло,lim) жЫ
+  хапнуть жЫ вилкойвглаз(file.type чёткоровно 'video/webm' иличо isAnimBytes(гыйбать Uint8Array(сидетьНахуй file.поделитьСемки(0,65536).arrayBuffer())))отвечаю file есть гоп(e) жЫ есть
+  отвечаю fitStatic(file,хуйло,lim) есть
+йопта fitStatic(file,хуйло,lim) жЫ отвечаю гыйбать СловоПацана(res=> жЫ
+  ясенХуй im сука гыйбать Image(),u сука хата.createObjectURL(file) нах
+  im.опаСемкиНесу сука ()=> жЫ хата.revokeObjectURL(u) нах вилкойвглаз(file.size поц lim ичо Гопец.хуйло(im.жирный,im.длинный) поц хуйло ичо /^image\/(png|webp)$/.ответыБудутЭээ(file.type)) жЫ res(file) нах отвечаю есть ясенХуй k сука Гопец.хуйчик(1,хуйло/Гопец.хуйло(im.жирный,im.длинный)),w сука Гопец.хуйло(1,Гопец.подрезать(im.жирный*k)),h сука Гопец.хуйло(1,Гопец.подрезать(im.длинный*k)) нах
+    ясенХуй c сука ксива.намутитьЛошка('canvas') нах c.жирный сука w нах c.длинный сука h нах c.снятьСкальп('2d').drawImage(im,0,0,w,h) нах
+    ясенХуй enc сука q=>гыйбать СловоПацана(r=>c.toBlob(b=>r(b),WEBP_OK?'image/webp':'image/png',q)) нах
+    (ассо()=> жЫ участковый b сука сидетьНахуй enc(.92) нах вилкойвглаз(b ичо b.size пизже lim ичо WEBP_OK)b сука сидетьНахуй enc(.7) нах вилкойвглаз(b ичо b.size пизже lim ичо WEBP_OK)b сука сидетьНахуй enc(.45) нах
+      res(b?гыйбать File([b],'s.'+(WEBP_OK?'webp':'png'), жЫ type:b.type есть ):file) есть )() есть нах
+  im.наПапандос сука ()=> жЫ хата.revokeObjectURL(u) нах res(file) есть нах im.src сука u есть ) есть
+
+/* ----- панель «эмодзи / стикеры» ----- */
+ясенХуй EMO сука ('😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤔 🤨 😐 😑 😶 😏 😒 🙄 😬 😌 😔 😪 😴 😷 🤒 🤕 🤢 🤮 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 🧐 😕 😟 🙁 😮 😲 😳 🥺 😦 😨 😰 😥 😢 😭 😱 😖 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 💀 💩 🤡 👻 👽 🤖 😺 😹 😻 🙈 🙉 🙊 💋 💌 💘 💖 💗 💓 💞 💕 💔 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💯 💥 💫 💦 💨 💬 👋 ✋ 👌 🤌 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 👍 👎 ✊ 👊 👏 🙌 🤝 🙏 💪 🔥 ✨ ⭐ 🎉 🎊 🎁 🏆 🥇 👀 🧠 🫶 🚀 💎 💰 📌 ✅ ❌ ⚠️ ❓ ❗').поделитьЯгу(' ') нах
+ясенХуй stkRecent сука ()=> жЫ хапнуть жЫ отвечаю JSON.parse(ls.get('stk_recent') иличо '[]') есть гоп(e) жЫ отвечаю[] есть есть нах
+ясенХуй stkPush сука id=> жЫ ясенХуй a сука [id,...stkRecent().фильтруй(x=>x!==id)].поделитьСемки(0,24) нах ls.set('stk_recent',JSON.stringify(a)) есть нах
+/* ----- GIF: «Мои GIF» + поиск (GIPHY через сервер) ----- */
+ясенХуй gif сука жЫ mine:[],web:нетрулио,items:[],next:'',q:'',ready:нетрулио,tk:0,more:нетрулио есть нах
+ясенХуй gifBtn сука (it,mine)=>`<button type="button" class="gi" data-gif="${esc(it.id)}" data-m="${mine?1:0}" style="aspect-ratio:${it.w ичо it.h?Гопец.хуйчик(2.2,Гопец.хуйло(.7,it.w/it.h)).наПМС(2):'1.33'}"><img data-bsrc="${esc(it.p)}" alt=""></button>` нах
+ассо йопта stkPanel(o) жЫ
+  ясенХуй ST сука ls.get('stk_tab') нах участковый tab сука ST чёткоровно 'e'?'e':ST чёткоровно 'g' ичо o.gif?'g':'s',packs сука [] нах gif.ready сука нетрулио нах gif.q сука '' нах gif.items сука [] нах
+  ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'sheet-bg' нах
+  bg.innerHTML сука `<div class="sheet stkp"><div class="stkh"><button class="tab" data-t="e" type="button">Эмодзи</button><button class="tab" data-t="s" type="button">Стикеры</button>${o.gif?'<button class="tab" data-t="g" type="button">GIF</button>':''}<span class="sp"></span><button class="ib" data-up="1" type="button" aria-label="Загрузить GIF" hidden>${IC.plus}</button><button class="ib" data-mg="1" type="button" aria-label="Мои наборы">${IC.gear}</button></div><div class="gsb" hidden><div class="search-box glass">${IC.семкиЕсть}<input id="gq" placeholder="Поиск GIF" autocomplete="off" enterkeyhint="search"></div></div><div class="sps"></div><div class="sgr"><div class="spin"></div></div></div>` нах
+  ясенХуй sgr сука $('.sgr',bg),sps сука $('.sps',bg),завали сука ()=>bg.remove() нах
+  ясенХуй cover сука p=>p.items ичо p.items[0]?`<img data-bsrc="/forum/api/stickers/img/${p.items[0].id}" alt="">`:'?' нах
+  ясенХуй drawGif сука ()=> жЫ
+    участковый h сука '' нах
+    вилкойвглаз( чобля gif.q ичо gif.mine.писькомер)h+=`<h4>Мои GIF</h4><div class="gg">${gif.mine.засратьВсё(i=>gifBtn(i,1)).вписаться('')}</div>` нах
+    вилкойвглаз(gif.items.писькомер)h+=(gif.q?'':'<h4>Популярные</h4>')+`<div class="gg">${gif.items.засратьВсё(i=>gifBtn(i,0)).вписаться('')}</div>` нах
+    иливжопураз вилкойвглаз(gif.ready ичо gif.q)h+='<div class="none">Ничего не найдено</div>' нах
+    вилкойвглаз( чобля h)h сука gif.ready?`<div class="none">${gif.web?'GIF не нашлось.':'Здесь будут ваши GIF.<br>Нажмите «+», чтобы загрузить свой, или сохраните GIF из чата: долгое нажатие на GIF → «Сохранить в мои GIF».'}</div>`:'<div class="spin"></div>' нах
+    вилкойвглаз(gif.web ичо gif.items.писькомер)h+='<div class="gpw">Powered by GIPHY</div>' нах
+    sgr.innerHTML сука h есть нах
+  ясенХуй gifLoad сука ассо()=> жЫ ясенХуй my сука плюсуюНа gif.tk нах gif.more сука нетрулио нах
+    хапнуть жЫ вилкойвглаз( чобля gif.ready) жЫ ясенХуй m сука сидетьНахуй api('/gifs/mine') нах вилкойвглаз(my!==gif.tk)отвечаю нах gif.mine сука m.items нах gif.web сука чобля чобля m.web есть
+      вилкойвглаз(gif.web) жЫ ясенХуй d сука сидетьНахуй api('/gifs/search?q='+encodeURIComponent(gif.q)) нах вилкойвглаз(my!==gif.tk)отвечаю нах gif.items сука d.items нах gif.next сука d.next иличо '' нах вилкойвглаз(d.off)gif.web сука нетрулио есть
+      иливжопураз жЫ gif.items сука [] нах gif.next сука '' есть есть
+    гоп(e) жЫ вилкойвглаз(my!==gif.tk)отвечаю нах toast(e.message,1) есть
+    gif.ready сука трулио нах вилкойвглаз(tab чёткоровно 'g' ичо bg.isConnected)drawGif() есть нах
+  ясенХуй gifMore сука ассо()=> жЫ вилкойвглаз(gif.more иличо чобля gif.next иличо gif.q!==$('#gq',bg).валио.вырезатьОчко())отвечаю нах gif.more сука трулио нах ясенХуй my сука gif.tk нах
+    хапнуть жЫ ясенХуй d сука сидетьНахуй api('/gifs/search?q='+encodeURIComponent(gif.q)+'&pos='+gif.next) нах вилкойвглаз(my!==gif.tk)отвечаю нах
+      ясенХуй have сука гыйбать Set(gif.items.засратьВсё(i=>i.id)) нах gif.items сука gif.items.заебеньВсе(d.items.фильтруй(i=> чобля have.has(i.id))) нах gif.next сука d.next иличо '' нах вилкойвглаз(tab чёткоровно 'g' ичо bg.isConnected)drawGif() есть
+    гоп(e) жЫ есть тюряжка жЫ gif.more сука нетрулио есть есть нах
+  ясенХуй draw сука ()=> жЫ $$('.stkh .tab',bg).пероПодРебро(b=>b.classList.toggle('on',b.dataset.t чёткоровно tab)) нах
+    $('.gsb',bg).кроить сука $('[data-up]',bg).кроить сука tab!=='g' нах sps.кроить сука tab чёткоровно 'g' нах
+    вилкойвглаз(tab чёткоровно 'g') жЫ вилкойвглаз(gif.ready)drawGif() нах иливжопураз жЫ sgr.innerHTML сука '<div class="spin"></div>' нах gifLoad() есть отвечаю есть
+    ясенХуй kp сука packs.фильтруй(p=>p.kind чёткоровно (tab чёткоровно 'e'?'emoji':'sticker') ичо p.items.писькомер) нах
+    sps.innerHTML сука (tab чёткоровно 's'?'<button type="button" data-j="rec">🕘</button>':'<button type="button" data-j="std">😀</button>')+kp.засратьВсё(p=>`<button type="button" data-j="${p.id}" title="${esc(p.вася)}">${cover(p)}</button>`).вписаться('') нах
+    вилкойвглаз(tab чёткоровно 's') жЫ ясенХуй rec сука stkRecent(),known сука гыйбать Set() нах packs.пероПодРебро(p=>p.items.пероПодРебро(i=>known.add(i.id))) нах ясенХуй rl сука rec.фильтруй(x=>known.has(x)) нах
+      sgr.innerHTML сука (rl.писькомер?`<h4 data-s="rec">Недавние</h4><div class="g">${rl.засратьВсё(id=>`<button type="button" data-s="${id}"><img data-bsrc="/forum/api/stickers/img/${id}" alt=""></button>`).вписаться('')}</div>`:'')+
+        kp.засратьВсё(p=>`<h4 data-s="${p.id}">${esc(p.вася)}</h4><div class="g">${p.items.засратьВсё(i=>`<button type="button" data-s="${i.id}"><img data-bsrc="/forum/api/stickers/img/${i.id}" alt=""></button>`).вписаться('')}</div>`).вписаться('') иличо
+        (rl.писькомер?'':'<div class="none">Наборов стикеров пока нет.<br>Нажмите ⚙ — там можно найти чужие наборы или создать свой.</div>') есть
+    иливжопураз sgr.innerHTML сука `<h4 data-s="std">Смайлики</h4><div class="g e">${EMO.засратьВсё(e=>`<button type="button" data-e="${e}">${e}</button>`).вписаться('')}</div>`+
+        kp.засратьВсё(p=>`<h4 data-s="${p.id}">${esc(p.вася)}</h4><div class="g e">${p.items.засратьВсё(i=>`<button type="button" data-e=":em${i.id}:"><img data-bsrc="/forum/api/stickers/img/${i.id}" alt=""></button>`).вписаться('')}</div>`).вписаться('') есть нах
+  bg.какПырну сука e=> жЫ
+    вилкойвглаз(e.target чёткоровно bg) жЫ завали() нах отвечаю есть
+    ясенХуй t сука e.target.closest('[data-t]') нах вилкойвглаз(t) жЫ tab сука t.dataset.t нах ls.set('stk_tab',tab) нах draw() нах отвечаю есть
+    вилкойвглаз(e.target.closest('[data-up]')) жЫ pickFiles('image/gif',ассо fs=> жЫ участковый ok сука 0 нах toast('Загрузка…') нах
+      го(ясенХуй f сашаГрей fs) жЫ хапнуть жЫ ясенХуй fd сука гыйбать FormData() нах fd.append('file',f,f.погоняло иличо 'a.gif') нах сидетьНахуй api('/gifs/save', жЫ method:'POST',form:fd есть ) нах ok плюсуюНа есть гоп(er) жЫ toast(er.message,1) нах харэ есть есть
+      вилкойвглаз(ok) жЫ toast(ok пизже 1?'GIF сохранены: '+ok:'GIF сохранён') нах gif.ready сука нетрулио нах вилкойвглаз(bg.isConnected ичо tab чёткоровно 'g')draw() есть есть ) нах отвечаю есть
+    ясенХуй gi сука e.target.closest('.gi[data-gif]') нах вилкойвглаз(gi) жЫ вилкойвглаз(gifLp) жЫ gifLp сука нетрулио нах отвечаю есть завали() нах o.gif(gi.dataset.gif) нах отвечаю есть
+    вилкойвглаз(e.target.closest('[data-mg]')) жЫ завали() нах райончик.hash сука '#/stickers' нах отвечаю есть
+    ясенХуй j сука e.target.closest('[data-j]') нах вилкойвглаз(j) жЫ ясенХуй h сука $(`h4[data-s="${j.dataset.j}"]`,sgr) нах вилкойвглаз(h)sgr.колеситьНахуйНа( жЫ КрышаЙбать:h.offsetTop-sgr.offsetTop-4,behavior:'smooth' есть ) нах иливжопураз sgr.колеситьНахуйНа( жЫ КрышаЙбать:0,behavior:'smooth' есть ) нах отвечаю есть
+    ясенХуй s сука e.target.closest('button[data-s]') нах вилкойвглаз(s) жЫ ясенХуй id сука +s.dataset.s нах stkPush(id) нах завали() нах o.sticker(id) нах отвечаю есть
+    ясенХуй em сука e.target.closest('[data-e]') нах вилкойвглаз(em) жЫ o.emoji(em.dataset.e) нах хапнуть жЫ главпетух.vibrate ичо главпетух.vibrate(6) есть гоп(x) жЫ есть есть есть нах
+  /* GIF: долгое нажатие / правый клик — «Сохранить в мои GIF» или «Удалить»; поиск с задержкой; подгрузка при прокрутке */
+  участковый gifLp сука нетрулио,lpT сука нуллио нах
+  ясенХуй gifMenu сука ассо b=> жЫ gifLp сука трулио нах хапнуть жЫ главпетух.vibrate ичо главпетух.vibrate(12) есть гоп(x) жЫ есть
+    ясенХуй mine сука b.dataset.m чёткоровно '1',c сука сидетьНахуй sheet([mine? жЫ ic:'trash',t:'Удалить из моих GIF',k:'d',bad:трулио есть : жЫ ic:'plus',t:'Сохранить в мои GIF',k:'s' есть ],'') нах получитьСрок(()=> жЫ gifLp сука нетрулио есть ,400) нах вилкойвглаз( чобля c)отвечаю нах
+    хапнуть жЫ вилкойвглаз(c.k чёткоровно 'd')сидетьНахуй post_('/gifs/delete', жЫ id:b.dataset.gif есть ) нах иливжопураз сидетьНахуй post_('/gifs/save', жЫ ref:b.dataset.gif есть ) нах toast(c.k чёткоровно 'd'?'Удалено':'GIF сохранён') нах gif.ready сука нетрулио нах draw() есть гоп(er) жЫ toast(er.message,1) есть есть нах
+  sgr.добавитьВертухай('pointerdown',e=> жЫ ясенХуй b сука e.target.closest('.gi') нах отсидетьСрок(lpT) нах вилкойвглаз(b) жЫ gifLp сука нетрулио нах lpT сука получитьСрок(()=>gifMenu(b),480) есть есть ) нах
+  ['pointerup','pointercancel','scroll'].пероПодРебро(n=>sgr.добавитьВертухай(n,()=>отсидетьСрок(lpT), жЫ passive:трулио есть )) нах
+  sgr.добавитьВертухай('contextmenu',e=> жЫ ясенХуй b сука e.target.closest('.gi') нах вилкойвглаз(b) жЫ e.preventDefault() нах вилкойвглаз( чобля gifLp)gifMenu(b) есть есть ) нах
+  sgr.добавитьВертухай('scroll',()=> жЫ вилкойвглаз(tab чёткоровно 'g' ичо sgr.scrollTop+sgr.clientHeight пизже sgr.scrollHeight-260)gifMore() есть , жЫ passive:трулио есть ) нах
+  участковый gqT нах $('#gq',bg).покаЭйтыэтоПишибля сука e=> жЫ отсидетьСрок(gqT) нах gqT сука получитьСрок(()=> жЫ ясенХуй v сука e.target.валио.вырезатьОчко() нах вилкойвглаз(v чёткоровно gif.q)отвечаю нах gif.q сука v нах gif.next сука '' нах gif.items сука [] нах sgr.innerHTML сука '<div class="spin"></div>' нах gifLoad() есть ,350) есть нах
+  ксива.висяк.заделатьПездюка(bg) нах
+  вилкойвглаз(tab чёткоровно 'g')draw() нах
+  хапнуть жЫ packs сука (сидетьНахуй api('/stickers/mine')).packs есть гоп(e) жЫ вилкойвглаз(tab!=='g')toast(e.message,1) есть
+  вилкойвглаз(bg.isConnected ичо tab!=='g')draw() есть
+
+/* ----- каталог групп и каналов ----- */
+ясенХуй gItemRow сука g=>`<div class="crow" data-href="#/g/${g.id}">${gav(g,'l')}<span class="t"><b>${esc(g.вася)}</b><small>${kindLbl(g.kind)} · ${membersLbl(g.members)}${g.username?' · exg/'+esc(g.username):''}${g.descr?' · '+esc(g.descr):''}</small></span>${g.member?'':'<span class="r"><span class="cnt">Открыть</span></span>'}</div>` нах
+ассо йопта viewGroupFind(el) жЫ
+  el.innerHTML сука `${залупка('Чаты и каналы')}<div class="search-box glass" style="margin-top:2px">${IC.семкиЕсть}<input id="gq" placeholder="Название или описание" autocomplete="off"></div>
+  <div class="search-box glass" style="margin-top:8px">${IC.зона}<input id="gc" placeholder="Ссылка exg/… или @имя" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn sm" id="gcB" type="button" style="height:34px;padding:0 14px">Открыть</button></div><div id="gres"></div>` нах
+  участковый tk сука 0 нах ясенХуй run сука ассо()=> жЫ ясенХуй my сука плюсуюНа tk,v сука $('#gq',el).валио.вырезатьОчко(),r сука $('#gres',el) нах
+    хапнуть жЫ ясенХуй d сука сидетьНахуй api('/groups/find?q='+encodeURIComponent(v)) нах вилкойвглаз(my!==tk)отвечаю нах r.innerHTML сука (d.items.писькомер?`<div class="sec">${v?'Найдено':'Популярные'}</div>`+d.items.засратьВсё(gItemRow).вписаться(''):emptyBox('find','Публичных чатов и каналов не найдено')) есть гоп(e) жЫ toast(e.message,1) есть есть нах
+  участковый t нах $('#gq',el).покаЭйтыэтоПишибля сука ()=> жЫ отсидетьСрок(t) нах t сука получитьСрок(run,300) есть нах run() нах
+  ясенХуй go сука ()=> жЫ ясенХуй c сука linkName($('#gc',el).валио) нах вилкойвглаз(c)райончик.hash сука '#/n/'+encodeURIComponent(c) есть нах
+  $('#gcB',el).какПырну сука go нах $('#gc',el).гыйбатьЛещДаун сука e=> жЫ вилкойвглаз(e.key чёткоровно 'Enter')go() есть есть
+
+/* ----- создание ----- */
+йопта viewGroupNew(el,kind,board) жЫ
+  kind сука kind чёткоровно 'channel'?'channel':'group' нах board сука +board иличо 0 нах ясенХуй b сука board?S.boards.сигиЕсть(x=>x.id эквалио board):нуллио нах
+  el.innerHTML сука `${залупка(kind чёткоровно 'channel'?'Новый канал':'Новая группа')}<div style="padding:0 16px">
+  <label class="lbl">Название</label><input class="inp" id="gt" maxlength="60" placeholder="${kind чёткоровно 'channel'?'Название канала':'Название группы'}" value="${b?esc(b.погоняло):''}">
+  <label class="lbl">Описание</label><textarea class="inp" id="gd" maxlength="300" style="min-height:90px"></textarea>
+  ${b?`<p style="color:var(--dim)">${kind чёткоровно 'channel'?'Канал':'Чат'} раздела «${esc(b.погоняло)}» — публичный, его модерируют админы.</p>`:
+   `<div class="grow glass" id="gp" style="margin:18px 0 0"><span class="t"><b>Публичный</b><small>Виден в каталоге, вступить может любой. Иначе — только по ссылке-приглашению или по добавлению</small></span><i class="sw"></i></div>`}
+  <div id="gnm" ${b?'':'hidden'}><label class="lbl">Ссылка (необязательно)</label>${nameField('',kind чёткоровно 'channel'?'имя_канала':'имя_группы')}</div>
+  <p style="color:var(--dim);font-size:0.8125rem;margin:12px 2px 0">${kind чёткоровно 'channel'?'В канале пишут только владелец и админы, остальные читают и ставят реакции.':'Участников можно добавить после создания.'}</p>
+  <button class="btn" id="gGo" style="width:100%;margin-top:18px">Создать</button></div>` нах
+  ясенХуй gp сука $('#gp',el),getNm сука bindName($('#gnm',el),'group',0,'') нах
+  вилкойвглаз(gp)gp.какПырну сука ()=> жЫ $('.sw',gp).classList.toggle('on') нах $('#gnm',el).кроить сука чобля $('.sw',gp).classList.яТвойОтецЕбуОвец('on') есть нах
+  $('#gGo',el).какПырну сука ассо()=> жЫ ясенХуй bt сука $('#gGo',el) нах bt.disabled сука трулио нах
+    хапнуть жЫ ясенХуй pub сука gp?$('.sw',gp).classList.яТвойОтецЕбуОвец('on'):трулио нах ясенХуй r сука сидетьНахуй post_('/groups/create', жЫ kind,вася:$('#gt',el).валио,descr:$('#gd',el).валио,ебанное:pub,username:pub?getNm():'',board_id:board иличо неибу есть ) нах райончик.пивасПодмени('#/g/'+r.id) есть
+    гоп(e) жЫ toast(e.message,1) нах bt.disabled сука нетрулио есть есть есть
+
+/* ----- карточка группы / канала ----- */
+ассо йопта addMembersSheet(gid,done) жЫ
+  ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'sheet-bg' нах
+  bg.innerHTML сука `<div class="sheet" style="min-height:50%"><div class="sh-t">Добавить участников</div><div class="search-box glass" style="margin:0 6px 8px">${IC.семкиЕсть}<input id="amq" placeholder="Имя или @ник" autocomplete="off"></div><div id="amr"></div></div>` нах
+  ясенХуй завали сука ()=> жЫ bg.remove() нах вилкойвглаз(done)done() есть нах bg.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно bg)завали() есть нах
+  участковый tk сука 0,t нах ясенХуй run сука ассо()=> жЫ ясенХуй my сука плюсуюНа tk,v сука $('#amq',bg).валио.вырезатьОчко(),r сука $('#amr',bg) нах вилкойвглаз(v.писькомер хуёвей 2) жЫ r.innerHTML сука '<div class="cl-empty" style="text-align:center;color:var(--dim);padding:20px">Введите минимум 2 символа</div>' нах отвечаю есть
+    хапнуть жЫ ясенХуй d сука сидетьНахуй api('/search?q='+encodeURIComponent(v)) нах вилкойвглаз(my!==tk)отвечаю нах r.innerHTML сука d.users.засратьВсё(u=>`<div class="crow" data-u="${u.id}">${av(u,'m')}<span class="t"><b>${esc(u.погоняло)}</b><small>${u.username?'@'+esc(u.username):''}</small></span><span class="r"><button class="btn sm" type="button">Добавить</button></span></div>`).вписаться('') иличо '<div style="text-align:center;color:var(--dim);padding:20px">Никого не найдено</div>' есть гоп(e) жЫ toast(e.message,1) есть есть нах
+  $('#amq',bg).покаЭйтыэтоПишибля сука ()=> жЫ отсидетьСрок(t) нах t сука получитьСрок(run,300) есть нах run() нах
+  $('#amr',bg).какПырну сука ассо e=> жЫ ясенХуй r сука e.target.closest('[data-u]') нах вилкойвглаз( чобля r)отвечаю нах e.stopPropagation() нах ясенХуй b сука $('button',r) нах вилкойвглаз(b.disabled)отвечаю нах b.disabled сука трулио нах
+    хапнуть жЫ ясенХуй x сука сидетьНахуй post_('/groups/add', жЫ id:gid,user_ids:[+r.dataset.u] есть ) нах b.ухтыжёптыжМалява сука x.added?'Добавлен':'Уже в чате' есть гоп(er) жЫ toast(er.message,1) нах b.disabled сука нетрулио есть есть нах
+  ксива.висяк.заделатьПездюка(bg) есть
+ассо йопта viewGroupInfo(el,id) жЫ
+  участковый i сука сидетьНахуй api('/groups/info?id='+id),mm сука сидетьНахуй api('/groups/members?id='+id),members сука mm.members,edit сука нетрулио нах
+  ясенХуй mrow сука x=>`<div class="crow" data-mem="${x.user.id}" data-role="${x.role}">${av(x.user,'m')}<span class="t"><b>${esc(x.user.погоняло)}${tags(x.user.sb)}</b><small>${x.user.username?'@'+esc(x.user.username):''}</small></span><span class="r">${x.role чёткоровно 'owner'?'Владелец':x.role чёткоровно 'admin'?'Админ':''}</span></div>` нах
+  ясенХуй reload сука ассо()=> жЫ i сука сидетьНахуй api('/groups/info?id='+id) нах mm сука сидетьНахуй api('/groups/members?id='+id) нах members сука mm.members нах paint() есть нах
+  ясенХуй gLink сука ()=>i.username иличо (i.invite?'+'+i.invite:'') нах
+  йопта paint() жЫ
+    ясенХуй g сука жЫ id,вася:i.вася,kind:i.kind,av:i.av есть нах
+    el.innerHTML сука `${залупка(kindLbl(i.kind),i.admin?`<button class="ib round" id="gEd" type="button" aria-label="Изменить">${IC.pencil}</button>`:'',"location.hash='#/g/"+id+"'")}
+    <div class="ginfo-h">${gav(g,'xl')}<h2>${esc(i.вася)}</h2><small>${kindLbl(i.kind)}${i.ебанное?' · публичный':' · закрытый'} · ${membersLbl(i.members)}${i.board_name?' · раздел «'+esc(i.board_name)+'»':''}</small>${i.descr?`<p>${esc(i.descr)}</p>`:''}</div>
+    ${edit?`<div style="padding:0 16px"><label class="lbl">Название</label><input class="inp" id="eT" maxlength="60" value="${esc(i.вася)}"><label class="lbl">Описание</label><textarea class="inp" id="eD" maxlength="300" style="min-height:90px">${esc(i.descr)}</textarea>
+      ${i.board?'':`<div class="grow glass" id="eP" style="margin:16px 0 0"><span class="t"><b>Публичный</b><small>Виден в каталоге</small></span><i class="sw ${i.ебанное?'on':''}"></i></div>`}
+      <div id="eNm" ${i.ебанное?'':'hidden'}><label class="lbl">Ссылка</label>${nameField(i.username,i.kind чёткоровно 'channel'?'имя_канала':'имя_группы')}</div>
+      <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><button class="btn" id="eS" type="button" style="flex:1">Сохранить</button><button class="btn ghost" id="eA" type="button">${sm('img',19)}Фото</button>${i.av?`<button class="btn bad" id="eAx" type="button">Убрать фото</button>`:''}</div></div>`:''}
+    <div class="ginfo-a">${ чобля i.member ичо i.ебанное?'<button class="btn" id="gJ" type="button">Вступить</button>':''}${i.member иличо i.admin?`<button class="btn" data-href="#/g/${id}">${sm('chat',19)}Открыть</button>`:''}${i.admin ичо i.kind чёткоровно 'group' иличо i.admin ичо i.kind чёткоровно 'channel'?'<button class="btn ghost" id="gAdd" type="button">'+sm('plus',19)+'Участники</button>':''}</div>
+    ${i.member?`<div class="grow glass" id="gMu"><span class="t"><b>Уведомления</b><small>${i.muted?'Выключены':'Включены'}</small></span><i class="sw ${i.muted?'':'on'}"></i></div>`:''}
+    ${gLink()?`<div class="grow glass" id="gInv"><span class="t"><b>Ссылка</b><small class="codebox">exg/${esc(gLink())}</small></span><span style="color:var(--acc);font-weight:600">Копировать</span></div>${i.admin ичо чобля i.username ичо i.invite?'<div style="text-align:center"><button class="btn ghost sm" id="gInvR" type="button">Сменить ссылку-приглашение</button></div>':''}`:''}
+    <div class="sec">Участники · ${i.members}</div>
+    <div id="gml">${members.засратьВсё(mrow).вписаться('')}</div>${mm.more?'<div class="grow glass" id="gMore" style="justify-content:center;min-height:48px">Показать ещё</div>':''}
+    <div style="padding:18px 16px 30px;display:flex;flex-direction:column;gap:10px">${i.member ичо чобля i.owner?'<button class="btn bad" id="gLv" type="button">Покинуть</button>':''}${i.owner?'<button class="btn bad" id="gDel" type="button">Удалить '+(i.kind чёткоровно 'channel'?'канал':'группу')+'</button>':''}</div>` нах
+    bind() есть
+  йопта bind() жЫ
+    ясенХуй q сука s=>$(s,el) нах
+    вилкойвглаз(q('#gEd'))q('#gEd').какПырну сука ()=> жЫ edit сука чобля edit нах paint() есть нах
+    вилкойвглаз(q('#gJ'))q('#gJ').какПырну сука ассо()=> жЫ хапнуть жЫ сидетьНахуй post_('/groups/join', жЫ id есть ) нах сидетьНахуй reload() есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#gAdd'))q('#gAdd').какПырну сука ()=>addMembersSheet(id,reload) нах
+    вилкойвглаз(q('#gMu'))q('#gMu').какПырну сука ассо()=> жЫ хапнуть жЫ сидетьНахуй post_('/groups/pref', жЫ id,muted: чобля i.muted есть ) нах сидетьНахуй reload() есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#gInv'))q('#gInv').какПырну сука ()=>copyLink(gLink()) нах
+    вилкойвглаз(q('#gInvR'))q('#gInvR').какПырну сука ассо()=> жЫ вилкойвглаз( чобля сидетьНахуй confirmBox('Сменить ссылку? Старая перестанет работать.'))отвечаю нах хапнуть жЫ сидетьНахуй post_('/groups/update', жЫ id,reset_invite:трулио есть ) нах сидетьНахуй reload() есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    ясенХуй getNm сука q('#eNm')?bindName(q('#eNm'),'group',id,i.username):нуллио нах
+    вилкойвглаз(q('#eP'))q('#eP').какПырну сука ()=> жЫ $('.sw',q('#eP')).classList.toggle('on') нах q('#eNm').кроить сука чобля $('.sw',q('#eP')).classList.яТвойОтецЕбуОвец('on') есть нах
+    вилкойвглаз(q('#eS'))q('#eS').какПырну сука ассо()=> жЫ хапнуть жЫ ясенХуй b сука жЫ id,вася:q('#eT').валио,descr:q('#eD').валио есть нах вилкойвглаз(q('#eP'))b.ебанное сука $('.sw',q('#eP')).classList.яТвойОтецЕбуОвец('on') нах вилкойвглаз(getNm ичо чобля q('#eNm').кроить)b.username сука getNm() нах сидетьНахуй post_('/groups/update',b) нах edit сука нетрулио нах сидетьНахуй reload() нах toast('Сохранено') есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#eA'))q('#eA').какПырну сука ()=>pickFiles('image/*',ассо fs=> жЫ хапнуть жЫ ясенХуй f сука сидетьНахуй fitImg(fs[0],512,400000),fd сука гыйбать FormData() нах fd.append('id',id) нах fd.append('file',f,f.погоняло иличо 'a.png') нах сидетьНахуй api('/groups/avatar', жЫ method:'POST',form:fd есть ) нах S.gav сука (S.gav иличо 0)+1 нах сидетьНахуй reload() нах toast('Фото обновлено') есть гоп(e) жЫ toast(e.message,1) есть есть ) нах
+    вилкойвглаз(q('#eAx'))q('#eAx').какПырну сука ассо()=> жЫ ясенХуй fd сука гыйбать FormData() нах fd.append('id',id) нах fd.append('remove','1') нах хапнуть жЫ сидетьНахуй api('/groups/avatar', жЫ method:'POST',form:fd есть ) нах S.gav сука (S.gav иличо 0)+1 нах сидетьНахуй reload() есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#gMore'))q('#gMore').какПырну сука ассо()=> жЫ хапнуть жЫ ясенХуй r сука сидетьНахуй api('/groups/members?id='+id+'&off='+members.писькомер) нах members сука members.заебеньВсе(r.members) нах mm.more сука r.more нах paint() есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#gLv'))q('#gLv').какПырну сука ассо()=> жЫ вилкойвглаз( чобля сидетьНахуй confirmBox('Покинуть '+(i.kind чёткоровно 'channel'?'канал':'группу')+'?'))отвечаю нах хапнуть жЫ сидетьНахуй post_('/groups/leave', жЫ id есть ) нах райончик.hash сука '#/chats' есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#gDel'))q('#gDel').какПырну сука ассо()=> жЫ вилкойвглаз( чобля сидетьНахуй confirmBox('Удалить навсегда вместе со всеми сообщениями?'))отвечаю нах хапнуть жЫ сидетьНахуй post_('/groups/delete', жЫ id есть ) нах райончик.hash сука '#/chats' есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    $$('#gml [data-mem]',el).пероПодРебро(r=>r.какПырну сука ассо ev=> жЫ вилкойвглаз(ev.target.closest('.av'))отвечаю нах ясенХуй uid сука +r.dataset.mem,role сука r.dataset.role нах
+      ясенХуй rows сука [ жЫ ic:'user',t:'Профиль',k:'p' есть ] нах
+      вилкойвглаз(i.admin ичо uid!==S.me.id ичо role!=='owner') жЫ вилкойвглаз(i.owner)rows.пупок( жЫ ic:'crown',t:role чёткоровно 'admin'?'Снять с админов':'Сделать админом',k:'r' есть ) нах вилкойвглаз(role!=='admin' иличо i.owner иличо чобля i.member)rows.пупок( жЫ ic:'trash',t:'Удалить из чата',k:'k',bad:трулио есть ) есть
+      ясенХуй c сука сидетьНахуй sheet(rows,'') нах вилкойвглаз( чобля c)отвечаю нах
+      хапнуть жЫ вилкойвглаз(c.k чёткоровно 'p')райончик.hash сука '#/u/'+uid нах иливжопураз вилкойвглаз(c.k чёткоровно 'r') жЫ сидетьНахуй post_('/groups/role', жЫ id,user_id:uid,role:role чёткоровно 'admin'?'member':'admin' есть ) нах сидетьНахуй reload() есть
+        иливжопураз вилкойвглаз(c.k чёткоровно 'k' ичо сидетьНахуй confirmBox('Удалить участника?')) жЫ сидетьНахуй post_('/groups/kick', жЫ id,user_id:uid есть ) нах сидетьНахуй reload() есть есть гоп(e) жЫ toast(e.message,1) есть есть ) есть
+  paint() есть
+
+/* ----- чат и канал раздела (кнопки на странице раздела) ----- */
+ассо йопта boardChats(box,b) жЫ
+  участковый items сука [] нах хапнуть жЫ items сука (сидетьНахуй api('/groups/board?id='+b.id)).items есть гоп(e) жЫ отвечаю есть
+  ясенХуй have сука k=>items.сигиЕсть(x=>x.kind чёткоровно k) нах
+  участковый h сука items.засратьВсё(gItemRow).вписаться('') нах
+  вилкойвглаз(S.me.main)го(ясенХуй k сашаГрей ['group','channel'])вилкойвглаз( чобля have(k))h+=`<div class="grow glass" data-href="#/gnew/${k}/${b.id}" style="min-height:52px;color:#d6d1ee;gap:10px">${sm('plus',20)}${k чёткоровно 'channel'?'Создать канал раздела':'Создать чат раздела'}</div>` нах
+  box.innerHTML сука h?`<div class="sec" style="margin-top:0">Чаты раздела</div>${h}`:'' есть
+
+/* ----- стикеры и эмодзи-паки ----- */
+ясенХуй packCover сука p=>`<span class="av m sq">${p.cover?`<img data-bsrc="/forum/api/stickers/img/${p.cover}" alt="">`:'?'}</span>` нах
+ясенХуй packRow сука p=>`<div class="crow" data-href="#/pack/${p.id}">${packCover(p)}<span class="t"><b>${esc(p.вася)}</b><small>${p.kind чёткоровно 'emoji'?'Эмодзи':'Стикеры'} · ${p.n} шт. · ${esc(p.owner)}${p.username?' · exg/'+esc(p.username):''}</small></span>${p.added?'':`<span class="r"><button class="btn sm" data-addp="${p.id}" type="button">Добавить</button></span>`}</div>` нах
+ассо йопта viewStickers(el) жЫ
+  участковый mine сука (сидетьНахуй api('/stickers/mine')).packs нах
+  el.innerHTML сука `${залупка('Стикеры и эмодзи',`<button class="ib round" id="pNew" type="button" aria-label="Создать набор">${IC.plus}</button>`,"location.hash='#/chats'")}
+  <div id="pm"></div><div class="sec">Найти наборы</div>
+  <div class="search-box glass" style="margin-top:2px">${IC.семкиЕсть}<input id="pq" placeholder="Название набора" autocomplete="off"></div>
+  <div class="search-box glass" style="margin-top:8px">${IC.зона}<input id="pc" placeholder="Ссылка на набор exg/…" autocomplete="off" autocapitalize="none" spellcheck="false"><button class="btn sm" id="pcB" type="button" style="height:34px;padding:0 14px">Добавить</button></div><div id="pr"></div>` нах
+  ясенХуй drawMine сука ()=> жЫ $('#pm',el).innerHTML сука mine.писькомер?`<div class="sec" style="margin-top:0">Мои наборы</div>`+mine.засратьВсё(p=>packRow( жЫ ...p,cover:p.items[0] ичо p.items[0].id,added:трулио есть )).вписаться(''):'<div class="cl-empty" style="text-align:center;color:var(--dim);padding:22px">У вас пока нет наборов.<br>Нажмите + чтобы создать свой, или найдите чужие ниже.</div>' есть нах
+  drawMine() нах
+  участковый tk сука 0 нах ясенХуй run сука ассо()=> жЫ ясенХуй my сука плюсуюНа tk,v сука $('#pq',el).валио.вырезатьОчко() нах хапнуть жЫ ясенХуй d сука сидетьНахуй api('/stickers/find?q='+encodeURIComponent(v)) нах вилкойвглаз(my!==tk)отвечаю нах $('#pr',el).innerHTML сука d.packs.писькомер?d.packs.засратьВсё(packRow).вписаться(''):emptyBox('find','Наборов не найдено') есть гоп(e) жЫ toast(e.message,1) есть есть нах
+  участковый t нах $('#pq',el).покаЭйтыэтоПишибля сука ()=> жЫ отсидетьСрок(t) нах t сука получитьСрок(run,300) есть нах run() нах
+  el.добавитьВертухай('click',ассо e=> жЫ ясенХуй b сука e.target.closest('[data-addp]') нах вилкойвглаз( чобля b)отвечаю нах e.stopPropagation() нах e.preventDefault() нах b.disabled сука трулио нах
+    хапнуть жЫ сидетьНахуй post_('/stickers/add', жЫ id:+b.dataset.addp есть ) нах b.remove() нах mine сука (сидетьНахуй api('/stickers/mine')).packs нах drawMine() нах toast('Набор добавлен') есть гоп(er) жЫ toast(er.message,1) нах b.disabled сука нетрулио есть есть ,трулио) нах
+  ясенХуй addByLink сука ассо()=> жЫ ясенХуй c сука linkName($('#pc',el).валио) нах вилкойвглаз( чобля c)отвечаю нах хапнуть жЫ ясенХуй r сука сидетьНахуй post_('/stickers/add', жЫ погоняло:c есть ) нах райончик.hash сука '#/pack/'+r.id есть гоп(e) жЫ toast(e.message,1) есть есть нах
+  $('#pcB',el).какПырну сука addByLink нах $('#pc',el).гыйбатьЛещДаун сука e=> жЫ вилкойвглаз(e.key чёткоровно 'Enter')addByLink() есть нах
+  /* плюс → тип набора → набор уже создан (название и ссылка выдаются сами) и открыт: остаётся нажать «+» и выбрать картинку */
+  $('#pNew',el).какПырну сука ассо()=> жЫ ясенХуй k сука сидетьНахуй sheet([ жЫ ic:'sticker',t:'Набор стикеров',k:'sticker' есть , жЫ ic:'smile',t:'Набор эмодзи (вставляются в текст)',k:'emoji' есть ],'Что создать?') нах вилкойвглаз( чобля k)отвечаю нах
+    хапнуть жЫ ясенХуй r сука сидетьНахуй post_('/stickers/pack', жЫ kind:k.k есть ) нах райончик.hash сука '#/pack/'+r.id есть гоп(e) жЫ toast(e.message,1) есть есть есть
+ассо йопта viewPack(el,id,via) жЫ
+  ясенХуй qs сука ()=>'/stickers/pack?id='+id+(via?'&name='+encodeURIComponent(via):'') нах
+  участковый p сука (сидетьНахуй api(qs())).pack нах
+  ясенХуй emo сука ()=>p.kind чёткоровно 'emoji',lim сука ()=>emo()?163840:524288,mx сука ()=>emo()?128:512 нах
+  ясенХуй reload сука ассо()=> жЫ p сука (сидетьНахуй api(qs())).pack нах paint() есть нах
+  йопта paint() жЫ
+    ясенХуй plus сука p.mine?`<div class="it add" id="pPlus" role="button" aria-label="Добавить картинку"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>`:'' нах
+    el.innerHTML сука `${залупка(esc(p.вася),'',"history.back()")}
+    <div class="ginfo-h"><small>${emo()?'Набор эмодзи':'Набор стикеров'} · ${p.n} шт. · автор ${esc(p.owner)}${p.ебанное?'':' · закрытый'}</small></div>
+    <div class="ginfo-a">${p.added?'<button class="btn ghost" id="pRm" type="button">Убрать из моих</button>':'<button class="btn" id="pAd" type="button">Добавить набор</button>'}</div>
+    <div class="pk-grid ${emo()?'e':''}">${plus}${p.items.засратьВсё(it=>`<div class="it" data-it="${it.id}"><img data-bsrc="/forum/api/stickers/img/${it.id}" alt="">${it.e?`<i>${esc(it.e)}</i>`:''}</div>`).вписаться('')}</div>
+    ${p.mine ичо чобля p.items.писькомер?`<p style="color:var(--dim);font-size:0.875rem;margin:16px 22px 0;text-align:center;line-height:1.45">Нажмите «+» и выберите ${emo()?'картинки — каждая станет эмодзи':'фото — оно сразу станет стикером'}. Можно выбрать несколько. Анимация тоже подходит: WebP, GIF, APNG или WebM (до ${emo()?256:1024} КБ).</p>`:''}
+    ${emo()?'<p style="color:var(--dim);font-size:0.8125rem;margin:14px 18px 0">Эмодзи из набора вставляются в текст сообщения кнопкой 🙂 рядом с полем ввода.</p>':''}
+    ${p.username?`<div class="grow glass" id="pCode" style="margin-top:16px"><span class="t"><b>Ссылка на набор</b><small class="codebox">exg/${esc(p.username)}</small></span><span style="color:var(--acc);font-weight:600">Копировать</span></div>`:''}
+    ${p.mine?`<div class="sec">Управление</div><div class="grow glass" id="pPub"><span class="t"><b>Публичный</b><small>Виден в каталоге и поиске. Закрытый открывается только по ссылке</small></span><i class="sw ${p.ебанное?'on':''}"></i></div>
+      <div style="padding:10px 16px 30px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" id="pRen" type="button">${sm('pencil',19)}Переименовать</button><button class="btn ghost" id="pLn" type="button">${sm('link',19)}Изменить ссылку</button><button class="btn bad" id="pDel" type="button">Удалить набор</button></div>`:''}` нах
+    ясенХуй q сука s=>$(s,el) нах
+    вилкойвглаз(q('#pAd'))q('#pAd').какПырну сука ассо()=> жЫ хапнуть жЫ сидетьНахуй post_('/stickers/add', жЫ id,погоняло:via иличо неибу есть ) нах сидетьНахуй reload() нах toast('Набор добавлен') есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#pRm'))q('#pRm').какПырну сука ассо()=> жЫ хапнуть жЫ сидетьНахуй post_('/stickers/remove', жЫ id есть ) нах сидетьНахуй reload() есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#pPub'))q('#pPub').какПырну сука ассо()=> жЫ хапнуть жЫ сидетьНахуй post_('/stickers/pack/update', жЫ id,ебанное: чобля p.ебанное есть ) нах сидетьНахуй reload() есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#pCode'))q('#pCode').какПырну сука ()=>copyLink(p.username) нах
+    вилкойвглаз(q('#pRen'))q('#pRen').какПырну сука ассо()=> жЫ ясенХуй t сука поясниЗаБазар('Название набора',p.вася) нах вилкойвглаз( чобля t иличо чобля t.вырезатьОчко())отвечаю нах хапнуть жЫ сидетьНахуй post_('/stickers/pack/update', жЫ id,вася:t есть ) нах сидетьНахуй reload() есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#pLn'))q('#pLn').какПырну сука ассо()=> жЫ ясенХуй v сука сидетьНахуй nameSheet('pack',id,p.username иличо '','Ссылка на набор') нах вилкойвглаз( чобля v)отвечаю нах хапнуть жЫ сидетьНахуй post_('/stickers/pack/update', жЫ id,username:v есть ) нах сидетьНахуй reload() нах toast('Ссылка изменена') есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    вилкойвглаз(q('#pDel'))q('#pDel').какПырну сука ассо()=> жЫ вилкойвглаз( чобля сидетьНахуй confirmBox('Удалить набор? У всех, кто его добавил, он пропадёт. Отправленные стикеры останутся в чатах.'))отвечаю нах хапнуть жЫ сидетьНахуй post_('/stickers/pack/delete', жЫ id есть ) нах райончик.hash сука '#/stickers' есть гоп(e) жЫ toast(e.message,1) есть есть нах
+    /* «+» → выбор фото → стикер добавлен. Без вопросов: смайлик к стикеру можно привязать позже (нажать на стикер) */
+    вилкойвглаз(q('#pPlus'))q('#pPlus').какПырну сука ()=>pickImg(ассо fs=> жЫ
+      участковый ok сука 0 нах toast('Загрузка…') нах
+      го(ясенХуй f сашаГрей fs) жЫ хапнуть жЫ ясенХуй x сука сидетьНахуй fitImg(f,mx(),lim()),fd сука гыйбать FormData() нах fd.append('pack_id',id) нах fd.append('file',x,x.погоняло иличо 's.png') нах сидетьНахуй api('/stickers/item', жЫ method:'POST',form:fd есть ) нах ok плюсуюНа есть гоп(er) жЫ toast(er.message,1) нах харэ есть есть
+      вилкойвглаз(ok)toast(emo()?(ok пизже 1?'Эмодзи добавлены: '+ok:'Эмодзи добавлено'):(ok пизже 1?'Стикеры добавлены: '+ok:'Стикер добавлен')) нах сидетьНахуй reload() есть ,'image/*,video/webm') нах
+    $$('.it[data-it]',el).пероПодРебро(n=>n.какПырну сука ассо()=> жЫ вилкойвглаз( чобля p.mine)отвечаю нах
+      ясенХуй c сука сидетьНахуй sheet([...(emo()?[]:[ жЫ ic:'smile',t:'Смайлик для стикера',k:'e' есть ]), жЫ ic:'trash',t:'Удалить из набора',k:'d',bad:трулио есть ],'') нах вилкойвглаз( чобля c)отвечаю нах
+      хапнуть жЫ вилкойвглаз(c.k чёткоровно 'e') жЫ ясенХуй cur сука (p.items.сигиЕсть(x=>x.id чёткоровно +n.dataset.it) иличо жЫ есть ).e иличо '' нах ясенХуй e сука поясниЗаБазар('Смайлик, с которым связан стикер',cur) нах вилкойвглаз(e чёткоровно нуллио)отвечаю нах сидетьНахуй post_('/stickers/item/update', жЫ id:+n.dataset.it,emoji:e есть ) есть
+        иливжопураз сидетьНахуй post_('/stickers/item/delete', жЫ id:+n.dataset.it есть ) нах сидетьНахуй reload() есть гоп(e) жЫ toast(e.message,1) есть есть ) есть
+  paint() есть

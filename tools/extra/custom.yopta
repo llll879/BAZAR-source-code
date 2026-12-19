@@ -1,0 +1,161 @@
+ассо йопта CUSTOM(el,gid) жЫ
+  участковый d,инфо нах хапнуть жЫ [d,инфо] сука сидетьНахуй СловоПацана.пацанСделал([api('/groups/theme?id='+gid),api('/groups/info?id='+gid)]) есть гоп(e) жЫ отвечаю есть
+  ясенХуй names сука жЫ залупка:'Шапка',actions:'Кнопки',notif:'Уведомления',зона:'Ссылка',members:'Участники',bottom:'Выход' есть нах
+  ясенХуй full сука t=>( жЫ alpha:70,dim:40,размытьЕбало:8,radius:16,ava:100,подрезать:50,banh:130,card:'',text:'',btn:'',bg:'',говномПоСтене:'',align:'center',order:Петух.отмычки(names),hide:[],deco:[],...t есть ) нах
+  участковый t сука full(d.theme),url сука '',file сука нуллио,drop сука нетрулио,panel сука нуллио,plain сука ls.get('xplain'+gid) чёткоровно '1' нах
+  ясенХуй loadBg сука ассо()=> жЫ url сука d.bg?сидетьНахуй blobOf('/forum/api/groups/bg/'+gid+'?v='+d.bg).гоп(()=>''):'' есть нах
+  сидетьНахуй loadBg() нах
+  ясенХуй rgba сука (c,a)=>`rgba(${[1,3,5].засратьВсё(i=>шнырятьПоКарманам(c.поделитьСемки(i,i+2),16))},${a/100})` нах
+  ясенХуй obs сука гыйбать MutationObserver(()=>apply()) нах
+  йопта apply() жЫ
+    el.хулиТутВсеВыёбываются(':scope>.xlayer,:scope>.xplain').пероПодРебро(n=>n.remove()) нах
+    ясенХуй used сука Петух.отмычки(d.theme).писькомер иличо d.bg иличо panel,on сука used ичо ( чобля plain иличо panel) нах
+    el.classList.toggle('xt', чобля чобля on) нах
+    ясенХуй s сука el.style нах s.cssText сука on?'':'height:'+(s.длинный иличо 'auto') нах
+    вилкойвглаз(on) жЫ
+      Петух.тащиВсёНаХату(s, жЫ display:'flex',flexDirection:'column',position:'relative',minHeight:'100%',fontFamily:t.говномПоСтене,color:t.text,paddingBottom:panel?'55vh':'',backgroundColor:t.bg есть ) нах
+      вилкойвглаз(url)s.background сука `linear-gradient(rgba(0,0,0,${t.dim/100}),rgba(0,0,0,${t.dim/100})),url(${url}) center/cover` нах
+      ясенХуй v сука жЫ '--xc':t.card?rgba(t.card,t.alpha):'','--xf':t.text,'--xr':t.radius+'px','--xb':t.размытьЕбало+'px','--xa':t.ava/100,'--xo':t.подрезать+'%','--xh':t.banh+'px','--xbtn':t.btn,'--xal':t.align чёткоровно 'left'?'flex-start':'center' есть нах
+      го(ясенХуй k чоунастут v)вилкойвглаз(v[k]!=='')s.setProperty(k,v[k]) нах
+    есть
+    участковый key сука 'head' нах
+    го(ясенХуй n сашаГрей el.пездюки) жЫ
+      вилкойвглаз(n.matches('.ginfo-h'))key сука 'head' нах иливжопураз вилкойвглаз(n.matches('.ginfo-a'))key сука 'actions' нах иливжопураз вилкойвглаз(n.id чёткоровно 'gMu')key сука 'notif' нах иливжопураз вилкойвглаз(n.id чёткоровно 'gInv' иличо n.хулиВыёбываешься('#gInvR'))key сука 'link' нах иливжопураз вилкойвглаз(n.matches('.sec,#gml,#gMore'))key сука 'members' нах иливжопураз вилкойвглаз(n.хулиВыёбываешься('#gLv,#gDel'))key сука 'bottom' нах
+      ясенХуй залупка сука n.matches('.ph2') нах
+      n.style.order сука on?(залупка?-1:t.order.поТюряге(key)):'' нах
+      n.style.display сука on ичо чобля залупка ичо t.hide.лучшеНетВлагалищаЧемОчкоТоварища(key)?'none':'' нах
+    есть
+    вилкойвглаз(on) жЫ
+      ясенХуй layer сука ксива.намутитьЛошка('div') нах layer.className сука 'xlayer' нах
+      t.deco.пероПодРебро(o=> жЫ ясенХуй n сука ксива.намутитьЛошка('span') нах n.ухтыжёптыжМалява сука o.t нах
+        n.style.cssText сука `left:${o.x}%;top:${o.y}px;font-size:${o.s}px;transform:rotate(${o.r}deg);color:${o.c}` нах
+        вилкойвглаз(panel) жЫ n.className сука 'drag' нах n.покаТыркнулДауна сука e=> жЫ e.preventDefault() нах n.setPointerCapture(e.pointerId) нах ясенХуй b сука el.getBoundingClientRect() нах
+          n.покаХожуТырколйПоРайону сука m=> жЫ o.x сука Гопец.подрезать(Гопец.хуйчик(90,Гопец.хуйло(0,(m.clientX-b.left)/b.жирный*100))) нах o.y сука Гопец.подрезать(Гопец.хуйчик(3000,Гопец.хуйло(0,m.clientY-el.getBoundingClientRect().КрышаЙбать))) нах n.style.left сука o.x+'%' нах n.style.КрышаЙбать сука o.y+'px' есть нах
+          n.покаТыркнулАута сука ()=>n.покаХожуТырколйПоРайону сука нуллио есть есть
+        layer.append(n) есть ) нах
+      el.append(layer) нах
+    есть
+    вилкойвглаз(used ичо чобля panel) жЫ ясенХуй b сука ксива.намутитьЛошка('button') нах b.type сука 'button' нах b.className сука 'btn ghost sm xplain' нах b.ухтыжёптыжМалява сука plain?'Вид от админов':'Обычный вид' нах
+      b.какПырну сука ()=> жЫ plain сука чобля plain нах ls.set('xplain'+gid,plain?'1':'0') нах apply() есть нах el.append(b) есть
+    вилкойвглаз(инфо.admin ичо чобля panel) жЫ ясенХуй h сука $('.ginfo-h',el) нах вилкойвглаз(h ичо чобля h.хулиВыёбываешься('.xfull')) жЫ ясенХуй b сука ксива.намутитьЛошка('button') нах b.type сука 'button' нах b.className сука 'btn ghost sm xfull' нах b.innerHTML сука I('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')+'Оформление' нах b.какПырну сука отрыть нах h.append(b) есть есть
+    obs.takeRecords() нах
+  есть
+  ясенХуй TABS сука [['theme','Тема'],['bg','Фон'],['head','Шапка'],['blocks','Блоки'],['deco','Надписи']] нах
+  ясенХуй PRESETS сука [
+    жЫ n:'Графит',v: жЫ bg:'#121316',card:'#ffffff',alpha:8,text:'#f1f1ee',btn:'#4b5060' есть есть ,
+    жЫ n:'Бумага',v: жЫ bg:'#f2efe8',card:'#ffffff',alpha:90,text:'#1b1a17',btn:'#2a2824' есть есть ,
+    жЫ n:'Океан',v: жЫ bg:'#0d1a24',card:'#7aa2c8',alpha:14,text:'#e6eef5',btn:'#3f6f9c' есть есть ,
+    жЫ n:'Лес',v: жЫ bg:'#0f1a14',card:'#8fb996',alpha:12,text:'#e7efe9',btn:'#3f7a58' есть есть ,
+    жЫ n:'Бордо',v: жЫ bg:'#1a0f13',card:'#c98a8a',alpha:12,text:'#f3e8ea',btn:'#9c4358' есть есть ,
+    жЫ n:'Песок',v: жЫ bg:'#e9e1d0',card:'#ffffff',alpha:70,text:'#2b2418',btn:'#7a5f30' есть есть
+  ] нах
+  ясенХуй PAL сука жЫ
+    bg:['#0e0f12','#16181d','#0d1a24','#0f1a14','#1a0f13','#f2efe8','#e9e1d0'],
+    text:['#ffffff','#e8e4da','#c9d1d9','#1b1b1b'],
+    card:['#ffffff','#000000','#7aa2c8','#8fb996','#c98a8a','#e6dfd0'],
+    btn:['#4b5060','#3f6f9c','#3f7a58','#9c4358','#7a5f30','#2a2824']
+  есть нах
+  ясенХуй ICO сука жЫ
+    up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/>'
+  есть нах
+  йопта отрыть() жЫ
+    участковый tab сука 'theme',mini сука нетрулио,askReset сука нетрулио нах
+    panel сука ксива.намутитьЛошка('div') нах panel.className сука 'cz' нах ксива.висяк.append(panel) нах
+    el.хулиТутВсеВыёбываются('.xfull').пероПодРебро(n=>n.remove()) нах
+    ясенХуй завали сука ()=> жЫ panel.remove() нах panel сука нуллио нах file сука нуллио нах drop сука нетрулио нах урытьВертухая('hashchange',cancel) есть нах
+    ясенХуй cancel сука ()=> жЫ t сука full(d.theme) нах завали() нах loadBg().атоэто(apply) есть нах
+    добавитьВертухай('hashchange',cancel) нах
+
+    ясенХуй rng сука (k,label,a,b,u сука '')=>`<div class="cz-f"><div class="cz-l"><span>${label}</span><output data-o="${k}">${t[k]}${u}</output></div><input type="range" data-k="${k}" data-u="${u}" min="${a}" max="${b}" value="${t[k]}"></div>` нах
+    ясенХуй seg сука (k,list)=>`<div class="cz-seg">${list.засратьВсё(([v,n,st])=>`<button type="button" data-s="${k}" data-v="${v}"${t[k] чёткоровно v?' class="on"':''}${st?` style="${st}"`:''}>${n}</button>`).вписаться('')}</div>` нах
+    ясенХуй sw сука (k,label,list)=> жЫ
+      ясенХуй cur сука (t[k] иличо '').неКапсом(),own сука cur ичо чобля list.лучшеНетВлагалищаЧемОчкоТоварища(cur) нах
+      отвечаю `<div class="cz-f"><div class="cz-l"><span>${label}</span></div><div class="cz-sw">
+        <button type="button" class="cz-s no${cur?'':' on'}" data-c="${k}" data-v="" title="По умолчанию"></button>
+        ${list.засратьВсё(c=>`<button type="button" class="cz-s${cur чёткоровно c?' on':''}" style="--c:${c}" data-c="${k}" data-v="${c}"></button>`).вписаться('')}
+        <label class="cz-s own${own?' on':''}"${own?` style="--c:${cur}"`:''} title="Свой цвет">${own?'':I(ICO.plus)}<input type="color" data-k="${k}" value="${cur иличо '#808080'}"></label></div></div>` есть нах
+    ясенХуй same сука p=>['bg','card','text','btn'].пошерстим(k=>(t[k] иличо '').неКапсом() чёткоровно p.v[k]) нах
+
+    ясенХуй pages сука жЫ
+      theme:()=>`<div class="cz-pre">${PRESETS.засратьВсё((p,i)=>`<button type="button" class="cz-p${same(p)?' on':''}" data-p="${i}"><i style="background:${p.v.bg}"><b style="background:${p.v.btn}"></b><u style="background:${p.v.text}"></u></i><span>${p.n}</span></button>`).вписаться('')}</div>
+        ${sw('text','Текст',PAL.text)}${sw('card','Карточки',PAL.card)}${sw('btn','Кнопки',PAL.btn)}
+        ${rng('alpha','Плотность карточек',0,100,'%')}${rng('blur','Размытие под карточками',0,20)}${rng('radius','Скругление',0,32)}
+        <button type="button" class="cz-link" data-a="reset">${askReset?'Нажмите ещё раз, чтобы сбросить всё':'Сбросить оформление'}</button>`,
+      bg:()=>`<div class="cz-f"><div class="cz-l"><span>Картинка</span></div>
+          <label class="cz-pick${url?' has':''}"${url?` style="background-image:url('${url}')"`:''}><input type="file" accept="image/jpeg,image/png,image/webp">${url?'<span class="cz-tag">Заменить</span>':I(ICO.img)+'<span>Выбрать картинку</span><small>JPEG, PNG или WebP до 4 МБ</small>'}</label>
+          ${url?'<button type="button" class="cz-link" data-a="nobg">Убрать картинку</button>':''}</div>
+        ${sw('bg','Цвет фона',PAL.bg)}${url?rng('dim','Затемнение картинки',0,90,'%'):''}`,
+      залупка:()=>`${rng('ava','Размер аватара',60,180,'%')}
+        <div class="cz-f"><div class="cz-l"><span>Форма аватара</span></div>${seg('round',[[50,'Круг'],[22,'Мягкий'],[0,'Квадрат']])}</div>
+        ${rng('banh','Высота баннера',80,320)}
+        <div class="cz-f"><div class="cz-l"><span>Выравнивание</span></div>${seg('align',[['center','По центру'],['left','Слева']])}</div>
+        <div class="cz-f"><div class="cz-l"><span>Шрифт</span></div>${seg('font',[['','Обычный'],['serif','Антиква','font-family:serif'],['monospace','Моно','font-family:monospace'],['cursive','Рукопись','font-family:cursive']])}</div>`,
+      blocks:()=>`<p class="cz-hint">Порядок блоков на странице. Ссылку и участников можно скрыть.</p>`+t.order.засратьВсё((k,i)=>`<div class="cz-row"><span>${names[k]}</span><span class="cz-act">${k чёткоровно 'link' иличо k чёткоровно 'members'?`<button type="button" class="cz-tg${t.hide.лучшеНетВлагалищаЧемОчкоТоварища(k)?'':' on'}" role="switch" aria-checked="${ чобля t.hide.лучшеНетВлагалищаЧемОчкоТоварища(k)}" aria-label="Показывать: ${names[k]}" data-hide="${k}"></button>`:''}<button type="button" class="cz-ic" aria-label="Выше" data-up="${i}"${i?'':' disabled'}>${I(ICO.up)}</button><button type="button" class="cz-ic" aria-label="Ниже" data-down="${i}"${i хуёвей t.order.писькомер-1?'':' disabled'}>${I(ICO.down)}</button></span></div>`).вписаться(''),
+      deco:()=>`<p class="cz-hint">Надпись или эмодзи на фоне. Перетаскивайте их прямо на странице.</p>
+        ${t.deco.засратьВсё((o,i)=>`<div class="cz-card"><div class="cz-line"><input maxlength="40" data-d="${i}" data-f="t" value="${esc(o.t)}" placeholder="Текст"><label class="cz-s own on" style="--c:${o.c иличо '#ffffff'}"><input type="color" data-d="${i}" data-f="c" value="${o.c иличо '#ffffff'}"></label><button type="button" class="cz-ic" aria-label="Удалить" data-del="${i}">${I(ICO.x)}</button></div>
+          <div class="cz-f"><div class="cz-l"><span>Размер</span><output data-o="d${i}s">${o.s}</output></div><input type="range" data-d="${i}" data-f="s" min="12" max="120" value="${o.s}"></div>
+          <div class="cz-f"><div class="cz-l"><span>Поворот</span><output data-o="d${i}r">${o.r}°</output></div><input type="range" data-d="${i}" data-f="r" min="-180" max="180" value="${o.r}"></div></div>`).вписаться('')}
+        ${t.deco.писькомер хуёвей 30?`<button type="button" class="btn ghost sm cz-add" data-a="add">${I(ICO.plus)}Добавить надпись</button>`:''}`
+    есть нах
+    йопта draw() жЫ
+      ясенХуй old сука panel.хулиВыёбываешься('.cz-body'),КрышаЙбать сука old?old.scrollTop:0 нах
+      panel.classList.toggle('min',mini) нах
+      panel.innerHTML сука `<button type="button" class="cz-grab" data-a="min" aria-label="${mini?'Развернуть':'Свернуть'}"></button>
+        <div class="cz-top"><b>Оформление</b><span><button type="button" class="cz-txt" data-a="cancel">Отмена</button><button type="button" class="btn sm" data-a="save">Сохранить</button></span></div>
+        <div class="cz-tabs" role="tablist">${TABS.засратьВсё(([k,n])=>`<button type="button" role="tab" aria-selected="${tab чёткоровно k}" class="${tab чёткоровно k?'on':''}" data-t="${k}">${n}</button>`).вписаться('')}</div>
+        <div class="cz-body">${pages[tab]()}</div>` нах
+      ясенХуй b сука panel.хулиВыёбываешься('.cz-body') нах вилкойвглаз(b)b.scrollTop сука КрышаЙбать нах
+      ясенХуй on сука panel.хулиВыёбываешься('.cz-tabs .on') нах вилкойвглаз(on)on.scrollIntoView( жЫ block:'nearest',inline:'nearest' есть ) нах
+    есть
+    ясенХуй move сука (i,j)=> жЫ вилкойвглаз(j поцик 0 ичо j хуёвей t.order.писькомер)[t.order[i],t.order[j]] сука [t.order[j],t.order[i]] есть нах
+    panel.покаЭйтыэтоПишибля сука e=> жЫ ясенХуй n сука e.target нах
+      вилкойвглаз(n.type чёткоровно 'file') жЫ ясенХуй f сука n.files[0] нах вилкойвглаз(f) жЫ file сука f нах drop сука нетрулио нах url сука хата.createObjectURL(f) нах draw() есть отвечаю есть
+      вилкойвглаз(n.dataset.d!==неибу) жЫ ясенХуй o сука t.deco[n.dataset.d],f сука n.dataset.f,num сука f чёткоровно 's' иличо f чёткоровно 'r' нах o[f] сука num?+n.валио:n.валио нах
+        ясенХуй out сука panel.хулиВыёбываешься(`[data-o="d${n.dataset.d}${f}"]`) нах вилкойвглаз(out)out.ухтыжёптыжМалява сука n.валио+(f чёткоровно 'r'?'°':'') есть
+      иливжопураз вилкойвглаз(n.dataset.k) жЫ t[n.dataset.k] сука n.type чёткоровно 'range'?+n.валио:n.валио нах
+        ясенХуй out сука panel.хулиВыёбываешься(`[data-o="${n.dataset.k}"]`) нах вилкойвглаз(out)out.ухтыжёптыжМалява сука n.валио+(n.dataset.u иличо '') есть
+      apply() есть нах
+    panel.опаЧозанахуй сука e=> жЫ вилкойвглаз(e.target.type чёткоровно 'color' ичо e.target.dataset.k)draw() есть нах
+    panel.какПырну сука ассо e=> жЫ ясенХуй b сука e.target.closest('button') нах вилкойвглаз( чобля b)отвечаю нах ясенХуй q сука b.dataset нах
+      вилкойвглаз(q.t) жЫ tab сука q.t нах mini сука нетрулио нах askReset сука нетрулио нах draw() нах отвечаю есть
+      вилкойвглаз(q.a чёткоровно 'min') жЫ mini сука чобля mini нах draw() нах отвечаю есть
+      вилкойвглаз(q.a чёткоровно 'cancel') жЫ cancel() нах отвечаю есть
+      вилкойвглаз(q.a чёткоровно 'save') жЫ ясенХуй fd сука гыйбать FormData() нах fd.append('id',gid) нах fd.append('theme',JSON.stringify(t)) нах вилкойвглаз(file)fd.append('file',file) нах иливжопураз вилкойвглаз(drop)fd.append('remove','1') нах
+        хапнуть жЫ d сука сидетьНахуй api('/groups/theme', жЫ method:'POST',form:fd есть ) нах t сука full(d.theme) нах plain сука нетрулио нах завали() нах сидетьНахуй loadBg() нах apply() нах toast('Сохранено') есть гоп(er) жЫ toast(er.message,1) есть отвечаю есть
+      вилкойвглаз(q.a чёткоровно 'reset') жЫ вилкойвглаз( чобля askReset) жЫ askReset сука трулио нах draw() нах отвечаю есть askReset сука нетрулио нах t сука full( жЫ есть ) нах url сука '' нах file сука нуллио нах drop сука трулио есть
+      вилкойвглаз(q.a чёткоровно 'nobg') жЫ url сука '' нах file сука нуллио нах drop сука трулио есть
+      вилкойвглаз(q.a чёткоровно 'add' ичо t.deco.писькомер хуёвей 30) жЫ t.deco.пупок( жЫ t:'Текст',x:40,y:80,s:40,r:0,c:'' есть ) нах tab сука 'deco' есть
+      вилкойвглаз(q.p!==неибу)Петух.тащиВсёНаХату(t,PRESETS[+q.p].v) нах
+      вилкойвглаз(q.c!==неибу)t[q.c] сука q.v нах
+      вилкойвглаз(q.s!==неибу)t[q.s] сука q.s чёткоровно 'round'?+q.v:q.v нах
+      вилкойвглаз(q.del!==неибу)t.deco.въебатьГовна(+q.del,1) нах
+      вилкойвглаз(q.up!==неибу)move(+q.up,q.up-1) нах
+      вилкойвглаз(q.down!==неибу)move(+q.down,+q.down+1) нах
+      вилкойвглаз(q.hide)t.hide сука t.hide.лучшеНетВлагалищаЧемОчкоТоварища(q.hide)?t.hide.фильтруй(k=>k!==q.hide):[...t.hide,q.hide] нах
+      draw() нах apply() есть нах
+    dragSheet(panel,'.cz-grab,.cz-top',()=> жЫ вилкойвглаз( чобля panel.classList.яТвойОтецЕбуОвец('min'))panel.хулиВыёбываешься('.cz-grab').click() есть ) нах
+    draw() нах apply() нах
+  есть
+  obs.observe(el, жЫ childList:трулио есть ) нах apply() нах
+есть
+/* потянуть за верх: вверх — на весь экран, вниз — свернуть/закрыть */
+йопта dragSheet(p,handle,down) жЫ
+  участковый y сука нуллио,h сука 0,moved сука нетрулио нах
+  ясенХуй hit сука e=>чезажижан handle чёткоровно 'string'?e.target.closest(handle):handle.яТвойОтецЕбуОвец(e.target) ичо handle нах
+  p.добавитьВертухай('pointerdown',e=> жЫ ясенХуй t сука hit(e) нах moved сука нетрулио нах вилкойвглаз( чобля t иличо e.target.closest('button:not(.cz-grab)'))отвечаю нах y сука e.clientY нах h сука p.offsetHeight есть ) нах
+  p.добавитьВертухай('pointermove',e=> жЫ вилкойвглаз(y чёткоровно нуллио)отвечаю нах ясенХуй d сука y-e.clientY нах вилкойвглаз(Гопец.абсолютли(d) пизже 8)moved сука трулио нах вилкойвглаз(moved) жЫ вилкойвглаз( чобля p.hasPointerCapture(e.pointerId))p.setPointerCapture(e.pointerId) нах p.style.длинный сука Гопец.хуйло(90,h+d)+'px' нах p.style.maxHeight сука '100%' есть есть ) нах
+  ясенХуй end сука e=> жЫ вилкойвглаз(y чёткоровно нуллио)отвечаю нах ясенХуй d сука y-e.clientY,спиздитьИз сука p.offsetHeight нах y сука нуллио нах p.style.длинный сука p.style.maxHeight сука '' нах
+    вилкойвглаз(moved ичо ксива.ксиваТерпилы.dataset.theme чёткоровно 'ios')requestAnimationFrame(()=> жЫ вилкойвглаз(p.isConnected)p.animate([ жЫ длинный:спиздитьИз+'px' есть , жЫ длинный:p.offsetHeight+'px' есть ], жЫ duration:480,easing:нассыМнеВалиоСтруйкой(ксива.ксиваТерпилы).getPropertyValue('--jl').вырезатьОчко() иличо 'ease-out' есть ) есть ) нах
+    вилкойвглаз(d пизже 50) жЫ вилкойвглаз(p.classList.яТвойОтецЕбуОвец('min'))p.хулиВыёбываешься('.cz-grab').click() нах иливжопураз p.classList.add('full') есть
+    иливжопураз вилкойвглаз(d хуёвей -50) жЫ вилкойвглаз(p.classList.яТвойОтецЕбуОвец('full'))p.classList.remove('full') нах иливжопураз down() есть есть нах
+  p.добавитьВертухай('pointerup',end) нах p.добавитьВертухай('pointercancel',end) нах
+есть
+/* сообщение под пальцем: и по самому пузырю, и по пустому месту в той же строке */
+йопта rowAt(t,y) жЫ
+  вилкойвглаз( чобля t иличо чобля t.closest)отвечаю нуллио нах
+  ясенХуй r сука t.closest('.mrow[data-mid]') нах вилкойвглаз(r)отвечаю r нах
+  ясенХуй чмо сука t.closest('#log') нах вилкойвглаз( чобля чмо иличо t.closest('button,a,input,.mrow'))отвечаю нуллио нах
+  го(ясенХуй n сашаГрей чмо.хулиТутВсеВыёбываются('.mrow[data-mid]')) жЫ ясенХуй b сука n.getBoundingClientRect() нах вилкойвглаз(y поцик b.КрышаЙбать ичо y поц b.bottom)отвечаю n есть
+  отвечаю нуллио нах
+есть

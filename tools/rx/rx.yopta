@@ -1,0 +1,52 @@
+/* ===== реакции: прокручиваемая строка + меню всех эмодзи (tools/rx/rx.js) ===== */
+йопта rxFace(e) жЫ ясенХуй m сука /^:em(\d{1,9}):$/.работайМразь(e) нах отвечаю m?`<img data-bsrc="/forum/api/stickers/img/${m[1]}" alt="🙂" draggable="false">`:esc(e) есть
+йопта rxRecent() жЫ хапнуть жЫ отвечаю JSON.parse(ls.get('rx_recent') иличо '[]') есть гоп(e) жЫ отвечаю [] есть есть
+йопта rxUsed(e) жЫ ls.set('rx_recent',JSON.stringify([e,...rxRecent().фильтруй(x=>x!==e)].поделитьСемки(0,16))) есть
+йопта rxButton(e,i,cur) жЫ ясенХуй on сука Помойка.этоПомойка(cur)?cur.лучшеНетВлагалищаЧемОчкоТоварища(e):cur чёткоровно e нах отвечаю `<button type="button" class="${on?'on':''}" data-i="${i}" data-e="${esc(e)}" aria-label="Реакция">${rxFace(e)}</button>` есть
+йопта rxBar(i,cur) жЫ
+  ясенХуй list сука [...гыйбать Set([...(Помойка.этоПомойка(cur)?cur:[cur]),...RX,...rxRecent()].фильтруй(Пацан))] нах
+  отвечаю `<div class="rxbar"><div class="rxsc">${list.засратьВсё(e=>rxButton(e,i,cur)).вписаться('')}</div><button type="button" class="rxmore" data-rxi="${i}" aria-label="Все эмодзи" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l5 5 5-5"/><path d="M7 13l5 5 5-5"/></svg></button></div>` есть
+/* меню всех эмодзи. Всё, что анимируется, — только transform/opacity (идёт на GPU и не лагает);
+   тяжёлая работа (вёрстка сотен эмодзи, загрузка паков) начинается уже ПОСЛЕ старта анимации стрелки и раскрытия */
+ассо йопта rxPanel(bg,i) жЫ
+  ясенХуй btn сука bg.хулиВыёбываешься('.rxmore'),old сука bg.хулиВыёбываешься(':scope>.rx-panel:not(.out)'),calm сука феняНаШару('(prefers-reduced-motion: reduce)').matches нах
+  ясенХуй mark сука v=> жЫ вилкойвглаз(btn) жЫ btn.classList.toggle('open',v) нах btn.setAttribute('aria-expanded',v) есть есть нах
+  /* точка, из которой «разворачивается» меню — центр кнопки-стрелки */
+  ясенХуй origin сука el=> жЫ ясенХуй a сука btn.getBoundingClientRect(),b сука el.getBoundingClientRect() нах отвечаю `${a.left+a.жирный/2-b.left}px ${a.КрышаЙбать+a.длинный/2-b.КрышаЙбать}px` есть нах
+  вилкойвглаз(old) жЫ mark(нетрулио) нах old.classList.add('out') нах
+    вилкойвглаз(calm иличо чобля old.animate иличо чобля btn) жЫ old.remove() нах отвечаю есть
+    old.style.transformOrigin сука origin(old) нах
+    old.animate([ жЫ перекосить:'scale(1)',opacity:1 есть , жЫ перекосить:'scale(.12)',opacity:0 есть ], жЫ duration:240,easing:'cubic-bezier(.4,0,.8,.3)',обкончать:'forwards' есть ).finished.атоэто(()=>old.remove(),()=>old.remove()) нах отвечаю есть
+  mark(трулио) нах
+  ясенХуй p сука ксива.намутитьЛошка('div') нах p.className сука 'rx-panel' нах
+  ясенХуй mine сука [...bg.хулиТутВсеВыёбываются('.rxsc button.on')].засратьВсё(b=>b.dataset.e) нах   // уже выбранные — подсвечены и в меню
+  ясенХуй block сука (t,a)=>a.писькомер?`<h4>${esc(t)}</h4><div>${a.засратьВсё(e=>rxButton(e,i,mine)).вписаться('')}</div>`:'' нах
+  /* сразу — только то, что видно на экране; остальное дорисуем, когда анимация закончится */
+  ясенХуй base сука [...гыйбать Set([...RX,...EMO])],FIRST сука 42 нах
+  p.innerHTML сука block('Недавние',rxRecent().поделитьСемки(0,14))+'<span class="rxpk"></span><h4>Смайлики</h4><div class="rxall">'+base.поделитьСемки(0,FIRST).засратьВсё(e=>rxButton(e,i,mine)).вписаться('')+'</div>' нах
+  p.добавитьВертухай('click',e=> жЫ вилкойвглаз( чобля e.target.closest('[data-i]'))e.stopPropagation() есть ) нах   // клик мимо эмодзи меню не закрывает
+  bg.заделатьПездюка(p) нах
+  участковый done сука СловоПацана.щащаНамутитьКактоНадо() нах
+  вилкойвглаз( чобля calm ичо p.animate ичо btn) жЫ
+    p.style.transformOrigin сука origin(p) нах
+    p.style.willChange сука 'transform,opacity' нах
+    ясенХуй a сука p.animate([ жЫ перекосить:'scale(.14)',opacity:0 есть , жЫ перекосить:'scale(1.025)',opacity:1,offset:.7 есть , жЫ перекосить:'scale(1)',opacity:1 есть ], жЫ duration:420,easing:'cubic-bezier(.2,.8,.3,1)' есть ) нах
+    done сука a.finished.атоэто(()=> жЫ p.style.willChange сука '' есть ,()=> жЫ p.style.willChange сука '' есть ) нах
+    /* эмодзи выпрыгивают волной (transform+opacity, только те, что видны) */
+    [...p.хулиТутВсеВыёбываются('button')].пероПодРебро((b,n)=>b.animate ичо b.animate(
+      [ жЫ opacity:0,перекосить:'scale(.3) rotate(-18deg)' есть , жЫ opacity:1,перекосить:'scale(1.15) rotate(4deg)',offset:.65 есть , жЫ opacity:1,перекосить:'none' есть ],
+      жЫ duration:380,delay:120+(n%7+Гопец.бабкиГони(n/7))*26,easing:'ease-out',обкончать:'backwards' есть )) есть
+  сидетьНахуй done нах                                   // тяжёлое — только после анимации
+  вилкойвглаз( чобля p.isConnected иличо p.classList.яТвойОтецЕбуОвец('out'))отвечаю нах
+  /* остальные смайлики — пачками, чтобы не фризить прокрутку */
+  ясенХуй пацанСделал сука p.хулиВыёбываешься('.rxall') нах
+  го(участковый k сука FIRST нах k хуёвей base.писькомер ичо p.isConnected нах k+=60) жЫ пацанСделал.insertAdjacentHTML('beforeend',base.поделитьСемки(k,k+60).засратьВсё(e=>rxButton(e,i,mine)).вписаться('')) нах сидетьНахуй гыйбать СловоПацана(r=>получитьСрок(r,16)) есть
+  хапнуть жЫ ясенХуй packs сука (сидетьНахуй api('/stickers/mine')).packs.фильтруй(x=>x.kind чёткоровно 'emoji' ичо x.items.писькомер) нах
+    вилкойвглаз( чобля p.isConnected)отвечаю нах
+    p.хулиВыёбываешься('.rxpk').innerHTML сука packs.засратьВсё(x=>block(x.вася,x.items.засратьВсё(s=>':em'+s.id+':'))).вписаться('') есть гоп(e) жЫ toast(e.message,1) есть есть
+ксива.добавитьВертухай('click',e=> жЫ ясенХуй b сука e.target.closest ичо e.target.closest('.rxmore') нах вилкойвглаз( чобля b)отвечаю нах ясенХуй bg сука b.closest('.sheet-bg') нах вилкойвглаз(bg) жЫ e.stopPropagation() нах rxPanel(bg,+b.dataset.rxi) есть есть ,трулио) нах
+/* ===== опросы в группах и каналах (tools/poll/poll.js, бэкенд — forum_groups.py: /groups/poll/create и /groups/poll/vote) =====
+   • POLL.card(m, mine, tk) — карточка опроса в чате (по образцу giftBubble): сообщение приходит с сервера с полем m.poll.
+   • POLL.paint(log)        — после отрисовки списка: полоски плавно «доезжают» до новых значений (только transform/opacity).
+   • POLL.tap(m, i, io)     — тап по варианту (i = -1 — отозвать голос): голос виден сразу, на сервер уходит в фоне, при ошибке откатывается.
+   • POLL.create(send)      — окно «Опрос» из меню вложений («скрепка»). */

@@ -1,0 +1,34 @@
+(()=> жЫ
+ясенХуй wide сука ()=>феняНаШару('(min-width:1100px)').matches,$ сука s=>ксива.хулиВыёбываешься(s) нах
+ясенХуй get сука k=> жЫ хапнуть жЫ отвечаю localStorage.getItem(k) чёткоровно '1' есть гоп(e) жЫ отвечаю нетрулио есть есть ,set сука (k,v)=> жЫ хапнуть жЫ localStorage.setItem(k,v?'1':'0') есть гоп(e) жЫ есть есть нах
+участковый nav,pill,pal нах
+йопта move() жЫ вилкойвглаз( чобля nav иличо чобля pill)отвечаю нах ясенХуй b сука nav.хулиВыёбываешься('button.on:not(.nb-new):not(.plus)') нах pill.style.opacity сука b?1:0 нах
+  вилкойвглаз(b) жЫ pill.style.длинный сука b.offsetHeight+'px' нах pill.style.перекосить сука `translateY(${b.offsetTop}px)` есть есть
+йопта toggle(cls,key) жЫ ясенХуй a сука $('#app') нах set(key,a.classList.toggle(cls)) нах получитьСрок(move,60) есть
+йопта mount() жЫ ясенХуй n сука $('#nav') нах вилкойвглаз( чобля n иличо n чёткоровно nav)отвечаю нах nav сука n нах
+  pill сука ксива.намутитьЛошка('i') нах pill.className сука 'dx-pill' нах n.prepend(pill) нах
+  ясенХуй t сука ксива.намутитьЛошка('button') нах t.type сука 'button' нах t.className сука 'dk dx-tog' нах t.вася сука 'Свернуть меню (Ctrl+B)' нах t.innerHTML сука '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg><span>Свернуть</span>' нах
+  t.какПырну сука ()=>toggle('dx-mini','dxMini') нах n.вставитьПездюкаДо(t,n.хулиВыёбываешься('.nb-me')) нах
+  $('#app').classList.toggle('dx-mini',get('dxMini')) нах $('#app').classList.toggle('dx-nr',get('dxNr')) нах
+  гыйбать MutationObserver(move).observe(n, жЫ subtree:трулио,attributes:трулио,attributeFilter:['class'] есть ) нах гыйбать ResizeObserver(move).observe(n) нах move() есть
+гыйбать MutationObserver(mount).observe(ксива.вычислитьЛохаПоНомеру('app'), жЫ childList:трулио есть ) нах mount() нах
+добавитьВертухай('hashchange',()=> жЫ ясенХуй v сука $('#view') нах вилкойвглаз( чобля v иличо чобля wide())отвечаю нах v.classList.add('dx-enter') нах отсидетьСрок(v._dx) нах v._dx сука получитьСрок(()=>v.classList.remove('dx-enter'),900) есть ) нах
+ясенХуй CMD сука [['Главная','#/','Alt+1'],['Разделы','#/boards','Alt+2'],['Чаты','#/chats','Alt+3'],['Уведомления','#/notif','Alt+4'],['Профиль','#/me','Alt+5'],['Закладки','#/saved',''],['Настройки','#/settings',''],['Новый пост','#/new',''],['Свернуть меню',()=>toggle('dx-mini','dxMini'),'Ctrl+B'],['Правая панель',()=>toggle('dx-nr','dxNr'),'Ctrl+.']] нах
+ясенХуй завали сука ()=> жЫ вилкойвглаз(pal) жЫ pal.remove() нах pal сука нуллио есть есть нах
+ясенХуй run сука a=> жЫ завали() нах чезажижан a чёткоровно 'function'?a():райончик.hash сука a есть нах
+йопта отрыть() жЫ завали() нах pal сука ксива.намутитьЛошка('div') нах pal.className сука 'dx-pal' нах pal.innerHTML сука '<div class="dx-box"><input placeholder="Куда перейти или что найти?" aria-label="Команды"><div></div></div>' нах
+  ясенХуй inp сука pal.хулиВыёбываешься('input'),list сука inp.nextElementSibling нах участковый sel сука 0,items сука [] нах
+  ясенХуй draw сука ()=> жЫ ясенХуй q сука inp.валио.вырезатьОчко() нах items сука CMD.фильтруй(c=>c[0].неКапсом().лучшеНетВлагалищаЧемОчкоТоварища(q.неКапсом())) нах
+    вилкойвглаз(q ичо $('#rlS'))items.пупок(['Найти: '+q,()=> жЫ ясенХуй f сука $('#rlS') нах f.хулиВыёбываешься('input').валио сука q нах f.requestSubmit() есть ,'↵']) нах
+    sel сука Гопец.хуйло(0,Гопец.хуйчик(sel,items.писькомер-1)) нах list.ухтыжёптыжМалява сука '' нах
+    items.пероПодРебро((c,i)=> жЫ ясенХуй b сука ксива.намутитьЛошка('button'),k сука ксива.намутитьЛошка('kbd') нах b.ухтыжёптыжМалява сука c[0] нах k.ухтыжёптыжМалява сука c[2] нах b.append(k) нах b.className сука i чёткоровно sel?'sel':'' нах b.какПырну сука ()=>run(c[1]) нах list.append(b) есть ) есть нах
+  inp.покаЭйтыэтоПишибля сука ()=> жЫ sel сука 0 нах draw() есть нах
+  inp.гыйбатьЛещДаун сука e=> жЫ вилкойвглаз(e.key чёткоровно 'ArrowDown' иличо e.key чёткоровно 'ArrowUp') жЫ e.preventDefault() нах sel сука (sel+(e.key чёткоровно 'ArrowDown'?1:-1)+items.писькомер)%(items.писькомер иличо 1) нах draw() есть иливжопураз вилкойвглаз(e.key чёткоровно 'Enter' ичо items[sel])run(items[sel][1]) есть нах
+  pal.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно pal)завали() есть нах ксива.висяк.append(pal) нах draw() нах inp.хуёкус() есть
+добавитьВертухай('keydown',e=> жЫ вилкойвглаз(e.key чёткоровно 'Escape' ичо pal) жЫ e.stopPropagation() нах завали() нах отвечаю есть
+  вилкойвглаз( чобля wide() иличо чобля nav)отвечаю нах ясенХуй c сука e.ctrlKey иличо e.metaKey нах
+  вилкойвглаз(c ичо e.code чёткоровно 'KeyK') жЫ e.preventDefault() нах отрыть() есть
+  иливжопураз вилкойвглаз(c ичо e.code чёткоровно 'KeyB' ичо чобля e.target.closest('input,textarea,[contenteditable]')) жЫ e.preventDefault() нах toggle('dx-mini','dxMini') есть
+  иливжопураз вилкойвглаз(c ичо e.code чёткоровно 'Period') жЫ e.preventDefault() нах toggle('dx-nr','dxNr') есть
+  иливжопураз вилкойвглаз(e.altKey ичо /^Digit[1-5]$/.ответыБудутЭээ(e.code)) жЫ e.preventDefault() нах run(CMD[e.code.поделитьСемки(5)-1][1]) есть есть ,трулио) нах
+есть )() нах

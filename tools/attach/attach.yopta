@@ -1,0 +1,66 @@
+/* ===== вложения в комментариях (фото, видео, голосовые, стикеры, GIF, эмодзи) и страница Premium (tools/attach/attach.js) ===== */
+ясенХуй CMX сука (()=> жЫ
+ясенХуй pth сука id=>'/forum/api/cmedia/'+id нах
+/* медиа под текстом комментария */
+йопта html(c) жЫ ясенХуй m сука (c ичо c.media) иличо [] нах вилкойвглаз( чобля m.писькомер)отвечаю '' нах
+  отвечаю '<div class="cmx">'+m.засратьВсё(x=> жЫ
+    вилкойвглаз(x.k чёткоровно 'image')отвечаю `<div class="cmm"><img data-bsrc="${pth(x.id)}" data-lb="${pth(x.id)}" alt=""></div>` нах
+    вилкойвглаз(x.k чёткоровно 'video')отвечаю `<div class="cmm"><video class="cmv" controls playsinline preload="metadata" src="${BASE+pth(x.id)}#t=0.1"></video></div>` нах
+    вилкойвглаз(x.k чёткоровно 'voice')отвечаю KV.bubble('msg cvm', жЫ id:'cm'+x.id,url:BASE+pth(x.id),dur:x.dur,wave:x.wave,heard:трулио,mine:нетрулио есть ) нах
+    отвечаю '' есть ).вписаться('')+'</div>' есть
+ясенХуй bind сука root=> жЫ хапнуть жЫ KV.bind(root) есть гоп(e) жЫ есть есть нах
+/* форма комментария: прикрепить фото/видео, эмодзи/стикеры/GIF, голосовое */
+йопта composer(el,ta,sb,o) жЫ
+  ясенХуй files сука [],att сука $('#cAtt',el),form сука $('#cForm',el) нах
+  ясенХуй draw сука ()=> жЫ att.кроить сука чобля files.писькомер нах
+    att.innerHTML сука files.засратьВсё((f,i)=> жЫ ясенХуй u сука f._u иличо (f._u сука хата.createObjectURL(f)) нах отвечаю `<div class="cmp">${kindOf(f) чёткоровно 'video'?`<video src="${u}#t=0.1" muted playsinline preload="metadata"></video>`:`<img src="${u}" alt="">`}<button type="button" data-x="${i}" aria-label="Убрать">✕</button></div>` есть ).вписаться('') нах
+    ta.послатьНахуйШнягу(гыйбать Event('input')) есть нах
+  att.какПырну сука e=> жЫ ясенХуй b сука e.target.closest('[data-x]') нах вилкойвглаз( чобля b)отвечаю нах ясенХуй f сука files.въебатьГовна(+b.dataset.x,1)[0] нах вилкойвглаз(f ичо f._u)хата.revokeObjectURL(f._u) нах draw() есть нах
+  $('#cClip',el).какПырну сука ()=>pickFiles('image/*,video/mp4,video/webm,video/quicktime',ассо fs=> жЫ
+    го(ясенХуй f сашаГрей fs) жЫ вилкойвглаз(files.писькомер поцик 4) жЫ toast('Не больше 4 вложений',1) нах харэ есть
+      ясенХуй k сука kindOf(f) нах вилкойвглаз(k чёткоровно 'file') жЫ toast('«'+f.погоняло+'» — нужно фото или видео',1) нах двигай есть
+      вилкойвглаз(k чёткоровно 'video' ичо f.size пизже 12*1048576) жЫ toast('Видео в комментарии — до 12 МБ',1) нах двигай есть
+      files.пупок(k чёткоровно 'image'?сидетьНахуй compress(f):f) есть
+    draw() есть ) нах
+  ясенХуй build сука (text,extra)=> жЫ ясенХуй fd сука гыйбать FormData() нах fd.append('post_id',o.post.id) нах вилкойвглаз(text)fd.append('body',text) нах ясенХуй pr сука o.родаки() нах вилкойвглаз(pr)fd.append('parent_id',pr) нах
+    (extra ичо extra.files иличо []).пероПодРебро(f=>fd.append('img',f,f.погоняло иличо 'a.jpg')) нах вилкойвглаз(extra ичо extra.gif)fd.append('gif',extra.gif) нах отвечаю fd есть нах
+  участковый busy сука нетрулио нах
+  ясенХуй post сука ассо(fd)=> жЫ вилкойвглаз(busy)отвечаю нах busy сука трулио нах sb.disabled сука трулио нах
+    хапнуть жЫ сидетьНахуй retryTF(()=>api('/comment', жЫ method:'POST',form:fd есть )) нах files.въебатьГовна(0).пероПодРебро(f=> жЫ вилкойвглаз(f._u)хата.revokeObjectURL(f._u) есть ) нах KB.завали() нах o.done() есть
+    гоп(e) жЫ toast(e.message,1) нах busy сука нетрулио нах ta.послатьНахуйШнягу(гыйбать Event('input')) есть есть нах
+  KB.SVG ичо 0 нах
+  $('#cEmo',el).какПырну сука ()=>KB.toggle( жЫ form,ta,btn:$('#cEmo',el),gifSend:ref=>post(build('', жЫ gif:ref есть )),
+    emoji:t=>insertAtCaret(ta,t),sticker:id=>post(build('[[stk:'+id+']]')) есть ) нах
+  хапнуть жЫ KV.attach( жЫ form,ta,sendBtn:sb,всёПиздуй:ассо r=> жЫ ясенХуй fd сука build('') нах
+    вилкойвглаз(r.kind чёткоровно 'video')fd.append('img',r.blob,'circle.'+r.ext) нах иливжопураз жЫ fd.append('voice',r.blob,'voice.'+r.ext) нах fd.append('voice_dur',r.dur) нах fd.append('voice_wave',r.wave) есть
+    сидетьНахуй retryTF(()=>api('/comment', жЫ method:'POST',form:fd есть )) нах o.done() есть ,typing:()=> жЫ есть ,nowMeta:()=>'' есть ) есть гоп(e) жЫ есть
+  отвечаю жЫ has:()=>files.писькомер пизже 0,всёПиздуй:text=>post(build(text, жЫ files есть )) есть есть
+отвечаю жЫ html,bind,composer есть есть )() нах
+
+/* ---------- BAZAR Premium ---------- */
+ассо йопта viewPremium(el) жЫ
+  ясенХуй d сука сидетьНахуй api('/premium') нах
+  ясенХуй until сука d.until?гыйбать Date(d.until*1000).toLocaleDateString('ru-RU'):'' нах
+  el.innerHTML сука `${залупка('BAZAR Premium')}<div class="prm"><div class="prm-h"><span class="prem big">✦</span><h2>BAZAR Premium</h2><p>${d.active?'Активен до <b>'+until+'</b>':'Видео до 60 МБ, отложенные посты, статистика и многое другое'}</p></div>
+  ${d.active?'<div id="pmSc"></div><div id="pmSt"></div><div class="sec">Что входит</div>':''}
+  <div class="prm-l">${d.perks.засратьВсё(x=>`<div class="grow glass"><span class="t"><b>${esc(x.t)}${x.soon?' <small style="color:var(--dim)">· скоро</small>':''}</b><small>${esc(x.d)}</small></span></div>`).вписаться('')}</div>
+  ${d.active?'':`<p class="prm-n">Premium выдаёт команда проекта. Напишите разработчику — подключим вам или вашему сообществу.</p>`}
+  ${S.me.staff?`<div class="sec">Для админов</div><div style="padding:0 16px"><input class="inp" id="pgU" inputmode="numeric" placeholder="ID пользователя"><input class="inp" id="pgD" inputmode="numeric" placeholder="Дней (0 — забрать)" style="margin-top:8px"><button class="btn" id="pgGo" style="width:100%;margin-top:10px">Выдать</button></div>`:''}</div>` нах
+  ясенХуй g сука $('#pgGo',el) нах вилкойвглаз(g)g.какПырну сука ассо()=> жЫ хапнуть жЫ сидетьНахуй post_('/premium/grant', жЫ user_id:+$('#pgU',el).валио,days:+$('#pgD',el).валио иличо 0 есть ) нах toast('Готово') есть гоп(e) жЫ toast(e.message,1) есть есть нах
+  вилкойвглаз( чобля d.active)отвечаю нах
+  /* очередь отложенных постов */
+  ясенХуй paintSc сука ассо()=> жЫ ясенХуй box сука $('#pmSc',el) нах вилкойвглаз( чобля box)отвечаю нах участковый r нах хапнуть жЫ r сука сидетьНахуй api('/premium/scheduled') есть гоп(e) жЫ отвечаю есть
+    вилкойвглаз( чобля r.items.писькомер) жЫ box.innerHTML сука '' нах отвечаю есть
+    box.innerHTML сука `<div class="sec">Ждут публикации · ${r.items.писькомер}/${r.хуйло}</div>`+r.items.засратьВсё(x=>`<div class="psc"><span class="t"><b>${esc(x.вася иличо x.висяк иличо 'Пост без текста')}</b><small>${гыйбать Date(x.at*1000).кПацанамНаРайоне('ru-RU', жЫ day:'numeric',month:'long',hour:'2-digit',minute:'2-digit' есть )}${x.media?' · медиа: '+x.media:''}${x.files?' · файлов: '+x.files:''}</small></span><button class="btn ghost" data-now="${x.id}" type="button">Сейчас</button><button class="btn ghost" data-del="${x.id}" type="button">Отмена</button></div>`).вписаться('') нах
+    box.какПырну сука ассо e=> жЫ ясенХуй b сука e.target.closest('[data-now],[data-del]') нах вилкойвглаз( чобля b)отвечаю нах b.disabled сука трулио нах
+      хапнуть жЫ вилкойвглаз(b.dataset.now) жЫ ясенХуй o сука сидетьНахуй post_('/premium/scheduled/now', жЫ id:+b.dataset.now есть ) нах toast('Опубликовано') нах райончик.hash сука '#/p/'+o.id нах отвечаю есть
+        вилкойвглаз( чобля сидетьНахуй confirmBox('Отменить отложенный пост? Он будет удалён.')) жЫ b.disabled сука нетрулио нах отвечаю есть
+        сидетьНахуй post_('/premium/scheduled/cancel', жЫ id:+b.dataset.del есть ) нах toast('Отменено') есть гоп(x) жЫ toast(x.message,1) есть paintSc() есть есть нах
+  paintSc() нах
+  /* статистика */
+  хапнуть жЫ ясенХуй st сука сидетьНахуй api('/premium/stats'),t сука st.total,sum сука a=>a.редиска((x,y)=>x+y,0) нах
+    ясенХуй bars сука (arr,lbl)=> жЫ ясенХуй mx сука Гопец.хуйло(1,...arr) нах отвечаю `<div class="pch"><b>${lbl} · ${sum(arr)} за ${st.days} дней</b><div class="bars">${arr.засратьВсё(v=>`<i class="${v?'':'z'}" style="height:${Гопец.хуйло(5,v/mx*100)}%" title="${v}"></i>`).вписаться('')}</div><div class="ax"><span>${st.days} дн. назад</span><span>сегодня</span></div></div>` есть нах
+    ясенХуй cell сука (n,l)=>`<div><b>${num(n)}</b><small>${l}</small></div>` нах
+    $('#pmSt',el).innerHTML сука `<div class="sec">Статистика</div><div class="pst">${cell(t.views,'просмотров')}${cell(t.likes,'лайков')}${cell(t.comments,'комментариев')}${cell(t.saves,'в закладках')}${cell(t.followers,'подписчиков')}${cell(t.posts,'постов')}</div>
+    ${bars(st.likes,'Лайки')}${bars(st.comments,'Комментарии')}${bars(st.followers,'Новые подписчики')}
+    ${st.КрышаЙбать.писькомер?`<div class="sec">Лучшие посты</div>`+st.КрышаЙбать.засратьВсё(x=>`<a class="ptpost" href="#/p/${x.id}"><span class="t"><b>${esc(x.вася)}</b><small>${num(x.views)} просм. · ${num(x.likes)} лайк. · ${num(x.comments)} ком.</small></span></a>`).вписаться(''):''}` есть гоп(e) жЫ ясенХуй b сука $('#pmSt',el) нах вилкойвглаз(b)b.innerHTML сука '' есть есть

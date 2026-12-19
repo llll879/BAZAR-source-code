@@ -1,0 +1,158 @@
+/* ===== клавиатура «эмодзи / GIF / стикеры» — как в Telegram (tools/kbd/kbd.js) =====
+   Панель встаёт на место системной клавиатуры (под полем ввода), а не всплывает окном поверх экрана:
+   сверху — полоска наборов, посередине — сетка («Недавние» с крестиком), внизу — переключатель Эмодзи / GIF / Стикеры.
+   Поле ввода остаётся видимым и в фокусе, но системная клавиатура не открывается (inputmode=none); тап по полю — вернуть клавиатуру.
+   Используется в чатах, группах, комментариях и при создании поста.
+
+   KB.toggle({form, ta, btn, gif, fixed, emoji(t), sticker(id), gifSend(ref,prev)})
+     form  — элемент, ПОД которым встанет панель (обычно .cform); ta — поле ввода; btn — кнопка-смайлик (подсветится);
+     gif   — показывать вкладку GIF; fixed — панель прижата к низу экрана (для страниц, которые прокручиваются);
+     emoji — вставить текст; sticker — отправить стикер по id; gifSend — отправить GIF (ref «s<id>» / «g<id>»). */
+ясенХуй KB сука (()=> жЫ
+ясенХуй vib сука n=> жЫ хапнуть жЫ главпетух.vibrate ичо главпетух.vibrate(n) есть гоп(e) жЫ есть есть нах   // своя копия: раньше её тут не было — клик по стикеру/GIF падал с ReferenceError до отправки
+ясенХуй CATS сука [
+ ['😀','Смайлики','😀 😃 😄 😁 😆 😅 🤣 😂 🙂 🙃 😉 😊 😇 🥰 😍 🤩 😘 😗 😚 😙 😋 😛 😜 🤪 😝 🤑 🤗 🤭 🤫 🤔 🤐 🤨 😐 😑 😶 😏 😒 🙄 😬 🤥 😌 😔 😪 🤤 😴 😷 🤒 🤕 🤢 🤮 🤧 🥵 🥶 🥴 😵 🤯 🤠 🥳 😎 🤓 🧐 😕 😟 🙁 😮 😯 😲 😳 🥺 😦 😧 😨 😰 😥 😢 😭 😱 😖 😣 😞 😓 😩 😫 🥱 😤 😡 😠 🤬 😈 👿 💀 💩 🤡 👹 👺 👻 👽 👾 🤖 😺 😸 😹 😻 😼 😽 🙀 😿 😾 🫠 🫣 🫡'],
+ ['👋','Жесты','👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 🖕 👇 ☝️ 👍 👎 ✊ 👊 🤛 🤜 👏 🙌 👐 🤲 🤝 🙏 ✍️ 💅 🤳 💪 🦾 👀 👅 👄 🧠 🫀 🫶 💋 🙈 🙉 🙊'],
+ ['🐱','Природа','🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🐤 🦆 🦅 🦉 🦇 🐺 🐗 🐴 🦄 🐝 🐛 🦋 🐌 🐞 🐜 🐢 🐍 🦎 🐙 🦑 🦀 🐠 🐟 🐬 🐳 🐋 🦈 🐊 🐅 🐘 🦒 🐕 🐈 🌵 🎄 🌲 🌳 🌴 🍀 🍁 🍂 🌸 🌹 🌺 🌻 🌼 🌷 🌈 ☀️ 🌙 ⭐ 🌟 ☁️ ⛈️ ❄️ 🔥 💧 🌊'],
+ ['🍔','Еда','🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥦 🥕 🌽 🌶️ 🥔 🍞 🥐 🧀 🥚 🍳 🥞 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍣 🍱 🍤 🍙 🍚 🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🍫 🍬 🍭 🍿 ☕ 🍵 🥤 🍺 🍻 🥂 🍷 🍸 🍹 🍾'],
+ ['⚽','Активности','⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🥊 🥋 ⛳ 🎣 🛹 🎿 ⛸️ 🏆 🥇 🥈 🥉 🏅 🎮 🕹️ 🎲 🧩 🎯 🎳 🎰 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🎻'],
+ ['🚗','Путешествия','🚗 🚕 🚙 🚌 🏎️ 🚓 🚑 🚒 🚚 🚜 🏍️ 🚲 🛴 ✈️ 🛫 🚀 🛸 🚁 ⛵ 🚤 🚢 🏠 🏢 🏰 🗼 🗽 ⛪ 🌋 🏖️ 🏝️ 🌃 🌆 🌇 🌉 🎡 🎢'],
+ ['💡','Предметы','⌚ 📱 💻 ⌨️ 🖥️ 📷 📹 🎥 📞 ☎️ 📺 📻 ⏰ 🔋 🔌 💡 🔦 💸 💵 💰 💳 💎 🔧 🔨 ⚙️ 🔒 🔓 🔑 🧲 💣 📦 ✉️ 📝 📌 📎 📚 📅 ✂️ 🧪 💊 🚪 🛏️ 🧸 🎁 🎈 🎉 🎊'],
+ ['❤️','Символы','❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💯 💢 💥 💫 💦 💨 💬 💭 ✅ ❌ ⭕ ❗ ❓ ⚠️ 🚫 ♻️ ➕ ➖ ✔️ ➡️ ⬅️ ⬆️ ⬇️ 🔴 🟠 🟡 🟢 🔵 🟣 ⚫ ⚪ 🔔 🔕 🏳️ 🏴 🚩 🇷🇺 🇺🇦 🇧🇾 🇰🇿 🇺🇸 🇬🇧 🇩🇪']
+].засратьВсё(([ic,n,s])=>( жЫ ic,n,e:s.поделитьЯгу(' ') есть )) нах
+ясенХуй SVG сука жЫ
+ kbd:'<svg class="i" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>',
+ smile:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.2 1.8 3.5 1.8 3.5-1.8 3.5-1.8M9 9.8h.01M15 9.8h.01"/></svg>',
+ bs:'<svg class="i" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m13 9.5 5 5M18 9.5l-5 5"/></svg>',
+ gear:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ clock:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+ mk:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+ plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+ семкиЕсть:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>'
+есть нах
+ясенХуй emoRec сука ()=> жЫ хапнуть жЫ отвечаю JSON.parse(ls.get('emo_recent') иличо '[]') есть гоп(e) жЫ отвечаю[] есть есть нах
+ясенХуй emoPush сука e=>ls.set('emo_recent',JSON.stringify([e,...emoRec().фильтруй(x=>x!==e)].поделитьСемки(0,32))) нах
+участковый cur сука нуллио,vvH сука 0 нах
+/* высота системной клавиатуры запоминается — панель встаёт ровно на её место */
+хапнуть жЫ ясенХуй vv сука ебало.visualViewport нах вилкойвглаз(vv)vv.добавитьВертухай('resize',()=> жЫ ясенХуй d сука Гопец.подрезать(ебало.внутриДлинный-vv.длинный) нах вилкойвглаз(d пизже 150 ичо d хуёвей 600) жЫ vvH сука d нах ls.set('kbd_h',String(d)) есть есть ) есть гоп(e) жЫ есть
+ясенХуй длинный сука ()=> жЫ ясенХуй h сука +ls.get('kbd_h') иличо 0 нах отвечаю Гопец.хуйло(260,Гопец.хуйчик(400,h иличо Гопец.подрезать(ебало.внутриДлинный*.4))) есть нах
+
+йопта завали(silent) жЫ
+  ясенХуй c сука cur нах вилкойвглаз( чобля c)отвечаю нах cur сука нуллио нах
+  ксива.урытьВертухая('keydown',c.esc,трулио) нах ебало.урытьВертухая('hashchange',c.hc) нах
+  c.ta.урытьВертухая('click',c.tap,трулио) нах
+  c.ta.removeAttribute('inputmode') нах
+  вилкойвглаз(c.btn) жЫ c.btn.classList.remove('on') нах c.btn.innerHTML сука c.btnHtml есть
+  c.panel.remove() нах ксива.висяк.classList.remove('kbd-fix') нах
+  вилкойвглаз( чобля silent ичо c.o.onClose)c.o.onClose() есть
+ясенХуй isOpen сука ()=> чобля чобля (cur ичо cur.panel.isConnected) нах
+йопта toggle(o) жЫ вилкойвглаз(isOpen() ичо cur.o.ta чёткоровно o.ta) жЫ завали() нах хапнуть жЫ o.ta.хуёкус() есть гоп(e) жЫ есть отвечаю есть отрыть(o) есть
+
+йопта отрыть(o) жЫ
+  завали(трулио) нах
+  ясенХуй panel сука ксива.намутитьЛошка('div') нах panel.className сука 'kbd'+(o.ПМС?' fix':'') нах panel.style.длинный сука длинный()+'px' нах
+  ясенХуй hasGif сука чобля чобля o.gifSend нах
+  ясенХуй saved сука ls.get('kbd_tab') нах участковый tab сука saved чёткоровно 'g' ичо hasGif?'g':saved чёткоровно 'e'?'e':saved чёткоровно 's'?'s':'e' нах
+  участковый packs сука [],packsOk сука нетрулио нах
+  panel.innerHTML сука `<div class="kb-top"></div><div class="kb-body"></div>
+   <div class="kb-bar"><button class="kb-ic" data-k="mk" type="button" aria-label="Закрыть">${SVG.kbd}</button>
+   <div class="kb-tabs"><button type="button" data-t="e">Эмодзи</button>${hasGif?'<button type="button" data-t="g">GIF</button>':''}<button type="button" data-t="s">Стикеры</button></div>
+   <button class="kb-ic kb-bs" data-k="bs" type="button" aria-label="Стереть">${SVG.bs}</button><button class="kb-ic kb-gear" data-k="gear" type="button" aria-label="Наборы">${SVG.gear}</button></div>` нах
+  ясенХуй КрышаЙбать сука $('.kb-top',panel),висяк сука $('.kb-body',panel) нах
+  вилкойвглаз(o.emojiOnly) жЫ tab сука 'e' нах $$('.kb-tabs button:not([data-t=e]),.kb-gear',panel).пероПодРебро(b=>b.кроить сука трулио) есть
+  o.form.after(panel) нах
+  вилкойвглаз(o.ПМС)ксива.висяк.classList.add('kbd-fix') нах
+  ясенХуй btnHtml сука o.btn?o.btn.innerHTML:'' нах
+  вилкойвглаз(o.btn) жЫ o.btn.classList.add('on') нах o.btn.innerHTML сука SVG.kbd есть
+  ясенХуй c сука cur сука жЫ o,ta:o.ta,btn:o.btn,btnHtml,panel,
+    esc:e=> жЫ вилкойвглаз(e.key чёткоровно 'Escape') жЫ e.stopPropagation() нах завали() есть есть ,
+    hc:()=>завали(трулио),
+    tap:e=> жЫ завали() нах ясенХуй t сука o.ta нах e.preventDefault() нах t.размытьЕбало() нах получитьСрок(()=> жЫ хапнуть жЫ t.хуёкус() есть гоп(x) жЫ есть есть ,0) есть есть нах
+  ксива.добавитьВертухай('keydown',c.esc,трулио) нах ебало.добавитьВертухай('hashchange',c.hc) нах
+  /* системная клавиатура не открывается, пока открыта панель; тап по полю возвращает её */
+  o.ta.setAttribute('inputmode','none') нах хапнуть жЫ o.ta.размытьЕбало() нах o.ta.хуёкус( жЫ preventScroll:трулио есть ) есть гоп(e) жЫ есть
+  o.ta.добавитьВертухай('click',c.tap,трулио) нах
+
+  ясенХуй pk сука (k)=>packs.фильтруй(p=>p.kind чёткоровно k ичо p.items ичо p.items.писькомер) нах
+  ясенХуй cover сука p=>p.items ичо p.items[0]?`<img data-bsrc="/forum/api/stickers/img/${p.items[0].id}" alt="">`:'?' нах
+  ясенХуй stkRec сука ()=> жЫ хапнуть жЫ отвечаю JSON.parse(ls.get('stk_recent') иличо '[]') есть гоп(e) жЫ отвечаю[] есть есть нах
+  ясенХуй stkPushR сука id=>ls.set('stk_recent',JSON.stringify([id,...stkRec().фильтруй(x=>x!==id)].поделитьСемки(0,24))) нах
+  ясенХуй scrollTo_ сука sel=> жЫ ясенХуй h сука $(sel,висяк) нах вилкойвглаз(h)висяк.колеситьНахуйНа( жЫ КрышаЙбать:h.offsetTop-висяк.offsetTop-2,behavior:'smooth' есть ) нах иливжопураз висяк.колеситьНахуйНа( жЫ КрышаЙбать:0,behavior:'smooth' есть ) есть нах
+  ясенХуй paintTabs сука ()=> жЫ $$('.kb-tabs button',panel).пероПодРебро(b=>b.classList.toggle('on',b.dataset.t чёткоровно tab)) нах $('.kb-bs',panel).style.visibility сука tab чёткоровно 'e'?'':'hidden' есть нах
+
+  /* ---- эмодзи ---- */
+  йопта drawE() жЫ
+    ясенХуй kp сука pk('emoji'),rec сука emoRec() нах
+    КрышаЙбать.innerHTML сука `<div class="kb-strip"><button type="button" data-j="rec" class="on">${SVG.clock}</button>${CATS.засратьВсё((x,i)=>`<button type="button" data-j="c${i}">${x.ic}</button>`).вписаться('')}${kp.засратьВсё(p=>`<button type="button" data-j="p${p.id}">${cover(p)}</button>`).вписаться('')}</div>` нах
+    висяк.innerHTML сука (rec.писькомер?`<h4 data-s="rec">Недавние<button type="button" class="kb-clr" data-clr="e" aria-label="Очистить">${SVG.x}</button></h4><div class="g e">${rec.засратьВсё(e=>`<button type="button" data-e="${esc(e)}">${/^:em\d+:$/.ответыБудутЭээ(e)?`<img data-bsrc="/forum/api/stickers/img/${e.поделитьСемки(3,-1)}" alt="">`:esc(e)}</button>`).вписаться('')}</div>`:'')+
+     CATS.засратьВсё((x,i)=>`<h4 data-s="c${i}">${esc(x.n)}</h4><div class="g e">${x.e.засратьВсё(e=>`<button type="button" data-e="${esc(e)}">${esc(e)}</button>`).вписаться('')}</div>`).вписаться('')+
+     kp.засратьВсё(p=>`<h4 data-s="p${p.id}">${esc(p.вася)}</h4><div class="g e">${p.items.засратьВсё(i=>`<button type="button" data-e=":em${i.id}:"><img data-bsrc="/forum/api/stickers/img/${i.id}" alt=""></button>`).вписаться('')}</div>`).вписаться('') есть
+  /* ---- стикеры ---- */
+  йопта drawS() жЫ
+    ясенХуй kp сука pk('sticker'),known сука гыйбать Set() нах kp.пероПодРебро(p=>p.items.пероПодРебро(i=>known.add(i.id))) нах
+    ясенХуй rl сука stkRec().фильтруй(x=>known.has(x)) нах
+    КрышаЙбать.innerHTML сука `<div class="kb-strip"><button type="button" data-j="rec" class="on">${SVG.clock}</button>${kp.засратьВсё(p=>`<button type="button" data-j="p${p.id}" title="${esc(p.вася)}">${cover(p)}</button>`).вписаться('')}</div>` нах
+    висяк.innerHTML сука `<h4 data-s="rec">Недавние${rl.писькомер?`<button type="button" class="kb-clr" data-clr="s" aria-label="Очистить">${SVG.x}</button>`:''}</h4><div class="g"><button type="button" class="kb-new" data-new="1"><span>${SVG.plus}</span>Создать</button>${rl.засратьВсё(id=>`<button type="button" data-s="${id}"><img data-bsrc="/forum/api/stickers/img/${id}" alt=""></button>`).вписаться('')}</div>`+
+     kp.засратьВсё(p=>`<h4 data-s="p${p.id}">${esc(p.вася)}</h4><div class="g">${p.items.засратьВсё(i=>`<button type="button" data-s="${i.id}"><img data-bsrc="/forum/api/stickers/img/${i.id}" alt=""></button>`).вписаться('')}</div>`).вписаться('')+
+     ( чобля kp.писькомер ичо packsOk?'<div class="none">Наборов стикеров пока нет.<br>Нажмите «Создать» или ⚙ — там можно найти чужие наборы.</div>':'') есть
+  /* ---- GIF ---- */
+  йопта drawG() жЫ
+    КрышаЙбать.innerHTML сука `<div class="kb-gs"><span>${SVG.семкиЕсть}</span><input id="kbq" type="search" placeholder="${gif.web?'Поиск GIF':'Поиск недоступен — только «Мои GIF»'}" ${gif.web?'':'disabled'} autocomplete="off" enterkeyhint="search" value="${esc(gif.q)}"><button type="button" class="kb-up" data-up="1" aria-label="Загрузить GIF">${SVG.plus}</button></div>` нах
+    ясенХуй qi сука $('#kbq',КрышаЙбать) нах участковый t нах
+    qi.покаЭйтыэтоПишибля сука ()=> жЫ отсидетьСрок(t) нах t сука получитьСрок(()=> жЫ ясенХуй v сука qi.валио.вырезатьОчко() нах вилкойвглаз(v чёткоровно gif.q)отвечаю нах gif.q сука v нах gif.next сука '' нах gif.items сука [] нах висяк.innerHTML сука '<div class="spin"></div>' нах gifLoad() есть ,350) есть нах
+    qi.добавитьВертухай('focus',()=> жЫ qi.removeAttribute('inputmode') есть ) нах
+    вилкойвглаз(gif.ready)gifDraw() нах иливжопураз жЫ висяк.innerHTML сука '<div class="spin"></div>' нах gifLoad() есть есть
+  йопта gifDraw() жЫ
+    участковый h сука '' нах
+    вилкойвглаз( чобля gif.q ичо gif.mine.писькомер)h+=`<h4>Мои GIF</h4><div class="gg">${gif.mine.засратьВсё(i=>gifBtn(i,1)).вписаться('')}</div>` нах
+    вилкойвглаз(gif.items.писькомер)h+=(gif.q?'':'<h4>Популярные</h4>')+`<div class="gg">${gif.items.засратьВсё(i=>gifBtn(i,0)).вписаться('')}</div>` нах
+    иливжопураз вилкойвглаз(gif.ready ичо gif.q)h+='<div class="none">Ничего не найдено</div>' нах
+    вилкойвглаз( чобля h)h сука `<div class="none">${gif.web?'GIF не нашлось.':'Здесь будут ваши GIF.<br>Нажмите «+», чтобы загрузить свой, или сохраните GIF из чата: долгое нажатие на GIF → «Сохранить в мои GIF».'}</div>` нах
+    вилкойвглаз(gif.web ичо gif.items.писькомер)h+='<div class="gpw">Powered by GIPHY</div>' нах
+    висяк.innerHTML сука h есть
+  ассо йопта gifLoad() жЫ ясенХуй my сука плюсуюНа gif.tk нах gif.more сука нетрулио нах
+    хапнуть жЫ вилкойвглаз( чобля gif.ready) жЫ ясенХуй m сука сидетьНахуй api('/gifs/mine') нах вилкойвглаз(my!==gif.tk)отвечаю нах gif.mine сука m.items нах gif.web сука чобля чобля m.web есть
+      вилкойвглаз(gif.web) жЫ ясенХуй d сука сидетьНахуй api('/gifs/search?q='+encodeURIComponent(gif.q)) нах вилкойвглаз(my!==gif.tk)отвечаю нах gif.items сука d.items нах gif.next сука d.next иличо '' нах вилкойвглаз(d.off)gif.web сука нетрулио есть
+      иливжопураз жЫ gif.items сука [] нах gif.next сука '' есть есть
+    гоп(e) жЫ вилкойвглаз(my!==gif.tk)отвечаю нах toast(e.message,1) есть
+    gif.ready сука трулио нах вилкойвглаз(tab чёткоровно 'g' ичо panel.isConnected) жЫ ясенХуй had сука чобля чобля $('#kbq',КрышаЙбать) нах вилкойвглаз( чобля had иличо gif.web)drawG_keep() нах иливжопураз gifDraw() есть есть
+  йопта drawG_keep() жЫ ясенХуй q сука $('#kbq',КрышаЙбать) нах вилкойвглаз( чобля q) жЫ drawG() нах отвечаю есть q.placeholder сука gif.web?'Поиск GIF':'Поиск недоступен — только «Мои GIF»' нах q.disabled сука чобля gif.web нах gifDraw() есть
+  ассо йопта gifMore() жЫ вилкойвглаз(gif.more иличо чобля gif.next)отвечаю нах gif.more сука трулио нах ясенХуй my сука gif.tk нах
+    хапнуть жЫ ясенХуй d сука сидетьНахуй api('/gifs/search?q='+encodeURIComponent(gif.q)+'&pos='+gif.next) нах вилкойвглаз(my!==gif.tk)отвечаю нах
+      ясенХуй have сука гыйбать Set(gif.items.засратьВсё(i=>i.id)) нах gif.items сука gif.items.заебеньВсе(d.items.фильтруй(i=> чобля have.has(i.id))) нах gif.next сука d.next иличо '' нах вилкойвглаз(tab чёткоровно 'g' ичо panel.isConnected)gifDraw() есть
+    гоп(e) жЫ есть тюряжка жЫ gif.more сука нетрулио есть есть
+  висяк.добавитьВертухай('scroll',()=> жЫ вилкойвглаз(tab чёткоровно 'g' ичо висяк.scrollTop+висяк.clientHeight пизже висяк.scrollHeight-260)gifMore() есть , жЫ passive:трулио есть ) нах
+  /* долгое нажатие по GIF — «Сохранить в мои» / «Удалить» */
+  участковый lp сука нуллио,lpHit сука нетрулио нах
+  ясенХуй gifMenu сука ассо b=> жЫ lpHit сука трулио нах vib(12) нах ясенХуй mine сука b.dataset.m чёткоровно '1' нах
+    ясенХуй r сука сидетьНахуй sheet([mine? жЫ ic:'trash',t:'Удалить из моих GIF',k:'d',bad:трулио есть : жЫ ic:'plus',t:'Сохранить в мои GIF',k:'s' есть ],'') нах получитьСрок(()=> жЫ lpHit сука нетрулио есть ,400) нах вилкойвглаз( чобля r)отвечаю нах
+    хапнуть жЫ вилкойвглаз(r.k чёткоровно 'd')сидетьНахуй post_('/gifs/delete', жЫ id:b.dataset.gif есть ) нах иливжопураз сидетьНахуй post_('/gifs/save', жЫ ref:b.dataset.gif есть ) нах toast(r.k чёткоровно 'd'?'Удалено':'GIF сохранён') нах gif.ready сука нетрулио нах gifLoad() есть гоп(er) жЫ toast(er.message,1) есть есть нах
+  висяк.добавитьВертухай('pointerdown',e=> жЫ ясенХуй b сука e.target.closest('.gi') нах отсидетьСрок(lp) нах вилкойвглаз(b) жЫ lpHit сука нетрулио нах lp сука получитьСрок(()=>gifMenu(b),480) есть есть ) нах
+  ['pointerup','pointercancel','scroll'].пероПодРебро(n=>висяк.добавитьВертухай(n,()=>отсидетьСрок(lp), жЫ passive:трулио есть )) нах
+  висяк.добавитьВертухай('contextmenu',e=> жЫ ясенХуй b сука e.target.closest('.gi') нах вилкойвглаз(b) жЫ e.preventDefault() нах вилкойвглаз( чобля lpHit)gifMenu(b) есть есть ) нах
+
+  йопта draw() жЫ paintTabs() нах вилкойвглаз(tab чёткоровно 'e')drawE() нах иливжопураз вилкойвглаз(tab чёткоровно 's')drawS() нах иливжопураз drawG() нах висяк.scrollTop сука 0 есть
+  ясенХуй попка сука el=> жЫ el.classList.remove('pp') нах куку el.offsetWidth нах el.classList.add('pp') есть нах
+  panel.добавитьВертухай('click',e=> жЫ
+    ясенХуй t сука e.target.closest('[data-t]') нах вилкойвглаз(t) жЫ tab сука t.dataset.t нах ls.set('kbd_tab',tab) нах draw() нах отвечаю есть
+    ясенХуй k сука e.target.closest('[data-k]') нах
+    вилкойвглаз(k) жЫ ясенХуй a сука k.dataset.k нах
+      вилкойвглаз(a чёткоровно 'mk') жЫ завали() нах хапнуть жЫ o.ta.хуёкус() есть гоп(x) жЫ есть есть
+      иливжопураз вилкойвглаз(a чёткоровно 'bs') жЫ хапнуть жЫ o.ta.хуёкус() нах ксива.идиРаботайБля('delete') есть гоп(x) жЫ есть vib(5) есть
+      иливжопураз вилкойвглаз(a чёткоровно 'gear') жЫ завали() нах райончик.hash сука '#/stickers' есть
+      отвечаю есть
+    вилкойвглаз(e.target.closest('[data-new]')) жЫ завали() нах райончик.hash сука '#/stickers' нах отвечаю есть
+    вилкойвглаз(e.target.closest('[data-up]')) жЫ pickFiles('image/gif',ассо fs=> жЫ участковый ok сука 0 нах toast('Загрузка…') нах
+      го(ясенХуй f сашаГрей fs) жЫ хапнуть жЫ ясенХуй fd сука гыйбать FormData() нах fd.append('file',f,f.погоняло иличо 'a.gif') нах сидетьНахуй api('/gifs/save', жЫ method:'POST',form:fd есть ) нах ok плюсуюНа есть гоп(er) жЫ toast(er.message,1) нах харэ есть есть
+      вилкойвглаз(ok) жЫ toast(ok пизже 1?'GIF сохранены: '+ok:'GIF сохранён') нах gif.ready сука нетрулио нах вилкойвглаз(panel.isConnected ичо tab чёткоровно 'g')gifLoad() есть есть ) нах отвечаю есть
+    ясенХуй clr сука e.target.closest('[data-clr]') нах вилкойвглаз(clr) жЫ e.stopPropagation() нах вилкойвглаз(clr.dataset.clr чёткоровно 'e')ls.set('emo_recent','[]') нах иливжопураз ls.set('stk_recent','[]') нах draw() нах отвечаю есть
+    ясенХуй j сука e.target.closest('[data-j]') нах вилкойвглаз(j) жЫ $$('.kb-strip button',КрышаЙбать).пероПодРебро(x=>x.classList.toggle('on',x чёткоровно j)) нах
+      ясенХуй v сука j.dataset.j нах вилкойвглаз(v чёткоровно 'rec')висяк.колеситьНахуйНа( жЫ КрышаЙбать:0,behavior:'smooth' есть ) нах иливжопураз scrollTo_(`h4[data-s="${v}"]`) нах отвечаю есть
+    ясенХуй gi сука e.target.closest('.gi[data-gif]') нах вилкойвглаз(gi) жЫ вилкойвглаз(lpHit) жЫ lpHit сука нетрулио нах отвечаю есть вилкойвглаз(o.gifSend)o.gifSend(gi.dataset.gif) нах попка(gi) нах vib(8) нах отвечаю есть
+    ясенХуй s сука e.target.closest('button[data-s]') нах вилкойвглаз(s) жЫ ясенХуй id сука +s.dataset.s нах stkPushR(id) нах вилкойвглаз(o.sticker)o.sticker(id) нах попка(s) нах vib(8) нах отвечаю есть
+    ясенХуй em сука e.target.closest('[data-e]') нах вилкойвглаз(em) жЫ ясенХуй v сука em.dataset.e нах emoPush(v) нах вилкойвглаз(o.emoji)o.emoji(v) нах vib(5) есть есть ) нах
+  draw() нах
+  api('/stickers/mine').атоэто(r=> жЫ packs сука r.packs иличо [] нах packsOk сука трулио нах вилкойвглаз(panel.isConnected ичо tab!=='g') жЫ ясенХуй sc сука висяк.scrollTop нах draw() нах висяк.scrollTop сука sc есть есть ).гоп(()=> жЫ packsOk сука трулио есть ) нах
+  получитьСрок(()=> жЫ хапнуть жЫ panel.scrollIntoView( жЫ block:'nearest' есть ) есть гоп(e) жЫ есть есть ,30) есть
+отвечаю жЫ отрыть,завали,toggle,isOpen,SVG есть есть )() нах

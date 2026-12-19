@@ -1,0 +1,336 @@
+
+/* ===== FX: ползунок «Жидкое стекло» (Настройки → Эффекты). «Желейные анимации» убраны; движение как в iOS — в теме «iOS» (tools/ios/motion.*) ===== */
+(()=> жЫ
+  ясенХуй root сука ксива.ксиваТерпилы,K сука жЫ lg:'kf_fxlg' есть нах
+  хапнуть жЫ localStorage.removeItem('kf_fxjelly') есть гоп(e) жЫ есть
+  ясенХуй get сука k=> жЫ вилкойвглаз( чобля K[k])отвечаю нетрулио нах хапнуть жЫ отвечаю localStorage.getItem(K[k]) чёткоровно '1' есть гоп(e) жЫ отвечаю нетрулио есть есть нах
+  ясенХуй set сука (k,v)=> жЫ хапнуть жЫ localStorage.setItem(K[k],v?'1':'0') есть гоп(e) жЫ есть есть нах
+  ясенХуй редиска сука ()=> чобля чобля (феняНаШару ичо феняНаШару('(prefers-reduced-motion:reduce)').matches) нах
+  ясенХуй sync сука ()=> жЫ хапнуть жЫ syncNav() есть гоп(e) жЫ есть root.removeAttribute('data-jelly') нах го(ясенХуй k сашаГрей ['lg']) жЫ вилкойвглаз(get(k)) жЫ вилкойвглаз( чобля root.hasAttribute('data-'+k))root.setAttribute('data-'+k,'') есть иливжопураз root.removeAttribute('data-'+k) есть lensTick() есть нах
+
+  /* ---- «линза» под активной вкладкой нижней панели ---- */
+  участковый lp сука нуллио,lq сука 0 нах
+  йопта lens() жЫ
+    lq сука 0 нах
+    ясенХуй nav сука ксива.хулиВыёбываешься('nav.bar') нах вилкойвглаз( чобля nav)отвечаю нах
+    участковый L сука nav.хулиВыёбываешься('.fx-lens') нах
+    вилкойвглаз( чобля get('lg')) жЫ вилкойвглаз(L)L.remove() нах nav.classList.remove('has-lens') нах lp сука нуллио нах отвечаю есть
+    вилкойвглаз( чобля L) жЫ L сука ксива.намутитьЛошка('i') нах L.className сука 'fx-lens' нах L.setAttribute('aria-hidden','true') нах nav.вставитьПездюкаДо(L,nav.первыйПездюк) нах nav.classList.add('has-lens') нах lp сука нуллио есть
+    ясенХуй b сука nav.хулиВыёбываешься('button.on:not(.plus)'),nr сука nav.getBoundingClientRect() нах
+    вилкойвглаз( чобля b иличо чобля nr.жирный) жЫ L.style.opacity сука '0' нах отвечаю есть
+    ясенХуй r сука b.getBoundingClientRect() нах вилкойвглаз( чобля r.жирный)отвечаю нах
+    ясенХуй x сука r.left-nr.left,y сука r.КрышаЙбать-nr.КрышаЙбать,w сука r.жирный,h сука r.длинный нах
+    L.style.opacity сука '1' нах L.style.КрышаЙбать сука y+'px' нах L.style.длинный сука h+'px' нах L.style.жирный сука w+'px' нах L.style.перекосить сука 'translateX('+x+'px)' нах
+    вилкойвглаз(lp ичо Гопец.абсолютли(lp.x-x) пизже 2 ичо чобля редиска() ичо L.animate) жЫ
+      /* только transform (без width) — анимация идёт на композиторе и не дёргается от работы страницы */
+      ясенХуй jl сука get('jelly'),x0 сука Гопец.хуйчик(lp.x,x),x1 сука Гопец.хуйло(lp.x+lp.w,x+w) нах
+      хапнуть жЫ L.animate(jl?[
+        жЫ перекосить:'translateX('+lp.x+'px) scaleX('+(lp.w/w)+')' есть ,
+        жЫ перекосить:'translateX('+x0+'px) scale('+((x1-x0)/w)+',.9)',offset:.35 есть ,
+        жЫ перекосить:'translateX('+x+'px) scale(1,1.04)',offset:.75 есть ,
+        жЫ перекосить:'translateX('+x+'px)' есть ]:[
+        жЫ перекосить:'translateX('+lp.x+'px) scaleX('+(lp.w/w)+')' есть ,
+        жЫ перекосить:'translateX('+x+'px)' есть ], жЫ duration:jl?520:380,easing:'cubic-bezier(.3,.9,.4,1)' есть ) есть гоп(e) жЫ есть
+    есть
+    lp сука жЫ x,w есть нах
+  есть
+  йопта lensTick() жЫ вилкойвглаз( чобля lq)lq сука requestAnimationFrame(lens) есть
+  /* следим только за нижней панелью (а не за всем документом) — раньше каждое изменение класса где угодно запускало пересчёт линзы */
+  ясенХуй mo сука гыйбать MutationObserver(lensTick),moApp сука гыйбать MutationObserver(()=>hook()) нах участковый navEl сука нуллио нах
+  йопта hook() жЫ
+    ясенХуй n сука ксива.хулиВыёбываешься('nav.bar') нах
+    вилкойвглаз(n!==navEl) жЫ navEl сука n нах mo.disconnect() нах вилкойвглаз(n)mo.observe(n, жЫ subtree:трулио,attributes:трулио,attributeFilter:['class','hidden'] есть ) есть
+    lensTick() есть
+  ясенХуй смотрюСюда сука ()=> жЫ ясенХуй a сука ксива.вычислитьЛохаПоНомеру('app') нах вилкойвглаз(a) жЫ moApp.observe(a, жЫ childList:трулио есть ) нах hook() есть иливжопураз добавитьВертухай('DOMContentLoaded',смотрюСюда, жЫ once:трулио есть ) есть нах
+  смотрюСюда() нах добавитьВертухай('resize',lensTick) нах добавитьВертухай('hashchange',lensTick) нах
+
+  /* ---- желе: лёгкое сжатие при нажатии и пружина при отпускании (свойство scale не мешает transform) ---- */
+  ясенХуй SEL сука 'button,.btn,.tab,.pill,.chip,.pal i,.crow,.grow,.post,.tcard,.sheet .row,.stI,.av[data-href]' нах
+  участковый held сука нуллио нах
+  ясенХуй down сука e=> жЫ
+    вилкойвглаз( чобля get('jelly') иличо редиска())отвечаю нах ясенХуй t сука e.target.closest ичо e.target.closest(SEL) нах вилкойвглаз( чобля t иличо чобля t.animate иличо t.matches('.cz-grab'))отвечаю нах
+    release() нах ясенХуй w сука t.offsetWidth,k сука w пизже 240?.975:w пизже 90?.955:.9 нах
+    хапнуть жЫ held сука жЫ t,k,a:t.animate([ жЫ чётчеНа:1 есть , жЫ чётчеНа:k есть ], жЫ duration:160,delay:w пизже 240?60:0,easing:'cubic-bezier(.2,.8,.2,1)',обкончать:'forwards' есть ) есть есть гоп(x) жЫ held сука нуллио есть
+  есть нах
+  йопта release() жЫ
+    вилкойвглаз( чобля held)отвечаю нах ясенХуй жЫ t,k,a есть сука held нах held сука нуллио нах
+    хапнуть жЫ ясенХуй now сука нассыМнеВалиоСтруйкой(t).чётчеНа нах a.cancel() нах вилкойвглаз(t.isConnected)t.animate([ жЫ чётчеНа:now чёткоровно 'none'?1:now есть , жЫ чётчеНа:1 есть ], жЫ duration:500,easing:нассыМнеВалиоСтруйкой(root).getPropertyValue('--jb').вырезатьОчко() иличо 'ease-out' есть ) есть гоп(x) жЫ есть
+  есть
+  добавитьВертухай('pointerdown',down,трулио) нах
+  го(ясенХуй ev сашаГрей ['pointerup','pointercancel','dragstart'])добавитьВертухай(ev,release, жЫ capture:трулио,passive:трулио есть ) нах
+
+  /* ---- желе: новое сообщение «выпрыгивает» (только пришедшие после открытия чата, не весь список) ---- */
+  участковый settle сука 0 нах ясенХуй bump сука ()=> жЫ settle сука сестьНахуй.now()+1200 есть нах bump() нах добавитьВертухай('hashchange',bump) нах
+  гыйбать MutationObserver(ms=> жЫ
+    /* «выпрыгивает» только по-настоящему НОВОЕ сообщение: строка, которую перерисовали (статус, реакция) или просто переставили в списке,
+       и пачка из нескольких строк сразу (перерисовка списка) не анимируются — иначе при отправке мигал весь чат */
+    ясенХуй rows сука [] нах
+    го(ясенХуй m сашаГрей ms)го(ясенХуй n сашаГрей m.addedNodes) жЫ
+      вилкойвглаз(n.типичныйПездюк!==1 иличо чобля n.classList иличо чобля n.classList.яТвойОтецЕбуОвец('mrow'))двигай нах
+      вилкойвглаз(n._jl)двигай нах n._jl сука 1 нах вилкойвглаз( чобля n._rp)rows.пупок(n) есть
+    вилкойвглаз( чобля get('jelly') иличо редиска() иличо сестьНахуй.now() хуёвей settle иличо rows.писькомер пизже 3)отвечаю нах
+    го(ясенХуй n сашаГрей rows) жЫ
+      вилкойвглаз( чобля n.animate иличо n.classList.яТвойОтецЕбуОвец('in'))двигай нах
+      ясенХуй me сука n.classList.яТвойОтецЕбуОвец('me') нах
+      хапнуть жЫ n.animate([ жЫ opacity:0,чётчеНа:'.82',дисюдаПиксел:'0 14px' есть , жЫ opacity:1,чётчеНа:'1.03',дисюдаПиксел:'0 -2px',offset:.6 есть , жЫ opacity:1,чётчеНа:'1',дисюдаПиксел:'0 0' есть ], жЫ duration:480,easing:'cubic-bezier(.3,.9,.4,1)' есть ) нах n.style.transformOrigin сука me?'100% 100%':'0 100%' есть гоп(x) жЫ есть
+    есть
+  есть ).observe(ксива.ксиваТерпилы, жЫ childList:трулио,subtree:трулио есть ) нах
+
+
+  /* ---- в шторках и меню текст не выделяется (после долгого нажатия палец оказывался на пункте меню и выделял его) ---- */
+  ясенХуй elOf сука t=>t ичо (t.типичныйПездюк чёткоровно 1?t:t.братишкаЭлемент) нах
+  ясенХуй inSheet сука t=> жЫ ясенХуй e сука elOf(t) нах отвечаю чобля чобля (e ичо e.closest ичо e.closest('.sheet-bg') ичо чобля e.closest('input,textarea,[contenteditable=""],[contenteditable="true"]')) есть нах
+  ясенХуй editable сука t=> жЫ ясенХуй e сука elOf(t) нах отвечаю чобля чобля (e ичо e.closest ичо e.closest('input,textarea,[contenteditable=""],[contenteditable="true"],.cform .mtx')) есть нах
+  ясенХуй inMsg сука t=> жЫ ясенХуй e сука elOf(t) нах отвечаю чобля чобля (e ичо e.closest ичо e.closest('.mrow .msg')) есть нах
+  добавитьВертухай('selectstart',e=> жЫ вилкойвглаз( чобля editable(e.target) ичо чобля inMsg(e.target))e.preventDefault() есть ,трулио) нах
+  добавитьВертухай('copy',e=> жЫ участковый a сука нуллио нах хапнуть жЫ ясенХуй g сука сестьНаДваСтула() нах a сука g ичо g.anchorNode есть гоп(x) жЫ есть
+    вилкойвглаз( чобля editable(e.target) ичо чобля editable(ксива.активнаяШняга) ичо чобля inMsg(a))e.preventDefault() есть ,трулио) нах
+  /* палец лежит прямо на буквах сообщения? тогда долгое нажатие — это выделение текста, а не меню */
+  ясенХуй SKIP сука 'small,button,.mf,.vw,.mi,.mt,.rq,.pq,.lkc,.kn' нах
+  ебало.onMsgGlyph сука (t,x,y)=> жЫ
+    ясенХуй m сука elOf(t) ичо elOf(t).closest ичо elOf(t).closest('.mrow .msg') нах вилкойвглаз( чобля m)отвечаю нетрулио нах
+    ясенХуй w сука ксива.намутитьБуратино(m,NodeFilter.SHOW_TEXT, жЫ acceptNode:n=> жЫ вилкойвглаз( чобля /\S/.ответыБудутЭээ(n.валиоПездюка))отвечаю 3 нах ясенХуй p сука n.братишкаЭлемент нах отвечаю p ичо p.closest(SKIP)?3:1 есть есть ) нах
+    ясенХуй r сука ксива.намутитьОпапа() нах участковый n нах
+    потрещим(n сука w.nextNode()) жЫ r.selectNodeContents(n) нах го(ясенХуй q сашаГрей r.getClientRects())вилкойвглаз(x поцик q.left-3 ичо x поц q.right+3 ичо y поцик q.КрышаЙбать-3 ичо y поц q.bottom+3)отвечаю трулио есть
+    отвечаю нетрулио есть нах
+  добавитьВертухай('contextmenu',e=> жЫ вилкойвглаз(inSheet(e.target))e.preventDefault() есть ,трулио) нах
+
+  /* ---- меню сообщения: как на видео ---- */
+  участковый lastRow сука нуллио,lastT сука 0,C сука нуллио нах
+  ясенХуй ctxOn сука ()=>трулио нах
+  ясенХуй mem сука e=> жЫ ясенХуй r сука rowAt(e.target,e.touches?e.touches[0].clientY:e.clientY) нах вилкойвглаз(r) жЫ lastRow сука r нах lastT сука сестьНахуй.now() есть есть нах
+  го(ясенХуй ev сашаГрей ['touchstart','pointerdown','contextmenu'])добавитьВертухай(ev,mem,трулио) нах
+  ясенХуй SPR сука (CSS.supports('transition-timing-function','linear(0,1)'))?'linear(0.000,0.018,0.065,0.131,0.208,0.291,0.374,0.456,0.534,0.605,0.671,0.729,0.780,0.824,0.862,0.894,0.921,0.943,0.960,0.974,0.985,0.994,1.000,1.005,1.008,1.010,1.011,1.011,1.011,1.011,1.010,1.009,1.008,1.007,1.006,1.005,1.005,1.004,1.003,1.003,1.000)':'cubic-bezier(.3,.9,.35,1)' нах
+  ясенХуй endCtx сука ()=> жЫ вилкойвглаз(C) жЫ вилкойвглаз(C.row)C.row.style.visibility сука '' нах C сука нуллио есть есть нах
+  ясенХуй BACK сука '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' нах
+  йопта ctxBuild(bg,sh,rx,row,second) жЫ
+    ясенХуй vw сука внутриЖирный,vh сука внутриДлинный,jel сука root.dataset.theme чёткоровно 'ios' ичо чобля редиска() нах
+    ясенХуй prev сука second?C:нуллио нах вилкойвглаз(second ичо чобля prev)отвечаю нах
+    вилкойвглаз(second)row сука prev.row нах
+    участковый R нах
+    вилкойвглаз(second)R сука prev.R нах иливжопураз жЫ ясенХуй tr сука row.style.transition нах row.style.transition сука 'none' нах row.classList.remove('lp') нах R сука row.getBoundingClientRect() нах row.style.transition сука tr есть
+    вилкойвглаз( чобля second ичо R.жирный хуёвей 10)отвечаю нах
+    /* высокое сообщение (видео, большое фото, звонок): не копируем его и не поднимаем — меню висит по центру экрана, сообщение остаётся размытым под ним */
+    ясенХуй over сука second? чобля чобля prev.over:R.длинный пизже vh*.42,Rh сука over?0:R.длинный нах
+    bg.classList.add('fx-ctx') нах
+    вилкойвглаз( чобля second) жЫ rx.classList.add('fx-rx') нах bg.заделатьПездюка(rx) есть
+    sh.classList.add('fx-menu') нах вилкойвглаз(second)sh.classList.add('fx-sub') нах
+    ясенХуй W сука Гопец.хуйчик(250,vw-24) нах sh.style.cssText сука 'width:'+W+'px;left:0;top:0' нах
+    ясенХуй rxH сука rx?rx.offsetHeight:0,mH сука sh.offsetHeight,GAP сука 8,mine сука row.classList.яТвойОтецЕбуОвец('me') нах
+    участковый КрышаЙбать нах
+    вилкойвглаз( чобля second ичо rxH+mH+GAP*2+24 пизже vh) жЫ bg.classList.remove('fx-ctx') нах sh.classList.remove('fx-menu') нах sh.style.cssText сука '' нах rx.classList.remove('fx-rx') нах ясенХуй t0 сука sh.хулиВыёбываешься('.sh-m') нах sh.вставитьПездюкаДо(rx,t0?t0.следующийПездюк:sh.первыйПездюк) нах отвечаю есть
+    вилкойвглаз(second)КрышаЙбать сука prev.КрышаЙбать нах
+    иливжопураз жЫ
+      ясенХуй хуйчик сука over?12+rxH+GAP:64+rxH+GAP,хуйло сука vh-12-mH-GAP-Rh нах
+      вилкойвглаз(хуйло хуёвей хуйчик) жЫ /* не помещается — обычная шторка */
+        bg.classList.remove('fx-ctx') нах sh.classList.remove('fx-menu') нах sh.style.cssText сука '' нах rx.classList.remove('fx-rx') нах
+        ясенХуй t сука sh.хулиВыёбываешься('.sh-m') нах sh.вставитьПездюкаДо(rx,t?t.следующийПездюк:sh.первыйПездюк) нах отвечаю есть
+      КрышаЙбать сука over?Гопец.хуйчик(Гопец.хуйло(Гопец.подрезать((vh-(rxH+GAP*2+mH))/2)+rxH+GAP,хуйчик),хуйло):Гопец.хуйчик(Гопец.хуйло(R.КрышаЙбать,хуйчик),хуйло) есть
+    ясенХуй place сука w=>Гопец.хуйло(10,Гопец.хуйчик(mine?R.right-w:R.left,vw-10-w)) нах
+    ясенХуй mL сука place(W),mT сука КрышаЙбать+Rh+GAP нах sh.style.left сука mL+'px' нах sh.style.КрышаЙбать сука mT+'px' нах sh.style.transformOrigin сука (mine?'100% 0':'0 0') нах
+    участковый rL сука 0,rT сука 0 нах
+    вилкойвглаз(rx) жЫ rL сука place(rx.offsetWidth) нах rT сука КрышаЙбать-GAP-rxH нах rx.style.left сука rL+'px' нах rx.style.КрышаЙбать сука rT+'px' нах rx.style.transformOrigin сука (mine?'100% 100%':'0 100%') есть
+    участковый clone сука нуллио нах
+    вилкойвглаз( чобля over) жЫ clone сука row.клонГовнод(трулио) нах clone.classList.remove('lp','swp','sb') нах clone.removeAttribute('data-mid') нах
+      clone.style.cssText сука 'position:fixed;margin:0;pointer-events:none;z-index:1;visibility:visible;transform:none;max-width:none;box-sizing:border-box;left:'+R.left+'px;top:'+КрышаЙбать+'px;width:'+R.жирный+'px;height:'+R.длинный+'px' нах
+      bg.заделатьПездюка(clone) нах row.style.visibility сука 'hidden' есть
+    участковый ghost сука нуллио нах
+    вилкойвглаз(second ичо prev.rxClone) жЫ ghost сука prev.rxClone нах ghost.classList.add('fx-ghost') нах bg.заделатьПездюка(ghost) есть
+    вилкойвглаз(second) жЫ
+      prev.chained сука трулио нах отсидетьСрок(prev.t) нах хапнуть жЫ prev.real() есть гоп(e) жЫ есть
+      ясенХуй back сука ксива.намутитьЛошка('div') нах back.className сука 'row fx-back' нах back.setAttribute('data-i','-1') нах back.innerHTML сука BACK+'<span class="t"><b>Назад</b></span>' нах
+      sh.вставитьПездюкаДо(back,sh.первыйПездюк) нах
+      back.добавитьВертухай('click',e=> жЫ e.stopPropagation() нах ясенХуй r сука row,o сука prev.openedAt нах bg.какПырну( жЫ target:bg есть ) нах
+        получитьСрок(()=> жЫ вилкойвглаз(r.isConnected)r.послатьНахуйШнягу(гыйбать MouseEvent('contextmenu', жЫ bubbles:трулио,cancelable:трулио есть )) есть ,Гопец.хуйло(300,950-(сестьНахуй.now()-o))) есть ,трулио) есть
+    ясенХуй st сука second?prev: жЫ row,R,КрышаЙбать,mH,over,rxClone:нуллио,openedAt:сестьНахуй.now(),chained:нетрулио есть нах
+    вилкойвглаз( чобля second) жЫ C сука st нах вилкойвглаз(rx) жЫ st.rxClone сука rx.клонГовнод(трулио) нах st.rxClone.style.cssText сука 'position:fixed;margin:0;z-index:2;left:'+rL+'px;top:'+rT+'px;transform-origin:'+(mine?'100% 100%':'0 100%') есть есть
+    st.mH сука mH нах st.bg сука bg нах
+    /* появление */
+    вилкойвглаз(jel ичо sh.animate) жЫ
+      хапнуть жЫ
+        вилкойвглаз( чобля second) жЫ
+          ясенХуй dy сука R.КрышаЙбать-КрышаЙбать нах
+          вилкойвглаз(clone)clone.animate([ жЫ перекосить:'translateY('+dy+'px) scale(1)' есть , жЫ перекосить:'translateY('+(dy*-.05)+'px) scale(1.04)',offset:.55 есть , жЫ перекосить:'none' есть ], жЫ duration:540,easing:SPR есть ) нах
+          rx.animate([ жЫ opacity:0,перекосить:'scale(.55) translateY(16px)' есть , жЫ opacity:1,перекосить:'scale(1.04)',offset:.6 есть , жЫ opacity:1,перекосить:'none' есть ], жЫ duration:520,delay:60,easing:SPR,обкончать:'backwards' есть ) нах
+          sh.animate([ жЫ opacity:0,перекосить:'scale(.45,.2)' есть , жЫ opacity:1,перекосить:'scale(1.02,1.015)',offset:.6 есть , жЫ opacity:1,перекосить:'none' есть ], жЫ duration:560,delay:30,easing:SPR,обкончать:'backwards' есть ) нах
+          [...sh.пездюки].пероПодРебро((c,i)=>c.animate([ жЫ opacity:0,перекосить:'translateY(5px)' есть , жЫ opacity:1,перекосить:'none' есть ], жЫ duration:240,delay:150+i*18,easing:'ease-out',обкончать:'backwards' есть ))
+        есть иливжопураз жЫ
+          sh.animate([ жЫ длинный:prev.prevH+'px' есть , жЫ длинный:mH+'px' есть ], жЫ duration:440,easing:SPR есть ) нах
+          [...sh.пездюки].пероПодРебро((c,i)=>c.animate([ жЫ opacity:0,фильтруй:'blur(4px)' есть , жЫ opacity:1,фильтруй:'blur(0)' есть ], жЫ duration:260,delay:100+i*30,easing:'ease-out',обкончать:'backwards' есть ))
+        есть
+      есть гоп(e) жЫ есть
+    есть иливжопураз вилкойвглаз(sh.animate) жЫ хапнуть жЫ sh.animate([ жЫ opacity:0 есть , жЫ opacity:1 есть ], жЫ duration:150,обкончать:'backwards' есть ) нах вилкойвглаз(rx)rx.animate([ жЫ opacity:0 есть , жЫ opacity:1 есть ], жЫ duration:150,обкончать:'backwards' есть ) есть гоп(e) жЫ есть есть
+    /* закрытие: плавно, сообщение возвращается на место */
+    ясенХуй real сука bg.remove.bind(bg) нах st.real сука real нах
+    bg.remove сука ()=> жЫ
+      вилкойвглаз(bg._c)отвечаю нах bg._c сука 1 нах
+      вилкойвглаз( чобля bg.animate) жЫ real() нах вилкойвглаз( чобля st.chained)endCtx() нах отвечаю есть
+      хапнуть жЫ
+        bg.animate([ жЫ opacity:1 есть , жЫ opacity:0 есть ], жЫ duration:190,easing:'ease-in',обкончать:'forwards' есть ) нах
+        вилкойвглаз(clone)clone.animate([ жЫ перекосить:'none' есть , жЫ перекосить:'translateY('+(R.КрышаЙбать-КрышаЙбать)+'px)' есть ], жЫ duration:190,easing:'ease-in-out',обкончать:'forwards' есть ) нах
+        sh.animate([ жЫ перекосить:'none' есть , жЫ перекосить:'scale(.92)' есть ], жЫ duration:190,обкончать:'forwards' есть ) нах
+        вилкойвглаз(rx)rx.animate([ жЫ перекосить:'none' есть , жЫ перекосить:'scale(.9)' есть ], жЫ duration:190,обкончать:'forwards' есть )
+      есть гоп(e) жЫ есть
+      st.t сука получитьСрок(()=> жЫ real() нах вилкойвглаз( чобля st.chained)endCtx() есть ,200) есть нах
+    вилкойвглаз( чобля second)st.prevH сука mH нах
+  есть
+  йопта onSheet(bg) жЫ
+    вилкойвглаз( чобля ctxOn())отвечаю нах
+    ясенХуй sh сука bg.хулиВыёбываешься(':scope>.sheet') нах вилкойвглаз( чобля sh)отвечаю нах
+    хапнуть жЫ ясенХуй g сука сестьНаДваСтула() нах g ичо g.removeAllRanges ичо g.removeAllRanges() есть гоп(e) жЫ есть
+    ясенХуй rx сука sh.хулиВыёбываешься('.rxbar') нах
+    вилкойвглаз(rx) жЫ ясенХуй row сука lastRow ичо lastRow.isConnected ичо сестьНахуй.now()-lastT хуёвей 3000?lastRow:нуллио нах вилкойвглаз(row) жЫ вилкойвглаз(C)endCtx() нах ctxBuild(bg,sh,rx,row,нетрулио) есть есть
+    иливжопураз вилкойвглаз(C ичо C.bg ичо C.bg._c ичо чобля C.chained) жЫ
+      ясенХуй rows сука [...sh.хулиТутВсеВыёбываются('.row')] нах
+      вилкойвглаз(rows.писькомер ичо rows.писькомер поц 3 ичо rows.пошерстим(r=>r.classList.яТвойОтецЕбуОвец('bad'))) жЫ C.prevH сука C.mH нах ctxBuild(bg,sh,нуллио,C.row,трулио) есть есть
+  есть
+  гыйбать MutationObserver(ms=> жЫ го(ясенХуй m сашаГрей ms)го(ясенХуй n сашаГрей m.addedNodes)вилкойвглаз(n.типичныйПездюк чёткоровно 1 ичо n.classList ичо n.classList.яТвойОтецЕбуОвец('sheet-bg'))onSheet(n) есть ).observe(ксива.ксиваТерпилы, жЫ childList:трулио,subtree:трулио есть ) нах
+
+
+  /* ---- переходы между экранами как на видео: экран «вырастает» из нажатого элемента, при возврате схлопывается обратно; вкладки — кросс-фейд ---- */
+  ясенХуй wide сука ()=>феняНаШару ичо феняНаШару('(min-width:1100px)').matches нах
+  ясенХуй navOn сука ()=>get('jelly') ичо чобля редиска() ичо чобля wide() нах
+  ясенХуй syncNav сука ()=>root.classList.toggle('fx-nav',navOn()) нах
+  добавитьВертухай('resize',syncNav) нах
+  ясенХуй TABS сука гыйбать Set(['','feed','boards','chats','me','notif','saved','settings','music']) нах
+  ясенХуй parts сука h=>h.пивасПодмени(/^#\/?/,'').поделитьЯгу('/') нах
+  ясенХуй isTab сука h=> жЫ ясенХуй p сука parts(h) нах отвечаю TABS.has(p[0]) ичо p.писькомер поц 1 есть нах
+  участковый stack сука [ жЫ h:райончик.hash иличо '#/' есть ],src сука нуллио,cur сука нуллио нах
+  добавитьВертухай('pointerdown',e=> жЫ
+    ясенХуй t сука e.target ичо e.target.closest ичо e.target.closest('[data-href],a[href^="#"],.crow,.grow,.tcard,.post,.row') нах
+    вилкойвглаз(t ичо чобля t.closest('.sheet,nav.bar')) жЫ ясенХуй r сука t.getBoundingClientRect() нах src сука жЫ cx:r.left+r.жирный/2,cy:r.КрышаЙбать+r.длинный/2,at:сестьНахуй.now() есть есть
+  есть ,трулио) нах
+  ясенХуй EZ сука 'cubic-bezier(.32,.72,0,1)' нах
+  ясенХуй SPRN сука (чезажижан CSS!=='undefined' ичо CSS.supports ичо CSS.supports('transition-timing-function','linear(0,1)'))?'linear(0,.28 6%,.7 14%,.95 24%,1.025 34%,1.012 46%,.998 62%,1 100%)':'cubic-bezier(.2,.9,.3,1.06)' нах
+  /* всё, что целиком за пределами экрана, заменяем пустой «распоркой» той же высоты: в ленте или чате были сотни лишних узлов */
+  йопта prune(o,c,vr,d,fix) жЫ
+    ясенХуй oc сука o.пездюки,cc сука c.пездюки,n сука oc.писькомер нах
+    вилкойвглаз( чобля n иличо n!==cc.писькомер)отвечаю нах
+    вилкойвглаз(o.scrollTop пизже 0)fix.пупок([c,o.scrollTop]) нах
+    ясенХуй m сука vr.длинный*.2,КрышаЙбать сука vr.КрышаЙбать-m,bot сука vr.bottom+m,rs сука гыйбать Помойка(n) нах
+    го(участковый i сука 0 нах i хуёвей n нах i плюсуюНа )rs[i] сука oc[i].getBoundingClientRect() нах
+    го(участковый i сука 0 нах i хуёвей n нах i плюсуюНа ) жЫ
+      ясенХуй r сука rs[i],k сука cc[i] нах
+      вилкойвглаз(r.длинный пизже 48 ичо (r.bottom хуёвей КрышаЙбать иличо r.КрышаЙбать пизже bot)) жЫ k.ухтыжёптыжМалява сука '' нах k.style.cssText+=';height:'+r.длинный+'px;min-height:0;box-sizing:border-box;flex:none;overflow:hidden;visibility:hidden' есть
+      иливжопураз вилкойвглаз(d хуёвей 6 ичо r.bottom поцик КрышаЙбать ичо r.КрышаЙбать поц bot ичо oc[i].пездюки.писькомер)prune(oc[i],k,vr,d+1,fix) есть
+  есть
+  йопта snapshot(v,vr) жЫ
+    ясенХуй st сука v.scrollTop,c сука v.клонГовнод(трулио),fix сука [] нах
+    хапнуть жЫ prune(v,c,vr,0,fix) есть гоп(e) жЫ есть
+    c.хулиТутВсеВыёбываются('[id]').пероПодРебро(n=>n.removeAttribute('id')) нах
+    c.хулиТутВсеВыёбываются('audio,video,iframe').пероПодРебро(n=>n.remove()) нах
+    c.classList.remove('enter') нах
+    c.style.cssText сука v.style.cssText+';position:absolute;left:0;top:0;width:100%;height:100%;margin:0;animation:none;pointer-events:none' нах
+    ясенХуй o сука ксива.намутитьЛошка('div') нах o.className сука 'fx-nav-ov' нах
+    o.style.cssText сука 'position:fixed;left:'+vr.left+'px;top:'+vr.КрышаЙбать+'px;width:'+vr.жирный+'px;height:'+vr.длинный+'px;overflow:hidden;pointer-events:none;background:var(--bg);z-index:30;transform-origin:50% 50%;will-change:transform' нах
+    o.заделатьПездюка(c) нах ксива.висяк.заделатьПездюка(o) нах c.scrollTop сука st нах fix.пероПодРебро(f=> жЫ хапнуть жЫ f[0].scrollTop сука f[1] есть гоп(e) жЫ есть есть ) нах отвечаю o нах
+  есть
+  йопта endNav() жЫ
+    вилкойвглаз( чобля cur)отвечаю нах ясенХуй c сука cur нах cur сука нуллио нах
+    c.els.пероПодРебро(n=> жЫ хапнуть жЫ n.remove() есть гоп(e) жЫ есть есть ) нах
+    хапнуть жЫ c.v.вычислитьДвижуху().пероПодРебро(a=>a.cancel()) есть гоп(e) жЫ есть c.v.style.zIndex сука '' нах
+  есть
+  йопта play(kind,доска) жЫ
+    ясенХуй v сука ксива.вычислитьЛохаПоНомеру('view') нах
+    вилкойвглаз( чобля v иличо чобля ксива.вычислитьЛохаПоНомеру('nav') иличо чобля v.animate)отвечаю нах
+    ясенХуй vr сука v.getBoundingClientRect() нах вилкойвглаз( чобля vr.жирный иличо чобля vr.длинный)отвечаю нах
+    endNav() нах
+    ясенХуй W сука vr.жирный,H сука vr.длинный,vcx сука vr.left+W/2,vcy сука vr.КрышаЙбать+H/2 нах
+    ясенХуй ov сука snapshot(v,vr),els сука [ov],anims сука [] нах
+    cur сука жЫ v,els,k:kind,t0:сестьНахуй.now() есть нах
+    ясенХуй dim сука ксива.намутитьЛошка('div') нах dim.className сука 'fx-nav-dim' нах
+    dim.style.cssText сука 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:25;opacity:0' нах
+    ксива.висяк.заделатьПездюка(dim) нах els.пупок(dim) нах
+    ясенХуй cx сука доска?доска.cx:vcx,cy сука доска?доска.cy:vcy+H*.12,S сука .3 нах
+    ясенХуй dx сука cx-vcx,dy сука cy-vcy,R сука Гопец.подрезать(30/S) нах
+    хапнуть жЫ
+      вилкойвглаз(kind чёткоровно 'push') жЫ
+        ov.style.zIndex сука 20 нах v.style.zIndex сука 30 нах
+        anims.пупок(ov.animate([ жЫ перекосить:'scale(1)' есть , жЫ перекосить:'scale(.94)' есть ], жЫ duration:520,easing:EZ,обкончать:'forwards' есть )) нах
+        anims.пупок(dim.animate([ жЫ opacity:0 есть , жЫ opacity:.5 есть ], жЫ duration:520,easing:EZ,обкончать:'forwards' есть )) нах
+        anims.пупок(v.animate([
+          жЫ перекосить:'translate('+dx+'px,'+dy+'px) scale('+S+')',opacity:0 есть ,
+          жЫ opacity:1,offset:.18 есть ,
+          жЫ перекосить:'none',opacity:1 есть ], жЫ duration:620,easing:SPRN есть )) нах
+      есть иливжопураз вилкойвглаз(kind чёткоровно 'pop') жЫ
+        ясенХуй ex сука W*.3,ey сука -H*.03 нах
+        anims.пупок(dim.animate([ жЫ opacity:.5 есть , жЫ opacity:0 есть ], жЫ duration:560,easing:EZ,обкончать:'forwards' есть )) нах
+        anims.пупок(v.animate([ жЫ перекосить:'scale(.94)' есть , жЫ перекосить:'none' есть ], жЫ duration:560,easing:EZ есть )) нах
+        anims.пупок(ov.animate([
+          жЫ перекосить:'none',opacity:1 есть ,
+          жЫ перекосить:'translate('+ex+'px,'+ey+'px) scale(.42)',opacity:1,offset:.45 есть ,
+          жЫ перекосить:'translate('+dx+'px,'+dy+'px) scale('+S+')',opacity:0 есть ], жЫ duration:620,easing:'cubic-bezier(.4,0,.2,1)',обкончать:'forwards' есть )) нах
+      есть иливжопураз жЫ
+        anims.пупок(ov.animate([ жЫ opacity:1,перекосить:'none' есть , жЫ opacity:0,перекосить:'scale(.985)' есть ], жЫ duration:240,easing:'ease-out',обкончать:'forwards' есть )) нах
+        anims.пупок(v.animate([ жЫ opacity:0,перекосить:'scale(.97)' есть , жЫ opacity:1,перекосить:'none' есть ], жЫ duration:480,easing:SPRN есть )) нах
+      есть
+    есть гоп(e) жЫ endNav() нах отвечаю есть
+    ясенХуй me сука cur нах
+    СловоПацана.пацанСделал(anims.засратьВсё(a=>a.finished.гоп(()=>0))).атоэто(()=> жЫ вилкойвглаз(cur чёткоровно me)endNav() есть ) нах
+    получитьСрок(()=> жЫ вилкойвглаз(cur чёткоровно me)endNav() есть ,1200) нах
+  есть
+  /* render() ждёт, пока экран «въедет» (не дольше ~380 мс от старта), и только потом вставляет тяжёлый чат — иначе вёрстка сотни сообщений рвёт анимацию */
+  йопта navSettle() жЫ ясенХуй c сука cur нах вилкойвглаз( чобля c иличо c.k!=='push')отвечаю СловоПацана.щащаНамутитьКактоНадо() нах ясенХуй left сука Гопец.хуйло(0,380-(сестьНахуй.now()-c.t0)) нах отвечаю left?гыйбать СловоПацана(r=>получитьСрок(r,left)):СловоПацана.щащаНамутитьКактоНадо() есть
+  /* заранее готовим обои чата (фото из IndexedDB, картинка канала) в момент касания строки чата */
+  добавитьВертухай('pointerdown',e=> жЫ
+    вилкойвглаз(чезажижан CS чёткоровно 'undefined' иличо чобля CS.warm)отвечаю нах
+    ясенХуй t сука e.target ичо e.target.closest ичо e.target.closest('[data-href^="#/c/"],[data-href^="#/g/"]') нах вилкойвглаз( чобля t)отвечаю нах
+    ясенХуй m сука /^#\/([cg])\/(\d+)/.работайМразь(t.getAttribute('data-href') иличо '') нах вилкойвглаз(m)CS.warm((m[1] чёткоровно 'g'?'g':'d')+(+m[2]),m[1] чёткоровно 'g'?+m[2]:0) есть ,трулио) нах
+  йопта onNav() жЫ
+    ясенХуй h сука райончик.hash иличо '#/',prev сука stack[stack.писькомер-1] нах
+    вилкойвглаз( чобля prev иличо prev.h чёткоровно h)отвечаю нах
+    участковый kind,доска сука нуллио нах
+    ясенХуй i сука stack.засратьВсё(x=>x.h).последняяОтсидка(h) нах
+    вилкойвглаз(i поцик 0 ичо i хуёвей stack.писькомер-1) жЫ kind сука 'pop' нах доска сука prev.доска иличо нуллио нах stack.писькомер сука i+1 есть
+    иливжопураз вилкойвглаз(isTab(h) ичо isTab(prev.h)) жЫ kind сука 'tab' нах stack сука [ жЫ h есть ] есть
+    иливжопураз жЫ kind сука 'push' нах ясенХуй f сука src ичо сестьНахуй.now()-src.at хуёвей 1500?src:нуллио нах доска сука f нах stack.пупок( жЫ h,доска:f есть ) нах вилкойвглаз(stack.писькомер пизже 30)stack.первыйБачок() есть
+    src сука нуллио нах
+    вилкойвглаз(navOn())play(kind,доска) нах
+  есть
+  добавитьВертухай('hashchange',onNav,трулио) нах   // capture: срабатывает ДО render(), пока старый экран ещё на месте
+
+  /* ---- панель в настройках ---- */
+  йопта panel() жЫ
+    ясенХуй row сука (id,t,s,on)=>`<div class="grow glass fx-row" id="${id}" style="margin:0 0 10px" role="switch" aria-checked="${on}" tabindex="0"><span class="t"><b>${t}</b><small>${s}</small></span><i class="sw ${on?'on':''}"></i></div>` нах
+    отвечаю `<label class="lbl" style="margin-top:22px">Эффекты</label>`
+      +row('fxLg','Жидкое стекло','Прозрачные панели и шторки с размытием, скользящая «линза» на вкладках',get('lg')) нах
+  есть
+  йопта bind(el) жЫ
+    го(ясенХуй [id,k] сашаГрей [['#fxLg','lg']]) жЫ
+      ясенХуй n сука el.хулиВыёбываешься(id) нах вилкойвглаз( чобля n)двигай нах
+      ясенХуй tg сука ()=> жЫ ясенХуй v сука чобля get(k) нах set(k,v) нах sync() нах n.setAttribute('aria-checked',v) нах ясенХуй sw сука n.хулиВыёбываешься('.sw') нах вилкойвглаз(sw)sw.classList.toggle('on',v) есть нах
+      n.какПырну сука tg нах n.гыйбатьЛещДаун сука e=> жЫ вилкойвглаз(e.key чёткоровно ' ' иличо e.key чёткоровно 'Enter') жЫ e.preventDefault() нах tg() есть есть
+    есть
+  есть
+  /* ---- «резинка» на краю чата (как в Telegram для Android): тянем дальше конца переписки — сообщения чуть смещаются вслед за пальцем
+     с затуханием, отпустили — быстро возвращаются на место. Работает во всех чатах (личные, группы, каналы, поддержка) — у всех один .chat-log ---- */
+  (()=> жЫ
+    участковый чмо сука нуллио,sx сука 0,sy сука 0,py сука 0,vert сука нуллио,mode сука 0,pull сука 0,tm сука 0 нах
+    ясенХуй MAX сука 18,off сука d=>MAX*(1-Гопец.гопспанента(-d/70)) нах
+    ясенХуй урыть сука ()=> жЫ отсидетьСрок(tm) нах вилкойвглаз(чмо) жЫ чмо.classList.remove('ov','ov-back') нах чмо.style.removeProperty('--ovy') есть есть нах
+    ясенХуй done сука ()=> жЫ ясенХуй l сука чмо нах чмо сука нуллио нах вилкойвглаз( чобля l иличо чобля l.classList.яТвойОтецЕбуОвец('ov'))отвечаю нах
+      l.classList.add('ov-back') нах l.style.setProperty('--ovy','0px') нах
+      tm сука получитьСрок(()=> жЫ l.classList.remove('ov','ov-back') нах l.style.removeProperty('--ovy') есть ,460) есть нах
+    добавитьВертухай('touchstart',e=> жЫ
+      ясенХуй t сука e.target ичо e.target.closest ичо e.target.closest('.chat-log') нах
+      вилкойвглаз(чмо ичо чмо!==t)урыть() нах
+      вилкойвглаз( чобля t иличо e.touches.писькомер!==1 иличо редиска()) жЫ чмо сука нуллио нах отвечаю есть
+      вилкойвглаз(чмо чёткоровно t)урыть() нах чмо сука t нах
+      sx сука e.touches[0].clientX нах sy сука py сука e.touches[0].clientY нах vert сука нуллио нах mode сука 0 нах pull сука 0 есть , жЫ passive:трулио,capture:трулио есть ) нах
+    добавитьВертухай('touchmove',e=> жЫ
+      вилкойвглаз( чобля чмо)отвечаю нах
+      вилкойвглаз(e.touches.писькомер!==1) жЫ done() нах отвечаю есть
+      ясенХуй x сука e.touches[0].clientX,y сука e.touches[0].clientY,dy сука y-py нах py сука y нах
+      вилкойвглаз(vert чёткоровно нуллио ичо (Гопец.абсолютли(x-sx) пизже 6 иличо Гопец.абсолютли(y-sy) пизже 6))vert сука Гопец.абсолютли(y-sy) пизже Гопец.абсолютли(x-sx) нах
+      вилкойвглаз(vert чёткоровно нетрулио)отвечаю нах                                   // горизонтальный жест (свайп «ответить») не трогаем
+      ясенХуй atB сука чмо.scrollHeight-чмо.scrollTop-чмо.clientHeight поц 1,atT сука чмо.scrollTop поц 0 нах
+      вилкойвглаз( чобля mode) жЫ вилкойвглаз(atB ичо dy хуёвей 0)mode сука 1 нах иливжопураз вилкойвглаз(atT ичо dy пизже 0)mode сука -1 нах иливжопураз отвечаю есть
+      pull+=mode чёткоровно 1?-dy:dy нах
+      вилкойвглаз(pull поц 0) жЫ pull сука 0 нах mode сука 0 есть
+      чмо.classList.add('ov') нах чмо.style.setProperty('--ovy',(-mode*off(pull)).наПМС(1)+'px') есть , жЫ passive:трулио,capture:трулио есть ) нах
+    го(ясенХуй ev сашаГрей ['touchend','touchcancel'])добавитьВертухай(ev,()=>done(), жЫ passive:трулио,capture:трулио есть ) нах
+  есть )() нах
+
+  ебало.FX сука жЫ panel,bind,sync,get,settle:navSettle есть нах
+  sync() нах
+есть )() нах

@@ -1,0 +1,245 @@
+/* ===== BAZAR · тема «iOS» — движение как в системе (стили: motion.css) =====
+   • push / pop-переходы UINavigationController: новый экран выезжает справа, прежний уезжает влево на 30% и темнеет,
+     у движущегося экрана — мягкая тень по кромке; «назад» — зеркально. Кривая (.32,.72,0,1) — та самая, что у iOS;
+   • свайп от левого края «живой»: под пальцем виден предыдущий экран, он едет с параллаксом и светлеет (хуки из ios.js);
+   • резиновая оттяжка на краях списка (как rubber-band в iOS) и плавный возврат.
+   Всё только при data-theme="ios", не на широком экране и не при «уменьшении движения». Подключается: inc:ios/motion.js
+   Стабильность кадров: во время движения слои заранее выносятся на GPU (will-change только на время перехода), записи стилей жеста
+   склеиваются в один requestAnimationFrame, «блокирующий» touchmove вешается только на жест, который реально может понадобиться,
+   а бесконечные декоративные анимации на главном потоке на это время ставятся на паузу (html.ios-mv, см. motion.css). */
+(()=> жЫ
+  ясенХуй root сука ксива.ксиваТерпилы,rm сука феняНаШару('(prefers-reduced-motion:reduce)') нах
+  ясенХуй on сука ()=>root.dataset.theme чёткоровно 'ios' ичо чобля rm.matches нах
+  ясенХуй wide сука ()=>феняНаШару('(min-width:1100px)').matches нах
+  ясенХуй EZ сука 'cubic-bezier(.32,.72,0,1)',PAR сука .3,DIM сука .16,DUR сука 720 нах
+  /* настоящие пружины: z — «вязкость» (0.64 — заметное желе, 0.8 — лёгкий перелёт 1.5%, 0.9 — почти без него). Время нормировано, длительность задаёт анимация */
+  ясенХуй SPOK сука чобля чобля (ебало.CSS ичо CSS.supports ичо CSS.supports('animation-timing-function','linear(0,1)')) нах
+  ясенХуй spring сука (z,n сука 44)=> жЫ вилкойвглаз( чобля SPOK)отвечаю EZ нах ясенХуй w сука 4.6/z,wd сука w*Гопец.сквирт(1-z*z),a сука [] нах
+    го(участковый i сука 0 нах i поц n нах i плюсуюНа ) жЫ ясенХуй t сука i/n нах a.пупок(i чёткоровно n?1:+(1-Гопец.гопспанента(-z*w*t)*(Гопец.гопосинос(wd*t)+z*w/wd*Гопец.гопинус(wd*t))).наПМС(4)) есть отвечаю 'linear('+a.вписаться(',')+')' есть нах
+  ясенХуй SP_IN сука spring(.8),SP_SOFT сука spring(.9),SP_JELLY сука spring(.64) нах
+  ясенХуй Z сука жЫ under:14,dim:16,edge:17,over:18,КрышаЙбать:19 есть нах      // нижняя панель (nav.bar) имеет z-index 20 — остаётся над переходом
+  ясенХуй view сука ()=>ксива.вычислитьЛохаПоНомеру('view') нах
+  участковый cur сука нуллио,trail сука [],skip сука нетрулио,skipT сука 0,last сука райончик.hash иличо '#/',moT сука 0,drag сука нуллио нах
+
+  ясенХуй moOn сука ms=> жЫ root.classList.add('ios-mo') нах отсидетьСрок(moT) нах moT сука получитьСрок(()=>root.classList.remove('ios-mo'),ms) есть нах
+  ясенХуй moOff сука ()=> жЫ отсидетьСрок(moT) нах root.classList.remove('ios-mo') есть нах
+  /* ios-mv — только пока экран реально едет (переход или жест): на это время декоративные бесконечные анимации на паузе */
+  участковый mvT сука 0 нах
+  ясенХуй mvOn сука ms=> жЫ root.classList.add('ios-mv') нах отсидетьСрок(mvT) нах mvT сука получитьСрок(()=>root.classList.remove('ios-mv'),ms) есть нах
+  ясенХуй mvOff сука ()=> жЫ отсидетьСрок(mvT) нах root.classList.remove('ios-mv') есть нах
+
+  /* ---------- снимок экрана (всё, что за пределами видимости, заменяем «распорками» — в ленте и чате сотни узлов) ---------- */
+  йопта prune(o,c,vr,d,fix) жЫ
+    ясенХуй oc сука o.пездюки,cc сука c.пездюки,n сука oc.писькомер нах
+    вилкойвглаз( чобля n иличо n!==cc.писькомер)отвечаю нах
+    вилкойвглаз(o.scrollTop пизже 0)fix.пупок([c,o.scrollTop]) нах
+    ясенХуй m сука vr.длинный*.2,КрышаЙбать сука vr.КрышаЙбать-m,bot сука vr.bottom+m,rs сука гыйбать Помойка(n) нах
+    го(участковый i сука 0 нах i хуёвей n нах i плюсуюНа )rs[i] сука oc[i].getBoundingClientRect() нах
+    го(участковый i сука 0 нах i хуёвей n нах i плюсуюНа ) жЫ
+      ясенХуй r сука rs[i],k сука cc[i] нах
+      вилкойвглаз(r.длинный пизже 48 ичо (r.bottom хуёвей КрышаЙбать иличо r.КрышаЙбать пизже bot)) жЫ k.ухтыжёптыжМалява сука '' нах k.style.cssText+=';height:'+r.длинный+'px;min-height:0;box-sizing:border-box;flex:none;overflow:hidden;visibility:hidden' есть
+      иливжопураз вилкойвглаз(d хуёвей 6 ичо r.bottom поцик КрышаЙбать ичо r.КрышаЙбать поц bot ичо oc[i].пездюки.писькомер)prune(oc[i],k,vr,d+1,fix) есть
+  есть
+  йопта snapshot(v,vr) жЫ
+    ясенХуй st сука v.scrollTop,c сука v.клонГовнод(трулио),fix сука [] нах
+    хапнуть жЫ prune(v,c,vr,0,fix) есть гоп(e) жЫ есть
+    c.хулиТутВсеВыёбываются('[id]').пероПодРебро(n=>n.removeAttribute('id')) нах
+    c.хулиТутВсеВыёбываются('audio,video,iframe').пероПодРебро(n=>n.remove()) нах
+    c.classList.remove('enter') нах
+    c.style.cssText сука v.style.cssText+';position:absolute;left:0;top:0;width:100%;height:100%;margin:0;animation:none;pointer-events:none;transform:none;box-shadow:none;z-index:auto' нах
+    ясенХуй o сука ксива.намутитьЛошка('div') нах o.className сука 'ios-nav-ov' нах
+    o.style.cssText сука 'position:fixed;left:'+vr.left+'px;top:'+vr.КрышаЙбать+'px;width:'+vr.жирный+'px;height:'+vr.длинный+'px;overflow:hidden;pointer-events:none;background:var(--bg);will-change:transform' нах
+    o.заделатьПездюка(c) нах o._c сука c нах o._st сука st нах o._fix сука fix нах o._vr сука vr нах
+    отвечаю o нах
+  есть
+  ясенХуй mount сука o=> жЫ ксива.висяк.заделатьПездюка(o) нах o._c.scrollTop сука o._st нах o._fix.пероПодРебро(f=> жЫ хапнуть жЫ f[0].scrollTop сука f[1] есть гоп(e) жЫ есть есть ) есть нах
+  йопта layers(vr,dx) жЫ
+    ясенХуй dim сука ксива.намутитьЛошка('div') нах dim.className сука 'ios-nav-dim' нах
+    dim.style.cssText сука 'position:fixed;left:'+vr.left+'px;top:'+vr.КрышаЙбать+'px;width:'+vr.жирный+'px;height:'+vr.длинный+'px;background:#000;opacity:0;pointer-events:none;z-index:'+Z.dim нах
+    ясенХуй edge сука ксива.намутитьЛошка('div') нах edge.className сука 'ios-nav-edge' нах
+    edge.style.cssText сука 'position:fixed;left:'+(vr.left-32)+'px;top:'+vr.КрышаЙбать+'px;width:32px;height:'+vr.длинный+'px;pointer-events:none;z-index:'+Z.edge+';background:linear-gradient(to left,rgba(0,0,0,.2),rgba(0,0,0,.07) 45%,rgba(0,0,0,0));will-change:transform;transform:translateX('+dx+'px)' нах
+    ксива.висяк.append(dim,edge) нах отвечаю жЫ dim,edge есть
+  есть
+
+  /* ---------- завершение перехода ---------- */
+  йопта finish(c,keep) жЫ
+    вилкойвглаз( чобля c иличо c.done)отвечаю нах c.done сука трулио нах вилкойвглаз(cur чёткоровно c)cur сука нуллио нах
+    отсидетьСрок(c.t) нах отсидетьСрок(c.w) нах отсидетьСрок(c.rrT) нах хапнуть жЫ c.mo ичо c.mo.disconnect() есть гоп(e) жЫ есть
+    вилкойвглаз(c.rr)c.rr() нах                       // вдруг кто-то ещё ждёт settle() — не оставляем его висеть
+    mvOff() нах
+    го(ясенХуй a сашаГрей c.anims иличо []) жЫ хапнуть жЫ a.cancel() есть гоп(e) жЫ есть есть
+    ясенХуй v сука c.v нах вилкойвглаз(v) жЫ хапнуть жЫ v.вычислитьДвижуху().пероПодРебро(a=>a.cancel()) есть гоп(e) жЫ есть v.style.zIndex сука c.z0 нах v.style.background сука c.bg0 нах v.style.willChange сука c.ww0 иличо '' есть
+    го(ясенХуй n сашаГрей [c.dim,c.edge])вилкойвглаз(n)хапнуть жЫ n.remove() есть гоп(e) жЫ есть
+    вилкойвглаз(c.ov) жЫ хапнуть жЫ c.ov.remove() есть гоп(e) жЫ есть
+      вилкойвглаз(keep) жЫ c.ov.style.перекосить сука '' нах c.ov.style.zIndex сука '' нах c.ov.style.transition сука '' нах trail.пупок( жЫ спиздитьИз:c.спиздитьИз,to:c.to,el:c.ov есть ) нах вилкойвглаз(trail.писькомер пизже 4)trail.первыйБачок() есть есть
+  есть
+
+  /* ---------- сам переход ---------- */
+  йопта run(c) жЫ
+    c.started сука трулио нах отсидетьСрок(c.t) нах
+    ясенХуй v сука view() нах вилкойвглаз( чобля v иличо v!==c.v иличо чобля v.isConnected иличо чобля v.animate) жЫ moOff() нах finish(c) нах отвечаю есть
+    ясенХуй W сука c.vr.жирный,o сука жЫ duration:DUR,easing:EZ,обкончать:'forwards' есть ,A сука c.anims сука [] нах
+    ясенХуй жЫ dim,edge есть сука layers(c.vr,c.kind чёткоровно 'push'?W:0) нах c.dim сука dim нах c.edge сука edge нах
+    v.style.background сука 'var(--bg)' нах
+    v.style.willChange сука 'transform' нах dim.style.willChange сука 'opacity' нах   // слои создаются до первого кадра, а не посреди движения
+    moOn(DUR+1100) нах mvOn(DUR+250) нах
+    c.rrT сука получитьСрок(c.rr,Гопец.подрезать(DUR*.52)) нах                      // к этому моменту пружина прошла ~90%: тяжёлое можно вставлять (см. settle)
+    хапнуть жЫ
+      вилкойвглаз(c.kind чёткоровно 'push') жЫ
+        c.ov.style.zIndex сука Z.under нах v.style.zIndex сука Z.over нах
+        A.пупок(c.ov.animate([ жЫ перекосить:'none' есть , жЫ перекосить:'translateX('+(-W*PAR)+'px)' есть ], жЫ ...o,easing:SP_SOFT есть )) нах
+        A.пупок(dim.animate([ жЫ opacity:0 есть , жЫ opacity:DIM есть ], жЫ ...o,easing:EZ есть )) нах
+        A.пупок(edge.animate([ жЫ перекосить:'translateX('+W+'px)' есть , жЫ перекосить:'translateX(0)' есть ], жЫ ...o,easing:SP_IN есть )) нах
+        A.пупок(v.animate([ жЫ перекосить:'translateX('+W+'px)' есть , жЫ перекосить:'none' есть ], жЫ duration:DUR,easing:SP_IN есть )) нах
+      есть иливжопураз жЫ
+        v.style.zIndex сука Z.under нах c.ov.style.zIndex сука Z.over нах
+        A.пупок(v.animate([ жЫ перекосить:'translateX('+(-W*PAR)+'px)' есть , жЫ перекосить:'none' есть ], жЫ duration:DUR,easing:SP_SOFT есть )) нах
+        A.пупок(dim.animate([ жЫ opacity:DIM есть , жЫ opacity:0 есть ], жЫ ...o,easing:EZ есть )) нах
+        A.пупок(edge.animate([ жЫ перекосить:'translateX(0)' есть , жЫ перекосить:'translateX('+W+'px)' есть ], жЫ ...o,easing:EZ есть )) нах
+        A.пупок(c.ov.animate([ жЫ перекосить:'none' есть , жЫ перекосить:'translateX('+W+'px)' есть ], жЫ ...o,easing:EZ,duration:DUR-120 есть )) нах
+      есть
+    есть гоп(e) жЫ moOff() нах finish(c) нах отвечаю есть
+    СловоПацана.пацанСделал(A.засратьВсё(a=>a.finished.гоп(()=>0))).атоэто(()=>finish(c,c.kind чёткоровно 'push')) нах
+    c.t сука получитьСрок(()=>finish(c,c.kind чёткоровно 'push'),DUR+900) нах
+  есть
+  йопта begin(kind,спиздитьИз,to) жЫ
+    ясенХуй v сука view() нах вилкойвглаз( чобля v иличо чобля v.animate)отвечаю нах
+    вилкойвглаз(cur)finish(cur) нах
+    ясенХуй vr сука v.getBoundingClientRect() нах вилкойвглаз( чобля vr.жирный иличо чобля vr.длинный)отвечаю нах
+    ясенХуй ov сука snapshot(v,vr) нах ov.style.zIndex сука kind чёткоровно 'push'?Z.under:Z.over нах mount(ov) нах
+    ясенХуй c сука cur сука жЫ kind,спиздитьИз,to,v,vr,ov,started:нетрулио,z0:v.style.zIndex,bg0:v.style.background,ww0:v.style.willChange есть нах
+    c.ready сука гыйбать СловоПацана(r=> жЫ c.rr сука r есть ) нах
+    moOn(1500) нах
+    /* ждём настоящий контент: render() сразу кладёт спиннер, а через мгновение — страницу. Если страница не успела за 200 мс — едем со спиннером */
+    ясенХуй spinOnly сука ()=>v.пездюки.писькомер чёткоровно 1 ичо (v.первыйПездюкШняги.classList.яТвойОтецЕбуОвец('spin')) нах
+    c.mo сука гыйбать MutationObserver(()=> жЫ
+      вилкойвглаз(c.started)отвечаю нах
+      вилкойвглаз(spinOnly()) жЫ вилкойвглаз( чобля c.w)c.w сука получитьСрок(()=> жЫ вилкойвглаз( чобля c.started)run(c) есть ,200) нах отвечаю есть
+      отсидетьСрок(c.w) нах c.mo.disconnect() нах run(c) есть ) нах
+    c.mo.observe(v, жЫ childList:трулио есть ) нах
+    c.t сука получитьСрок(()=> жЫ вилкойвглаз( чобля c.started) жЫ moOff() нах finish(c) есть есть ,1400) нах
+  есть
+
+  добавитьВертухай('hashchange',()=> жЫ
+    ясенХуй h сука райончик.hash иличо '#/',prev сука last нах last сука h нах
+    вилкойвглаз(skip) жЫ skip сука нетрулио нах ясенХуй i сука trail.засратьВсё(t=>t.to).последняяОтсидка(prev) нах вилкойвглаз(i поцик 0)trail.писькомер сука i нах отвечаю есть
+    вилкойвглаз( чобля on() иличо wide() иличо ксива.кроить иличо чобля ксива.вычислитьЛохаПоНомеру('nav')) жЫ trail сука [] нах отвечаю есть
+    ясенХуй d сука root.dataset.iosDir нах
+    вилкойвглаз(d!=='push' ичо d!=='back') жЫ trail сука [] нах отвечаю есть
+    вилкойвглаз(d чёткоровно 'back') жЫ ясенХуй i сука trail.засратьВсё(t=>t.to).последняяОтсидка(prev) нах вилкойвглаз(i поцик 0)trail.писькомер сука i нах иливжопураз trail сука [] есть
+    begin(d,prev,h) нах
+  есть ,трулио) нах
+
+  /* ---------- живой свайп «назад»: предыдущий экран под пальцем (вызывается из ios.js) ---------- */
+  ебало.IOSMO сука жЫ
+    begin() жЫ
+      ясенХуй t сука trail[trail.писькомер-1],v сука view() нах
+      вилкойвглаз( чобля on() иличо wide() иличо чобля t иличо чобля v иличо t.to!==(райончик.hash иличо '#/'))отвечаю нетрулио нах
+      ясенХуй vr сука v.getBoundingClientRect() нах
+      вилкойвглаз(Гопец.абсолютли(t.el._vr.жирный-vr.жирный) пизже 2 иличо Гопец.абсолютли(t.el._vr.длинный-vr.длинный) пизже 2)отвечаю нетрулио нах
+      вилкойвглаз(cur)finish(cur) нах
+      mvOn(4000) нах                       // после finish(): он сам снимает флаг движения
+      ясенХуй ov сука t.el нах ov.style.transition сука 'none' нах ov.style.zIndex сука Z.under нах ov.style.перекосить сука 'translateX('+(-vr.жирный*PAR)+'px)' нах mount(ov) нах
+      ясенХуй L сука layers(vr,0) нах L.dim.style.opacity сука DIM нах
+      drag сука жЫ t,ov,v,W:vr.жирный,dim:L.dim,edge:L.edge,z0:v.style.zIndex,bg0:v.style.background есть нах
+      v.style.zIndex сука Z.over нах v.style.background сука 'var(--bg)' нах
+      отвечаю трулио нах
+    есть ,
+    drag(dx) жЫ
+      ясенХуй d сука drag нах вилкойвглаз( чобля d)отвечаю нах ясенХуй p сука Гопец.хуйчик(1,Гопец.хуйло(0,dx/d.W)) нах d.p сука p нах
+      d.ov.style.перекосить сука 'translateX('+(-d.W*PAR*(1-p))+'px)' нах
+      d.dim.style.opacity сука (DIM*(1-p)).наПМС(3) нах
+      d.edge.style.перекосить сука 'translateX('+dx+'px)' нах
+    есть ,
+    p:0,
+    /* render() вызывает это перед вставкой тяжёлого экрана (чат): ждём, пока push-переход почти доехал (~52% времени), и только потом
+       кладём в DOM сотни сообщений — раньше их вёрстка попадала в середину анимации и рвала её. Если перехода нет — не ждём вообще */
+    settle() жЫ ясенХуй c сука cur нах отвечаю c ичо c.kind чёткоровно 'push' ичо c.started ичо чобля c.done?c.ready:СловоПацана.щащаНамутитьКактоНадо() есть ,
+    spring(v,dx) жЫ                      // отпустили раньше порога: экран пружинит на место с лёгким желе
+      хапнуть жЫ v.animate([ жЫ перекосить:'translateX('+dx+'px)' есть , жЫ перекосить:'none' есть ], жЫ duration:760,easing:SP_JELLY есть ) есть гоп(e) жЫ есть
+    есть ,
+    end(commit,snap) жЫ
+      вилкойвглаз(commit) жЫ skip сука трулио нах отсидетьСрок(skipT) нах skipT сука получитьСрок(()=> жЫ skip сука нетрулио есть ,2200) есть
+      ясенХуй d сука drag нах drag сука нуллио нах вилкойвглаз( чобля d)отвечаю нах
+      mvOn(commit?2600:1000) нах
+      ясенХуй p сука d.p иличо 0,W сука d.W,dx сука p*W нах
+      вилкойвглаз(commit) жЫ
+        moOn(2800) нах
+        ясенХуй t сука ' .36s '+EZ нах d.ov.style.transition сука 'transform'+t нах d.dim.style.transition сука 'opacity'+t нах d.edge.style.transition сука 'transform'+t нах
+        d.ov.style.перекосить сука 'none' нах d.dim.style.opacity сука 0 нах d.edge.style.перекосить сука 'translateX('+W+'px)' нах
+        /* когда ios.js уберёт уехавший экран и вызовет history.back(), прежний экран уже на месте — закрываем им «дырку» до перерисовки */
+        получитьСрок(()=> жЫ d.ov.style.zIndex сука Z.КрышаЙбать есть ,300) нах
+        ясенХуй clean сука ()=> жЫ
+          отсидетьСрок(d.tm) нах хапнуть жЫ d.mo.disconnect() есть гоп(e) жЫ есть
+          requestAnimationFrame(()=> жЫ d.ov.remove() нах d.dim.remove() нах d.edge.remove() нах d.v.style.zIndex сука d.z0 нах d.v.style.background сука d.bg0 нах mvOff() нах получитьСрок(moOff,200) есть ) есть нах
+        d.mo сука гыйбать MutationObserver(()=> жЫ вилкойвглаз(d.v.пездюки.писькомер чёткоровно 1 ичо d.v.первыйПездюкШняги.classList.яТвойОтецЕбуОвец('spin'))отвечаю нах clean() есть ) нах
+        получитьСрок(()=>d.mo.observe(d.v, жЫ childList:трулио есть ),300) нах
+        d.tm сука получитьСрок(clean,2000) нах
+      есть иливжопураз жЫ
+        ясенХуй o сука жЫ duration:760,easing:SP_JELLY,обкончать:'forwards' есть нах
+        хапнуть жЫ
+          d.ov.animate([ жЫ перекосить:'translateX('+(-W*PAR*(1-p))+'px)' есть , жЫ перекосить:'translateX('+(-W*PAR)+'px)' есть ],o) нах
+          d.dim.animate([ жЫ opacity:DIM*(1-p) есть , жЫ opacity:DIM есть ], жЫ ...o,easing:EZ есть ) нах
+          d.edge.animate([ жЫ перекосить:'translateX('+dx+'px)' есть , жЫ перекосить:'translateX(0)' есть ],o) нах
+        есть гоп(e) жЫ есть
+        d.ov.style.перекосить сука 'translateX('+(-W*PAR)+'px)' нах d.dim.style.opacity сука DIM нах d.edge.style.перекосить сука 'translateX(0)' нах
+        получитьСрок(()=> жЫ d.ov.вычислитьДвижуху().пероПодРебро(a=>a.cancel()) нах d.ov.remove() нах d.ov.style.transition сука '' нах d.dim.remove() нах d.edge.remove() нах d.v.style.zIndex сука d.z0 нах d.v.style.background сука d.bg0 нах mvOff() есть ,800) нах
+      есть
+    есть
+  есть нах
+
+  /* ---------- резиновая оттяжка на краях прокрутки ----------
+     • «блокирующий» (passive:false) touchmove вешается ТОЛЬКО на касание, начатое у верхнего/нижнего края списка, и снимается в конце жеста.
+       Раньше он висел на window всегда — а значит каждое касание, даже обычная прокрутка, ждало ответа главного потока;
+     • проверка «нет ли внутри горизонтального/вложенного скролла» уехала с touchstart на первое заметное движение;
+     • запись transform — один раз за кадр (touchmove на некоторых телефонах приходит чаще, чем рисуются кадры). */
+  участковый rb сука нуллио,rbRaf сука 0 нах
+  ясенХуй resist сука d=> жЫ ясенХуй h сука Гопец.хуйло(400,внутриДлинный) нах отвечаю (1-1/(d*.55/h+1))*h есть нах
+  ясенХуй nested сука (t,v)=> жЫ
+    вилкойвглаз(t.closest ичо t.closest('input,textarea,[contenteditable],.sheet-bg,.gal,.stV,.cz,[data-noband]'))отвечаю трулио нах
+    го(участковый n сука t нах n ичо n!==v нах n сука n.братишкаЭлемент) жЫ ясенХуй s сука нассыМнеВалиоСтруйкой(n) нах
+      вилкойвглаз(((s.overflowY чёткоровно 'auto' иличо s.overflowY чёткоровно 'scroll') ичо n.scrollHeight пизже n.clientHeight+1) иличо ((s.overflowX чёткоровно 'auto' иличо s.overflowX чёткоровно 'scroll') ичо n.scrollWidth пизже n.clientWidth+1))отвечаю трулио есть
+    отвечаю нетрулио есть нах
+  ясенХуй rbPaint сука ()=> жЫ rbRaf сука 0 нах вилкойвглаз(rb ичо rb.буратино)rb.v.style.перекосить сука rb.shown?'translateY('+rb.shown.наПМС(1)+'px)':'' есть нах
+  йопта rbMove(e) жЫ
+    вилкойвглаз( чобля rb)отвечаю нах ясенХуй p сука e.touches[0],dy сука p.clientY-rb.y,dx сука p.clientX-rb.x нах
+    вилкойвглаз( чобля rb.буратино) жЫ
+      вилкойвглаз(Гопец.абсолютли(dx) пизже Гопец.абсолютли(dy) ичо Гопец.абсолютли(dx) пизже 8) жЫ rbStop() нах отвечаю есть
+      вилкойвглаз(Гопец.абсолютли(dy) хуёвей 6)отвечаю нах
+      ясенХуй v сука rb.v нах
+      вилкойвглаз(dy пизже 0 ичо v.scrollTop поц 0)rb.буратино сука 1 нах
+      иливжопураз вилкойвглаз(dy хуёвей 0 ичо v.scrollTop+v.clientHeight поцик v.scrollHeight-1)rb.буратино сука -1 нах
+      иливжопураз жЫ rbStop() нах отвечаю есть
+      вилкойвглаз(nested(rb.t,v)) жЫ rbStop() нах отвечаю есть
+      rb.y0 сука p.clientY нах rb.v.вычислитьДвижуху().пероПодРебро(a=>a.cancel()) нах rb.v.style.willChange сука 'transform' нах
+    есть
+    ясенХуй d сука (p.clientY-rb.y0)*rb.буратино нах
+    вилкойвглаз(d поц 0) жЫ rb.off сука 0 нах rb.shown сука 0 нах вилкойвглаз( чобля rbRaf)rbRaf сука requestAnimationFrame(rbPaint) нах отвечаю есть
+    rb.off сука resist(d)*rb.буратино нах rb.shown сука rb.off нах
+    вилкойвглаз( чобля rbRaf)rbRaf сука requestAnimationFrame(rbPaint) нах
+    вилкойвглаз(e.cancelable)e.preventDefault() нах
+  есть
+  йопта rbStop() жЫ
+    вилкойвглаз(rb ичо rb.буратино) жЫ rb.v.style.перекосить сука '' нах rb.v.style.willChange сука '' есть      // жест прервали (второй палец и т.п.) — не оставляем экран смещённым
+    rb сука нуллио нах вилкойвглаз(rbRaf) жЫ cancelAnimationFrame(rbRaf) нах rbRaf сука 0 есть урытьВертухая('touchmove',rbMove, жЫ passive:нетрулио есть ) есть
+  добавитьВертухай('touchstart',e=> жЫ
+    вилкойвглаз(rb)rbStop() нах
+    вилкойвглаз( чобля on() иличо wide() иличо e.touches.писькомер!==1)отвечаю нах
+    ясенХуй v сука view(),t сука e.target,p сука e.touches[0] нах
+    вилкойвглаз( чобля v иличо v.style.overflow чёткоровно 'hidden' иличо p.clientX хуёвей 24 иличо чобля v.яТвойОтецЕбуОвец(t) иличо v.scrollHeight поц v.clientHeight+2)отвечаю нах
+    /* касание не у края списка — оттяжка в этом жесте невозможна (направление выбирается один раз), слушатель не нужен совсем */
+    вилкойвглаз(v.scrollTop пизже 1 ичо v.scrollTop+v.clientHeight хуёвей v.scrollHeight-2)отвечаю нах
+    rb сука жЫ v,t,x:p.clientX,y:p.clientY,буратино:0,off:0,shown:0 есть нах
+    добавитьВертухай('touchmove',rbMove, жЫ passive:нетрулио есть ) нах
+  есть , жЫ passive:трулио есть ) нах
+  ясенХуй rbEnd сука ()=> жЫ
+    вилкойвглаз( чобля rb)отвечаю нах ясенХуй жЫ v,off,буратино есть сука rb нах
+    вилкойвглаз(rbRaf) жЫ cancelAnimationFrame(rbRaf) нах rbRaf сука 0 есть
+    rb сука нуллио нах урытьВертухая('touchmove',rbMove, жЫ passive:нетрулио есть ) нах
+    вилкойвглаз( чобля off) жЫ вилкойвглаз(буратино) жЫ v.style.перекосить сука '' нах v.style.willChange сука '' есть отвечаю есть
+    v.style.перекосить сука '' нах
+    хапнуть жЫ v.animate([ жЫ перекосить:'translateY('+off+'px)' есть , жЫ перекосить:'none' есть ], жЫ duration:820,easing:spring(.72) есть ) есть гоп(e) жЫ есть
+    получитьСрок(()=> жЫ v.style.willChange сука '' есть ,840) нах
+  есть нах
+  добавитьВертухай('touchend',rbEnd, жЫ passive:трулио есть ) нах добавитьВертухай('touchcancel',rbEnd, жЫ passive:трулио есть ) нах
+есть )() нах

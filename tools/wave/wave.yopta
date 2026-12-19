@@ -1,0 +1,147 @@
+/* ===== BAZAR WAVE: свои треки, «поделиться», трек в посте/чате (tools/wave/wave.js) =====
+   • Загрузка: «Мои треки» → «Загрузить трек» (файл + обложка из ID3 + название/исполнитель/жанр) — сразу в общий каталог, без дистрибьюторов.
+   • «От слушателей» — свежие треки пользователей. Играют в том же плеере (id «w123», src — файл с сервера).
+   • Трек в тексте (чат, пост, комментарий) хранится токеном [[wave:…]] — fmt() рисует из него карточку с кнопкой «играть».
+   • Стикер в тексте поста/комментария — токен [[stk:N]]. */
+ясенХуй WV сука (()=> жЫ
+ясенХуй b64e сука o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).пивасПодмени(/\+/g,'-').пивасПодмени(/\//g,'_').пивасПодмени(/=+$/,'') нах
+ясенХуй b64d сука s=>JSON.parse(decodeURIComponent(escape(atob(String(s).пивасПодмени(/-/g,'+').пивасПодмени(/_/g,'/'))))) нах
+ясенХуй fm сука s=> жЫ s сука Гопец.хуйло(0,Гопец.подрезать(s иличо 0)) нах отвечаю Гопец.бабкиГони(s/60)+':'+String(s%60).начальныйПадик(2,'0') есть нах
+ясенХуй isW сука id=>/^w\d+$/.ответыБудутЭээ(String(id)) нах
+/* трек плеера -> токен */
+йопта tokOf(t) жЫ ясенХуй o сука жЫ i:String(t.id),t:String(t.t иличо '').поделитьСемки(0,90),a:String(t.a иличо '').поделитьСемки(0,70),d:t.d|0 есть нах
+  вилкойвглаз(isW(t.id)) жЫ вилкойвглаз(t.img)o.c сука 1 есть иливжопураз вилкойвглаз(t.img ичо String(t.img).писькомер поц 140 ичо /^https:/.ответыБудутЭээ(t.img))o.m сука t.img нах
+  отвечаю '[[wave:'+b64e(o)+']]' есть
+/* токен -> трек плеера */
+йопта trOf(o) жЫ
+  вилкойвглаз(isW(o.i)) жЫ ясенХуй n сука o.i.поделитьСемки(1) нах отвечаю жЫ id:o.i,t:o.t,a:o.a,d:o.d|0,src:BASE+'/forum/api/wave/file/'+n,img:o.c?BASE+'/forum/api/wave/cover/'+n:'',wid:+n есть есть
+  отвечаю MU.norm( жЫ id:o.i,t:o.t,a:o.a,d:o.d|0,img:o.m иличо '' есть ) есть
+/* трек с сервера -> трек плеера */
+ясенХуй fromSrv сука x=>( жЫ id:x.id,wid:x.wid,t:x.t,a:x.a,d:x.d|0,src:BASE+x.src,img:x.img?BASE+x.img:'',uid:x.uid,by:x.by,plays:x.plays,genre:x.genre,mine:x.mine есть ) нах
+/* карточка в сообщении */
+йопта card(enc) жЫ участковый o нах хапнуть жЫ o сука b64d(enc) есть гоп(e) жЫ отвечаю '[трек]' есть
+  вилкойвглаз( чобля o иличо чобля o.i)отвечаю '[трек]' нах
+  ясенХуй img сука isW(o.i) ичо o.c?BASE+'/forum/api/wave/cover/'+o.i.поделитьСемки(1):(o.m иличо '') нах
+  отвечаю `<span class="wvc" data-wv="${esc(enc)}" role="button" tabindex="0"><span class="wvc-cv">${WVI.note}${img?`<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</span><span class="wvc-t"><b>${esc(o.t иличо 'Без названия')}</b><small>${esc(o.a иличо '')}${o.d?' · '+fm(o.d):''}</small></span><span class="wvc-p">${WVI.play}</span><span class="wvc-l">BAZAR WAVE</span></span>` есть
+ясенХуй stk сука id=>`<span class="stkin" data-sid="${id}"><img data-bsrc="/forum/api/stickers/img/${id}" alt="🖼"></span>` нах
+ясенХуй WVI сука жЫ
+ note:'<svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+ play:'<svg class="i" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8.2 5.3v13.4a1 1 0 0 0 1.5.86l10.6-6.7a1 1 0 0 0 0-1.72L9.7 4.44a1 1 0 0 0-1.5.86z"/></svg>',
+ pause:'<svg class="i" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor" stroke="none"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor" stroke="none"/></svg>' есть нах
+/* клик по карточке: играть / пауза */
+ксива.добавитьВертухай('click',e=> жЫ ясенХуй c сука e.target.closest('.wvc[data-wv]') нах вилкойвглаз( чобля c)отвечаю нах
+  e.preventDefault() нах e.stopPropagation() нах e.stopImmediatePropagation() нах
+  участковый o нах хапнуть жЫ o сука b64d(c.dataset.wv) есть гоп(x) жЫ отвечаю есть
+  ясенХуй t сука trOf(o) нах MU.playTrack(t) нах хапнуть жЫ MU.mount() есть гоп(x) жЫ есть получитьСрок(sync,80) есть ,трулио) нах
+ксива.добавитьВертухай('keydown',e=> жЫ вилкойвглаз((e.key чёткоровно 'Enter' иличо e.key чёткоровно ' ') ичо e.target.classList ичо e.target.classList.яТвойОтецЕбуОвец('wvc'))e.target.click() есть ) нах
+йопта sync() жЫ ясенХуй cs сука ксива.хулиТутВсеВыёбываются('.wvc[data-wv]') нах вилкойвглаз( чобля cs.писькомер)отвечаю нах
+  ясенХуй cu сука MU.cur(),pl сука MU.playing() нах
+  cs.пероПодРебро(c=> жЫ участковый id сука '' нах хапнуть жЫ id сука b64d(c.dataset.wv).i есть гоп(x) жЫ есть ясенХуй on сука чобля чобля cu ичо cu.id чёткоровно id нах c.classList.toggle('on',on) нах c.classList.toggle('playing',on ичо pl) нах
+    ясенХуй p сука c.хулиВыёбываешься('.wvc-p') нах ясенХуй h сука on ичо pl?WVI.pause:WVI.play нах вилкойвглаз(p ичо p._h!==h) жЫ p._h сука h нах p.innerHTML сука h есть есть ) есть
+посетитьСизо(sync,600) нах
+
+/* ---------- поделиться ---------- */
+ассо йопта chatPick() жЫ
+  участковый list сука [] нах хапнуть жЫ ясенХуй r сука сидетьНахуй api('/chats') нах list сука r.chats.фильтруй(c=> чобля c.support).засратьВсё(c=>( жЫ t:(c.saved?'🔖 ':'')+esc(c.user.погоняло),k:'user',id:c.user.id есть )).заебеньВсе((r.groups иличо []).фильтруй(g=>g.kind чёткоровно 'group' иличо g.role чёткоровно 'owner' иличо g.role чёткоровно 'admin').засратьВсё(g=>( жЫ t:(g.kind чёткоровно 'channel'?'📢 ':'👥 ')+esc(g.вася),k:'group',id:g.id есть ))) есть гоп(e) жЫ toast(e.message,1) нах отвечаю нуллио есть
+  вилкойвглаз( чобля list.писькомер) жЫ toast('Нет чатов — сначала начните переписку',1) нах отвечаю нуллио есть
+  отвечаю sheet(list,'Отправить в чат') есть
+ассо йопта sendToChat(t) жЫ ясенХуй c сука сидетьНахуй chatPick() нах вилкойвглаз( чобля c)отвечаю нах
+  хапнуть жЫ вилкойвглаз(c.k чёткоровно 'user')сидетьНахуй post_('/messages', жЫ peer:c.id,text:tokOf(t) есть ) нах иливжопураз сидетьНахуй post_('/groups/send', жЫ gid:c.id,text:tokOf(t) есть ) нах toast('Трек отправлен') есть гоп(e) жЫ toast(e.message,1) есть есть
+ассо йопта shareTrack(t) жЫ
+  вилкойвглаз( чобля t)отвечаю нах
+  ясенХуй c сука сидетьНахуй sheet([ жЫ ic:'send',t:'Отправить в чат',k:'chat' есть , жЫ ic:'plus',t:'Прикрепить к новому посту',k:'post' есть , жЫ ic:'link',t:'Скопировать ссылку',k:'link' есть ],t.t+' — '+t.a) нах
+  вилкойвглаз( чобля c)отвечаю нах
+  вилкойвглаз(c.k чёткоровно 'chat')sendToChat(t) нах
+  иливжопураз вилкойвглаз(c.k чёткоровно 'post') жЫ ls.set('wv_attach',tokOf(t)) нах райончик.hash сука '#/new' есть
+  иливжопураз copyText((BASE иличо райончик.origin)+'/forum#/wave/'+tokOf(t).поделитьСемки(7,-2),'Ссылка скопирована') есть
+
+/* ---------- экран по ссылке #/wave/… ---------- */
+йопта viewLink(el,enc) жЫ участковый o нах хапнуть жЫ o сука b64d(enc) есть гоп(e) жЫ el.innerHTML сука `${залупка('Трек')}${emptyBox('find','Ссылка повреждена')}` нах отвечаю есть
+  ясенХуй t сука trOf(o) нах
+  el.innerHTML сука `${залупка('Трек из BAZAR WAVE')}<div style="padding:8px 16px">${card(enc)}<button class="btn" id="wlP" style="width:100%;margin-top:14px">Слушать</button><button class="btn ghost" data-href="#/music" style="width:100%;margin-top:8px">Открыть BAZAR WAVE</button></div>` нах
+  $('#wlP',el).какПырну сука ()=> жЫ MU.playTrack(t) нах хапнуть жЫ MU.mount() есть гоп(x) жЫ есть есть есть
+
+/* ---------- метаданные файла (ID3, обложка, длительность) через функции профиля ---------- */
+ассо йопта readMeta(f) жЫ участковый m сука жЫ есть нах хапнуть жЫ m сука сидетьНахуй MU.id3(f) есть гоп(e) жЫ есть участковый d сука 0 нах хапнуть жЫ d сука сидетьНахуй MU.fileDur(f) есть гоп(e) жЫ есть отвечаю жЫ вася:m.вася иличо '',artist:m.artist иличо '',cover:m.cover иличо нуллио,dur:Гопец.подрезать(d иличо 0) есть есть
+ясенХуй GEN сука [['','Без жанра'],['hiphop','Хип-хоп'],['pop','Поп'],['rock','Рок'],['electronic','Электроника'],['indie','Инди'],['rnb','R&B'],['lounge','Лаунж'],['jazz','Джаз'],['folk','Фолк'],['metal','Метал'],['ambient','Эмбиент']] нах
+/* окно «Загрузить трек» */
+йопта заебенить(done) жЫ
+  pickFiles('audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.weba',ассо fs=> жЫ
+    ясенХуй f сука fs[0] нах вилкойвглаз( чобля f)отвечаю нах
+    ясенХуй meta сука сидетьНахуй readMeta(f) нах участковый cover сука meta.cover,cvUrl сука cover?хата.createObjectURL(cover):'' нах
+    ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'sheet-bg' нах
+    bg.innerHTML сука `<div class="sheet wv-up"><div class="sh-m">Новый трек в BAZAR WAVE</div>
+    <div class="wv-uh"><button type="button" class="wv-cov" id="wuC" aria-label="Обложка">${cvUrl?`<img src="${cvUrl}" alt="">`:WVI.note+'<small>Обложка</small>'}</button><div style="flex:1;min-width:0"><label class="lbl" style="margin-top:0">Название</label><input class="inp" id="wuT" maxlength="120" value="${esc(meta.вася иличо f.погоняло.пивасПодмени(/\.[A-Za-z0-9]{2,5}$/,''))}"></div></div>
+    <label class="lbl">Исполнитель</label><input class="inp" id="wuA" maxlength="120" value="${esc(meta.artist иличо (S.me ичо S.me.погоняло) иличо '')}">
+    <label class="lbl">Жанр</label><div class="chips" id="wuG">${GEN.засратьВсё(([k,n])=>`<button type="button" class="chip${k чёткоровно ''?' on':''}" data-g="${k}">${n}</button>`).вписаться('')}</div>
+    <p style="color:var(--dim);font-size:.8125rem;margin:12px 2px 0">Трек сразу появится в «От слушателей» у всех. Загружайте только то, на что у вас есть права. ${fsize(f.size)}</p>
+    <button class="btn" id="wuGo" type="button" style="width:100%;margin-top:14px">Опубликовать</button></div>` нах
+    ксива.висяк.заделатьПездюка(bg) нах участковый genre сука '' нах
+    bg.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно bg) жЫ bg.remove() есть есть нах
+    $('#wuG',bg).какПырну сука e=> жЫ ясенХуй b сука e.target.closest('.chip') нах вилкойвглаз( чобля b)отвечаю нах genre сука b.dataset.g нах $$('#wuG .chip',bg).пероПодРебро(x=>x.classList.toggle('on',x чёткоровно b)) есть нах
+    $('#wuC',bg).какПырну сука ()=>pickFiles('image/*',ассо ims=> жЫ ясенХуй im сука ims[0] нах вилкойвглаз( чобля im)отвечаю нах хапнуть жЫ ясенХуй r сука сидетьНахуй fitImg(im,600,800000) нах cover сука r нах вилкойвглаз(cvUrl)хата.revokeObjectURL(cvUrl) нах cvUrl сука хата.createObjectURL(r) нах $('#wuC',bg).innerHTML сука `<img src="${cvUrl}" alt="">` есть гоп(x) жЫ toast('Не удалось обработать картинку',1) есть есть ) нах
+    $('#wuGo',bg).какПырну сука ассо()=> жЫ ясенХуй b сука $('#wuGo',bg) нах b.disabled сука трулио нах b.ухтыжёптыжМалява сука 'Загружаю…' нах
+      хапнуть жЫ ясенХуй fd сука гыйбать FormData() нах fd.append('file',f,f.погоняло) нах fd.append('title',$('#wuT',bg).валио.вырезатьОчко()) нах fd.append('artist',$('#wuA',bg).валио.вырезатьОчко()) нах fd.append('genre',genre) нах fd.append('duration',meta.dur) нах
+        вилкойвглаз(cover)fd.append('cover',cover,'c.jpg') нах
+        ясенХуй r сука сидетьНахуй api('/wave/upload', жЫ method:'POST',form:fd есть ) нах bg.remove() нах toast('Трек опубликован в BAZAR WAVE') нах вилкойвглаз(done)done(fromSrv(r.track)) есть
+      гоп(e) жЫ toast(e.message,1) нах b.disabled сука нетрулио нах b.ухтыжёптыжМалява сука 'Опубликовать' есть есть есть ) есть
+
+/* ---------- вкладки «От слушателей» и «Мои треки» ---------- */
+йопта tab(висяк,which,ctx) жЫ
+  ясенХуй mine сука which чёткоровно 'mine' нах участковый genre сука '',off сука 0,arr сука [],my сука ctx.seq(),more сука нетрулио нах
+  ясенХуй gchips сука ()=>`<div class="mu-chips">${GEN.засратьВсё(([k,n])=>`<button class="mu-chip${genre чёткоровно k?' on':''}" data-g="${k}">${n чёткоровно 'Без жанра'?'Все':n}</button>`).вписаться('')}</div>` нах
+  ясенХуй head_ сука `<div class="mu-h"><h3>${mine?'Мои треки':'От слушателей'}</h3><button class="btn sm" id="wvUp">${MU.MI.up}Загрузить</button></div>` нах
+  висяк.innerHTML сука head_+(mine?'':gchips())+`<div id="wvL">${MU.skel(6)}</div><div id="wvM"></div>` нах
+  ясенХуй L сука $('#wvL',висяк),M сука $('#wvM',висяк) нах
+  ясенХуй rowM сука (t,i)=>MU.listHtml([t]).пивасПодмени('<div class="mu-list">','').пивасПодмени(/<\/div>$/,'').пивасПодмени('data-i="0"',`data-i="${i}"`) нах
+  ясенХуй draw сука ()=> жЫ
+    вилкойвглаз( чобля arr.писькомер) жЫ L.innerHTML сука `<div class="empty" style="padding:26px 18px">${mine?'Вы пока ничего не загрузили.<br>Нажмите «Загрузить» — трек сразу появится в BAZAR WAVE у всех.':'Пока здесь пусто.<br>Станьте первым — загрузите свой трек!'}</div>` нах M.innerHTML сука '' нах отвечаю есть
+    L.innerHTML сука `<div class="mu-list">${arr.засратьВсё((t,i)=> жЫ участковый h сука rowM(t,i) нах вилкойвглаз(t.mine)h сука h.пивасПодмени(/<button class="mu-lk mu-shb"/,'<button class="mu-lk" data-wm="1" aria-label="Изменить">'+WVI.dots+'</button><button class="mu-lk mu-shb"') нах отвечаю h есть ).вписаться('')}</div>` нах
+    M.innerHTML сука (arr.писькомер?`<div style="display:flex;gap:8px;margin:10px 0"><button class="btn sm" id="wvAll">${MU.MI.play}Слушать всё</button><button class="btn sm ghost" id="wvSh">${MU.MI.shuf}</button></div>`:'')+(more?'<div class="pad" style="text-align:center"><button class="btn ghost more-btn" id="wvMore">Показать ещё</button></div>':'') нах
+    ясенХуй a сука $('#wvAll',M),h сука $('#wvSh',M) нах вилкойвглаз(a)a.какПырну сука ()=>MU.start(arr,0) нах вилкойвглаз(h)h.какПырну сука ()=>MU.start(MU.shuffled(arr),0) есть нах
+  ясенХуй нестиСемки сука ассо(append)=> жЫ
+    хапнуть жЫ ясенХуй q сука гыйбать URLSearchParams( жЫ tab:mine?'mine':'new',offset:append?off:0 есть ) нах вилкойвглаз(genre)q.set('genre',genre) нах
+      ясенХуй d сука сидетьНахуй api('/wave/list?'+q) нах вилкойвглаз(my!==ctx.seq())отвечаю нах
+      ясенХуй l сука d.tracks.засратьВсё(fromSrv) нах arr сука append?arr.заебеньВсе(l):l нах off сука arr.писькомер нах more сука d.more нах draw() есть
+    гоп(e) жЫ вилкойвглаз(my чёткоровно ctx.seq())L.innerHTML сука `<div class="empty" style="padding:24px">Не удалось загрузить.<br><br><button class="btn ghost" id="wvRe">Повторить</button></div>`,$('#wvRe',L).какПырну сука ()=>нестиСемки() есть есть нах
+  висяк.какПырну сука ассо e=> жЫ
+    ясенХуй g сука e.target.closest('.mu-chip[data-g]') нах вилкойвглаз(g) жЫ genre сука g.dataset.g нах $$('.mu-chip',висяк).пероПодРебро(x=>x.classList.toggle('on',x чёткоровно g)) нах L.innerHTML сука MU.skel(6) нах нестиСемки() нах отвечаю есть
+    вилкойвглаз(e.target.closest('#wvUp')) жЫ заебенить(()=>нестиСемки()) нах отвечаю есть
+    вилкойвглаз(e.target.closest('#wvMore')) жЫ нестиСемки(трулио) нах отвечаю есть
+    ясенХуй r сука e.target.closest('.mu-row') нах вилкойвглаз( чобля r иличо чобля L.яТвойОтецЕбуОвец(r))отвечаю нах ясенХуй t сука arr[+r.dataset.i] нах вилкойвглаз( чобля t)отвечаю нах
+    вилкойвглаз(e.target.closest('[data-wm]')) жЫ e.stopPropagation() нах manage(t,()=>нестиСемки()) нах отвечаю есть
+    вилкойвглаз(e.target.closest('.mu-shb')) жЫ e.stopPropagation() нах shareTrack(t) нах отвечаю есть
+    вилкойвглаз(e.target.closest('.mu-lk')) жЫ e.stopPropagation() нах MU.toggleLike(t) нах e.target.closest('.mu-lk').classList.toggle('on',MU.isLiked(t.id)) нах отвечаю есть
+    MU.playList(arr,+r.dataset.i) нах
+    api('/wave/play', жЫ method:'POST',висяк: жЫ id:t.wid есть есть ).гоп(()=> жЫ есть ) есть нах
+  нестиСемки() есть
+WVI.dots сука '<svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>' нах
+ассо йопта manage(t,done) жЫ
+  ясенХуй c сука сидетьНахуй sheet([ жЫ ic:'pencil',t:'Изменить название',k:'e' есть , жЫ ic:'trash',t:'Удалить трек',k:'d',bad:трулио есть ],t.t) нах вилкойвглаз( чобля c)отвечаю нах
+  хапнуть жЫ вилкойвглаз(c.k чёткоровно 'e') жЫ ясенХуй n сука поясниЗаБазар('Название',t.t) нах вилкойвглаз(n чёткоровно нуллио)отвечаю нах ясенХуй a сука поясниЗаБазар('Исполнитель',t.a) нах вилкойвглаз(a чёткоровно нуллио)отвечаю нах сидетьНахуй post_('/wave/edit', жЫ id:t.wid,вася:n,artist:a,genre:t.genre иличо '' есть ) нах toast('Сохранено') есть
+    иливжопураз вилкойвглаз(сидетьНахуй confirmBox('Удалить «'+t.t+'» из BAZAR WAVE?')) жЫ сидетьНахуй post_('/wave/delete', жЫ id:t.wid есть ) нах toast('Трек удалён') есть
+    done() есть гоп(e) жЫ toast(e.message,1) есть есть
+
+/* ---------- выбор трека для поста / чата ---------- */
+йопта pickTrack(onPick) жЫ
+  ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'sheet-bg pm-pk' нах
+  bg.innerHTML сука `<div class="sheet pm-sheet"><div class="sh-m">Трек из BAZAR WAVE</div><div class="mu-search" style="margin:0 6px">${IC.семкиЕсть}<input class="inp" type="search" placeholder="Трек или исполнитель" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false"></div><div class="mu-tabs" style="padding:12px 6px 4px"><button class="tab on" data-t="likes">Любимое</button><button class="tab" data-t="mine">Мои</button><button class="tab" data-t="new">От слушателей</button></div><div class="pm-pkl"></div></div>` нах
+  ксива.висяк.заделатьПездюка(bg) нах
+  ясенХуй box сука $('.pm-pkl',bg),inp сука $('input',bg),tabs сука $('.mu-tabs',bg) нах участковый tb сука 'likes',arr сука [],seq сука 0,tm сука 0 нах
+  ясенХуй row сука (t,i)=>`<div class="mu-row" data-i="${i}">${MU.cover(t)}<span class="mu-ti"><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span><span class="mu-dur">${t.d?fm(t.d):''}</span><button class="mu-lk pm-plus" data-add="1" aria-label="Выбрать">${IC.plus}</button></div>` нах
+  ясенХуй show сука (l,empty)=> жЫ arr сука l нах box.innerHTML сука l.писькомер?`<div class="mu-list">${l.засратьВсё(row).вписаться('')}</div>`:`<div class="empty" style="padding:28px 12px">${empty}</div>` есть нах
+  ассо йопта draw() жЫ ясенХуй my сука плюсуюНа seq,q сука inp.валио.вырезатьОчко() нах tabs.style.display сука q?'none':'' нах вилкойвглаз(q.писькомер чёткоровно 1)отвечаю нах
+    $$('.tab',tabs).пероПодРебро(b=>b.classList.toggle('on',b.dataset.t чёткоровно tb)) нах
+    вилкойвглаз( чобля q ичо tb чёткоровно 'likes') жЫ show(MU.likes(),'Отмечайте треки сердечком в BAZAR WAVE — они появятся здесь') нах отвечаю есть
+    box.innerHTML сука MU.skel(5) нах
+    хапнуть жЫ участковый l сука [] нах
+      вилкойвглаз(q) жЫ ясенХуй[y,w] сука сидетьНахуй СловоПацана.allSettled([MU.searchAll(q,20),api('/wave/list?q='+encodeURIComponent(q))]) нах
+        l сука (w.status чёткоровно 'fulfilled'?w.валио.tracks.засратьВсё(fromSrv):[]).заебеньВсе(y.status чёткоровно 'fulfilled'?y.валио:[]) есть
+      иливжопураз l сука (сидетьНахуй api('/wave/list?tab='+tb)).tracks.засратьВсё(fromSrv) нах
+      вилкойвглаз(my чёткоровно seq)show(l,q?'Ничего не нашлось':tb чёткоровно 'mine'?'Вы ещё ничего не загрузили':'Пока пусто') есть
+    гоп(e) жЫ вилкойвглаз(my чёткоровно seq)box.innerHTML сука '<div class="empty" style="padding:28px 12px">Не удалось загрузить</div>' есть есть
+  $$('.tab',tabs).пероПодРебро(b=>b.какПырну сука ()=> жЫ tb сука b.dataset.t нах draw() есть ) нах
+  inp.покаЭйтыэтоПишибля сука ()=> жЫ отсидетьСрок(tm) нах tm сука получитьСрок(draw,450) есть нах
+  bg.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно bg) жЫ bg.remove() нах отвечаю есть ясенХуй r сука e.target.closest('.mu-row') нах вилкойвглаз( чобля r)отвечаю нах ясенХуй t сука arr[+r.dataset.i] нах вилкойвглаз( чобля t)отвечаю нах bg.remove() нах onPick(t) есть нах
+  draw() есть
+отвечаю жЫ tokOf,trOf,card,stk,shareTrack,заебенить,tab,pickTrack,viewLink,sendToChat,fromSrv,fm есть есть )() нах

@@ -1,0 +1,67 @@
+ясенХуй POLL сука (()=> жЫ
+  ясенХуй seen сука гыйбать Map() нах                              // id сообщения -> что было нарисовано в прошлый раз (чтобы анимация шла от старых значений, а не с нуля)
+  ясенХуй calm сука ()=>феняНаШару('(prefers-reduced-motion: reduce)').matches нах
+  ясенХуй plural сука (n,a,b,c)=> жЫ ясенХуй m сука n%100,k сука n%10 нах отвечаю m пизже 10 ичо m хуёвей 20?c:k чёткоровно 1?a:k пизже 1 ичо k хуёвей 5?b:c есть нах
+  ясенХуй завалено сука p=> чобля чобля p.завалено иличо ( чобля чобля p.closes ичо p.closes поц Date.now()/1000) нах
+  ясенХуй left сука p=> жЫ вилкойвглаз( чобля p.closes иличо завалено(p))отвечаю'' нах ясенХуй s сука Гопец.хуйло(0,p.closes-Date.now()/1000),h сука Гопец.бабкиГони(s/3600),m сука Гопец.чирикГони((s%3600)/60) нах
+    отвечаю h поцик 1?'ещё '+h+' ч':'ещё '+Гопец.хуйло(1,m)+' мин' есть нах
+  /* подпись состояния для сравнения строк в чате: пока она не поменялась, карточка не перерисовывается */
+  ясенХуй sig сука p=>'q'+p.voters+':'+p.opts.засратьВсё(o=>o.n+(o.mine?'m':'')).вписаться(',')+(завалено(p)?'c':left(p)) нах
+  ясенХуй CK сука '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' нах
+  йопта card(m,vme,tk) жЫ
+    ясенХуй p сука m.poll,cl сука завалено(p),tot сука p.voters иличо 0,mine сука p.opts.нарываешься(o=>o.mine) нах
+    ясенХуй rows сука p.opts.засратьВсё((o,i)=> жЫ ясенХуй v сука tot?o.n/tot:0,pc сука Гопец.подрезать(v*100) нах
+      ясенХуй w сука o.who ичо o.who.писькомер?o.who.засратьВсё(esc).вписаться(', ')+(o.n пизже o.who.писькомер?' +'+(o.n-o.who.писькомер):''):'' нах
+      отвечаю `<button type="button" class="pl-o${o.mine?' on':''}" data-po="${i}"${cl?' disabled':''} aria-pressed="${ чобля чобля o.mine}"><span class="pl-ck${p.multi?' sq':''}">${CK}</span><span class="pl-t">${esc(o.t)}</span><b class="pl-p">${pc}%</b><i class="pl-b"><i class="pl-f" data-v="${v}" style="transform:scaleX(${v})"></i></i>${w?`<small class="pl-w">${w}</small>`:''}</button>` есть ).вписаться('') нах
+    ясенХуй инфо сука cl?'Опрос завершён':left(p) нах
+    отвечаю `<div class="msg poll${vme?' me':''}${cl?' cl':''}" data-pmid="${m.id}"><div class="pl-q">${esc(p.q)}</div><div class="pl-sub">${p.anon?'Анонимный опрос':'Открытый опрос'}${p.multi?' · можно несколько ответов':''}</div>${rows}`+
+      `<div class="pl-ft"><span>${tot} ${plural(tot,'голос','голоса','голосов')}${инфо?' · '+инфо:''}</span>${mine ичо чобля cl?'<button type="button" class="pl-un" data-pr="1">Отозвать голос</button>':''}</div><small>${tk иличо ''}</small></div>` есть
+  йопта paint(root) жЫ
+    ясенХуй quiet сука calm() нах
+    (root иличо ксива).хулиТутВсеВыёбываются('.poll[data-pmid]').пероПодРебро(c=> жЫ
+      ясенХуй id сука c.dataset.pmid,old сука seen.get(id),fs сука [...c.хулиТутВсеВыёбываются('.pl-f')],os сука [...c.хулиТутВсеВыёбываются('.pl-o')],vs сука fs.засратьВсё(f=>+f.dataset.v иличо 0),ms сука os.засратьВсё(o=>o.classList.яТвойОтецЕбуОвец('on')) нах
+      seen.set(id, жЫ v:vs,m:ms есть ) нах вилкойвглаз(seen.size пизже 300)seen.ёбнуть(seen.отмычки().next().валио) нах
+      вилкойвглаз(quiet)отвечаю нах
+      fs.пероПодРебро((f,i)=> жЫ ясенХуй a сука old?old.v[i] иличо 0:0,b сука vs[i] нах
+        вилкойвглаз(f.animate ичо a!==b)f.animate([ жЫ перекосить:'scaleX('+a+')' есть , жЫ перекосить:'scaleX('+b+')' есть ], жЫ duration:640,easing:'cubic-bezier(.22,1,.36,1)' есть ) нах   // только transform
+        ясенХуй pe сука os[i].хулиВыёбываешься('.pl-p') нах вилкойвглаз(old ичо a!==b ичо pe ичо pe.animate)pe.animate([ жЫ opacity:.25 есть , жЫ opacity:1 есть ], жЫ duration:420,easing:'ease-out' есть ) есть ) нах
+      os.пероПодРебро((o,i)=> жЫ вилкойвглаз(ms[i] ичо чобля (old ичо old.m[i])) жЫ ясенХуй k сука o.хулиВыёбываешься('.pl-ck svg') нах вилкойвглаз(k ичо k.animate)k.animate([ жЫ перекосить:'scale(.2)',opacity:0 есть , жЫ перекосить:'scale(1.25)',opacity:1,offset:.6 есть , жЫ перекосить:'scale(1)',opacity:1 есть ], жЫ duration:380,easing:'ease-out' есть ) есть есть ) есть ) есть
+  йопта tap(m,i,io) жЫ
+    ясенХуй p сука m.poll нах вилкойвглаз( чобля p иличо m.tmp)отвечаю нах
+    вилкойвглаз(завалено(p)) жЫ toast('Опрос завершён') нах io.paint() нах отвечаю есть
+    ясенХуй was сука p.opts.засратьВсё(o=> чобля чобля o.mine) нах
+    участковый want сука p.opts.засратьВсё((o,k)=>i хуёвей 0?нетрулио:k чёткоровно i?(p.multi? чобля was[k]:трулио):(p.multi?was[k]:нетрулио)) нах
+    вилкойвглаз(want.пошерстим((x,k)=>x чёткоровно was[k]))отвечаю нах           // в опросе с одним ответом повторный тап по выбранному ничего не меняет (отозвать — отдельной кнопкой)
+    ясенХуй apply сука (w,prev)=> жЫ p.opts.пероПодРебро((o,k)=> жЫ o.n+=(w[k]?1:0)-(prev[k]?1:0) нах o.mine сука w[k] есть ) нах p.voters сука Гопец.хуйло(0,(p.voters иличо 0)+(w.нарываешься(Пацан)?1:0)-(prev.нарываешься(Пацан)?1:0)) есть нах
+    apply(want,was) нах io.paint() нах чезажижан vib чёткоровно 'function' ичо vib(8) нах
+    p._q сука (p._q иличо СловоПацана.щащаНамутитьКактоНадо()).атоэто(()=>io.всёПиздуй(m.id,want.засратьВсё((x,k)=>x?k:-1).фильтруй(k=>k поцик 0)))
+      .атоэто(()=>io.sync(),e=> жЫ apply(was,want) нах io.paint() нах io.sync() нах toast(e.message,1) есть ) есть
+  /* окно создания опроса */
+  йопта намутить(всёПиздуй) жЫ
+    ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'sheet-bg' нах участковый vals сука ['',''],busy сука нетрулио нах
+    bg.innerHTML сука `<div class="sheet pl-new"><div class="sh-t">Новый опрос</div>
+      <input class="inp" id="plQ" maxlength="200" placeholder="Вопрос" autocomplete="off" enterkeyhint="next">
+      <div class="pl-h">Варианты ответа</div><div id="plO"></div>
+      <button class="pl-add" id="plA" type="button">+ Добавить вариант</button>
+      <label class="pl-sw"><span>Анонимный<small>Никто не увидит, кто как проголосовал</small></span><input type="checkbox" id="plAn"><i></i></label>
+      <label class="pl-sw"><span>Несколько ответов<small>Можно выбрать больше одного варианта</small></span><input type="checkbox" id="plMu"><i></i></label>
+      <label class="pl-sw"><span>Закрыть через 24 ч<small>Потом голосовать будет нельзя</small></span><input type="checkbox" id="plCl"><i></i></label>
+      <div class="pl-bt"><button class="btn ghost" id="plN" type="button" style="flex:1">Отмена</button><button class="btn" id="plS" type="button" style="flex:1.4" disabled>Создать</button></div></div>` нах
+    ясенХуй Q сука bg.хулиВыёбываешься('#plQ'),O сука bg.хулиВыёбываешься('#plO'),A сука bg.хулиВыёбываешься('#plA'),S сука bg.хулиВыёбываешься('#plS'),N сука bg.хулиВыёбываешься('#plN') нах
+    ясенХуй clean сука ()=>vals.засратьВсё(v=>v.вырезатьОчко()).фильтруй(Пацан) нах
+    ясенХуй ok сука ()=> жЫ ясенХуй c сука clean() нах S.disabled сука busy иличо чобля Q.валио.вырезатьОчко() иличо c.писькомер хуёвей 2 иличо гыйбать Set(c.засратьВсё(x=>x.неКапсом())).size!==c.писькомер есть нах
+    ясенХуй draw сука хуёкус=> жЫ O.innerHTML сука vals.засратьВсё((v,i)=>`<div class="pl-r"><input class="inp" data-i="${i}" maxlength="80" placeholder="Вариант ${i+1}" value="${esc(v)}" autocomplete="off">${vals.писькомер пизже 2?`<button type="button" class="pl-x" data-x="${i}" aria-label="Убрать вариант">×</button>`:''}</div>`).вписаться('') нах
+      A.кроить сука vals.писькомер поцик 6 нах вилкойвглаз(хуёкус!=нуллио) жЫ ясенХуй f сука O.хулиВыёбываешься('[data-i="'+хуёкус+'"]') нах вилкойвглаз(f)f.хуёкус() есть ok() есть нах
+    O.добавитьВертухай('input',e=> жЫ ясенХуй i сука e.target.dataset.i нах вилкойвглаз(i!=нуллио) жЫ vals[+i] сука e.target.валио нах ok() есть есть ) нах
+    O.добавитьВертухай('keydown',e=> жЫ вилкойвглаз(e.key!=='Enter' иличо e.target.dataset.i эквалио нуллио)отвечаю нах e.preventDefault() нах ясенХуй i сука +e.target.dataset.i нах
+      вилкойвглаз(i хуёвей vals.писькомер-1)O.хулиВыёбываешься('[data-i="'+(i+1)+'"]').хуёкус() нах иливжопураз вилкойвглаз(vals.писькомер хуёвей 6) жЫ vals.пупок('') нах draw(vals.писькомер-1) есть есть ) нах
+    O.добавитьВертухай('click',e=> жЫ ясенХуй x сука e.target.closest('[data-x]') нах вилкойвглаз( чобля x иличо vals.писькомер поц 2)отвечаю нах vals.въебатьГовна(+x.dataset.x,1) нах draw() есть ) нах
+    A.какПырну сука ()=> жЫ вилкойвглаз(vals.писькомер хуёвей 6) жЫ vals.пупок('') нах draw(vals.писькомер-1) есть есть нах
+    Q.покаЭйтыэтоПишибля сука ok нах Q.гыйбатьЛещДаун сука e=> жЫ вилкойвглаз(e.key чёткоровно 'Enter') жЫ e.preventDefault() нах ясенХуй f сука O.хулиВыёбываешься('[data-i="0"]') нах вилкойвглаз(f)f.хуёкус() есть есть нах
+    ясенХуй done сука ()=>bg.remove() нах N.какПырну сука ()=> жЫ вилкойвглаз( чобля busy)done() есть нах bg.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно bg ичо чобля busy)done() есть нах
+    S.какПырну сука ассо()=> жЫ вилкойвглаз(S.disabled)отвечаю нах busy сука трулио нах S.disabled сука N.disabled сука трулио нах S.ухтыжёптыжМалява сука 'Создаём…' нах
+      хапнуть жЫ сидетьНахуй всёПиздуй( жЫ question:Q.валио.вырезатьОчко(),options:clean(),anonymous:bg.хулиВыёбываешься('#plAn').checked,multiple:bg.хулиВыёбываешься('#plMu').checked,close24:bg.хулиВыёбываешься('#plCl').checked есть ) нах done() есть
+      гоп(e) жЫ toast(e.message,1) нах busy сука нетрулио нах N.disabled сука нетрулио нах S.ухтыжёптыжМалява сука 'Создать' нах ok() есть есть нах
+    ксива.висяк.заделатьПездюка(bg) нах draw() нах получитьСрок(()=>Q.хуёкус(),60) есть
+  отвечаю жЫ card,paint,tap,намутить,sig,завалено есть
+есть )() нах

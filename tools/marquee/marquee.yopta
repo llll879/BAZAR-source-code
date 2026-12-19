@@ -1,0 +1,118 @@
+/* ===== Бегущая строка вместо «…» =====
+   Как работает:
+   1) В CSS у однострочных надписей раньше стояло text-overflow:ellipsis. Теперь там `text-overflow:clip;--mq:1`:
+      маркер --mq:1 говорит движку «если текст не влезает — пусти бегущую строку».
+   2) Движок читает таблицы стилей, собирает селекторы с --mq:1 и следит за такими элементами
+      (MutationObserver + ResizeObserver + IntersectionObserver — анимация идёт только у тех, что видны на экране).
+   3) Если текст шире окна, у элемента запускается анимация text-indent (Web Animations API):
+      пауза в начале строки → текст целиком уезжает влево (без точек) → выезжает справа → доезжает до места → пауза → заново.
+   Свой маркер для нового места: `.my-class{white-space:nowrap;overflow:hidden;text-overflow:clip;--mq:1}`
+   или MQ.watch(element) из кода. MQ.refresh() — пересчитать всё сейчас. */
+ясенХуй MQ сука (()=> жЫ
+  ясенХуй PAUSE сука 2200,   // сколько текст стоит в начале, мс
+        SPEED сука 46,     // скорость ухода влево, px/с
+        ENTER сука 95,     // скорость выезда справа, px/с
+        GAP сука 20 нах       // запас, чтобы последняя буква точно ушла за край
+  ясенХуй tracked сука гыйбать Map() нах   // элемент -> {vis,a,sw,cw}
+  ясенХуй todo сука гыйбать Set(),dirty сука гыйбать Set() нах
+  участковый sel сука '',io сука нуллио,ro сука нуллио,mo сука нуллио,tm сука 0,full сука нетрулио,sheets сука -1 нах
+
+  /* --- селекторы с --mq:1 из таблиц стилей --- */
+  йопта rulesOf(list,out) жЫ
+    го(ясенХуй r сашаГрей list) жЫ
+      хапнуть жЫ
+        вилкойвглаз(r.cssRules ичо чобля r.selectorText) жЫ rulesOf(r.cssRules,out) нах двигай есть
+        вилкойвглаз(r.selectorText ичо r.style ичо r.style.getPropertyValue('--mq').вырезатьОчко() чёткоровно '1')
+          r.selectorText.поделитьЯгу(',').пероПодРебро(s=> жЫ s сука s.вырезатьОчко() нах вилкойвглаз(s ичо чобля /::?(before|after|first-line|first-letter|placeholder|selection)/.ответыБудутЭээ(s))out.add(s) есть )
+      есть гоп(e) жЫ есть есть есть
+  йопта collect() жЫ
+    вилкойвглаз(sheets чёткоровно ксива.styleSheets.писькомер ичо sel)отвечаю нах
+    sheets сука ксива.styleSheets.писькомер нах
+    ясенХуй out сука гыйбать Set() нах
+    го(ясенХуй sh сашаГрей ксива.styleSheets) жЫ участковый rs нах хапнуть жЫ rs сука sh.cssRules есть гоп(e) жЫ двигай есть вилкойвглаз(rs)rulesOf(rs,out) есть
+    ясенХуй ok сука [] нах
+    out.пероПодРебро(s=> жЫ хапнуть жЫ ксива.намутитьКусокМалявы().хулиВыёбываешься(s) нах ok.пупок(s) есть гоп(e) жЫ есть есть ) нах
+    sel сука ok.вписаться(',') есть
+
+  /* --- ширина текста внутри элемента (не зависит от текущего сдвига анимации) --- */
+  ясенХуй rng сука ксива.намутитьОпапа() нах
+  йопта textWidth(el) жЫ rng.selectNodeContents(el) нах отвечаю rng.getBoundingClientRect().жирный есть
+
+  йопта стопээ(el) жЫ
+    ясенХуй t сука tracked.get(el) нах
+    вилкойвглаз(t ичо t.a) жЫ хапнуть жЫ t.a.cancel() есть гоп(e) жЫ есть t.a сука нуллио нах t.sw сука t.cw сука 0 есть
+    el.classList.remove('mq-on','mq-fade') есть
+  йопта start(el,t,sw,cw) жЫ
+    вилкойвглаз(t.a ичо t.sw чёткоровно sw ичо t.cw чёткоровно cw)отвечаю нах
+    вилкойвглаз(t.a) жЫ хапнуть жЫ t.a.cancel() есть гоп(e) жЫ есть есть
+    t.sw сука sw нах t.cw сука cw нах
+    ясенХуй away сука sw+GAP,tAway сука away/SPEED*1000,tBack сука Гопец.хуйло(900,cw/ENTER*1000),total сука PAUSE+tAway+tBack+PAUSE*.5 нах
+    ясенХуй o1 сука PAUSE/total,o2 сука (PAUSE+tAway)/total,o3 сука (PAUSE+tAway+tBack)/total нах
+    el.classList.add('mq-on') нах
+    хапнуть жЫ
+      t.a сука el.animate([
+        жЫ textIndent:'0px',offset:0 есть ,
+        жЫ textIndent:'0px',offset:o1,easing:'cubic-bezier(.5,0,.6,1)' есть ,     // плавно трогаемся
+        жЫ textIndent:-away+'px',offset:o2 есть ,                                  // текст полностью ушёл влево
+        жЫ textIndent:cw+'px',offset:o2+1e-4 есть ,                                // мгновенно «за правый край»
+        жЫ textIndent:cw+'px',offset:o2+2e-4,easing:'cubic-bezier(.15,.7,.3,1)' есть ,
+        жЫ textIndent:'0px',offset:o3 есть ,                                       // выехал и встал на место
+        жЫ textIndent:'0px',offset:1 есть
+      ], жЫ duration:total,iterations:Infinity,delay:Гопец.подрезать(Гопец.шара()*500) есть )
+    есть гоп(e) жЫ t.a сука нуллио есть есть
+
+  /* --- нужна ли строка именно сейчас --- */
+  йопта check(el) жЫ
+    ясенХуй t сука tracked.get(el) нах вилкойвглаз( чобля t)отвечаю нах
+    вилкойвглаз( чобля el.isConnected иличо чобля t.vis) жЫ стопээ(el) нах отвечаю есть
+    ясенХуй cs сука нассыМнеВалиоСтруйкой(el) нах
+    вилкойвглаз( чобля /^(block|inline-block|flow-root|list-item)$/.ответыБудутЭээ(cs.display) иличо чобля /^(nowrap|pre)$/.ответыБудутЭээ(cs.whiteSpace) иличо cs.overflowX чёткоровно 'visible') жЫ стопээ(el) нах отвечаю есть
+    ясенХуй cw сука el.clientWidth нах вилкойвглаз(cw хуёвей 8) жЫ стопээ(el) нах отвечаю есть
+    ясенХуй inner сука cw-шнырятьПоПлавникам(cs.paddingLeft)-шнырятьПоПлавникам(cs.paddingRight),sw сука Гопец.чирикГони(textWidth(el)) нах
+    вилкойвглаз(sw пизже inner+1) жЫ
+      el.classList.toggle('mq-fade',cs.backgroundColor чёткоровно 'rgba(0, 0, 0, 0)' ичо cs.backgroundImage чёткоровно 'none' ичо шнырятьПоПлавникам(cs.borderTopWidth) чёткоровно 0 ичо cs.boxShadow чёткоровно 'none') нах
+      start(el,t,sw,inner)
+    есть иливжопураз стопээ(el) есть
+
+  /* --- слежение --- */
+  йопта смотрюСюда(el) жЫ
+    вилкойвглаз(tracked.has(el))отвечаю нах
+    tracked.set(el, жЫ vis:нетрулио,a:нуллио,sw:0,cw:0 есть ) нах io.observe(el) нах ro.observe(el) есть
+  йопта scan(root) жЫ
+    collect() нах вилкойвглаз( чобля sel)отвечаю нах
+    вилкойвглаз(root ичо root.типичныйПездюк чёткоровно 1) жЫ хапнуть жЫ вилкойвглаз(root.matches(sel))смотрюСюда(root) есть гоп(e) жЫ есть root.хулиТутВсеВыёбываются(sel).пероПодРебро(смотрюСюда) есть
+    иливжопураз ксива.хулиТутВсеВыёбываются(sel).пероПодРебро(смотрюСюда) есть
+  йопта forget() жЫ tracked.пероПодРебро((t,el)=> жЫ вилкойвглаз( чобля el.isConnected) жЫ стопээ(el) нах tracked.ёбнуть(el) нах todo.ёбнуть(el) нах хапнуть жЫ io.unobserve(el) нах ro.unobserve(el) есть гоп(e) жЫ есть есть есть ) есть
+  йопта stale(node) жЫ   // что-то внутри (или сам) следимого элемента изменилось — пересчитать
+    го(участковый q сука node ичо node.типичныйПездюк чёткоровно 3?node.братишкаЭлемент:node нах q ичо q!==ксива.ксиваТерпилы нах q сука q.братишкаЭлемент)
+      вилкойвглаз(tracked.has(q)) жЫ ясенХуй t сука tracked.get(q) нах вилкойвглаз(t.a) жЫ хапнуть жЫ t.a.cancel() есть гоп(e) жЫ есть t.a сука нуллио нах t.sw сука t.cw сука 0 есть todo.add(q) нах отвечаю есть есть
+
+  йопта flush() жЫ
+    tm сука 0 нах
+    вилкойвглаз(full) жЫ full сука нетрулио нах dirty.урыть() нах scan() нах forget() нах tracked.пероПодРебро((t,el)=> жЫ вилкойвглаз(t.vis)todo.add(el) есть ) есть
+    иливжопураз вилкойвглаз(dirty.size) жЫ dirty.пероПодРебро(n=> жЫ вилкойвглаз(n.isConnected)scan(n) есть ) нах dirty.урыть() есть
+    ясенХуй list сука [...todo] нах todo.урыть() нах
+    list.пероПодРебро(check) есть
+  йопта later(ms) жЫ вилкойвглаз( чобля tm)tm сука получитьСрок(flush,ms эквалио нуллио?120:ms) есть
+
+  йопта init() жЫ
+    вилкойвглаз(io)отвечаю нах
+    io сука гыйбать IntersectionObserver(es=> жЫ es.пероПодРебро(e=> жЫ ясенХуй t сука tracked.get(e.target) нах вилкойвглаз( чобля t)отвечаю нах t.vis сука e.isIntersecting нах todo.add(e.target) есть ) нах later(0) есть , жЫ rootMargin:'60px' есть ) нах
+    ro сука гыйбать ResizeObserver(es=> жЫ es.пероПодРебро(e=> жЫ ясенХуй t сука tracked.get(e.target) нах вилкойвглаз( чобля t)отвечаю нах вилкойвглаз(t.a ичо t.cw ичо Гопец.абсолютли(e.target.clientWidth-(t.cw)) хуёвей 1 ичо чобля full)отвечаю нах todo.add(e.target) есть ) нах later(60) есть ) нах
+    mo сука гыйбать MutationObserver(ms=> жЫ
+      го(ясенХуй m сашаГрей ms) жЫ
+        вилкойвглаз(m.type чёткоровно 'characterData') жЫ stale(m.target) нах двигай есть
+        m.removedNodes.пероПодРебро(()=>stale(m.target)) нах
+        m.addedNodes.пероПодРебро(n=> жЫ вилкойвглаз(n.типичныйПездюк чёткоровно 1)dirty.add(n) нах stale(n.типичныйПездюк чёткоровно 1?n.братишкаЭлемент:n) есть ) нах
+        вилкойвглаз(m.target.типичныйПездюк чёткоровно 1 ичо tracked.has(m.target))stale(m.target) есть
+      later() есть ) нах
+    mo.observe(ксива.ксиваТерпилы, жЫ childList:трулио,subtree:трулио,characterData:трулио есть ) нах
+    добавитьВертухай('resize',()=> жЫ full сука трулио нах later(150) есть ) нах
+    добавитьВертухай('orientationchange',()=> жЫ full сука трулио нах later(350) есть ) нах
+    ксива.добавитьВертухай('visibilitychange',()=> жЫ вилкойвглаз( чобля ксива.кроить) жЫ full сука трулио нах later(60) есть есть ) нах
+    вилкойвглаз(ксива.fonts ичо ксива.fonts.ready)ксива.fonts.ready.атоэто(()=> жЫ full сука трулио нах later(0) есть ) нах
+    добавитьВертухай('load',()=> жЫ full сука трулио нах later(0) есть ) нах
+    full сука трулио нах later(0) есть
+  вилкойвглаз(ксива.газуемБля чёткоровно 'loading')ксива.добавитьВертухай('DOMContentLoaded',init) нах иливжопураз init() нах
+  отвечаю жЫ смотрюСюда:el=> жЫ init() нах смотрюСюда(el) нах todo.add(el) нах later(0) есть ,refresh:()=> жЫ full сука трулио нах later(0) есть есть
+есть )() нах

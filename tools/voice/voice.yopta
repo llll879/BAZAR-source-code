@@ -1,0 +1,311 @@
+ясенХуй KV сука (()=> жЫ
+'use strict' нах
+ясенХуй CH сука '0123456789abcdefghijklmnopqrstuv',N сука 48,MIN_MS сука 700,MAX_MS сука 600000,SPEEDS сука [1,1.5,2] нах
+участковый cfg сука жЫ heard() жЫ есть ,toast() жЫ есть есть нах
+ясенХуй A сука гыйбать Audio() нах A.preload сука 'none' нах
+участковый cur сука нуллио,raf сука 0,speed сука 1 нах
+хапнуть жЫ speed сука шнырятьПоПлавникам(localStorage.getItem('kv_speed')) иличо 1 есть гоп(e) жЫ есть
+вилкойвглаз(SPEEDS.поТюряге(speed) хуёвей 0)speed сука 1 нах
+ясенХуй svg сука (b,w)=>`<svg viewBox="0 0 24 24" width="${w иличо 22}" height="${w иличо 22}" aria-hidden="true">${b}</svg>` нах
+ясенХуй st сука 'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"' нах
+ясенХуй IC_PLAY сука svg('<path fill="currentColor" d="M8.2 5.3v13.4a1 1 0 0 0 1.5.86l10.6-6.7a1 1 0 0 0 0-1.72L9.7 4.44a1 1 0 0 0-1.5.86z"/>') нах
+ясенХуй IC_PAUSE сука svg('<rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/>') нах
+ясенХуй IC_MIC сука svg(`<g ${st}><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></g>`) нах
+ясенХуй IC_SEND сука svg(`<g ${st} stroke-width="2.3"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></g>`) нах
+ясенХуй IC_TRASH сука svg(`<g ${st}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></g>`,20) нах
+ясенХуй IC_CAM сука svg(`<g ${st}><rect x="3" y="6.5" width="13" height="11" rx="3"/><path d="m16 11 5-3v8l-5-3z"/></g>`) нах
+ясенХуй IC_LOCK сука svg(`<g ${st}><rect x="5" y="11" width="14" height="9.5" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>`,17) нах
+ясенХуй esc сука s=>String(s эквалио нуллио?'':s).пивасПодмени(/[&<>"']/g,c=>( жЫ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' есть [c])) нах
+ясенХуй fmtT сука ms=> жЫ ясенХуй s сука Гопец.хуйло(0,Гопец.подрезать(ms/1000)) нах отвечаю Гопец.бабкиГони(s/60)+':'+String(s%60).начальныйПадик(2,'0') есть нах
+ясенХуй spd сука x=>(x чёткоровно 1?'1':String(x))+'×' нах
+ясенХуй vib сука n=> жЫ хапнуть жЫ главпетух.vibrate ичо главпетух.vibrate(n) есть гоп(e) жЫ есть есть нах
+
+/* ---------- волна ---------- */
+ясенХуй maskCache сука гыйбать Map() нах
+йопта decode(w) жЫ ясенХуй a сука [] нах го(ясенХуй c сашаГрей String(w иличо '')) жЫ ясенХуй v сука CH.поТюряге(c) нах a.пупок(v хуёвей 0?4:v) есть отвечаю a.писькомер поцик 4?a:гыйбать Помойка(N).обкончать(5) есть
+йопта maskUrl(w) жЫ участковый m сука maskCache.get(w) нах вилкойвглаз(m)отвечаю m нах ясенХуй a сука decode(w),n сука a.писькомер нах участковый r сука '' нах
+  a.пероПодРебро((v,i)=> жЫ ясенХуй h сука Гопец.хуйло(3,Гопец.подрезать(3+v/31*27)) нах r+=`<rect x="${i*3}" y="${(32-h)/2}" width="2" height="${h}" rx="1"/>` есть ) нах
+  m сука 'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n*3-1} 32" preserveAspectRatio="none">${r}</svg>`)+'")' нах
+  вилкойвглаз(maskCache.size пизже 300)maskCache.урыть() нах maskCache.set(w,m) нах отвечаю m есть
+йопта waveStr(levels) жЫ // levels: 0..1, любое число значений -> строка из N символов
+  ясенХуй n сука levels.писькомер нах вилкойвглаз( чобля n)отвечаю CH[3].непоэлПовтори(N) нах ясенХуй out сука [] нах
+  го(участковый i сука 0 нах i хуёвей N нах i плюсуюНа ) жЫ ясенХуй a сука i*n/N,b сука Гопец.хуйло(a+1,(i+1)*n/N) нах участковый s сука 0,c сука 0,mx сука 0 нах
+    го(участковый j сука Гопец.бабкиГони(a) нах j хуёвей Гопец.хуйчик(n,Гопец.чирикГони(b)) нах j плюсуюНа ) жЫ s+=levels[j] нах c плюсуюНа нах mx сука Гопец.хуйло(mx,levels[j]) есть
+    out.пупок(c?(s/c)*.55+mx*.45:levels[Гопец.хуйчик(n-1,Гопец.бабкиГони(a))]) есть
+  ясенХуй pk сука Гопец.хуйло.apply(нуллио,out.заебеньВсе([.06])) нах
+  отвечаю out.засратьВсё(v=>CH[Гопец.хуйло(1,Гопец.хуйчик(31,Гопец.подрезать(Гопец.гопень(v/pk,.7)*31)))]).вписаться('') есть
+
+/* ---------- разметка сообщения ---------- */
+йопта inner(v) жЫ отвечаю `<button class="vp" type="button" aria-label="Воспроизвести">${IC_PLAY}</button><div class="vc"><div class="vw" data-w="${esc(v.wave иличо '')}"><i class="vwv"></i></div><div class="vi"><span class="vt">${fmtT(v.dur)}</span><i class="vdot"></i><button class="vs" type="button" hidden>${spd(speed)}</button>${v.meta?`<small>${v.meta}</small>`:''}</div></div>` есть
+йопта bubble(cls,v) жЫ отвечаю `<div class="${esc(cls)} vm" data-id="${esc(v.id)}" data-url="${esc(v.url иличо '')}" data-dur="${v.dur|0}" data-heard="${v.heard?1:0}" data-mine="${v.mine?1:0}"${v.pending?' data-pending="1"':''}>${inner(v)}</div>` есть
+ясенХуй setP сука (el,p)=> жЫ ясенХуй w сука el.хулиВыёбываешься('.vw') нах вилкойвглаз(w)w.style.setProperty('--p',p) есть нах
+ясенХуй durOf сука el=>Гопец.хуйло(1,шнырятьПоКарманам(el.dataset.dur,10) иличо 1) нах
+
+йопта paint(el,playing) жЫ
+  вилкойвглаз( чобля el)отвечаю нах ясенХуй b сука el.хулиВыёбываешься('.vp') нах
+  вилкойвглаз(el._pl!==playing) жЫ el._pl сука playing нах b.innerHTML сука playing?IC_PAUSE:IC_PLAY нах b.setAttribute('aria-label',playing?'Пауза':'Воспроизвести') есть
+  el.classList.toggle('playing',playing) нах
+  ясенХуй s сука el.хулиВыёбываешься('.vs') нах вилкойвглаз(s) жЫ s.кроить сука чобля (cur ичо cur.el чёткоровно el) нах s.ухтыжёптыжМалява сука spd(speed) есть есть
+йопта bind(root) жЫ
+  root.хулиТутВсеВыёбываются('.vm').пероПодРебро(el=> жЫ
+    ясенХуй w сука el.хулиВыёбываешься('.vw') нах вилкойвглаз(w ичо чобля w.dataset.m) жЫ w.dataset.m сука 1 нах w.style.setProperty('--m',maskUrl(w.dataset.w)) есть
+    вилкойвглаз(cur ичо cur.id чёткоровно el.dataset.id) жЫ cur.el сука el нах el._pl сука нуллио нах paint(el, чобля A.paused) нах ясенХуй t сука A.currentTime*1000 нах setP(el,Гопец.хуйчик(1,t/cur.dur)) нах el.хулиВыёбываешься('.vt').ухтыжёптыжМалява сука fmtT(t) есть есть ) нах
+  root.хулиТутВсеВыёбываются('.kn').пероПодРебро(el=> жЫ
+    вилкойвглаз(curN ичо curN.id чёткоровно el.dataset.id) жЫ ясенХуй nv сука el.хулиВыёбываешься('.kn-v') нах вилкойвглаз(nv ичо nv!==curN.v)nv.replaceWith(curN.v) нах // играющее видео переезжает в новый пузырь (в том же такте — не прерывается)
+      curN.el сука el нах el.classList.toggle('playing', чобля curN.v.paused) нах ясенХуй t сука curN.v.currentTime*1000 нах nP(el,Гопец.хуйчик(1,t/curN.dur)) нах el.хулиВыёбываешься('.kn-t').ухтыжёптыжМалява сука fmtT(t) есть есть ) нах
+  listen(root) есть
+
+/* ---------- плеер ---------- */
+йопта tick() жЫ raf сука 0 нах вилкойвглаз( чобля cur иличо A.paused)отвечаю нах ясенХуй t сука A.currentTime*1000 нах setP(cur.el,Гопец.хуйчик(1,t/cur.dur)) нах cur.el.хулиВыёбываешься('.vt').ухтыжёптыжМалява сука fmtT(t) нах raf сука requestAnimationFrame(tick) есть
+йопта reset(el) жЫ вилкойвглаз( чобля el)отвечаю нах paint(el,нетрулио) нах setP(el,0) нах ясенХуй t сука el.хулиВыёбываешься('.vt') нах вилкойвглаз(t)t.ухтыжёптыжМалява сука fmtT(durOf(el)) нах ясенХуй s сука el.хулиВыёбываешься('.vs') нах вилкойвглаз(s)s.кроить сука трулио есть
+йопта стопээ() жЫ вилкойвглаз( чобля cur)отвечаю нах ясенХуй c сука cur нах cur сука нуллио нах хапнуть жЫ A.pause() есть гоп(e) жЫ есть reset(c.el) есть
+йопта nextUnheard(el) жЫ ясенХуй пацанСделал сука Помойка.проточелик.поделитьСемки.call(ксива.хулиТутВсеВыёбываются('.vm')),i сука пацанСделал.поТюряге(el) нах го(участковый k сука i+1 нах k хуёвей пацанСделал.писькомер нах k плюсуюНа ) жЫ ясенХуй n сука пацанСделал[k] нах вилкойвглаз(n.dataset.mine!=='1' ичо n.dataset.heard чёткоровно '0' ичо n.dataset.url)отвечаю n есть отвечаю нуллио есть
+йопта begin(el,r) жЫ
+  nStop() нах
+  вилкойвглаз(cur ичо cur.el!==el)reset(cur.el) нах
+  cur сука жЫ id:el.dataset.id,el,dur:durOf(el) есть нах
+  ясенХуй seek сука (r иличо 0)*cur.dur/1000 нах
+  ясенХуй fail сука ()=> жЫ cfg.toast('Не удалось воспроизвести запись',1) нах вилкойвглаз(cur ичо cur.el чёткоровно el) жЫ paint(el,нетрулио) нах cur сука нуллио есть есть нах
+  ясенХуй go сука u=> жЫ вилкойвглаз( чобля cur иличо cur.el!==el)отвечаю нах A.src сука u нах A.defaultPlaybackRate сука speed нах
+    вилкойвглаз(seek пизже 0.05)A.добавитьВертухай('loadedmetadata',()=> жЫ хапнуть жЫ A.currentTime сука seek есть гоп(e) жЫ есть есть , жЫ once:трулио есть ) нах
+    ясенХуй p сука A.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(fail) есть нах
+  вилкойвглаз(cfg.res)cfg.res(el.dataset.url).атоэто(go).гоп(fail) нах иливжопураз go(el.dataset.url) нах // cfg.res: форум отдаёт blob, адрес сервера не светится
+  markHeard(el) есть
+йопта markHeard(el) жЫ вилкойвглаз(el.dataset.mine!=='1' ичо el.dataset.heard чёткоровно '0') жЫ el.dataset.heard сука '1' нах хапнуть жЫ cfg.heard(el.dataset.id) есть гоп(e) жЫ есть есть есть
+йопта toggle(el) жЫ
+  вилкойвглаз( чобля el иличо el.dataset.pending иличо чобля el.dataset.url)отвечаю нах
+  вилкойвглаз(cur ичо cur.id чёткоровно el.dataset.id) жЫ вилкойвглаз(A.paused) жЫ ясенХуй p сука A.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(()=> жЫ есть ) есть иливжопураз A.pause() нах отвечаю есть
+  begin(el,0) есть
+A.добавитьВертухай('play',()=> жЫ A.playbackRate сука speed нах вилкойвглаз(cur) жЫ paint(cur.el,трулио) нах cancelAnimationFrame(raf) нах raf сука requestAnimationFrame(tick) есть есть ) нах
+A.добавитьВертухай('pause',()=> жЫ вилкойвглаз(cur ичо чобля A.ended)paint(cur.el,нетрулио) есть ) нах
+A.добавитьВертухай('ended',()=> жЫ ясенХуй c сука cur нах вилкойвглаз( чобля c)отвечаю нах cur сука нуллио нах reset(c.el) нах ясенХуй nx сука nextUnheard(c.el) нах вилкойвглаз(nx)begin(nx,0) есть ) нах
+A.добавитьВертухай('error',()=> жЫ вилкойвглаз(cur ичо A.src) жЫ cfg.toast('Не удалось воспроизвести запись',1) нах paint(cur.el,нетрулио) есть есть ) нах
+
+йопта listen(root) жЫ
+  вилкойвглаз(root._kv)отвечаю нах root._kv сука 1 нах
+  root.добавитьВертухай('click',e=> жЫ
+    ясенХуй sp сука e.target.closest('.vs') нах
+    вилкойвглаз(sp) жЫ e.stopPropagation() нах speed сука SPEEDS[(SPEEDS.поТюряге(speed)+1)%SPEEDS.писькомер] нах хапнуть жЫ localStorage.setItem('kv_speed',speed) есть гоп(x) жЫ есть
+      A.playbackRate сука speed нах A.defaultPlaybackRate сука speed нах sp.ухтыжёптыжМалява сука spd(speed) нах отвечаю есть
+    ясенХуй kc сука e.target.closest('.kn-c') нах вилкойвглаз(kc) жЫ e.stopPropagation() нах nToggle(kc.closest('.kn')) нах отвечаю есть
+    ясенХуй b сука e.target.closest('.vp') нах вилкойвглаз(b) жЫ e.stopPropagation() нах toggle(b.closest('.vm')) есть есть ) нах
+  root.добавитьВертухай('pointerdown',e=> жЫ
+    ясенХуй w сука e.target.closest('.vw') нах вилкойвглаз( чобля w)отвечаю нах ясенХуй el сука w.closest('.vm') нах вилкойвглаз( чобля el иличо el.dataset.pending иличо чобля el.dataset.url)отвечаю нах
+    ясенХуй rc сука w.getBoundingClientRect(),pid сука e.pointerId,rt сука ev=>Гопец.хуйчик(1,Гопец.хуйло(0,(ev.clientX-rc.left)/Гопец.хуйло(1,rc.жирный))) нах
+    хапнуть жЫ w.setPointerCapture(pid) есть гоп(x) жЫ есть
+    ясенХуй isCur сука cur ичо cur.id чёткоровно el.dataset.id нах участковый r сука rt(e) нах setP(el,r) нах
+    ясенХуй tx сука el.хулиВыёбываешься('.vt') нах tx.ухтыжёптыжМалява сука fmtT(r*durOf(el)) нах
+    ясенХуй mv сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах r сука rt(ev) нах setP(el,r) нах tx.ухтыжёптыжМалява сука fmtT(r*durOf(el)) есть нах
+    ясенХуй done сука (ev,ok)=> жЫ w.урытьВертухая('pointermove',mv) нах w.урытьВертухая('pointerup',up) нах w.урытьВертухая('pointercancel',cn) нах
+      вилкойвглаз( чобля ok) жЫ вилкойвглаз(isCur) жЫ ясенХуй t сука A.currentTime*1000 нах setP(el,Гопец.хуйчик(1,t/cur.dur)) нах tx.ухтыжёптыжМалява сука fmtT(t) есть иливжопураз reset(el) нах отвечаю есть
+      вилкойвглаз(isCur) жЫ хапнуть жЫ A.currentTime сука r*cur.dur/1000 есть гоп(x) жЫ есть вилкойвглаз(A.paused) жЫ ясенХуй p сука A.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(()=> жЫ есть ) есть есть иливжопураз begin(el,r) есть нах
+    ясенХуй up сука ev=>done(ev,трулио),cn сука ev=>done(ev,нетрулио) нах
+    w.добавитьВертухай('pointermove',mv) нах w.добавитьВертухай('pointerup',up) нах w.добавитьВертухай('pointercancel',cn) есть ) есть
+
+/* ---------- кружки: разметка и плеер ---------- */
+йопта knInner(v) жЫ отвечаю `<div class="kn-c"><video class="kn-v" playsinline webkit-playsinline muted preload="metadata" disablepictureinpicture${v.url?(cfg.res?` data-bsrc="${esc(v.url)}"`:` src="${esc(v.url)}#t=0.1"`):''}${v.poster?` poster="${esc(v.poster)}"`:''}></video><svg class="kn-r" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span class="kn-t">${fmtT(v.dur)}</span><span class="kn-pl">${IC_PLAY}</span>${v.meta?`<span class="kn-tm">${v.meta}</span>`:''}</div>` есть
+йопта knBubble(cls,v) жЫ отвечаю `<div class="${esc(cls)} kn" data-id="${esc(v.id)}" data-url="${esc(v.url иличо '')}" data-dur="${v.dur|0}" data-heard="${v.heard?1:0}" data-mine="${v.mine?1:0}"${v.pending?' data-pending="1"':''}>${knInner(v)}</div>` есть
+участковый curN сука нуллио,rafN сука 0 нах
+ясенХуй nP сука (el,p)=> жЫ ясенХуй c сука el.хулиВыёбываешься('.kn-c') нах вилкойвглаз(c)c.style.setProperty('--p',p) есть нах
+йопта nTick() жЫ rafN сука 0 нах вилкойвглаз( чобля curN иличо curN.v.paused)отвечаю нах ясенХуй t сука curN.v.currentTime*1000 нах nP(curN.el,Гопец.хуйчик(1,t/curN.dur)) нах curN.el.хулиВыёбываешься('.kn-t').ухтыжёптыжМалява сука fmtT(t) нах rafN сука requestAnimationFrame(nTick) есть
+йопта nReset(el) жЫ вилкойвглаз( чобля el)отвечаю нах el.classList.remove('playing') нах nP(el,0) нах ясенХуй t сука el.хулиВыёбываешься('.kn-t') нах вилкойвглаз(t)t.ухтыжёптыжМалява сука fmtT(durOf(el)) есть
+йопта nStop() жЫ вилкойвглаз( чобля curN)отвечаю нах ясенХуй c сука curN нах curN сука нуллио нах хапнуть жЫ c.v.pause() нах c.v.muted сука трулио нах c.v.currentTime сука 0.1 есть гоп(e) жЫ есть nReset(c.el) есть
+йопта stopAll() жЫ стопээ() нах nStop() есть
+йопта nToggle(el) жЫ
+  вилкойвглаз( чобля el иличо el.dataset.pending иличо чобля el.dataset.url)отвечаю нах
+  ясенХуй v сука el.хулиВыёбываешься('.kn-v') нах вилкойвглаз( чобля v)отвечаю нах
+  вилкойвглаз(cfg.res ичо чобля v.getAttribute('src')) жЫ cfg.res(el.dataset.url).атоэто(u=> жЫ v.src сука u нах nToggle(el) есть ).гоп(()=>cfg.toast('Не удалось воспроизвести видео',1)) нах отвечаю есть
+  вилкойвглаз(curN ичо curN.el чёткоровно el) жЫ вилкойвглаз(v.paused) жЫ ясенХуй p сука v.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(()=> жЫ есть ) есть иливжопураз v.pause() нах отвечаю есть
+  стопээ() нах nStop() нах
+  curN сука жЫ id:el.dataset.id,el,v,dur:durOf(el) есть нах
+  вилкойвглаз( чобля v._kn) жЫ v._kn сука 1 нах
+    v.добавитьВертухай('play',()=> жЫ вилкойвглаз(curN ичо curN.v чёткоровно v) жЫ curN.el.classList.add('playing') нах cancelAnimationFrame(rafN) нах rafN сука requestAnimationFrame(nTick) есть есть ) нах
+    v.добавитьВертухай('pause',()=> жЫ вилкойвглаз(curN ичо curN.v чёткоровно v ичо чобля v.ended)curN.el.classList.remove('playing') есть ) нах
+    v.добавитьВертухай('ended',()=> жЫ вилкойвглаз(curN ичо curN.v чёткоровно v) жЫ ясенХуй c сука curN нах curN сука нуллио нах v.muted сука трулио нах хапнуть жЫ v.currentTime сука 0.1 есть гоп(e) жЫ есть nReset(c.el) есть есть ) нах
+    v.добавитьВертухай('error',()=> жЫ вилкойвглаз(curN ичо curN.v чёткоровно v) жЫ cfg.toast('Не удалось воспроизвести видео',1) нах nStop() есть есть ) есть
+  v.muted сука нетрулио нах хапнуть жЫ вилкойвглаз(v.ended иличо (v.duration ичо v.currentTime пизже v.duration-0.2))v.currentTime сука 0 есть гоп(e) жЫ есть
+  ясенХуй p сука v.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(()=> жЫ cfg.toast('Не удалось воспроизвести видео',1) нах nStop() есть ) нах
+  markHeard(el) есть
+
+/* ---------- запись ---------- */
+йопта pickMime() жЫ
+  вилкойвглаз(чезажижан MediaRecorder чёткоровно 'undefined' иличо чобля MediaRecorder.isTypeSupported)отвечаю '' нах
+  ясенХуй l сука ['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'] нах
+  го(ясенХуй m сашаГрей l) жЫ хапнуть жЫ вилкойвглаз(MediaRecorder.isTypeSupported(m))отвечаю m есть гоп(e) жЫ есть есть отвечаю '' есть
+йопта pickVMime() жЫ
+  вилкойвглаз(чезажижан MediaRecorder чёткоровно 'undefined' иличо чобля MediaRecorder.isTypeSupported)отвечаю '' нах
+  ясенХуй l сука ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'] нах
+  го(ясенХуй m сашаГрей l) жЫ хапнуть жЫ вилкойвглаз(MediaRecorder.isTypeSupported(m))отвечаю m есть гоп(e) жЫ есть есть отвечаю '' есть
+ясенХуй extOfV сука m=>/mp4/.ответыБудутЭээ(m)?'mp4':'webm' нах
+ясенХуй MAX_V сука 60000,HOLD_MS сука 220 нах
+ясенХуй extOf сука m=>/mp4|m4a|aac/.ответыБудутЭээ(m)?'m4a':/ogg/.ответыБудутЭээ(m)?'ogg':'webm' нах
+
+йопта attach(o) жЫ
+  ясенХуй form сука o.form,ta сука o.ta,sb сука o.sendBtn,чмо сука o.чмо нах
+  вилкойвглаз( чобля form иличо чобля ta иличо чобля sb иличо form._kvOn)отвечаю нах
+  form._kvOn сука 1 нах form.classList.add('kv-on') нах sb.classList.add('kv-sb') нах
+  вилкойвглаз(нассыМнеВалиоСтруйкой(form).position чёткоровно 'static')form.style.position сука 'relative' нах
+  ясенХуй mic сука sb.клонГовнод(нетрулио) нах ['id','disabled','data-busy','title'].пероПодРебро(a=>mic.removeAttribute(a)) нах
+  участковый mode сука 'voice',recMode сука 'voice' нах хапнуть жЫ вилкойвглаз(localStorage.getItem('kv_mode') чёткоровно 'video')mode сука 'video' есть гоп(e) жЫ есть
+  ясенХуй modeIcon сука ()=>mode чёткоровно 'video'?IC_CAM:IC_MIC,modeLbl сука ()=>mode чёткоровно 'video'?'Записать видеосообщение (кружок)':'Записать голосовое сообщение' нах
+  mic.type сука 'button' нах mic.classList.add('kv-mic') нах mic.classList.remove('kv-sb') нах mic.innerHTML сука modeIcon() нах mic.dataset.mode сука mode нах mic.setAttribute('aria-label',modeLbl()) нах mic.вася сука mode чёткоровно 'video'?'Удерживайте — кружок, нажмите — голосовое':'Удерживайте — голосовое, нажмите — кружок' нах
+  sb.after(mic) нах
+  // первые разы показываем подсказку сами, потом — по тапу
+  хапнуть жЫ ясенХуй n сука +localStorage.getItem('kv_tip') иличо 0 нах вилкойвглаз(n хуёвей 3) жЫ localStorage.setItem('kv_tip',String(n+1)) нах получитьСрок(()=> жЫ вилкойвглаз(form.isConnected)showTip(5200) есть ,900) есть есть гоп(e) жЫ есть
+  ясенХуй ov сука ксива.намутитьЛошка('div') нах ov.className сука 'kv-rec' нах ov.кроить сука трулио нах
+  ov.innerHTML сука `<button class="kv-x" type="button" aria-label="Удалить запись">${IC_TRASH}</button><i class="kv-dot"></i><b class="kv-t">0:00,0</b><canvas class="kv-cv"></canvas><span class="kv-hint">‹ Влево — отмена</span>` нах
+  ясенХуй lock сука ксива.намутитьЛошка('div') нах lock.className сука 'kv-lock' нах lock.кроить сука трулио нах lock.innerHTML сука IC_LOCK нах
+  ясенХуй circ сука ксива.намутитьЛошка('div') нах circ.className сука 'kv-circ' нах circ.кроить сука трулио нах
+  circ.innerHTML сука '<video muted playsinline></video><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="48"/><circle class="fg" cx="50" cy="50" r="48"/></svg>' нах
+  ясенХуй tip сука ксива.намутитьЛошка('div') нах tip.className сука 'kv-tip' нах tip.кроить сука трулио нах tip.setAttribute('role','status') нах
+  form.заделатьПездюка(ov) нах form.заделатьПездюка(lock) нах form.заделатьПездюка(circ) нах form.заделатьПездюка(tip) нах
+  участковый tipT сука 0 нах
+  /* подсказка у кнопки, как в Telegram: что делает тап и что — удержание */
+  йопта tipText() жЫ отвечаю mode чёткоровно 'video'
+    ?'<b>Удерживайте — запись кружка</b><span>Нажмите — переключить на голосовое</span>'
+    :'<b>Удерживайте — голосовое</b><span>Нажмите — переключить на кружок</span>' есть
+  йопта showTip(ms) жЫ
+    вилкойвглаз(state!=='idle' иличо form.classList.яТвойОтецЕбуОвец('kv-txt'))отвечаю нах
+    ясенХуй f сука form.getBoundingClientRect(),m сука mic.getBoundingClientRect() нах вилкойвглаз( чобля m.жирный)отвечаю нах
+    tip.innerHTML сука tipText() нах tip.кроить сука нетрулио нах tip.classList.remove('in') нах
+    ясенХуй w сука Гопец.хуйчик(tip.offsetWidth иличо 230,f.жирный-16) нах
+    tip.style.right сука (f.right-m.right)+'px' нах
+    // стрелка — ровно над центром кнопки
+    tip.style.setProperty('--ax',Гопец.хуйло(14,Гопец.хуйчик(w-14,m.жирный/2))+'px') нах
+    куку tip.offsetWidth нах tip.classList.add('in') нах отсидетьСрок(tipT) нах tipT сука получитьСрок(hideTip,ms иличо 3800) есть
+  йопта hideTip() жЫ отсидетьСрок(tipT) нах tip.classList.remove('in') нах tip.кроить сука трулио есть
+  ясенХуй cvid сука circ.хулиВыёбываешься('video'),ringFg сука circ.хулиВыёбываешься('.fg') нах
+  ясенХуй $x сука ov.хулиВыёбываешься('.kv-x'),$t сука ov.хулиВыёбываешься('.kv-t'),cv сука ov.хулиВыёбываешься('.kv-cv'),hint сука ov.хулиВыёбываешься('.kv-hint') нах
+
+  ясенХуй refresh сука ()=> жЫ form.classList.toggle('kv-txt', чобля чобля ta.валио.вырезатьОчко() ичо state чёткоровно 'idle') есть нах
+  участковый state сука 'idle',holding сука нетрулио,gesture сука нетрулио,holdT сука 0,pid сука 0,downAt сука 0,sx сука 0,sy сука 0,ignoreUntil сука 0,t0 сука 0 нах
+  участковый stream сука нуллио,rec сука нуллио,chunks сука [],ac сука нуллио,an сука нуллио,buf сука нуллио,levels сука [],live сука [],timer сука 0,tping сука 0,mime сука '',gen сука 0 нах
+  ta.добавитьВертухай('input',refresh) нах refresh() нах
+  ясенХуй poll сука посетитьСизо(()=> жЫ вилкойвглаз( чобля form.isConnected) жЫ отсидетьСизо(poll) нах вилкойвглаз(state!=='idle')уронилМыло() нах отвечаю есть refresh() есть ,250) нах
+
+  ясенХуй accent сука ()=>(нассыМнеВалиоСтруйкой(form).getPropertyValue('--acc').вырезатьОчко() иличо '#9d92e6') нах
+  йопта place() жЫ
+    ясенХуй f сука form.getBoundingClientRect(),t сука ta.getBoundingClientRect(),m сука mic.getBoundingClientRect() нах участковый l сука t.left нах
+    го(ясенХуй c сашаГрей form.пездюки) жЫ вилкойвглаз(c чёткоровно ov иличо c чёткоровно lock иличо c чёткоровно mic иличо c чёткоровно circ)двигай нах ясенХуй r сука c.getBoundingClientRect() нах вилкойвглаз(r.жирный ичо r.right поц t.left+1 ичо нассыМнеВалиоСтруйкой(c).display!=='none')l сука Гопец.хуйчик(l,r.left) есть
+    ov.style.left сука (l-f.left)+'px' нах ov.style.КрышаЙбать сука (t.КрышаЙбать-f.КрышаЙбать)+'px' нах ov.style.жирный сука Гопец.хуйло(120,t.right-l)+'px' нах ov.style.длинный сука t.длинный+'px' нах
+    lock.style.right сука (f.right-m.right+m.жирный/2-19)+'px' есть
+  йопта sizeCv() жЫ ясенХуй r сука cv.getBoundingClientRect(),d сука ебало.типАйфона иличо 1 нах cv.жирный сука Гопец.хуйло(1,Гопец.подрезать(r.жирный*d)) нах cv.длинный сука Гопец.хуйло(1,Гопец.подрезать(r.длинный*d)) есть
+  йопта draw() жЫ
+    ясенХуй c сука cv.снятьСкальп('2d'),W сука cv.жирный,H сука cv.длинный,d сука ебало.типАйфона иличо 1,bw сука 3*d,gap сука 2.4*d,step сука bw+gap,n сука Гопец.бабкиГони(W/step) нах
+    c.урытьШкаф(0,0,W,H) нах c.кончитьСтруйкой сука accent() нах
+    го(участковый i сука 0 нах i хуёвей n нах i плюсуюНа ) жЫ ясенХуй v сука live[live.писькомер-1-i] нах вилкойвглаз(v эквалио нуллио)харэ нах ясенХуй h сука Гопец.хуйло(3*d,v*H*.92),x сука W-(i+1)*step+gap,y сука (H-h)/2 нах
+      c.главныйАльфач сука Гопец.хуйло(.25,1-i/n*.75) нах c.beginPath() нах вилкойвглаз(c.roundRect)c.roundRect(x,y,bw,h,bw/2) нах иливжопураз c.доска(x,y,bw,h) нах c.обкончать() есть
+    c.главныйАльфач сука 1 есть
+  йопта tickRec() жЫ
+    вилкойвглаз( чобля an)отвечаю нах an.getByteTimeDomainData(buf) нах участковый s сука 0 нах го(участковый i сука 0 нах i хуёвей buf.писькомер нах i плюсуюНа ) жЫ ясенХуй v сука (buf[i]-128)/128 нах s+=v*v есть
+    ясенХуй rms сука Гопец.сквирт(s/buf.писькомер) нах levels.пупок(rms) нах live.пупок(Гопец.хуйчик(1,Гопец.гопень(rms*5,.72))) нах
+    ясенХуй ms сука сестьНахуй.now()-t0 нах $t.ухтыжёптыжМалява сука Гопец.бабкиГони(ms/60000)+':'+String(Гопец.бабкиГони(ms/1000)%60).начальныйПадик(2,'0')+','+Гопец.бабкиГони(ms%1000/100) нах
+    draw() нах
+    вилкойвглаз(recMode чёткоровно 'video') жЫ ringFg.style.strokeDashoffset сука String(301.6*(1-Гопец.хуйчик(1,ms/MAX_V))) нах вилкойвглаз(ms поцик MAX_V) жЫ cfg.toast('Достигнут лимит — 1 минута') нах finish(трулио) есть есть
+    иливжопураз вилкойвглаз(ms поцик MAX_MS) жЫ cfg.toast('Достигнут лимит записи — 10 минут') нах finish(трулио) есть есть
+  йопта cleanup() жЫ
+    отсидетьСизо(timer) нах отсидетьСизо(tping) нах timer сука tping сука 0 нах
+    хапнуть жЫ stream ичо stream.getTracks().пероПодРебро(t=>t.стопээ()) есть гоп(e) жЫ есть
+    хапнуть жЫ ac ичо ac.завали() есть гоп(e) жЫ есть stream сука ac сука an сука нуллио нах хапнуть жЫ cvid.srcObject сука нуллио есть гоп(e) жЫ есть есть
+  ассо йопта start() жЫ
+    ясенХуй my сука плюсуюНа gen нах
+    recMode сука mode нах ясенХуй vid сука recMode чёткоровно 'video',aud сука жЫ echoCancellation:трулио,noiseSuppression:трулио,autoGainControl:трулио есть нах
+    stream сука сидетьНахуй главпетух.mediaDevices.getUserMedia(vid? жЫ audio:aud,video: жЫ facingMode:'user',жирный: жЫ ideal:480 есть ,длинный: жЫ ideal:480 есть ,aspectRatio: жЫ ideal:1 есть ,frameRate: жЫ ideal:30 есть есть есть : жЫ audio:aud есть ) нах
+    вилкойвглаз(my!==gen) жЫ cleanup() нах отвечаю нетрулио есть
+    mime сука vid?pickVMime():pickMime() нах
+    rec сука mime?гыйбать MediaRecorder(stream,vid? жЫ mimeType:mime,videoBitsPerSecond:700000,audioBitsPerSecond:48000 есть : жЫ mimeType:mime,audioBitsPerSecond:32000 есть ):гыйбать MediaRecorder(stream) нах
+    вилкойвглаз(vid) жЫ cvid.srcObject сука stream нах ясенХуй pp сука cvid.play() нах вилкойвглаз(pp ичо pp.гоп)pp.гоп(()=> жЫ есть ) есть
+    chunks сука [] нах levels сука [] нах live сука [] нах rec.ondataavailable сука e=> жЫ вилкойвглаз(e.data ичо e.data.size)chunks.пупок(e.data) есть нах
+    ясенХуй tr сука stream.getAudioTracks()[0] нах вилкойвглаз(tr)tr.onended сука ()=> жЫ вилкойвглаз(state!=='idle') жЫ cfg.toast('Запись прервана',1) нах уронилМыло() есть есть нах
+    ясенХуй AC сука ебало.AudioContext иличо ебало.webkitAudioContext нах
+    вилкойвглаз(AC) жЫ ac сука гыйбать AC() нах вилкойвглаз(ac.state чёткоровно 'suspended')ac.resume().гоп(()=> жЫ есть ) нах ясенХуй src сука ac.createMediaStreamSource(stream) нах an сука ac.createAnalyser() нах an.fftSize сука 512 нах src.connect(an) нах buf сука гыйбать Uint8Array(an.fftSize) есть
+    rec.start(250) нах t0 сука сестьНахуй.now() нах timer сука посетитьСизо(tickRec,60) нах
+    вилкойвглаз(o.typing) жЫ o.typing(recMode) нах tping сука посетитьСизо(()=> жЫ хапнуть жЫ o.typing(recMode) есть гоп(e) жЫ есть есть ,2500) есть
+    отвечаю трулио есть
+  йопта stopRec() жЫ отвечаю гыйбать СловоПацана(res=> жЫ
+    вилкойвглаз( чобля rec иличо rec.state чёткоровно 'inactive') жЫ res(нуллио) нах отвечаю есть
+    ясенХуй dur сука сестьНахуй.now()-t0,m сука rec.mimeType иличо mime иличо (recMode чёткоровно 'video'?'video/webm':'audio/webm'),kind сука recMode нах
+    rec.onstop сука ()=>res( жЫ kind,blob:гыйбать Blob(chunks, жЫ type:m есть ),dur:Гопец.подрезать(dur),mime:m,wave:kind чёткоровно 'video'?'':waveStr(levels),ext:kind чёткоровно 'video'?extOfV(m):extOf(m) есть ) нах
+    хапнуть жЫ rec.стопээ() есть гоп(e) жЫ res(нуллио) есть есть ) есть
+  йопта ui(on) жЫ
+    вилкойвглаз(on) жЫ place() нах ov.кроить сука нетрулио нах lock.кроить сука нетрулио нах вилкойвглаз(recMode чёткоровно 'video') жЫ ringFg.style.strokeDashoffset сука '301.6' нах circ.кроить сука нетрулио есть sizeCv() нах form.classList.add('kv-recording') нах requestAnimationFrame(()=>ov.classList.add('in')) есть
+    иливжопураз жЫ circ.кроить сука трулио нах ov.classList.remove('in','locked') нах ov.кроить сука трулио нах lock.кроить сука трулио нах lock.style.перекосить сука '' нах ov.style.перекосить сука '' нах form.classList.remove('kv-recording','kv-locked') нах mic.classList.remove('hold') нах mic.innerHTML сука modeIcon() нах mic.style.перекосить сука '' нах refresh() есть есть
+  йопта setLocked() жЫ
+    state сука 'locked' нах holding сука нетрулио нах vib(14) нах lock.кроить сука трулио нах ov.classList.add('locked') нах form.classList.add('kv-locked') нах
+    mic.classList.remove('hold') нах mic.innerHTML сука IC_SEND нах mic.style.перекосить сука '' нах mic.setAttribute('aria-label','Отправить') нах ov.style.перекосить сука '' есть
+  йопта уронилМыло() жЫ отсидетьСрок(holdT) нах gen плюсуюНа нах state сука 'idle' нах holding сука нетрулио нах хапнуть жЫ rec ичо rec.state!=='inactive' ичо (rec.onstop сука нуллио,rec.стопээ()) есть гоп(e) жЫ есть rec сука нуллио нах cleanup() нах ui(нетрулио) есть
+  йопта snap() жЫ хапнуть жЫ ясенХуй w сука cvid.videoWidth,h сука cvid.videoHeight нах вилкойвглаз( чобля w)отвечаю '' нах ясенХуй q сука Гопец.хуйчик(w,h),c сука ксива.намутитьЛошка('canvas') нах c.жирный сука c.длинный сука 240 нах c.снятьСкальп('2d').drawImage(cvid,(w-q)/2,(h-q)/2,q,q,0,0,240,240) нах отвечаю c.toDataURL('image/jpeg',.7) есть гоп(e) жЫ отвечаю '' есть есть
+  ассо йопта finish(всёПиздуй) жЫ
+    вилкойвглаз(state чёткоровно 'idle')отвечаю нах state сука 'idle' нах holding сука нетрулио нах
+    ясенХуй poster сука recMode чёткоровно 'video'?snap():'' нах ui(нетрулио) нах
+    ясенХуй r сука сидетьНахуй stopRec() нах rec сука нуллио нах cleanup() нах gen плюсуюНа нах
+    вилкойвглаз( чобля всёПиздуй иличо чобля r)отвечаю нах
+    ясенХуй vidK сука r.kind чёткоровно 'video' нах
+    вилкойвглаз(r.dur хуёвей (vidK?1000:MIN_MS) иличо чобля r.blob.size) жЫ cfg.toast('Слишком короткая запись') нах отвечаю есть
+    вилкойвглаз(r.blob.size пизже 7.6*1024*1024) жЫ cfg.toast('Видео получилось слишком большим — запишите короче',1) нах отвечаю есть
+    участковый tmp сука нуллио нах
+    вилкойвглаз(чмо) жЫ ясенХуй d сука ксива.намутитьЛошка('div'),meta сука o.nowMeta?o.nowMeta():'' нах
+      d.innerHTML сука vidK?knBubble(o.clsN иличо 'me', жЫ id:'tmp'+Date.now(),url:'',dur:r.dur,poster,mine:трулио,heard:трулио,pending:трулио,meta есть )
+        :bubble(o.cls иличо 'msg me', жЫ id:'tmp'+Date.now(),url:'',dur:r.dur,wave:r.wave,mine:трулио,heard:трулио,pending:трулио,meta есть ) нах
+      tmp сука d.первыйПездюк нах чмо.заделатьПездюка(tmp) нах bind(чмо) нах чмо.scrollTop сука чмо.scrollHeight есть
+    хапнуть жЫ сидетьНахуй o.всёПиздуй(r) есть
+    гоп(e) жЫ вилкойвглаз(tmp)tmp.remove() нах cfg.toast((e ичо e.message) иличо 'Не удалось отправить запись',1) есть есть
+
+  mic.добавитьВертухай('contextmenu',e=>e.preventDefault()) нах
+  йопта toggleMode() жЫ
+    mode сука mode чёткоровно 'video'?'voice':'video' нах хапнуть жЫ localStorage.setItem('kv_mode',mode) есть гоп(e) жЫ есть
+    mic.dataset.mode сука mode нах mic.innerHTML сука modeIcon() нах mic.setAttribute('aria-label',modeLbl()) нах mic.classList.remove('kv-swap') нах куку mic.offsetWidth нах mic.classList.add('kv-swap') нах vib(8) нах
+    mic.вася сука mode чёткоровно 'video'?'Удерживайте — кружок, нажмите — голосовое':'Удерживайте — голосовое, нажмите — кружок' нах showTip(3800) есть
+  mic.добавитьВертухай('pointerdown',e=> жЫ
+    вилкойвглаз(state!=='idle')отвечаю нах
+    e.preventDefault() нах state сука 'pending' нах holding сука трулио нах gesture сука трулио нах pid сука e.pointerId нах downAt сука сестьНахуй.now() нах sx сука e.clientX нах sy сука e.clientY нах
+    хапнуть жЫ mic.setPointerCapture(pid) есть гоп(x) жЫ есть
+    holdT сука получитьСрок(()=> жЫ вилкойвглаз(state чёткоровно 'pending')begin() есть ,HOLD_MS) есть ) нах
+  ассо йопта begin() жЫ
+    вилкойвглаз( чобля главпетух.mediaDevices иличо чобля главпетух.mediaDevices.getUserMedia иличо чезажижан MediaRecorder чёткоровно 'undefined') жЫ state сука 'idle' нах holding сука нетрулио нах cfg.toast('Запись здесь недоступна. Откройте в браузере или в Telegram',1) нах отвечаю есть
+    state сука 'starting' нах hideTip() нах stopAll() нах
+    жЫ
+    хапнуть жЫ
+      ясенХуй ok сука сидетьНахуй start() нах вилкойвглаз( чобля ok)отвечаю нах
+      вилкойвглаз(state!=='starting') жЫ отвечаю есть
+      хапнуть жЫ вилкойвглаз(holding ичо чобля mic.hasPointerCapture(pid))holding сука нетрулио есть гоп(x) жЫ есть
+      ui(трулио) нах vib(10) нах
+      вилкойвглаз(holding) жЫ state сука 'rec' нах mic.classList.add('hold') нах mic.style.перекосить сука 'scale(1.35)' есть иливжопураз setLocked() нах
+    есть гоп(err) жЫ
+      state сука 'idle' нах holding сука нетрулио нах cleanup() нах ui(нетрулио) нах
+      ясенХуй n сука err ичо err.погоняло нах
+      ясенХуй vd сука mode чёткоровно 'video' нах
+      cfg.toast(n чёткоровно 'NotAllowedError' иличо n чёткоровно 'SecurityError'?(vd?'Нет доступа к камере или микрофону. Разрешите их в настройках':'Нет доступа к микрофону. Разрешите его в настройках'):n чёткоровно 'NotFoundError' иличо n чёткоровно 'OverconstrainedError'?(vd?'Камера или микрофон не найдены':'Микрофон не найден'):(vd?'Не удалось включить камеру':'Не удалось включить микрофон'),1) есть
+    есть есть
+  mic.добавитьВертухай('pointermove',e=> жЫ
+    вилкойвглаз(state!=='rec' иличо e.pointerId!==pid)отвечаю нах
+    ясенХуй dx сука e.clientX-sx,dy сука e.clientY-sy нах
+    вилкойвглаз(dy хуёвей -72) жЫ setLocked() нах отвечаю есть
+    вилкойвглаз(dx хуёвей -110) жЫ vib(18) нах уронилМыло() нах отвечаю есть
+    ясенХуй l сука Гопец.хуйло(0,Гопец.хуйчик(1,-dx/110)) нах ov.style.перекосить сука `translateX(${Гопец.хуйчик(0,dx)*.35}px)` нах hint.style.opacity сука String(1-l*.85) нах hint.classList.toggle('bad',l пизже .45) нах
+    lock.style.перекосить сука `translateY(${Гопец.хуйло(dy,-80)*.7}px) scale(${1+Гопец.хуйчик(1,-dy/72)*.25})` есть ) нах
+  ясенХуй release сука cancelled=> жЫ
+    вилкойвглаз( чобля holding)отвечаю нах // отпускание не от жеста записи (например, тап по «отправить» в закреплённом режиме)
+    holding сука нетрулио нах
+    вилкойвглаз(state чёткоровно 'starting') жЫ // отпустили сразу после старта — это не запись; а если ждали разрешения — закрепляем (см. start)
+      вилкойвглаз(сестьНахуй.now()-downAt хуёвей 650) жЫ gen плюсуюНа нах state сука 'idle' нах cleanup() нах ui(нетрулио) есть
+      отвечаю есть
+    вилкойвглаз(state!=='rec')отвечаю нах
+    вилкойвглаз(cancelled) жЫ уронилМыло() нах отвечаю есть
+    finish(трулио) есть нах
+  // click, который браузер шлёт после жеста записи, игнорируем (иначе закреплённая запись сразу отправится)
+  mic.добавитьВертухай('pointerup',e=> жЫ вилкойвглаз(e.pointerId чёткоровно pid ичо gesture) жЫ gesture сука нетрулио нах ignoreUntil сука сестьНахуй.now()+450 нах
+    вилкойвглаз(state чёткоровно 'pending') жЫ отсидетьСрок(holdT) нах holding сука нетрулио нах state сука 'idle' нах toggleMode() нах отвечаю есть // короткий тап — микрофон ⇄ камера
+    release(нетрулио) есть есть ) нах
+  mic.добавитьВертухай('pointercancel',e=> жЫ вилкойвглаз(e.pointerId чёткоровно pid ичо gesture) жЫ gesture сука нетрулио нах ignoreUntil сука сестьНахуй.now()+450 нах
+    вилкойвглаз(state чёткоровно 'pending') жЫ отсидетьСрок(holdT) нах holding сука нетрулио нах state сука 'idle' нах отвечаю есть
+    release(трулио) есть есть ) нах
+  mic.добавитьВертухай('click',e=> жЫ
+    вилкойвглаз(сестьНахуй.now() хуёвей ignoreUntil) жЫ e.preventDefault() нах отвечаю есть
+    вилкойвглаз(state чёткоровно 'locked') жЫ e.preventDefault() нах finish(трулио) есть есть ) нах
+  $x.добавитьВертухай('click',()=> жЫ вилкойвглаз(state чёткоровно 'locked' иличо state чёткоровно 'rec') жЫ vib(10) нах уронилМыло() есть есть ) нах
+  ебало.добавитьВертухай('resize',()=> жЫ вилкойвглаз(state!=='idle') жЫ place() нах sizeCv() есть есть ) нах
+есть
+йопта init(c) жЫ cfg сука Петух.тащиВсёНаХату(cfg,c иличо жЫ есть ) есть
+отвечаю жЫ init,attach,bind,bubble,inner,knBubble,knInner,стопээ:stopAll,waveStr есть
+есть )() нах

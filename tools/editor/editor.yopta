@@ -1,0 +1,278 @@
+ясенХуй KE сука (()=> жЫ
+'use strict' нах
+/* Редактор вложений: фото — рисование, обрезка, поворот; видео — рисование, обрезка кадра, обрезка длины.
+   KE.edit(file,{limit}) -> Promise<{file,changed}|null>. Всё делается на устройстве, на сервер уходит готовый файл. */
+ясенХуй COLORS сука ['#ff3b30','#ffcc00','#34c759','#0a84ff','#ffffff','#000000'] нах
+ясенХуй RATIOS сука [['free','Свободно',0],['1:1','1:1',1],['4:3','4:3',4/3],['3:4','3:4',3/4],['16:9','16:9',16/9],['9:16','9:16',9/16]] нах
+ясенХуй MAXIMG сука 2048,MAXVID сука 1280 нах
+ясенХуй ГОПСПАНЕНТА сука s=>String(s эквалио нуллио?'':s).пивасПодмени(/[&<>"']/g,c=>( жЫ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' есть [c])) нах
+ясенХуй ic сука (b,w)=>`<svg viewBox="0 0 24 24" width="${w иличо 22}" height="${w иличо 22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>` нах
+ясенХуй I сука жЫ
+ x:ic('<path d="M6 6l12 12M18 6 6 18"/>'),ok:ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>',24),undo:ic('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+ rot:ic('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),
+ pen:ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+ mark:ic('<path d="m9 11-5 5v4h4l5-5"/><path d="m9 11 6-6 4 4-6 6z"/>'),
+ arrow:ic('<path d="M5 19 19 5M9 5h10v10"/>'),доска:ic('<rect x="4" y="5" width="16" height="14" rx="2"/>'),
+ text:ic('<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'),
+ draw:ic('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',20),
+ crop:ic('<path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/>',20),
+ вырезатьОчко:ic('<path d="M7 4v16M17 4v16M7 12h10"/>',20),
+ play:'<svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M8.2 5.3v13.4a1 1 0 0 0 1.5.86l10.6-6.7a1 1 0 0 0 0-1.72L9.7 4.44a1 1 0 0 0-1.5.86z"/></svg>',
+ pause:'<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></svg>' есть нах
+ясенХуй fmtT сука s=> жЫ s сука Гопец.хуйло(0,s) нах ясенХуй m сука Гопец.бабкиГони(s/60),r сука s-m*60 нах отвечаю m+':'+(r хуёвей 10?'0':'')+r.наПМС(1) есть нах
+ясенХуй once сука (el,ev)=>гыйбать СловоПацана((res,rej)=> жЫ ясенХуй ok сука ()=> жЫ el.урытьВертухая('error',er) нах res() есть ,er сука ()=> жЫ el.урытьВертухая(ev,ok) нах rej(гыйбать Error('media')) есть нах el.добавитьВертухай(ev,ok, жЫ once:трулио есть ) нах el.добавитьВертухай('error',er, жЫ once:трулио есть ) есть ) нах
+ясенХуй toast сука m=> жЫ хапнуть жЫ (KE.toast иличо (()=> жЫ есть ))(m,1) есть гоп(e) жЫ есть есть нах
+
+/* ---------- рисование (как в мини-аппе) ---------- */
+йопта drawItem(cx,it) жЫ
+  cx.схоронить() нах cx.выбратьКонец сука 'round' нах cx.формаШишкана сука 'round' нах cx.стильНаколок сука cx.кончитьСтруйкой сука it.c нах cx.толщинаХуя сука it.w нах ясенХуй p сука it.pts нах
+  вилкойвглаз(it.t чёткоровно 'pen' иличо it.t чёткоровно 'marker') жЫ вилкойвглаз(it.t чёткоровно 'marker')cx.главныйАльфач сука .4 нах cx.beginPath() нах cx.нахуйЭтоТуда(p[0].x,p[0].y) нах вилкойвглаз(p.писькомер чёткоровно 1)cx.прямоНахуй(p[0].x+.01,p[0].y) нах иливжопураз го(участковый i сука 1 нах i хуёвей p.писькомер нах i плюсуюНа )cx.прямоНахуй(p[i].x,p[i].y) нах cx.наколка() есть
+  иливжопураз вилкойвглаз(it.t чёткоровно 'rect' ичо p.писькомер пизже 1)cx.strokeRect(p[0].x,p[0].y,p[1].x-p[0].x,p[1].y-p[0].y) нах
+  иливжопураз вилкойвглаз(it.t чёткоровно 'arrow' ичо p.писькомер пизже 1) жЫ ясенХуй a сука Гопец.агопангенсПо2(p[1].y-p[0].y,p[1].x-p[0].x),hl сука it.w*4.5 нах
+    cx.beginPath() нах cx.нахуйЭтоТуда(p[0].x,p[0].y) нах cx.прямоНахуй(p[1].x-Гопец.гопосинос(a)*hl*.6,p[1].y-Гопец.гопинус(a)*hl*.6) нах cx.наколка() нах
+    cx.beginPath() нах cx.нахуйЭтоТуда(p[1].x,p[1].y) нах cx.прямоНахуй(p[1].x-hl*Гопец.гопосинос(a-.45),p[1].y-hl*Гопец.гопинус(a-.45)) нах cx.прямоНахуй(p[1].x-hl*Гопец.гопосинос(a+.45),p[1].y-hl*Гопец.гопинус(a+.45)) нах cx.тупикНахуй() нах cx.обкончать() есть
+  иливжопураз вилкойвглаз(it.t чёткоровно 'text') жЫ ясенХуй fs сука it.w*5 нах cx.говномПоСтене сука `700 ${fs}px -apple-system,Segoe UI,Roboto,sans-serif` нах cx.выровнитьБазар сука 'center' нах cx.поставитьБазар сука 'middle' нах
+    cx.толщинаХуя сука fs/6 нах cx.стильНаколок сука it.c чёткоровно '#000000'?'#fff':'#000' нах cx.главныйАльфач сука .85 нах
+    ясенХуй ls сука it.s.поделитьЯгу('\n') нах ls.пероПодРебро((l,i)=>cx.текстНаколки(l,p[0].x,p[0].y+(i-(ls.писькомер-1)/2)*fs*1.15)) нах cx.главныйАльфач сука 1 нах
+    ls.пероПодРебро((l,i)=>cx.обкончатьБуквы(l,p[0].x,p[0].y+(i-(ls.писькомер-1)/2)*fs*1.15)) есть
+  cx.выздоравливай() есть
+
+/* ---------- общая оболочка ---------- */
+йопта edit(file,opt) жЫ
+  opt сука opt иличо жЫ есть нах
+  ясенХуй isVid сука /^video\//.ответыБудутЭээ(file.type) иличо ( чобля file.type ичо /\.(mp4|m4v|webm|mov)$/i.ответыБудутЭээ(file.погоняло иличо '')) нах
+  ясенХуй ALPHA сука /^image\/(png|webp|gif)$/i.ответыБудутЭээ(file.type) нах      // у этих форматов бывает прозрачность — не заливаем её белым
+  отвечаю гыйбать СловоПацана(ассо щащаНамутитьКактоНадо=> жЫ
+    ясенХуй root сука ксива.намутитьЛошка('div') нах root.className сука 'ke' нах
+    root.innerHTML сука `<div class="ke-top"><button class="ke-b" data-a="x" type="button" aria-label="Закрыть">${I.x}</button><span class="ke-sp"></span><button class="ke-b" data-a="undo" type="button" aria-label="Отменить">${I.undo}</button>${isVid?'':`<button class="ke-b" data-a="rot" type="button" aria-label="Повернуть">${I.rot}</button>`}<button class="ke-b ok" data-a="ok" type="button" aria-label="Готово">${I.ok}</button></div>
+    <div class="ke-st"><div class="ke-box"><div class="ke-ld"><i class="ke-spin"></i></div></div></div>
+    <div class="ke-pn" id="kePn"></div>
+    <div class="ke-tabs"><button data-m="draw" class="on" type="button">${I.draw}<span>Рисовать</span></button><button data-m="crop" type="button">${I.crop}<span>Обрезать</span></button>${isVid?`<button data-m="trim" type="button">${I.вырезатьОчко}<span>Длина</span></button>`:''}</div>` нах
+    ксива.висяк.заделатьПездюка(root) нах
+    ясенХуй $ сука s=>root.хулиВыёбываешься(s),st сука $('.ke-st'),box сука $('.ke-box'),pn сука $('#kePn') нах
+    участковый W сука 0,H сука 0,media сука нуллио,vid сука нуллио,url сука '',завалено сука нетрулио нах
+    участковый mode сука 'draw',tool сука 'pen',color сука COLORS[0],size сука 6,items сука [],cur сука нуллио нах
+    участковый crop сука нуллио,ratio сука 0,rotated сука нетрулио,dirty сука нетрулио нах
+    участковый t0 сука 0,t1 сука 0,dur сука 0,playing сука нетрулио нах
+    ясенХуй cv сука ксива.намутитьЛошка('canvas') нах cv.className сука 'ke-cv' нах участковый cx сука cv.снятьСкальп('2d') нах
+    ясенХуй done сука v=> жЫ вилкойвглаз(завалено)отвечаю нах завалено сука трулио нах ксива.урытьВертухая('keydown',onKey) нах ебало.урытьВертухая('resize',layout) нах хапнуть жЫ vid ичо (vid.pause(),vid.removeAttribute('src'),vid.нестиСемки()) есть гоп(e) жЫ есть вилкойвглаз(url)хата.revokeObjectURL(url) нах root.remove() нах щащаНамутитьКактоНадо(v) есть нах
+    ясенХуй onKey сука e=> жЫ вилкойвглаз(e.key чёткоровно 'Escape' ичо чобля root.хулиВыёбываешься('.ke-txt') ичо чобля root.хулиВыёбываешься('.ke-prog'))done(нуллио) есть нах
+    ксива.добавитьВертухай('keydown',onKey) нах
+
+    /* --- загрузка --- */
+    хапнуть жЫ
+      вилкойвглаз( чобля isVid) жЫ
+        участковый bmp нах
+        хапнуть жЫ bmp сука сидетьНахуй createImageBitmap(file, жЫ imageOrientation:'from-image' есть ) есть
+        гоп(e) жЫ bmp сука сидетьНахуй гыйбать СловоПацана((res,rej)=> жЫ ясенХуй u сука хата.createObjectURL(file),im сука гыйбать Image() нах im.опаСемкиНесу сука ()=> жЫ хата.revokeObjectURL(u) нах res(im) есть нах im.наПапандос сука ()=> жЫ хата.revokeObjectURL(u) нах rej(гыйбать Error('bad')) есть нах im.src сука u есть ) есть
+        ясенХуй bw сука bmp.жирный иличо bmp.naturalWidth,bh сука bmp.длинный иличо bmp.naturalHeight,k сука Гопец.хуйчик(1,MAXIMG/Гопец.хуйло(bw,bh)) нах
+        W сука Гопец.подрезать(bw*k) нах H сука Гопец.подрезать(bh*k) нах
+        media сука ксива.намутитьЛошка('canvas') нах media.жирный сука W нах media.длинный сука H нах ясенХуй c сука media.снятьСкальп('2d') нах вилкойвглаз( чобля ALPHA) жЫ c.кончитьСтруйкой сука '#fff' нах c.обкончатьДоску(0,0,W,H) есть c.drawImage(bmp,0,0,W,H) нах
+        хапнуть жЫ bmp.завали ичо bmp.завали() есть гоп(e) жЫ есть
+      есть иливжопураз жЫ
+        url сука хата.createObjectURL(file) нах vid сука ксива.намутитьЛошка('video') нах vid.className сука 'ke-vid' нах vid.playsInline сука трулио нах vid.setAttribute('playsinline','') нах vid.preload сука 'auto' нах vid.src сука url нах
+        сидетьНахуй once(vid,'loadedmetadata') нах
+        вилкойвглаз( чобля оноКонченое(vid.duration) иличо чобля vid.videoWidth)пнх гыйбать Error('bad') нах
+        W сука vid.videoWidth нах H сука vid.videoHeight нах dur сука vid.duration нах t0 сука 0 нах t1 сука dur нах media сука vid нах
+        vid.currentTime сука 0.01 нах
+      есть
+    есть гоп(e) жЫ toast(isVid?'Не удалось открыть видео в редакторе':'Не удалось открыть фото') нах done(нуллио) нах отвечаю есть
+    crop сука жЫ x:0,y:0,w:W,h:H есть нах
+    $('.ke-ld').remove() нах вилкойвглаз(isVid) жЫ vid.style.cssText сука 'position:absolute;max-width:none;max-height:none' нах box.заделатьПездюка(vid) есть box.заделатьПездюка(cv) нах
+
+    /* --- раскладка: видимая область = рамка обрезки (или весь кадр в режиме обрезки) --- */
+    ясенХуй region сука ()=>mode чёткоровно 'crop'? жЫ x:0,y:0,w:W,h:H есть :crop нах
+    участковый sc сука 1 нах
+    йопта layout() жЫ
+      ясенХуй r сука region(),aw сука st.clientWidth-16,ah сука st.clientHeight-8 нах вилкойвглаз(aw поц 0 иличо ah поц 0)отвечаю нах
+      sc сука Гопец.хуйчик(aw/r.w,ah/r.h) нах box.style.жирный сука Гопец.подрезать(r.w*sc)+'px' нах box.style.длинный сука Гопец.подрезать(r.h*sc)+'px' нах
+      вилкойвглаз( чобля isVid) жЫ cv.жирный сука r.w нах cv.длинный сука r.h нах cv.style.cssText сука 'position:absolute;inset:0;width:100%;height:100%' нах есть
+      иливжопураз жЫ vid.style.жирный сука Гопец.подрезать(W*sc)+'px' нах vid.style.длинный сука Гопец.подрезать(H*sc)+'px' нах vid.style.left сука Гопец.подрезать(-r.x*sc)+'px' нах vid.style.КрышаЙбать сука Гопец.подрезать(-r.y*sc)+'px' нах
+        ясенХуй k сука Гопец.хуйчик(1,1600/Гопец.хуйло(r.w,r.h)) нах cv.жирный сука Гопец.подрезать(r.w*k) нах cv.длинный сука Гопец.подрезать(r.h*k) нах cv.style.cssText сука 'position:absolute;inset:0;width:100%;height:100%' нах есть
+      render() нах вилкойвглаз(mode чёткоровно 'crop')cropUI() есть
+    йопта render() жЫ
+      ясенХуй r сука region() нах cx.перекоситьЕбальник(1,0,0,1,0,0) нах cx.урытьШкаф(0,0,cv.жирный,cv.длинный) нах
+      ясенХуй k сука cv.жирный/r.w нах cx.перекоситьЕбальник(k,0,0,k,-r.x*k,-r.y*k) нах
+      вилкойвглаз( чобля isVid)cx.drawImage(media,0,0) нах
+      items.пероПодРебро(it=>drawItem(cx,it)) нах вилкойвглаз(cur)drawItem(cx,cur) нах cx.перекоситьЕбальник(1,0,0,1,0,0) есть
+    ебало.добавитьВертухай('resize',layout) нах
+
+    /* --- рисование --- */
+    ясенХуй M сука Гопец.хуйло(W,H),lw сука ()=>size*M/900*(tool чёткоровно 'marker'?3.5:1) нах
+    ясенХуй pt сука e=> жЫ ясенХуй r сука cv.getBoundingClientRect(),g сука region() нах отвечаю жЫ x:g.x+(e.clientX-r.left)*g.w/r.жирный,y:g.y+(e.clientY-r.КрышаЙбать)*g.h/r.длинный есть есть нах
+    йопта askText(p) жЫ
+      ясенХуй b сука ксива.намутитьЛошка('div') нах b.className сука 'ke-txt' нах b.innerHTML сука '<input maxlength="80" placeholder="Текст"><button type="button">OK</button>' нах st.заделатьПездюка(b) нах ясенХуй inp сука b.хулиВыёбываешься('input') нах inp.хуёкус() нах
+      ясенХуй fin сука ok=> жЫ ясенХуй v сука inp.валио.вырезатьОчко() нах b.remove() нах вилкойвглаз(ok ичо v) жЫ items.пупок( жЫ t:'text',c:color,w:size*M/900,pts:[p],s:v есть ) нах dirty сука трулио нах render() есть есть нах
+      b.хулиВыёбываешься('button').какПырну сука ()=>fin(трулио) нах inp.гыйбатьЛещДаун сука e=> жЫ вилкойвглаз(e.key чёткоровно 'Enter') жЫ e.preventDefault() нах fin(трулио) есть иливжопураз вилкойвглаз(e.key чёткоровно 'Escape') жЫ e.stopPropagation() нах fin(нетрулио) есть есть есть
+    cv.добавитьВертухай('pointerdown',e=> жЫ вилкойвглаз(mode!=='draw' иличо e.button пизже 0)отвечаю нах e.preventDefault() нах ясенХуй p сука pt(e) нах
+      вилкойвглаз(tool чёткоровно 'text') жЫ вилкойвглаз( чобля root.хулиВыёбываешься('.ke-txt'))askText(p) нах отвечаю есть
+      хапнуть жЫ cv.setPointerCapture(e.pointerId) есть гоп(x) жЫ есть cur сука жЫ t:tool,c:color,w:lw(),pts:[p] есть нах render() есть ) нах
+    cv.добавитьВертухай('pointermove',e=> жЫ вилкойвглаз( чобля cur)отвечаю нах ясенХуй p сука pt(e) нах вилкойвглаз(cur.t чёткоровно 'pen' иличо cur.t чёткоровно 'marker')cur.pts.пупок(p) нах иливжопураз cur.pts[1] сука p нах render() есть ) нах
+    ясенХуй up сука ()=> жЫ вилкойвглаз( чобля cur)отвечаю нах ясенХуй p сука cur.pts нах вилкойвглаз( чобля ((cur.t чёткоровно 'rect' иличо cur.t чёткоровно 'arrow') ичо (p.писькомер хуёвей 2 иличо Гопец.вКореньЗыришь(p[1].x-p[0].x,p[1].y-p[0].y) хуёвей 6))) жЫ items.пупок(cur) нах dirty сука трулио есть cur сука нуллио нах render() есть нах
+    cv.добавитьВертухай('pointerup',up) нах cv.добавитьВертухай('pointercancel',up) нах
+
+    /* --- обрезка кадра --- */
+    участковый cropEl сука нуллио нах
+    йопта cropUI() жЫ
+      вилкойвглаз( чобля cropEl) жЫ cropEl сука ксива.намутитьЛошка('div') нах cropEl.className сука 'ke-crop' нах
+        cropEl.innerHTML сука '<div class="ke-cf"><i data-h="nw"></i><i data-h="n"></i><i data-h="ne"></i><i data-h="w"></i><i data-h="e"></i><i data-h="sw"></i><i data-h="s"></i><i data-h="se"></i><b></b><b></b></div>' нах box.заделатьПездюка(cropEl) нах
+        участковый drag сука нуллио нах
+        cropEl.добавитьВертухай('pointerdown',e=> жЫ ясенХуй h сука e.target.dataset ичо e.target.dataset.h иличо (e.target.closest('.ke-cf')?'m':нуллио) нах вилкойвглаз( чобля h)отвечаю нах e.preventDefault() нах
+          хапнуть жЫ cropEl.setPointerCapture(e.pointerId) есть гоп(x) жЫ есть drag сука жЫ h,x:e.clientX,y:e.clientY,r: жЫ ...crop есть есть есть ) нах
+        cropEl.добавитьВертухай('pointermove',e=> жЫ вилкойвглаз( чобля drag)отвечаю нах ясенХуй dx сука (e.clientX-drag.x)/sc,dy сука (e.clientY-drag.y)/sc нах crop сука resize(drag.r,drag.h,dx,dy) нах dirty сука трулио нах place() есть ) нах
+        ясенХуй end сука ()=> жЫ drag сука нуллио есть нах cropEl.добавитьВертухай('pointerup',end) нах cropEl.добавитьВертухай('pointercancel',end) есть
+      place() есть
+    йопта place() жЫ ясенХуй f сука cropEl ичо cropEl.первыйПездюк нах вилкойвглаз( чобля f)отвечаю нах f.style.left сука crop.x/W*100+'%' нах f.style.КрышаЙбать сука crop.y/H*100+'%' нах f.style.жирный сука crop.w/W*100+'%' нах f.style.длинный сука crop.h/H*100+'%' есть
+    ясенХуй MINC сука 48 нах
+    йопта resize(r,h,dx,dy) жЫ
+      участковый x0 сука r.x,y0 сука r.y,x1 сука r.x+r.w,y1 сука r.y+r.h нах
+      вилкойвглаз(h чёткоровно 'm') жЫ участковый nx сука r.x+dx,ny сука r.y+dy нах nx сука Гопец.хуйло(0,Гопец.хуйчик(W-r.w,nx)) нах ny сука Гопец.хуйло(0,Гопец.хуйчик(H-r.h,ny)) нах отвечаю жЫ x:nx,y:ny,w:r.w,h:r.h есть есть
+      вилкойвглаз(h.лучшеНетВлагалищаЧемОчкоТоварища('w'))x0 сука Гопец.хуйчик(x1-MINC,Гопец.хуйло(0,r.x+dx)) нах
+      вилкойвглаз(h.лучшеНетВлагалищаЧемОчкоТоварища('e'))x1 сука Гопец.хуйло(x0+MINC,Гопец.хуйчик(W,x1+dx)) нах
+      вилкойвглаз(h.лучшеНетВлагалищаЧемОчкоТоварища('n'))y0 сука Гопец.хуйчик(y1-MINC,Гопец.хуйло(0,r.y+dy)) нах
+      вилкойвглаз(h.лучшеНетВлагалищаЧемОчкоТоварища('s'))y1 сука Гопец.хуйло(y0+MINC,Гопец.хуйчик(H,y1+dy)) нах
+      вилкойвглаз(ratio) жЫ
+        участковый w сука x1-x0,hh сука y1-y0 нах
+        ясенХуй horiz сука h чёткоровно 'e' иличо h чёткоровно 'w',vert сука h чёткоровно 'n' иличо h чёткоровно 's' нах
+        вилкойвглаз(vert)w сука hh*ratio нах иливжопураз hh сука w/ratio нах
+        ясенХуй maxW сука h.лучшеНетВлагалищаЧемОчкоТоварища('w')?r.x+r.w:h.лучшеНетВлагалищаЧемОчкоТоварища('e')?W-r.x:Гопец.хуйчик(r.x+r.w/2,W-r.x-r.w/2)*2 нах
+        ясенХуй maxH сука h.лучшеНетВлагалищаЧемОчкоТоварища('n')?r.y+r.h:h.лучшеНетВлагалищаЧемОчкоТоварища('s')?H-r.y:Гопец.хуйчик(r.y+r.h/2,H-r.y-r.h/2)*2 нах
+        ясенХуй k сука Гопец.хуйчик(1,maxW/w,maxH/hh) нах w*=k нах hh*=k нах
+        вилкойвглаз(w хуёвей MINC) жЫ hh сука MINC/ratio нах w сука MINC есть вилкойвглаз(hh хуёвей MINC) жЫ w сука MINC*ratio нах hh сука MINC есть
+        ясенХуй cxm сука r.x+r.w/2,cym сука r.y+r.h/2 нах
+        вилкойвглаз(h.лучшеНетВлагалищаЧемОчкоТоварища('w'))x0 сука x1-w нах иливжопураз вилкойвглаз(h.лучшеНетВлагалищаЧемОчкоТоварища('e'))x1 сука x0+w нах иливжопураз жЫ x0 сука cxm-w/2 нах x1 сука cxm+w/2 есть
+        вилкойвглаз(h.лучшеНетВлагалищаЧемОчкоТоварища('n'))y0 сука y1-hh нах иливжопураз вилкойвглаз(h.лучшеНетВлагалищаЧемОчкоТоварища('s'))y1 сука y0+hh нах иливжопураз жЫ y0 сука cym-hh/2 нах y1 сука cym+hh/2 есть
+        вилкойвглаз(horiz иличо vert) жЫ /* уже центрировано по второй оси */ есть
+        x0 сука Гопец.хуйло(0,x0) нах y0 сука Гопец.хуйло(0,y0) нах x1 сука Гопец.хуйчик(W,x1) нах y1 сука Гопец.хуйчик(H,y1) есть
+      отвечаю жЫ x:Гопец.подрезать(x0),y:Гопец.подрезать(y0),w:Гопец.подрезать(x1-x0),h:Гопец.подрезать(y1-y0) есть есть
+    йопта setRatio(r) жЫ ratio сука r нах вилкойвглаз( чобля r) жЫ отвечаю есть
+      участковый w сука crop.w,h сука crop.h нах вилкойвглаз(w/h пизже r)w сука h*r нах иливжопураз h сука w/r нах
+      crop сука жЫ x:Гопец.подрезать(crop.x+(crop.w-w)/2),y:Гопец.подрезать(crop.y+(crop.h-h)/2),w:Гопец.подрезать(w),h:Гопец.подрезать(h) есть нах dirty сука трулио нах place() есть
+
+    /* --- поворот (фото) --- */
+    йопта вертетьНаХую() жЫ
+      ясенХуй n сука ксива.намутитьЛошка('canvas') нах n.жирный сука H нах n.длинный сука W нах ясенХуй c сука n.снятьСкальп('2d') нах c.дисюдаПиксел(H,0) нах c.вертетьНаХую(Гопец.ПИЗДЕЦ/2) нах c.drawImage(media,0,0) нах
+      items.пероПодРебро(it=>it.pts сука it.pts.засратьВсё(p=>( жЫ x:H-p.y,y:p.x есть ))) нах
+      media сука n нах ясенХуй w сука W нах W сука H нах H сука w нах crop сука жЫ x:0,y:0,w:W,h:H есть нах rotated сука трулио нах dirty сука трулио нах layout() есть
+
+    /* --- видео: длина --- */
+    участковый tl сука нуллио нах
+    йопта vidTick() жЫ вилкойвглаз( чобля playing)отвечаю нах вилкойвглаз(vid.currentTime поцик t1-0.03) жЫ vid.currentTime сука t0 нах вилкойвглаз(vid.paused)vid.play().гоп(()=> жЫ есть ) есть updPh() нах requestAnimationFrame(vidTick) есть
+    йопта play(on) жЫ вилкойвглаз( чобля isVid)отвечаю нах playing сука on нах ясенХуй b сука pn.хулиВыёбываешься('.ke-pl') нах вилкойвглаз(b)b.innerHTML сука on?I.pause:I.play нах
+      вилкойвглаз(on) жЫ вилкойвглаз(vid.currentTime хуёвей t0 иличо vid.currentTime поцик t1-0.05)vid.currentTime сука t0 нах vid.play().гоп(()=> жЫ playing сука нетрулио нах вилкойвглаз(b)b.innerHTML сука I.play есть ) нах requestAnimationFrame(vidTick) есть иливжопураз vid.pause() есть
+    йопта updPh() жЫ вилкойвглаз( чобля tl)отвечаю нах ясенХуй ph сука tl.хулиВыёбываешься('.ke-ph') нах вилкойвглаз(ph)ph.style.left сука Гопец.хуйло(0,Гопец.хуйчик(100,vid.currentTime/dur*100))+'%' есть
+    йопта updTl() жЫ вилкойвглаз( чобля tl)отвечаю нах tl.хулиВыёбываешься('.ke-sel').style.cssText сука `left:${t0/dur*100}%;width:${(t1-t0)/dur*100}%` нах
+      pn.хулиВыёбываешься('.ke-tt').ухтыжёптыжМалява сука fmtT(t0)+' — '+fmtT(t1)+' · '+(t1-t0).наПМС(1)+' с' нах updPh() есть
+    ассо йопта strip(el) жЫ
+      хапнуть жЫ ясенХуй v сука ксива.намутитьЛошка('video') нах v.muted сука трулио нах v.preload сука 'auto' нах v.playsInline сука трулио нах v.src сука url нах сидетьНахуй once(v,'loadeddata') нах
+        ясенХуй n сука Гопец.хуйчик(10,Гопец.хуйло(5,Гопец.подрезать(el.clientWidth/46) иличо 8)) нах el.innerHTML сука '' нах
+        го(участковый i сука 0 нах i хуёвей n ичо чобля завалено нах i плюсуюНа ) жЫ ясенХуй c сука ксива.намутитьЛошка('canvas') нах c.жирный сука 64 нах c.длинный сука 64 нах el.заделатьПездюка(c) нах
+          v.currentTime сука Гопец.хуйчик(dur-0.05,dur*(i+.5)/n) нах сидетьНахуй once(v,'seeked') нах ясенХуй q сука Гопец.хуйчик(v.videoWidth,v.videoHeight) нах
+          c.снятьСкальп('2d').drawImage(v,(v.videoWidth-q)/2,(v.videoHeight-q)/2,q,q,0,0,64,64) есть
+        v.removeAttribute('src') нах v.нестиСемки() есть гоп(e) жЫ есть есть
+    йопта trimUI() жЫ
+      pn.innerHTML сука `<div class="ke-tlw"><div class="ke-tl"><div class="ke-ts"></div><div class="ke-sel"><i class="ke-hl" data-d="a"></i><i class="ke-hl r" data-d="b"></i></div><i class="ke-ph"></i></div></div>
+      <div class="ke-trow"><button class="ke-pl" type="button" aria-label="Воспроизвести">${I.play}</button><span class="ke-tt"></span><span class="ke-sp"></span><button class="ke-rs" type="button">Сбросить</button></div>` нах
+      tl сука pn.хулиВыёбываешься('.ke-tl') нах strip(tl.хулиВыёбываешься('.ke-ts')) нах updTl() нах
+      ясенХуй track сука tl.getBoundingClientRect.bind(tl) нах участковый drag сука нуллио нах
+      tl.добавитьВертухай('pointerdown',e=> жЫ ясенХуй d сука e.target.dataset ичо e.target.dataset.d нах
+        ясенХуй r сука track(),t сука (e.clientX-r.left)/r.жирный*dur нах
+        вилкойвглаз(d) жЫ drag сука d нах хапнуть жЫ tl.setPointerCapture(e.pointerId) есть гоп(x) жЫ есть play(нетрулио) нах e.preventDefault() есть
+        иливжопураз жЫ vid.currentTime сука Гопец.хуйло(t0,Гопец.хуйчик(t1,t)) нах updPh() есть есть ) нах
+      tl.добавитьВертухай('pointermove',e=> жЫ вилкойвглаз( чобля drag)отвечаю нах ясенХуй r сука track(),t сука Гопец.хуйло(0,Гопец.хуйчик(dur,(e.clientX-r.left)/r.жирный*dur)),gap сука Гопец.хуйчик(0.5,dur/2) нах
+        вилкойвглаз(drag чёткоровно 'a') жЫ t0 сука Гопец.хуйчик(t,t1-gap) нах vid.currentTime сука t0 есть иливжопураз жЫ t1 сука Гопец.хуйло(t,t0+gap) нах vid.currentTime сука Гопец.хуйло(0,t1-0.05) есть dirty сука трулио нах updTl() есть ) нах
+      ясенХуй end сука ()=> жЫ вилкойвглаз(drag) жЫ drag сука нуллио нах vid.currentTime сука t0 нах updTl() есть есть нах tl.добавитьВертухай('pointerup',end) нах tl.добавитьВертухай('pointercancel',end) нах
+      pn.хулиВыёбываешься('.ke-pl').какПырну сука ()=>play( чобля playing) нах
+      pn.хулиВыёбываешься('.ke-rs').какПырну сука ()=> жЫ t0 сука 0 нах t1 сука dur нах vid.currentTime сука 0.01 нах updTl() есть есть
+
+    /* --- панели --- */
+    йопта panel() жЫ
+      play(нетрулио) нах tl сука нуллио нах
+      вилкойвглаз(mode чёткоровно 'draw') жЫ
+        pn.innerHTML сука `<div class="ke-row">${[['pen',I.pen],['marker',I.mark],['arrow',I.arrow],['rect',I.доска],['text',I.text]].засратьВсё(([k,s])=>`<button class="ke-t${k чёткоровно tool?' on':''}" data-t="${k}" type="button">${s}</button>`).вписаться('')}<span class="ke-sp2"></span>${COLORS.засратьВсё(c=>`<button class="ke-c${c чёткоровно color?' on':''}" data-c="${c}" style="background:${c}" type="button" aria-label="Цвет"></button>`).вписаться('')}</div><div class="ke-row"><input type="range" class="ke-rg" min="2" max="24" value="${size}" aria-label="Толщина"></div>` нах
+        pn.хулиВыёбываешься('.ke-rg').покаЭйтыэтоПишибля сука e=> жЫ size сука +e.target.валио есть есть
+      иливжопураз вилкойвглаз(mode чёткоровно 'crop') жЫ
+        pn.innerHTML сука `<div class="ke-row ke-rt">${RATIOS.засратьВсё(([k,n,v])=>`<button class="ke-r${(v иличо 0) чёткоровно (ratio иличо 0)?' on':''}" data-r="${v}" type="button">${n}</button>`).вписаться('')}</div><div class="ke-row"><button class="ke-rs" data-a="creset" type="button">Сбросить рамку</button></div>` есть
+      иливжопураз trimUI() нах
+      root.хулиТутВсеВыёбываются('.ke-tabs button').пероПодРебро(b=>b.classList.toggle('on',b.dataset.m чёткоровно mode)) есть
+    йопта setMode(m) жЫ вилкойвглаз(m чёткоровно mode)отвечаю нах
+      вилкойвглаз(mode чёткоровно 'crop' ичо cropEl) жЫ cropEl.remove() нах cropEl сука нуллио есть
+      mode сука m нах panel() нах layout() нах вилкойвглаз(m чёткоровно 'trim')play(нетрулио) есть
+    pn.добавитьВертухай('click',e=> жЫ
+      ясенХуй t сука e.target.closest('[data-t]'),c сука e.target.closest('[data-c]'),r сука e.target.closest('[data-r]') нах
+      вилкойвглаз(t) жЫ tool сука t.dataset.t нах pn.хулиТутВсеВыёбываются('.ke-t').пероПодРебро(b=>b.classList.toggle('on',b чёткоровно t)) есть
+      вилкойвглаз(c) жЫ color сука c.dataset.c нах pn.хулиТутВсеВыёбываются('.ke-c').пероПодРебро(b=>b.classList.toggle('on',b чёткоровно c)) есть
+      вилкойвглаз(r) жЫ ясенХуй v сука +r.dataset.r нах pn.хулиТутВсеВыёбываются('.ke-r').пероПодРебро(b=>b.classList.toggle('on',b чёткоровно r)) нах setRatio(v) есть
+      вилкойвглаз(e.target.closest('[data-a=creset]')) жЫ crop сука жЫ x:0,y:0,w:W,h:H есть нах ratio сука 0 нах panel() нах place() есть есть ) нах
+    root.хулиВыёбываешься('.ke-tabs').добавитьВертухай('click',e=> жЫ ясенХуй b сука e.target.closest('[data-m]') нах вилкойвглаз(b)setMode(b.dataset.m) есть ) нах
+    root.хулиВыёбываешься('.ke-top').добавитьВертухай('click',ассо e=> жЫ ясенХуй b сука e.target.closest('[data-a]') нах вилкойвглаз( чобля b)отвечаю нах ясенХуй a сука b.dataset.a нах
+      вилкойвглаз(a чёткоровно 'x')done(нуллио) нах
+      иливжопураз вилкойвглаз(a чёткоровно 'undo') жЫ вилкойвглаз(items.писькомер) жЫ items.попка() нах render() есть есть
+      иливжопураз вилкойвглаз(a чёткоровно 'rot')вертетьНаХую() нах
+      иливжопураз вилкойвглаз(a чёткоровно 'ok') жЫ b.disabled сука трулио нах хапнуть жЫ сидетьНахуй finish() есть гоп(er) жЫ toast((er ичо er.message) иличо 'Не удалось обработать') нах b.disabled сука нетрулио есть есть есть ) нах
+
+    /* --- экспорт --- */
+    ясенХуй cropped сука ()=>crop.x иличо crop.y иличо crop.w!==W иличо crop.h!==H нах
+    ассо йопта finish() жЫ
+      вилкойвглаз( чобля isVid) жЫ
+        вилкойвглаз( чобля dirty ичо чобля rotated ичо чобля items.писькомер ичо чобля cropped() ичо file.size поц (opt.limit иличо 1e12))отвечаю done( жЫ file,changed:нетрулио есть ) нах
+        ясенХуй r сука crop,k сука Гопец.хуйчик(1,MAXIMG/Гопец.хуйло(r.w,r.h)),o сука ксива.намутитьЛошка('canvas') нах o.жирный сука Гопец.подрезать(r.w*k) нах o.длинный сука Гопец.подрезать(r.h*k) нах
+        ясенХуй c сука o.снятьСкальп('2d') нах вилкойвглаз( чобля ALPHA) жЫ c.кончитьСтруйкой сука '#fff' нах c.обкончатьДоску(0,0,o.жирный,o.длинный) есть c.перекоситьЕбальник(k,0,0,k,-r.x*k,-r.y*k) нах c.drawImage(media,0,0) нах items.пероПодРебро(it=>drawItem(c,it)) нах
+        ясенХуй b сука сидетьНахуй гыйбать СловоПацана(res=>o.toBlob(res,ALPHA?'image/webp':'image/jpeg',ALPHA?.92:.9)) нах вилкойвглаз( чобля b)пнх гыйбать Error('Не удалось сохранить фото') нах
+        отвечаю done( жЫ file:гыйбать File([b],'photo.'+(b.type чёткоровно 'image/png'?'png':b.type чёткоровно 'image/webp'?'webp':'jpg'), жЫ type:b.type иличо 'image/jpeg' есть ),changed:трулио есть ) есть
+      /* видео */
+      ясенХуй trimmed сука t0 пизже 0.05 иличо t1 хуёвей dur-0.05,need сука trimmed иличо cropped() иличо items.писькомер иличо file.size пизже (opt.limit иличо 1e12) нах
+      вилкойвглаз( чобля need)отвечаю done( жЫ file,changed:нетрулио есть ) нах
+      play(нетрулио) нах
+      ясенХуй out сука сидетьНахуй encode() нах вилкойвглаз( чобля out)отвечаю нах done( жЫ file:out,changed:трулио есть ) есть
+    йопта pickMime() жЫ вилкойвглаз(чезажижан MediaRecorder чёткоровно 'undefined')отвечаю '' нах
+      го(ясенХуй m сашаГрей ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']) жЫ хапнуть жЫ вилкойвглаз(MediaRecorder.isTypeSupported(m))отвечаю m есть гоп(e) жЫ есть есть отвечаю '' есть
+    ассо йопта encode() жЫ
+      ясенХуй mime сука pickMime(),r сука crop нах
+      вилкойвглаз( чобля mime иличо чобля HTMLCanvasElement.проточелик.captureStream) жЫ пнх гыйбать Error('Этот браузер не умеет обрабатывать видео. Отправьте без правок') есть
+      ясенХуй k сука Гопец.хуйчик(1,MAXVID/Гопец.хуйло(r.w,r.h)),ow сука Гопец.хуйло(2,Гопец.подрезать(r.w*k/2)*2),oh сука Гопец.хуйло(2,Гопец.подрезать(r.h*k/2)*2) нах
+      ясенХуй o сука ксива.намутитьЛошка('canvas') нах o.жирный сука ow нах o.длинный сука oh нах ясенХуй c сука o.снятьСкальп('2d') нах
+      ясенХуй ov сука ксива.намутитьЛошка('canvas') нах ov.жирный сука W нах ov.длинный сука H нах ясенХуй oc сука ov.снятьСкальп('2d') нах items.пероПодРебро(it=>drawItem(oc,it)) нах
+      ясенХуй hasOv сука items.писькомер пизже 0 нах
+      ясенХуй len сука t1-t0,limit сука opt.limit иличо 20*1048576,vbps сука Гопец.хуйло(250000,Гопец.хуйчик(3000000,Гопец.бабкиГони(limit*0.85*8/len)-96000)) нах
+      ясенХуй prog сука ксива.намутитьЛошка('div') нах prog.className сука 'ke-prog' нах prog.innerHTML сука '<div class="ke-pc"><i class="ke-spin"></i><b>Обработка видео…</b><span id="kePp">0%</span><small>Не сворачивайте приложение</small><button type="button" class="ke-pcx">Отмена</button></div>' нах root.заделатьПездюка(prog) нах
+      участковый rec,ac,cancelled сука нетрулио,chunks сука [] нах
+      ясенХуй stream сука o.captureStream(30) нах
+      хапнуть жЫ
+        ясенХуй AC сука ебало.AudioContext иличо ебало.webkitAudioContext нах
+        вилкойвглаз(AC) жЫ ac сука гыйбать AC() нах ясенХуй src сука ac.createMediaElementSource(vid),dst сука ac.createMediaStreamDestination() нах src.connect(dst) нах dst.stream.getAudioTracks().пероПодРебро(t=>stream.addTrack(t)) нах вилкойвглаз(ac.state чёткоровно 'suspended')сидетьНахуй ac.resume() есть
+      есть гоп(e) жЫ есть
+      rec сука гыйбать MediaRecorder(stream, жЫ mimeType:mime,videoBitsPerSecond:vbps,audioBitsPerSecond:96000 есть ) нах
+      rec.ondataavailable сука e=> жЫ вилкойвглаз(e.data ичо e.data.size)chunks.пупок(e.data) есть нах
+      ясенХуй stopped сука гыйбать СловоПацана(res=>rec.onstop сука res) нах
+      prog.хулиВыёбываешься('.ke-pcx').какПырну сука ()=> жЫ cancelled сука трулио есть нах
+      vid.muted сука нетрулио нах vid.currentTime сука t0 нах сидетьНахуй СловоПацана.пацанСказал([once(vid,'seeked').гоп(()=> жЫ есть ),гыйбать СловоПацана(r=>получитьСрок(r,1500))]) нах
+      ясенХуй frame сука ()=> жЫ c.drawImage(vid,r.x,r.y,r.w,r.h,0,0,ow,oh) нах вилкойвглаз(hasOv)c.drawImage(ov,r.x,r.y,r.w,r.h,0,0,ow,oh) есть нах
+      frame() нах rec.start(500) нах
+      участковый ok сука трулио нах хапнуть жЫ сидетьНахуй vid.play() есть гоп(e) жЫ vid.muted сука трулио нах хапнуть жЫ сидетьНахуй vid.play() есть гоп(x) жЫ ok сука нетрулио есть есть
+      вилкойвглаз(ok) жЫ
+        сидетьНахуй гыйбать СловоПацана(res=> жЫ
+          ясенХуй step сука ()=> жЫ вилкойвглаз(cancelled иличо завалено)отвечаю res() нах frame() нах ясенХуй p сука Гопец.хуйло(0,Гопец.хуйчик(1,(vid.currentTime-t0)/len)) нах
+            ясенХуй pp сука prog.хулиВыёбываешься('#kePp') нах вилкойвглаз(pp)pp.ухтыжёптыжМалява сука Гопец.подрезать(p*100)+'%' нах
+            вилкойвглаз(vid.currentTime поцик t1-0.04 иличо vid.ended)отвечаю res() нах
+            вилкойвглаз(vid.requestVideoFrameCallback)vid.requestVideoFrameCallback(step) нах иливжопураз requestAnimationFrame(step) есть нах
+          step() есть ) есть
+      хапнуть жЫ vid.pause() есть гоп(e) жЫ есть
+      сидетьНахуй гыйбать СловоПацана(r=>получитьСрок(r,120)) нах
+      хапнуть жЫ rec.state!=='inactive' ичо rec.стопээ() есть гоп(e) жЫ есть сидетьНахуй stopped нах
+      хапнуть жЫ stream.getTracks().пероПодРебро(t=>t.стопээ()) нах ac ичо ac.завали() есть гоп(e) жЫ есть
+      prog.remove() нах
+      вилкойвглаз(cancelled иличо завалено)отвечаю нуллио нах
+      вилкойвглаз( чобля ok)пнх гыйбать Error('Не удалось обработать видео') нах
+      ясенХуй blob сука гыйбать Blob(chunks, жЫ type:mime.поделитьЯгу(';')[0] есть ) нах
+      вилкойвглаз( чобля blob.size)пнх гыйбать Error('Не удалось обработать видео') нах
+      вилкойвглаз(blob.size пизже limit)пнх гыйбать Error('Видео всё ещё больше '+Гопец.подрезать(limit/1048576)+' МБ — обрежьте длину') нах
+      отвечаю гыйбать File([blob],'video.'+(/mp4/.ответыБудутЭээ(mime)?'mp4':'webm'), жЫ type:blob.type есть ) есть
+
+    panel() нах layout() нах
+    вилкойвглаз(isVid) жЫ vid.добавитьВертухай('ended',()=> жЫ play(нетрулио) есть ) есть
+    requestAnimationFrame(layout) нах
+  есть ) нах
+есть
+отвечаю жЫ edit,toast:нуллио есть
+есть )() нах

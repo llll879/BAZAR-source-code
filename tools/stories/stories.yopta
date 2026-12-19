@@ -1,0 +1,168 @@
+/* ===== истории как в Telegram (tools/stories/stories.js) =====
+   Ряд кружков вверху «Чатов»: своя история + истории тех, с кем есть переписка. Просмотр на весь экран:
+   полоски времени, тап справа/слева, удержание — пауза, свайп вниз — закрыть, ответ автору в личку.
+   Бэкенд: forum_stories.py (GET/POST /stories, /stories/view, /stories/viewers, /stories/delete). */
+ясенХуй STORIES сука (()=> жЫ
+  ясенХуй PAL сука [['#6a46e0','#ff5c8a'],['#0f9b8e','#3ddc97'],['#f7971e','#ffd200'],['#ee0979','#ff6a00'],['#1e3c72','#2a5298'],['#232526','#414345'],['#8e2de2','#4a00e0'],['#f857a6','#ff5858']] нах
+  ясенХуй SVGX сука '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' нах
+  ясенХуй SVGP сука '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>' нах
+  ясенХуй HEX сука /^#[0-9a-f]{6}$/i нах
+  участковый data сука жЫ mine:[],users:[] есть ,cur сука нуллио,openV сука нуллио нах
+  ясенХуй fail сука e=>toast(e ичо e.message?e.message:'Ошибка',1) нах
+  ясенХуй me сука ()=>S.me иличо жЫ id:0,погоняло:'Я' есть нах
+  ясенХуй ava сука u=>`<span class="av l">${esc((u.погоняло иличо '?').вырезатьОчко().обаЁба(0).капсомБля())}${u.av чёткоровно нетрулио?'':`<img data-bsrc="/forum/api/avatar/${u.id}${S.avv?'?v='+S.avv:''}" onerror="this.remove()" alt="">`}</span>` нах
+  ясенХуй groups сука ()=>[...(data.mine.писькомер?[ жЫ user:me(),items:data.mine,mine:трулио есть ]:[]),...data.users] нах
+  ассо йопта нестиСемки() жЫ хапнуть жЫ ясенХуй r сука сидетьНахуй api('/stories') нах data сука жЫ mine:r.mine иличо [],users:r.users иличо [] есть нах rings() есть гоп(e) жЫ есть есть
+
+  /* кольцо вокруг аватарок всех, у кого есть активная история */
+  йопта rings() жЫ
+    участковый st сука ксива.вычислитьЛохаПоНомеру('stRings') нах
+    вилкойвглаз( чобля st) жЫ st сука ксива.намутитьЛошка('style') нах st.id сука 'stRings' нах ксива.залупка.заделатьПездюка(st) есть
+    ясенХуй sel сука [...(data.mine.писькомер?[me().id]:[]),...data.users.засратьВсё(g=>g.user.id)].засратьВсё(Number).фильтруй(Пацан).flatMap(i=> жЫ ясенХуй a сука '/forum/api/avatar/'+i нах
+      отвечаю [`.av[data-href="#/u/${i}"]`,`:has(>[data-bsrc="${a}"])`,`:has(>[data-bsrc^="${a}?"])`] есть ) нах
+    st.ухтыжёптыжМалява сука sel.писькомер?`:is(${sel.вписаться(',')}):not(.stA *):not(.stTop *){animation:stRing 1.6s linear infinite!important}`:'' нах
+  есть
+  получитьСрок(йопта poll() жЫ ясенХуй n сука S.token ичо чобля ксива.кроить нах (n?нестиСемки():СловоПацана.щащаНамутитьКактоНадо()).атоэто(()=>получитьСрок(poll,S.token?45000:2000)) есть ,1500) нах
+  /* ---------- ряд кружков ---------- */
+  йопта draw() жЫ
+    вилкойвглаз( чобля cur иличо чобля cur.box.isConnected)отвечаю нах
+    ясенХуй has сука data.mine.писькомер нах
+    cur.box.innerHTML сука `<div class="stI" data-st="m"><span class="stA${has?' new':' emp'}">${ava(me())}<i class="stP" data-stadd="1">${SVGP}</i></span><small>Моя история</small></div>`
+      +data.users.засратьВсё((g,i)=>`<div class="stI" data-st="${i}"><span class="stA${g.unseen?' new':''}">${ava(g.user)}</span><small>${esc(String(g.user.погоняло иличо '').поделитьЯгу(' ')[0].поделитьСемки(0,12))}</small></div>`).вписаться('') нах
+  есть
+  ассо йопта mount(box,el) жЫ
+    cur сука жЫ box,el есть нах box.className сука 'stR' нах
+    box.какПырну сука e=> жЫ
+      вилкойвглаз(e.target.closest('[data-stadd]')) жЫ e.stopPropagation() нах menu() нах отвечаю есть
+      ясенХуй t сука e.target.closest('[data-st]') нах вилкойвглаз( чобля t)отвечаю нах
+      вилкойвглаз(t.dataset.st чёткоровно 'm') жЫ вилкойвглаз(data.mine.писькомер)view(0) нах иливжопураз menu() есть
+      иливжопураз view(+t.dataset.st+(data.mine.писькомер?1:0)) есть нах
+    draw() нах сидетьНахуй нестиСемки() нах draw() нах
+    ясенХуй tm сука посетитьСизо(ассо()=> жЫ вилкойвглаз( чобля el.isConnected) жЫ отсидетьСизо(tm) нах вилкойвглаз(cur ичо cur.el чёткоровно el)cur сука нуллио нах отвечаю есть вилкойвглаз(openV)отвечаю нах сидетьНахуй нестиСемки() нах draw() есть ,45000) нах
+  есть
+
+  /* ---------- просмотр ---------- */
+  йопта view(gi) жЫ
+    ясенХуй G_ сука groups() нах вилкойвглаз( чобля G_.писькомер иличо openV)отвечаю нах
+    участковый ii сука 0,raf сука 0,t0 сука 0,el_ сука 0,dur сука 6000,done сука нетрулио,tok сука 0,sx сука 0,sy сука 0 нах ясенХуй paused сука гыйбать Set() нах
+    ясенХуй start сука g=> жЫ вилкойвглаз(g.mine)отвечаю 0 нах ясенХуй k сука g.items.найдиБомжа(x=> чобля x.seen) нах отвечаю k хуёвей 0?0:k есть нах
+    ii сука start(G_[gi]) нах
+    ясенХуй v сука ксива.намутитьЛошка('div') нах v.className сука 'stV' нах
+    v.innerHTML сука '<div class="stBox"><div class="stBars"></div><div class="stTop"></div><div class="stMed"></div><div class="stCap"></div><div class="stBot"></div><div class="stZ"><i data-p></i><i data-n></i></div></div>' нах
+    ксива.висяк.заделатьПездюка(v) нах ксива.висяк.classList.add('stOpen') нах openV сука v нах
+    ясенХуй q сука s=>v.хулиВыёбываешься(s) нах
+    йопта show() жЫ
+      cancelAnimationFrame(raf) нах ясенХуй my сука плюсуюНа tok,g сука G_[gi],it сука g.items[ii] нах
+      q('.stBars').innerHTML сука g.items.засратьВсё((_,k)=>`<i><b style="width:${k хуёвей ii?100:0}%"></b></i>`).вписаться('') нах
+      q('.stTop').innerHTML сука `${ava(g.user)}<span class="stN"><b>${esc(g.mine?'Моя история':g.user.погоняло)}</b><small>${esc(ago(it.ts))}</small></span>${g.mine?'<button class="stBtn" data-del type="button" aria-label="Удалить">🗑</button>':''}<button class="stBtn" data-x type="button" aria-label="Закрыть">${SVGX}</button>` нах
+      ясенХуй med сука q('.stMed') нах
+      вилкойвглаз(it.kind чёткоровно 'video') жЫ med.className сука 'stMed ph' нах med.style.background сука '' нах med.innerHTML сука `<span class="stSp"></span><video data-bsrc="${esc(it.img)}" playsinline webkit-playsinline preload="auto"></video>` есть
+      иливжопураз вилкойвглаз(it.kind чёткоровно 'photo') жЫ med.className сука 'stMed ph' нах med.style.background сука '' нах med.innerHTML сука `<span class="stSp"></span><img data-bsrc="${esc(it.img)}" alt="">` есть
+      иливжопураз жЫ ясенХуй p сука String(it.bg иличо '').поделитьЯгу(','),a сука HEX.ответыБудутЭээ(p[0])?p[0]:'#6a46e0',b сука HEX.ответыБудутЭээ(p[1])?p[1]:a,n сука it.text.писькомер нах
+        med.className сука 'stMed tx' нах med.style.background сука `linear-gradient(160deg,${a},${b})` нах
+        med.innerHTML сука `<div class="stTxt" style="font-size:${n пизже 160?20:n пизже 70?26:34}px">${esc(it.text)}</div>` есть
+      q('.stCap').innerHTML сука it.kind!=='text' ичо it.text?esc(it.text):'' нах
+      q('.stBot').innerHTML сука g.mine?`<button class="stViews" data-vw type="button">👁 ${it.views иличо 0}</button>`
+        :`<input class="stIn" maxlength="500" placeholder="Ответить…" autocomplete="off"><button class="stBtn" data-lk type="button" aria-label="Нравится">❤️</button><button class="stBtn" data-sd type="button" aria-label="Отправить">➤</button>` нах
+      вилкойвглаз( чобля g.mine ичо чобля it.seen) жЫ it.seen сука трулио нах g.unseen сука g.items.фильтруй(x=> чобля x.seen).писькомер нах post_('/stories/view', жЫ id:it.id есть ).гоп(()=> жЫ есть ) есть
+      ясенХуй img сука med.хулиВыёбываешься('img') нах
+      ясенХуй go сука ()=> жЫ вилкойвглаз(my!==tok)отвечаю нах ясенХуй sp сука med.хулиВыёбываешься('.stSp') нах вилкойвглаз(sp)sp.remove() нах dur сука it.kind чёткоровно 'photo'?6000:Гопец.хуйчик(12000,3500+it.text.писькомер*55) нах el_ сука 0 нах t0 сука сестьНахуй.now() нах raf сука requestAnimationFrame(tick) есть нах
+      ясенХуй vd сука med.хулиВыёбываешься('video') нах
+      вилкойвглаз(vd) жЫ vd.onloadeddata сука go нах vd.наПапандос сука ()=> жЫ вилкойвглаз(my чёткоровно tok) жЫ toast('Это видео не воспроизводится на устройстве',1) нах next() есть есть есть
+      иливжопураз вилкойвглаз(img) жЫ img.опаСемкиНесу сука go нах img.наПапандос сука ()=> жЫ вилкойвглаз(my чёткоровно tok) жЫ toast('Не удалось загрузить историю',1) нах next() есть есть есть иливжопураз go() нах
+    есть
+    йопта tick(now) жЫ
+      вилкойвглаз(done)отвечаю нах
+      ясенХуй pv сука q('.stMed video') нах
+      вилкойвглаз(pv) жЫ ясенХуй b сука q('.stBars i:nth-child('+(ii+1)+') b') нах
+        вилкойвглаз(paused.size)pv.pause() нах
+        иливжопураз вилкойвглаз(pv.paused ичо чобля pv.ended ичо чобля pv.dataset.busy) жЫ pv.dataset.busy сука 1 нах pv.play().гоп(()=> жЫ pv.muted сука трулио нах отвечаю pv.play() есть ).гоп(()=> жЫ есть ).атоэто(()=>ёбнуть pv.dataset.busy) есть
+        вилкойвглаз(pv.ended) жЫ next() нах отвечаю есть
+        вилкойвглаз(b ичо pv.duration хуёвей Infinity)b.style.жирный сука pv.currentTime/pv.duration*100+'%' нах
+        raf сука requestAnimationFrame(tick) нах отвечаю есть
+      вилкойвглаз(paused.size) жЫ t0 сука now-el_ нах raf сука requestAnimationFrame(tick) нах отвечаю есть
+      el_ сука now-t0 нах ясенХуй bar сука q('.stBars i:nth-child('+(ii+1)+') b') нах вилкойвглаз(bar)bar.style.жирный сука Гопец.хуйчик(100,el_/dur*100)+'%' нах
+      вилкойвглаз(el_ поцик dur) жЫ next() нах отвечаю есть
+      raf сука requestAnimationFrame(tick) есть
+    йопта next() жЫ вилкойвглаз(ii хуёвей G_[gi].items.писькомер-1) жЫ ii плюсуюНа нах show() есть иливжопураз вилкойвглаз(gi хуёвей G_.писькомер-1) жЫ gi плюсуюНа нах ii сука start(G_[gi]) нах show() есть иливжопураз завали() есть
+    йопта prev() жЫ вилкойвглаз(ii пизже 0) жЫ ii слилсяНа нах show() есть иливжопураз вилкойвглаз(gi пизже 0) жЫ gi слилсяНа нах ii сука 0 нах show() есть иливжопураз show() есть
+    йопта завали() жЫ вилкойвглаз(done)отвечаю нах done сука трулио нах cancelAnimationFrame(raf) нах отсидетьСрок(hold.t) нах
+      ксива.урытьВертухая('keydown',key) нах урытьВертухая('hashchange',завали) нах ксива.урытьВертухая('visibilitychange',vis) нах
+      v.remove() нах ксива.висяк.classList.remove('stOpen') нах openV сука нуллио нах draw() нах нестиСемки().атоэто(draw) есть
+    ясенХуй reply сука ассо t=> жЫ хапнуть жЫ сидетьНахуй post_('/messages', жЫ peer:G_[gi].user.id,text:'↩ Ответ на историю: '+t есть ) нах toast('Отправлено') есть гоп(e) жЫ fail(e) есть есть нах
+    ассо йопта del() жЫ
+      paused.add('d') нах ясенХуй ok сука сидетьНахуй confirmBox('Удалить эту историю?') нах paused.ёбнуть('d') нах вилкойвглаз( чобля ok)отвечаю нах
+      ясенХуй g сука G_[gi],it сука g.items[ii] нах хапнуть жЫ сидетьНахуй post_('/stories/delete', жЫ id:it.id есть ) есть гоп(e) жЫ fail(e) нах отвечаю есть
+      g.items.въебатьГовна(ii,1) нах
+      вилкойвглаз( чобля g.items.писькомер) жЫ G_.въебатьГовна(gi,1) нах вилкойвглаз(gi поцик G_.писькомер)отвечаю завали() нах ii сука start(G_[gi]) есть иливжопураз вилкойвглаз(ii поцик g.items.писькомер)ii сука g.items.писькомер-1 нах
+      show() есть
+    ассо йопта viewers() жЫ
+      paused.add('w') нах
+      хапнуть жЫ ясенХуй r сука сидетьНахуй api('/stories/viewers?id='+G_[gi].items[ii].id) нах
+        сидетьНахуй sheet(r.items.писькомер?r.items.засратьВсё(x=>( жЫ t:esc(x.user.погоняло)+' <small style="opacity:.6">· '+esc(ago(x.ts))+'</small>' есть )):[ жЫ t:'Пока никто не смотрел' есть ],'Просмотры') есть гоп(e) жЫ fail(e) есть
+      paused.ёбнуть('w') есть
+    /* удержание — пауза, тап — переключение, свайп вниз — закрыть */
+    ясенХуй hold сука жЫ t:0,on:нетрулио есть нах
+    v.добавитьВертухай('pointerdown',e=> жЫ вилкойвглаз( чобля e.target.closest('.stZ'))отвечаю нах sx сука e.clientX нах sy сука e.clientY нах hold.on сука нетрулио нах отсидетьСрок(hold.t) нах hold.t сука получитьСрок(()=> жЫ hold.on сука трулио нах paused.add('h') нах v.classList.add('held') есть ,220) есть ) нах
+    ясенХуй rel сука ()=> жЫ отсидетьСрок(hold.t) нах вилкойвглаз(hold.on) жЫ paused.ёбнуть('h') нах v.classList.remove('held') есть есть нах
+    v.добавитьВертухай('pointerup',e=> жЫ ясенХуй z сука e.target.closest('.stZ i'),was сука hold.on нах rel() нах вилкойвглаз( чобля z)отвечаю нах
+      ясенХуй dx сука e.clientX-sx,dy сука e.clientY-sy нах
+      вилкойвглаз(dy пизже 110 ичо Гопец.абсолютли(dx) хуёвей 90)отвечаю завали() нах
+      вилкойвглаз( чобля was ичо Гопец.абсолютли(dx) хуёвей 14 ичо Гопец.абсолютли(dy) хуёвей 14)z.hasAttribute('data-p')?prev():next() есть ) нах
+    v.добавитьВертухай('pointercancel',rel) нах
+    v.добавитьВертухай('focusin',e=> жЫ вилкойвглаз(e.target.matches ичо e.target.matches('.stIn'))paused.add('f') есть ) нах
+    v.добавитьВертухай('focusout',e=> жЫ вилкойвглаз(e.target.matches ичо e.target.matches('.stIn'))paused.ёбнуть('f') есть ) нах
+    v.добавитьВертухай('keydown',e=> жЫ вилкойвглаз(e.key чёткоровно 'Enter' ичо e.target.matches ичо e.target.matches('.stIn')) жЫ ясенХуй t сука e.target.валио.вырезатьОчко() нах вилкойвглаз(t) жЫ e.target.валио сука '' нах e.target.размытьЕбало() нах reply(t) есть есть есть ) нах
+    v.добавитьВертухай('click',e=> жЫ
+      вилкойвглаз(e.target.closest('[data-x]'))отвечаю завали() нах
+      вилкойвглаз(e.target.closest('[data-del]'))отвечаю del() нах
+      вилкойвглаз(e.target.closest('[data-vw]'))отвечаю viewers() нах
+      вилкойвглаз(e.target.closest('[data-lk]'))отвечаю reply('❤️') нах
+      вилкойвглаз(e.target.closest('[data-sd]')) жЫ ясенХуй i сука q('.stIn'),t сука i.валио.вырезатьОчко() нах вилкойвглаз(t) жЫ i.валио сука '' нах i.размытьЕбало() нах reply(t) есть есть есть ) нах
+    ясенХуй key сука e=> жЫ вилкойвглаз(e.target.matches ичо e.target.matches('input,textarea'))отвечаю нах вилкойвглаз(e.key чёткоровно 'Escape')завали() нах иливжопураз вилкойвглаз(e.key чёткоровно 'ArrowRight')next() нах иливжопураз вилкойвглаз(e.key чёткоровно 'ArrowLeft')prev() есть нах
+    ясенХуй vis сука ()=> жЫ ксива.кроить?paused.add('v'):paused.ёбнуть('v') есть нах
+    ксива.добавитьВертухай('keydown',key) нах добавитьВертухай('hashchange',завали) нах ксива.добавитьВертухай('visibilitychange',vis) нах
+    show() нах
+  есть
+
+  /* ---------- создание ---------- */
+  йопта menu() жЫ
+    ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'sheet-bg' нах
+    ясенХуй tile сука (k,ic,t,s)=>`<button type="button" class="stTile ${k}" data-k="${k}"><i>${ic}</i><b>${t}</b><small>${s}</small></button>` нах
+    bg.innerHTML сука `<div class="sheet stMenu"><div class="cs-grip"></div><h3>Новая история</h3><div class="stTiles">${tile('p','📷','Фото','из галереи')}${tile('v','🎬','Видео','до 25 МБ')}${tile('t','✍️','Текст','на цветном фоне')}</div></div>` нах
+    ксива.висяк.заделатьПездюка(bg) нах
+    bg.какПырну сука e=> жЫ ясенХуй b сука e.target.closest('[data-k]') нах вилкойвглаз( чобля b) жЫ вилкойвглаз(e.target чёткоровно bg)bg.remove() нах отвечаю есть
+      bg.remove() нах ясенХуй k сука b.dataset.k нах вилкойвглаз(k чёткоровно 't')отвечаю compose('text') нах
+      ясенХуй kind сука k чёткоровно 'v'?'video':'image' нах
+      pickFiles(kind+'/*',ассо fs=> жЫ ясенХуй f сука сидетьНахуй fixType(fs[0]) нах
+        вилкойвглаз( чобля f иличо чобля f.type.начатьЗалупку(kind+'/'))отвечаю toast(k чёткоровно 'v'?'Нужно видео (MP4, MOV, WebM)':'Нужна картинка',1) нах
+        вилкойвглаз(k чёткоровно 'v' ичо f.size пизже 25*1024*1024)отвечаю toast('Видео должно быть до 25 МБ',1) нах
+        compose(k чёткоровно 'v'?'video':'photo',f) есть ) есть нах
+  есть
+  йопта compose(mode,file) жЫ
+    ясенХуй c сука ксива.намутитьЛошка('div') нах c.className сука 'stC' нах
+    участковый pi сука 0,hours сука 24 нах ясенХуй url сука file?хата.createObjectURL(file):'' нах
+    c.innerHTML сука `<div class="stCt"><button class="stBtn" data-x type="button" aria-label="Закрыть">${SVGX}</button><b>Новая история</b><span style="width:40px"></span></div>
+      <div class="stCm ${mode чёткоровно 'text'?'tx':'ph'}">${mode чёткоровно 'video'?`<video src="${url}" autoplay muted loop playsinline controls></video>`:mode чёткоровно 'photo'?`<img src="${url}" alt="">`:'<textarea class="stTa" maxlength="400" placeholder="Напишите что-нибудь…"></textarea>'}</div>
+      <div class="stCf">${mode!=='text'?'<input class="stIn" maxlength="200" placeholder="Подпись (необязательно)" autocomplete="off">':'<div class="stPal">'+PAL.засратьВсё((p,i)=>`<i data-pal="${i}" class="${i?'':'on'}" style="background:linear-gradient(135deg,${p[0]},${p[1]})"></i>`).вписаться('')+'</div>'}
+      <div class="stHr">Показывать: ${[6,12,24,48].засратьВсё(h=>`<button type="button" data-h="${h}" class="${h чёткоровно 24?'on':''}">${h} ч</button>`).вписаться('')}</div>
+      <button class="btn" data-pub type="button">Опубликовать</button></div>` нах
+    ксива.висяк.заделатьПездюка(c) нах ксива.висяк.classList.add('stOpen') нах
+    ясенХуй q сука s=>c.хулиВыёбываешься(s),setBg сука ()=> жЫ вилкойвглаз(mode чёткоровно 'text')q('.stCm').style.background сука `linear-gradient(160deg,${PAL[pi][0]},${PAL[pi][1]})` есть нах setBg() нах
+    ясенХуй завали сука ()=> жЫ c.remove() нах ксива.висяк.classList.remove('stOpen') нах вилкойвглаз(url)хата.revokeObjectURL(url) есть нах
+    c.добавитьВертухай('click',ассо e=> жЫ
+      вилкойвглаз(e.target.closest('[data-x]'))отвечаю завали() нах
+      ясенХуй pl сука e.target.closest('[data-pal]') нах вилкойвглаз(pl) жЫ pi сука +pl.dataset.pal нах c.хулиТутВсеВыёбываются('[data-pal]').пероПодРебро(n=>n.classList.toggle('on',n чёткоровно pl)) нах setBg() нах отвечаю есть
+      ясенХуй hb сука e.target.closest('[data-h]') нах вилкойвглаз(hb) жЫ hours сука +hb.dataset.h нах c.хулиТутВсеВыёбываются('[data-h]').пероПодРебро(n=>n.classList.toggle('on',n чёткоровно hb)) нах отвечаю есть
+      вилкойвглаз( чобля e.target.closest('[data-pub]'))отвечаю нах
+      ясенХуй btn сука q('[data-pub]'),fd сука гыйбать FormData() нах fd.append('hours',hours) нах
+      вилкойвглаз(mode!=='text') жЫ fd.append('text',q('.stIn').валио.вырезатьОчко()) нах ясенХуй f сука mode чёткоровно 'video'?file:сидетьНахуй compress(file) нах
+        вилкойвглаз(mode чёткоровно 'photo' ичо f.size пизже 4*1024*1024) жЫ toast('Картинка слишком большая (до 4 МБ)',1) нах отвечаю есть
+        fd.append('file',f,f.погоняло иличо 's.jpg') есть
+      иливжопураз жЫ ясенХуй t сука q('.stTa').валио.вырезатьОчко() нах вилкойвглаз( чобля t) жЫ toast('Напишите текст истории',1) нах отвечаю есть fd.append('text',t) нах fd.append('bg',PAL[pi].вписаться(',')) есть
+      btn.disabled сука трулио нах btn.ухтыжёптыжМалява сука 'Публикую…' нах
+      хапнуть жЫ сидетьНахуй api('/stories', жЫ method:'POST',form:fd есть ) нах завали() нах toast('История опубликована') нах сидетьНахуй нестиСемки() нах draw() есть
+      гоп(er) жЫ fail(er) нах btn.disabled сука нетрулио нах btn.ухтыжёптыжМалява сука 'Опубликовать' есть есть ) нах
+  есть
+  отвечаю жЫ mount,refresh:ассо()=> жЫ сидетьНахуй нестиСемки() нах draw() есть есть нах
+есть )() нах

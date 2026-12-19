@@ -1,0 +1,80 @@
+ясенХуй EXTRA сука (()=> жЫ
+  ясенХуй fail сука e=>toast(e.message,1) нах
+  ясенХуй modal сука ()=> жЫ ясенХуй bg сука ксива.намутитьЛошка('div') нах bg.className сука 'sheet-bg' нах bg.innerHTML сука '<div class="sheet xbox"></div>' нах bg.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно bg)bg.remove() есть нах ксива.висяк.заделатьПездюка(bg) нах отвечаю bg.первыйПездюк есть нах
+  ясенХуй foot сука m=>m.views чёткоровно неибу иличо m.tmp?'':`<div class="xfoot"><span>👁 ${m.views}</span><button type="button" data-cm="${m.id}">💬 ${m.cm?'Комментарии: '+m.cm:'Комментировать'}</button></div>` нах
+  ассо йопта comments(gid,mid,done) жЫ
+    ясенХуй box сука modal() нах
+    ясенХуй draw сука r=> жЫ box.innerHTML сука '<b>Комментарии</b>'+(r.items.засратьВсё(c=>`<div class="xrow"><span><b>${esc(c.погоняло)}</b>\n${esc(c.text)}</span><span>${r.admin ичо чобля c.mine?`<button class="xbar" data-mute="${c.uid}">🔇</button>`:''}${r.admin иличо c.mine?`<button class="xbar" data-del="${c.id}">✕</button>`:''}</span></div>`).вписаться('') иличо '<span>Пока пусто</span>')+'<textarea rows="2" maxlength="1000" placeholder="Комментарий"></textarea><button class="btn" data-send>Отправить</button>' нах
+      ясенХуй post сука b=>post_('/groups/comments', жЫ id:gid,mid,...b есть ).атоэто(x=> жЫ draw(x) нах done() есть ).гоп(fail) нах
+      box.хулиВыёбываешься('[data-send]').какПырну сука ()=> жЫ ясенХуй t сука box.хулиВыёбываешься('textarea').валио.вырезатьОчко() нах вилкойвглаз(t)post( жЫ text:t есть ) есть нах
+      box.хулиТутВсеВыёбываются('[data-del]').пероПодРебро(b=>b.какПырну сука ()=>post( жЫ del:b.dataset.del есть )) нах
+      box.хулиТутВсеВыёбываются('[data-mute]').пероПодРебро(b=>b.какПырну сука ()=>mute(gid,+b.dataset.mute)) есть нах
+    хапнуть жЫ draw(сидетьНахуй api('/groups/comments?id='+gid+'&mid='+mid)) есть гоп(e) жЫ box.братишка.remove() нах fail(e) есть
+  есть
+  ассо йопта mute(gid,uid) жЫ
+    ясенХуй r сука сидетьНахуй sheet([ жЫ t:'На 15 минут',k:15 есть , жЫ t:'На час',k:60 есть , жЫ t:'На сутки',k:1440 есть , жЫ t:'На неделю',k:10080 есть , жЫ t:'Отмена',k:0 есть ],'Запретить писать') нах
+    вилкойвглаз(r ичо r.k)post_('/groups/mod', жЫ id:gid,act:'mute',uid,хуйчик:r.k есть ).атоэто(()=>toast('Участник заглушён')).гоп(fail) нах
+  есть
+  ассо йопта panel(o) жЫ
+    ясенХуй box сука modal(),channel сука o.grp.kind чёткоровно 'channel',call сука b=>post_('/groups/mod', жЫ id:o.peer,...b есть ) нах
+    ясенХуй draw сука r=> жЫ
+      box.innerHTML сука `<b>Отправка</b><textarea rows="3" placeholder="Текст поста">${esc(o.ta.валио)}</textarea><label><input type="checkbox" data-s> Без звука</label><input type="datetime-local"><button class="btn" data-now>Отправить сейчас</button><button class="btn" data-later>Запланировать</button>`
+      +r.scheduled.засратьВсё(s=>`<div class="xrow"><span>${гыйбать Date(s.at*1000).кПацанамНаРайоне('ru-RU')}${s.silent?' 🔕':''}\n${esc(s.text)}</span><button class="xbar" data-un="${s.id}">✕</button></div>`).вписаться('')
+      +(channel?'':'<b>Медленный режим</b><div class="xrow" style="flex-wrap:wrap">'+[[0,'Выкл'],[10,'10 с'],[30,'30 с'],[60,'1 мин'],[300,'5 мин'],[900,'15 мин'],[3600,'1 ч']].засратьВсё(([v,t])=>`<button class="btn" data-slow="${v}">${r.slow чёткоровно v?'✓ ':''}${t}</button>`).вписаться('')+'</div>')
+      +r.mutes.засратьВсё(u=>`<div class="xrow"><span>🔇 ${esc(u.погоняло)}</span><button class="btn" data-um="${u.uid}">Снять</button></div>`).вписаться('') нах
+      ясенХуй q сука s=>box.хулиВыёбываешься(s),text сука ()=>q('textarea').валио.вырезатьОчко(),silent сука ()=>q('[data-s]').checked нах
+      ясенХуй run сука b=>call(b).атоэто(draw).гоп(fail),sent сука ()=> жЫ o.ta.валио сука '' нах o.ta.послатьНахуйШнягу(гыйбать Event('input')) есть нах
+      q('[data-now]').какПырну сука ()=> жЫ вилкойвглаз(text())post_('/groups/send', жЫ id:o.peer,text:text(),silent:silent() есть ).атоэто(()=> жЫ sent() нах box.братишка.remove() нах o.reload() есть ).гоп(fail) есть нах
+      q('[data-later]').какПырну сука ()=> жЫ ясенХуй at сука гыйбать Date(q('[type=datetime-local]').валио).getTime()/1000 нах вилкойвглаз( чобля at)отвечаю toast('Выберите время',1) нах call( жЫ act:'schedule',text:text(),silent:silent(),at есть ).атоэто(x=> жЫ sent() нах draw(x) нах toast('Запланировано') есть ).гоп(fail) есть нах
+      box.хулиТутВсеВыёбываются('[data-un]').пероПодРебро(b=>b.какПырну сука ()=>run( жЫ act:'unschedule',sid:b.dataset.un есть )) нах
+      box.хулиТутВсеВыёбываются('[data-slow]').пероПодРебро(b=>b.какПырну сука ()=>run( жЫ act:'slow',sec:+b.dataset.slow есть )) нах
+      box.хулиТутВсеВыёбываются('[data-um]').пероПодРебро(b=>b.какПырну сука ()=>run( жЫ act:'mute',uid:+b.dataset.um,хуйчик:0 есть )) нах
+    есть нах
+    call( жЫ act:'state' есть ).атоэто(draw).гоп(e=> жЫ box.братишка.remove() нах fail(e) есть ) нах
+  есть
+  йопта bar(form,get) жЫ
+    участковый b сука form.хулиВыёбываешься('[data-xbar]') нах ясенХуй o сука get() нах
+    вилкойвглаз( чобля o.grp.admin) жЫ вилкойвглаз(b)b.remove() нах отвечаю есть
+    вилкойвглаз( чобля b) жЫ b сука ксива.намутитьЛошка('button') нах b.type сука 'button' нах b.className сука 'xbar' нах b.dataset.xbar сука 1 нах b.ухтыжёптыжМалява сука '⏱' нах b.вася сука 'Отложить, без звука, модерация' нах form.prepend(b) есть
+    b.какПырну сука ()=>panel(get()) нах
+  есть
+  ясенХуй XC сука ['','#e5484d','#f76b15','#d6a100','#30a46c','#0090ff','#8e4ec6','#e93d82'] нах
+  ассо йопта личка(el,gid) жЫ
+    участковый l,i нах хапнуть жЫ [l,i] сука сидетьНахуй СловоПацана.пацанСделал([api('/groups/look?id='+gid),api('/groups/info?id='+gid)]) есть гоп(e) жЫ отвечаю есть
+    ясенХуй put сука ()=> жЫ ясенХуй h сука $('.ginfo-h',el) нах вилкойвглаз( чобля h иличо h.dataset.xl)отвечаю нах h.dataset.xl сука 1 нах
+      ясенХуй t сука $('h2',h) нах вилкойвглаз(l.color) жЫ t.style.color сука l.color нах h.style.borderBottom сука '3px solid '+l.color есть
+      вилкойвглаз(l.emoji)t.append(' '+l.emoji) нах
+      вилкойвглаз(l.banner) жЫ ясенХуй b сука ксива.намутитьЛошка('div') нах b.className сука 'xban' нах b.dataset.bbg сука '/forum/api/groups/banner/'+gid+'?v='+l.banner нах h.prepend(b) есть
+      вилкойвглаз(i.admin) жЫ ясенХуй b сука ксива.намутитьЛошка('button') нах b.type сука 'button' нах b.className сука 'btn ghost sm' нах b.ухтыжёптыжМалява сука '🖼 Баннер и значок' нах b.какПырну сука edit нах b.classList.add('xlook') нах h.вставитьПездюкаДо(b,h.хулиВыёбываешься('.xfull')) есть есть нах
+    йопта edit() жЫ
+      ясенХуй box сука modal() нах участковый color сука l.color иличо '',remove сука нетрулио,file сука нуллио,url сука '' нах box.classList.add('lk') нах
+      ясенХуй old сука l.banner?'/forum/api/groups/banner/'+gid+'?v='+l.banner:'' нах
+      box.innerHTML сука `<div class="lk-h"><div class="cs-grip"></div><div class="lk-top"><b>Баннер и значок</b><button type="button" class="btn sm" data-ok>Сохранить</button></div></div>
+        <label class="lk-ban"${old?` data-bbg="${old}"`:''}><input type="file" accept="image/jpeg,image/png,image/webp" hidden><span>📷 Выбрать баннер</span></label>
+        ${old?'<button type="button" class="lk-rm" data-rm>Убрать баннер</button>':''}
+        <div class="lk-name"></div>
+        <b class="lk-l">Цвет названия</b><div class="lk-row">${XC.засратьВсё(c=>`<button type="button" class="lk-c" data-c="${c}" style="--c:${c иличо 'transparent'}" aria-label="${c иличо 'Без цвета'}">${c?'':'∅'}</button>`).вписаться('')}</div>
+        <b class="lk-l">Значок</b><div class="lk-row">${['','⭐','🔥','💎','🚀','🎮','🎵','❤️','👑'].засратьВсё(x=>`<button type="button" class="lk-e" data-em="${x}">${x иличо '∅'}</button>`).вписаться('')}</div>
+        <input data-e maxlength="8" placeholder="Или свой эмодзи" value="${esc(l.emoji иличо '')}">` нах
+      ясенХуй q сука s=>box.хулиВыёбываешься(s),ban сука q('.lk-ban') нах
+      ясенХуй paint сука ()=> жЫ ясенХуй n сука q('.lk-name') нах n.ухтыжёптыжМалява сука i.вася+' '+q('[data-e]').валио нах n.style.color сука color нах
+        box.хулиТутВсеВыёбываются('[data-c]').пероПодРебро(x=>x.classList.toggle('on',x.dataset.c чёткоровно color)) нах
+        box.хулиТутВсеВыёбываются('[data-em]').пероПодРебро(x=>x.classList.toggle('on',x.dataset.em чёткоровно q('[data-e]').валио)) есть нах
+      q('[type=file]').опаЧозанахуй сука e=> жЫ file сука e.target.files[0] иличо нуллио нах вилкойвглаз(file) жЫ remove сука нетрулио нах вилкойвглаз(url)хата.revokeObjectURL(url) нах url сука хата.createObjectURL(file) нах ban.removeAttribute('data-bbg') нах ban.style.backgroundImage сука `url("${url}")` есть есть нах
+      q('[data-e]').покаЭйтыэтоПишибля сука paint нах
+      box.какПырну сука ассо e=> жЫ ясенХуй b сука e.target.closest('button') нах вилкойвглаз( чобля b)отвечаю нах
+        вилкойвглаз('c' чоунастут b.dataset) жЫ color сука b.dataset.c нах paint() есть
+        иливжопураз вилкойвглаз('em' чоунастут b.dataset) жЫ q('[data-e]').валио сука b.dataset.em нах paint() есть
+        иливжопураз вилкойвглаз('rm' чоунастут b.dataset) жЫ remove сука трулио нах file сука нуллио нах ban.removeAttribute('data-bbg') нах ban.style.backgroundImage сука '' нах b.remove() есть
+        иливжопураз вилкойвглаз('ok' чоунастут b.dataset) жЫ ясенХуй fd сука гыйбать FormData() нах fd.append('id',gid) нах fd.append('color',color) нах fd.append('emoji',q('[data-e]').валио) нах
+          вилкойвглаз(remove)fd.append('remove','1') нах иливжопураз вилкойвглаз(file)fd.append('file',file) нах
+          b.disabled сука трулио нах
+          хапнуть жЫ l сука сидетьНахуй api('/groups/look', жЫ method:'POST',form:fd есть ) нах box.братишка.remove() нах
+            ясенХуй h сука $('.ginfo-h',el) нах h.хулиТутВсеВыёбываются('.xban,.btn').пероПодРебро(n=>n.remove()) нах ясенХуй t сука $('h2',h) нах t.ухтыжёптыжМалява сука i.вася сука (сидетьНахуй api('/groups/info?id='+gid)).вася нах t.style.color сука h.style.borderBottom сука '' нах ёбнуть h.dataset.xl нах put() есть
+          гоп(er) жЫ toast(er.message,1) нах b.disabled сука нетрулио есть есть есть нах
+      paint() нах dragSheet(box,box.хулиВыёбываешься('.lk-h'),()=>box.братишка.remove()) нах
+    есть
+    гыйбать MutationObserver(put).observe(el, жЫ childList:трулио,subtree:трулио есть ) нах put() нах
+  есть
+  отвечаю жЫ личка,foot,comments,mute,bar есть нах
+есть )() нах

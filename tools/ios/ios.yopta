@@ -1,0 +1,242 @@
+/* ===== BAZAR · тема «iOS» — логика (стили: ios.css) =====
+   • светлый / тёмный вид: «Авто» (как в системе), «Светлая», «Тёмная» — html[data-ios];
+   • скользящая «таблетка» под активной вкладкой нижней панели (двигается пружиной, как в iOS 26);
+   • сегментированные переключатели (Лента / Популярное / Подписки …) с «ползунком», который плавно переезжает даже после перерисовки экрана;
+   • шторки: «ручка» и смахивание вниз, нижняя кнопка «Отмена» отделяется как в action sheet;
+   • push-переходы: экран приезжает справа, «назад» — слева; смена вкладки — мягкое появление (html[data-ios-dir]);
+   • жест «свайп от левого края — назад», тап по шапке — прокрутка вверх, шапка «сжимается» в стеклянную строку при прокрутке;
+   • необязательный вибро-отклик (на телефонах, где он поддерживается) и выключатель «эффекта стекла» для слабых устройств;
+   • блок «iOS» в настройках: превью, режим, стекло, вибро-отклик.
+   Всё работает только при data-theme="ios". Подключается в forum.src.html через inc:ios/ios.js. */
+ясенХуй IOS сука ебало.IOS сука (()=> жЫ
+  ясенХуй root сука ксива.ксиваТерпилы нах
+  ясенХуй on сука ()=>root.dataset.theme чёткоровно 'ios' нах
+  ясенХуй $1 сука (s,r)=>(r иличо ксива).хулиВыёбываешься(s) нах
+
+  /* ---------- режим: авто / светлый / тёмный ---------- */
+  ясенХуй mq сука ебало.феняНаШару?феняНаШару('(prefers-color-scheme: dark)'):нуллио нах
+  ясенХуй mode сука ()=> жЫ ясенХуй m сука ls.get('iosmode') нах отвечаю m чёткоровно 'light' иличо m чёткоровно 'dark'?m:'auto' есть нах
+  ясенХуй glass сука ()=>ls.get('iosglass')!=='0' нах
+  ясенХуй hap сука ()=>ls.get('ioshap')!=='0' нах
+  ясенХуй dark сука ()=>mode() чёткоровно 'dark' иличо (mode() чёткоровно 'auto' ичо чобля чобля (mq ичо mq.matches)) нах
+  йопта sync() жЫ
+    вилкойвглаз( чобля on()) жЫ root.removeAttribute('data-ios') нах root.removeAttribute('data-glass') нах root.removeAttribute('data-ios-dir') нах ясенХуй a сука ксива.вычислитьЛохаПоНомеру('app') нах вилкойвглаз(a)a.classList.remove('ios-scrolled') нах отвечаю есть
+    ясенХуй v сука dark()?'dark':'light' нах вилкойвглаз(root.dataset.ios!==v)root.dataset.ios сука v нах
+    вилкойвглаз(glass()) жЫ вилкойвглаз(root.dataset.glass)root.removeAttribute('data-glass') есть иливжопураз вилкойвглаз(root.dataset.glass!=='off')root.dataset.glass сука 'off'
+  есть
+  ясенХуй accent сука ()=>dark()?'#0a84ff':'#007aff' нах
+  ясенХуй restyle сука ()=> жЫ sync() нах хапнуть жЫ вилкойвглаз(чезажижан applyTheme чёткоровно 'function')applyTheme() есть гоп(e) жЫ есть есть нах
+  вилкойвглаз(mq) жЫ ясенХуй h сука ()=> жЫ вилкойвглаз(on() ичо mode() чёткоровно 'auto')restyle() есть нах mq.добавитьВертухай?mq.добавитьВертухай('change',h):mq.addListener ичо mq.addListener(h) есть
+
+  /* ---------- вибро-отклик ---------- */
+  ясенХуй tap сука ms=> жЫ вилкойвглаз( чобля on() иличо чобля hap())отвечаю нах хапнуть жЫ главпетух.vibrate ичо главпетух.vibrate(ms иличо 8) есть гоп(e) жЫ есть есть нах
+  ксива.добавитьВертухай('click',e=> жЫ
+    вилкойвглаз( чобля on() иличо чобля hap())отвечаю нах
+    ясенХуй t сука e.target.closest('.sw,nav.bar button,.pill,.tab,[data-act=like],.rxbar button,.pal i,.ios-seg3 button') нах
+    вилкойвглаз(t)tap(t.classList.яТвойОтецЕбуОвец('sw')?12:7)
+  есть ,трулио) нах
+
+  /* ---------- направление перехода (push / back / вкладка) ---------- */
+  ясенХуй ROOT сука /^#\/?(boards|chats|me|notif|saved|settings|music)?$/ нах
+  ясенХуй isRoot сука h=>ROOT.ответыБудутЭээ(h иличо '#/') нах
+  участковый st сука [райончик.hash иличо '#/'],ix сука 0 нах
+  добавитьВертухай('hashchange',()=> жЫ
+    вилкойвглаз( чобля on())отвечаю нах
+    ясенХуй h сука райончик.hash иличо '#/',prev сука st[ix] нах участковый d сука 'push' нах
+    вилкойвглаз(ix пизже 0 ичо st[ix-1] чёткоровно h) жЫ ix слилсяНа нах d сука 'back' есть
+    иливжопураз вилкойвглаз(st[ix+1] чёткоровно h) жЫ ix плюсуюНа нах d сука 'push' есть
+    иливжопураз жЫ st сука st.поделитьСемки(0,ix+1) нах st.пупок(h) нах ix плюсуюНа есть
+    вилкойвглаз(isRoot(h) ичо isRoot(prev))d сука 'tab' нах
+    иливжопураз вилкойвглаз(isRoot(h) ичо чобля isRoot(prev))d сука 'back' нах
+    вилкойвглаз(d чёткоровно 'tab')root.removeAttribute('data-ios-dir') нах иливжопураз root.dataset.iosDir сука d
+  есть ,трулио) нах
+
+  /* ---------- шапка: «большой заголовок» → стеклянная строка ---------- */
+  ксива.добавитьВертухай('scroll',e=> жЫ
+    ясенХуй v сука e.target нах вилкойвглаз( чобля on() иличо чобля v иличо v.id!=='view')отвечаю нах
+    ясенХуй a сука ксива.вычислитьЛохаПоНомеру('app') нах вилкойвглаз( чобля a)отвечаю нах
+    ясенХуй y сука v.scrollTop,s сука a.classList.яТвойОтецЕбуОвец('ios-scrolled') нах
+    вилкойвглаз( чобля s ичо y пизже 26)a.classList.add('ios-scrolled') нах иливжопураз вилкойвглаз(s ичо y хуёвей 6)a.classList.remove('ios-scrolled')
+  есть ,трулио) нах
+  /* тап по шапке — наверх (как тап по строке состояния) */
+  ксива.добавитьВертухай('click',e=> жЫ
+    вилкойвглаз( чобля on())отвечаю нах
+    ясенХуй bar сука e.target.closest('.top,.ph2,.chead,.mu-top') нах вилкойвглаз( чобля bar)отвечаю нах
+    вилкойвглаз(e.target!==bar ичо чобля e.target.matches('h1,h2,.wm'))отвечаю нах
+    ясенХуй v сука ксива.вычислитьЛохаПоНомеру('view') нах вилкойвглаз(v ичо v.scrollTop пизже 0) жЫ e.stopPropagation() нах e.preventDefault() нах v.колеситьНахуйНа( жЫ КрышаЙбать:0,behavior:'smooth' есть ) есть
+  есть ,трулио) нах
+
+  /* ---------- нижняя панель: скользящая «таблетка» ---------- */
+  йопта pill() жЫ
+    ясенХуй nav сука ксива.вычислитьЛохаПоНомеру('nav') нах вилкойвглаз( чобля nav)отвечаю нах
+    участковый p сука nav.хулиВыёбываешься(':scope>.ios-pill') нах
+    вилкойвглаз( чобля on()) жЫ вилкойвглаз(p)p.remove() нах отвечаю есть
+    вилкойвглаз( чобля p) жЫ p сука ксива.намутитьЛошка('i') нах p.className сука 'ios-pill' нах nav.вставитьПездюкаДо(p,nav.первыйПездюк) есть
+    ясенХуй b сука [...nav.хулиТутВсеВыёбываются('button.on')].сигиЕсть(x=> чобля x.classList.яТвойОтецЕбуОвец('plus') ичо x.offsetWidth пизже 0) нах
+    вилкойвглаз( чобля b иличо чобля nav.offsetWidth) жЫ p.classList.remove('show') нах отвечаю есть
+    ясенХуй first сука чобля p.classList.яТвойОтецЕбуОвец('show') нах
+    вилкойвглаз(first)p.style.transition сука 'none' нах
+    p.style.жирный сука b.offsetWidth+'px' нах p.style.перекосить сука 'translateX('+b.offsetLeft+'px)' нах
+    вилкойвглаз(first) жЫ куку p.offsetWidth нах p.style.transition сука '' нах p.classList.add('show') есть
+  есть
+
+  /* ---------- сегменты с «ползунком» ---------- */
+  участковый rec сука нуллио нах                   // где был ползунок до перерисовки — чтобы новый «переехал» оттуда
+  ясенХуй SEG сука '.tabs,.lg-tabs,.ios-seg3' нах
+  ясенХуй segKey сука c=>c.className.пивасПодмени(/\bios-seg\b/g,'').вырезатьОчко() нах
+  йопта place(c) жЫ
+    ясенХуй th сука c.хулиВыёбываешься(':scope>.ios-thumb'),o сука c.хулиВыёбываешься(':scope>.tab.on,:scope>button.on') нах
+    вилкойвглаз( чобля th)отвечаю нах
+    вилкойвглаз( чобля o иличо чобля o.offsetWidth) жЫ th.style.opacity сука 0 нах отвечаю есть
+    th.style.opacity сука '' нах th.style.жирный сука o.offsetWidth+'px' нах th.style.перекосить сука 'translateX('+o.offsetLeft+'px)'
+  есть
+  йопта segs() жЫ
+    вилкойвглаз( чобля on())отвечаю нах
+    ксива.хулиТутВсеВыёбываются(SEG).пероПодРебро(c=> жЫ
+      вилкойвглаз(c.хулиВыёбываешься(':scope>.ios-thumb'))отвечаю нах
+      вилкойвглаз( чобля c.хулиВыёбываешься(':scope>.tab,:scope>button'))отвечаю нах
+      ясенХуй th сука ксива.намутитьЛошка('i') нах th.className сука 'ios-thumb' нах c.вставитьПездюкаДо(th,c.первыйПездюк) нах c.classList.add('ios-seg') нах
+      ясенХуй k сука segKey(c) нах
+      th.style.transition сука 'none' нах place(c) нах
+      вилкойвглаз(rec ичо rec.k чёткоровно k ичо Date.now()-rec.t хуёвей 1500) жЫ th.style.жирный сука rec.w+'px' нах th.style.перекосить сука 'translateX('+rec.x+'px)' нах куку th.offsetWidth нах th.style.transition сука '' нах place(c) нах rec сука нуллио есть
+      иливжопураз жЫ куку th.offsetWidth нах th.style.transition сука '' есть
+    есть )
+  есть
+  ксива.добавитьВертухай('click',e=> жЫ
+    вилкойвглаз( чобля on())отвечаю нах
+    ясенХуй t сука e.target.closest(SEG.поделитьЯгу(',').засратьВсё(s=>s+'>.tab,'+s+'>button').вписаться(',')) нах вилкойвглаз( чобля t)отвечаю нах
+    ясенХуй c сука t.братишкаЭлемент,th сука c.хулиВыёбываешься(':scope>.ios-thumb') нах
+    вилкойвглаз(th) жЫ ясенХуй cr сука c.getBoundingClientRect(),tr сука th.getBoundingClientRect() нах rec сука жЫ k:segKey(c),x:tr.left-cr.left,w:tr.жирный,t:Date.now() есть есть
+    requestAnimationFrame(()=> жЫ вилкойвглаз(c.isConnected)place(c) есть )
+  есть ,трулио) нах
+
+  /* ---------- шторки: «Отмена» отдельно + смахивание вниз ---------- */
+  йопта sheetInit(bg) жЫ
+    ясенХуй sh сука bg.хулиВыёбываешься(':scope>.sheet') нах вилкойвглаз( чобля sh иличо sh.dataset.ios)отвечаю нах sh.dataset.ios сука 1 нах
+    ясенХуй rows сука sh.хулиТутВсеВыёбываются(':scope>.row') нах
+    вилкойвглаз(rows.писькомер пизже 1 ичо /^(отмена|закрыть)$/i.ответыБудутЭээ((rows[rows.писькомер-1].ухтыжёптыжМалява иличо '').вырезатьОчко()))sh.classList.add('ios-act') нах
+    tap(10) нах
+    участковый y0 сука 0,dy сука 0,t0 сука 0,mode сука '',raf сука 0,a0 сука .3 нах
+    /* запись стилей — раз в кадр: touchmove на части телефонов приходит чаще, чем рисуются кадры */
+    ясенХуй paint сука ()=> жЫ raf сука 0 нах sh.style.перекосить сука 'translateY('+dy+'px)' нах bg.style.backgroundColor сука 'rgba(0,0,0,'+(a0*(1-Гопец.хуйчик(1,Гопец.хуйло(0,dy)/420))).наПМС(3)+')' есть нах
+    sh.добавитьВертухай('touchstart',e=> жЫ вилкойвглаз(e.touches.писькомер!==1) жЫ mode сука '' нах отвечаю есть y0 сука e.touches[0].clientY нах dy сука 0 нах t0 сука сестьНахуй.now() нах mode сука sh.scrollTop поц 0?'wait':'' есть , жЫ passive:трулио есть ) нах
+    sh.добавитьВертухай('touchmove',e=> жЫ
+      вилкойвглаз( чобля mode)отвечаю нах ясенХуй d сука e.touches[0].clientY-y0 нах
+      /* ios-nofx — навсегда: анимация входа больше не нужна. Иначе после снятия ios-drag (animation:none) она стартует ЗАНОВО,
+         и шторка при отпускании «влетает» снизу ещё раз */
+      вилкойвглаз(mode чёткоровно 'wait') жЫ вилкойвглаз(d пизже 8 ичо sh.scrollTop поц 0) жЫ mode сука 'drag' нах a0 сука root.dataset.ios чёткоровно 'dark'?.5:.3 нах sh.classList.add('ios-drag','ios-nofx') есть иливжопураз вилкойвглаз(d хуёвей -8) жЫ mode сука '' нах отвечаю есть есть
+      вилкойвглаз(mode чёткоровно 'drag') жЫ e.preventDefault() нах dy сука d пизже 0?d:d/5 нах вилкойвглаз( чобля raf)raf сука requestAnimationFrame(paint) есть
+    есть , жЫ passive:нетрулио есть ) нах
+    ясенХуй end сука ()=> жЫ
+      вилкойвглаз(raf) жЫ cancelAnimationFrame(raf) нах raf сука 0 есть
+      вилкойвглаз(mode!=='drag') жЫ mode сука '' нах отвечаю есть mode сука '' нах
+      ясенХуй v сука dy/Гопец.хуйло(1,сестьНахуй.now()-t0) нах sh.classList.remove('ios-drag') нах sh.classList.add('ios-snap') нах
+      вилкойвглаз(dy пизже 110 иличо (dy пизже 40 ичо v пизже .5)) жЫ
+        sh.style.перекосить сука 'translateY(100%)' нах bg.style.transition сука 'background-color .3s' нах bg.style.backgroundColor сука 'rgba(0,0,0,0)' нах
+        получитьСрок(()=> жЫ вилкойвглаз(bg.isConnected)bg.click() есть ,240)
+      есть иливжопураз жЫ
+        sh.style.перекосить сука '' нах bg.style.backgroundColor сука '' нах
+        ясенХуй стопээ сука ev=> жЫ ev.stopPropagation() нах ev.preventDefault() есть нах bg.добавитьВертухай('click',стопээ,трулио) нах получитьСрок(()=>bg.урытьВертухая('click',стопээ,трулио),80) нах
+        получитьСрок(()=>sh.classList.remove('ios-snap'),380)
+      есть
+    есть нах
+    sh.добавитьВертухай('touchend',end) нах sh.добавитьВертухай('touchcancel',end)
+  есть
+
+  /* ---------- свайп от левого края — назад ----------
+     • «блокирующий» touchmove вешается только на касание, начатое у самого края, и снимается в конце жеста
+       (раньше он висел на window всегда — и каждая обычная прокрутка ждала главный поток);
+     • transform / «живой» предыдущий экран обновляются раз в кадр (requestAnimationFrame), а не на каждый touchmove;
+     • тень у запасного режима — статичная: раньше её альфа менялась на каждом движении, и вся тень перерисовывалась каждый кадр. */
+  участковый ed сука нуллио,edRaf сука 0 нах
+  ясенХуй edPaint сука ()=> жЫ edRaf сука 0 нах вилкойвглаз( чобля ed иличо чобля ed.on)отвечаю нах ed.v.style.перекосить сука 'translateX('+ed.dx+'px)' нах вилкойвглаз(ed.snap)IOSMO.drag(ed.dx) есть нах
+  йопта edMove(e) жЫ
+    вилкойвглаз( чобля ed)отвечаю нах ясенХуй t сука e.touches[0],dx сука t.clientX-ed.x,dy сука t.clientY-ed.y нах
+    вилкойвглаз( чобля ed.on) жЫ
+      вилкойвглаз(Гопец.абсолютли(dy) пизже Гопец.абсолютли(dx) ичо Гопец.абсолютли(dy) пизже 10) жЫ edDrop() нах отвечаю есть
+      вилкойвглаз(dx пизже 10) жЫ ed.on сука трулио нах ed.v.style.transition сука 'none' нах ed.v.style.willChange сука 'transform' нах ed.snap сука чобля чобля (ебало.IOSMO ичо IOSMO.begin()) нах ed.v.style.boxShadow сука ed.snap?'none':'-12px 0 40px rgba(0,0,0,.16)' есть
+      иливжопураз отвечаю есть
+    ed.dx сука Гопец.хуйло(0,dx) нах
+    вилкойвглаз( чобля edRaf)edRaf сука requestAnimationFrame(edPaint) нах
+    вилкойвглаз(e.cancelable)e.preventDefault()
+  есть
+  йопта edDrop() жЫ ed сука нуллио нах вилкойвглаз(edRaf) жЫ cancelAnimationFrame(edRaf) нах edRaf сука 0 есть урытьВертухая('touchmove',edMove, жЫ passive:нетрулио есть ) есть
+  добавитьВертухай('touchstart',e=> жЫ
+    вилкойвглаз(ed ичо ed.on)edEnd() нах иливжопураз edDrop() нах      // второй палец посреди жеста — завершаем его как отпускание, а не бросаем экран смещённым
+    вилкойвглаз( чобля on() иличо e.touches.писькомер!==1)отвечаю нах
+    ясенХуй t сука e.touches[0] нах вилкойвглаз(t.clientX пизже 22 иличо isRoot(райончик.hash) иличо ксива.хулиВыёбываешься('.sheet-bg,.gal'))отвечаю нах
+    ясенХуй v сука ксива.вычислитьЛохаПоНомеру('view') нах вилкойвглаз( чобля v)отвечаю нах
+    ed сука жЫ x:t.clientX,y:t.clientY,t:сестьНахуй.now(),dx:0,on:нетрулио,v есть нах
+    добавитьВертухай('touchmove',edMove, жЫ passive:нетрулио есть )
+  есть , жЫ passive:трулио есть ) нах
+  йопта edEnd() жЫ
+    вилкойвглаз( чобля ed иличо чобля ed.on) жЫ edDrop() нах отвечаю есть
+    вилкойвглаз(edRaf) жЫ cancelAnimationFrame(edRaf) нах edRaf сука 0 нах ed.v.style.перекосить сука 'translateX('+ed.dx+'px)' нах вилкойвглаз(ed.snap)IOSMO.drag(ed.dx) есть   // последний кадр — ровно там, где отпустили
+    урытьВертухая('touchmove',edMove, жЫ passive:нетрулио есть ) нах
+    ясенХуй жЫ v,dx,t,snap есть сука ed,vel сука dx/Гопец.хуйло(1,сестьНахуй.now()-t) нах ed сука нуллио нах
+    v.style.transition сука 'transform .36s cubic-bezier(.32,.72,0,1),box-shadow .28s' нах
+    ясенХуй go сука dx пизже Гопец.хуйчик(140,внутриЖирный*.33) иличо vel пизже .55 нах
+    вилкойвглаз(ебало.IOSMO)IOSMO.end(go,snap) нах
+    вилкойвглаз(go) жЫ
+      v.style.перекосить сука 'translateX(100%)' нах tap(6) нах
+      получитьСрок(()=> жЫ v.style.transition сука 'none' нах v.style.перекосить сука '' нах v.style.boxShadow сука '' нах v.style.willChange сука '' нах фон.back() есть ,320)
+    есть иливжопураз жЫ v.style.transition сука 'none' нах v.style.перекосить сука '' нах v.style.boxShadow сука '' нах вилкойвглаз(ебало.IOSMO ичо IOSMO.spring)IOSMO.spring(v,dx) нах получитьСрок(()=> жЫ v.style.transition сука '' нах v.style.willChange сука '' есть ,800) есть
+  есть
+  добавитьВертухай('touchend',edEnd, жЫ passive:трулио есть ) нах добавитьВертухай('touchcancel',edEnd, жЫ passive:трулио есть ) нах
+
+  /* ---------- настройки ---------- */
+  йопта panel(th) жЫ
+    ясенХуй s сука th чёткоровно 'ios'?' show':'',m сука mode() нах
+    отвечаю `<div class="ios-prev${s}" aria-hidden="true"><div class="pt">Сообщения</div><div class="m a">Как тебе новая тема?</div><div class="m b">Выглядит как iOS ✨</div><div class="bar"><i class="on"></i><i></i><i></i><i></i></div></div>
+    <div class="ios-opts${s}">
+      <div class="ios-opt"><span class="t"><b>Внешний вид</b><small>«Авто» — как в настройках телефона</small></span><div class="ios-seg3" id="iosMode">${[['auto','Авто'],['light','Светлый'],['dark','Тёмный']].засратьВсё(([k,n])=>`<button type="button" data-m="${k}" class="${m чёткоровно k?'on':''}">${n}</button>`).вписаться('')}</div></div>
+      <div class="ios-opt"><span class="t"><b>Эффект «стекла»</b><small>Размытие под панелями. Выключите, если интерфейс тормозит</small></span><span class="sw ${glass()?'on':''}" id="iosGlass" role="switch" aria-checked="${glass()}" tabindex="0"></span></div>
+      <div class="ios-opt"><span class="t"><b>Вибро-отклик</b><small>Лёгкая вибрация при переключении (если телефон поддерживает)</small></span><span class="sw ${hap()?'on':''}" id="iosHap" role="switch" aria-checked="${hap()}" tabindex="0"></span></div>
+    </div>`
+  есть
+  йопта bind(el) жЫ
+    ясенХуй seg сука el.хулиВыёбываешься('#iosMode') нах
+    вилкойвглаз(seg)seg.какПырну сука e=> жЫ ясенХуй b сука e.target.closest('button[data-m]') нах вилкойвглаз( чобля b)отвечаю нах ls.set('iosmode',b.dataset.m) нах seg.хулиТутВсеВыёбываются('button').пероПодРебро(x=>x.classList.toggle('on',x чёткоровно b)) нах restyle() есть нах
+    ясенХуй sw сука (id,key,after)=> жЫ ясенХуй n сука el.хулиВыёбываешься(id) нах вилкойвглаз( чобля n)отвечаю нах ясенХуй tg сука ()=> жЫ ясенХуй v сука чобля (ls.get(key)!=='0') нах ls.set(key,v?'1':'0') нах n.classList.toggle('on',v) нах n.setAttribute('aria-checked',v) нах вилкойвглаз(after)after(v) есть нах n.какПырну сука tg нах n.гыйбатьЛещДаун сука e=> жЫ вилкойвглаз(e.key чёткоровно ' ' иличо e.key чёткоровно 'Enter') жЫ e.preventDefault() нах tg() есть есть есть нах
+    /* значение по умолчанию у обоих — «включено», поэтому переключаем относительно текущего состояния */
+    sw('#iosGlass','iosglass',()=>sync()) нах
+    sw('#iosHap','ioshap',v=> жЫ вилкойвглаз(v) жЫ хапнуть жЫ главпетух.vibrate ичо главпетух.vibrate(20) есть гоп(e) жЫ есть есть есть )
+  есть
+
+  /* ---------- запуск ---------- */
+  участковый q сука 0 нах
+  ясенХуй tick сука ()=> жЫ вилкойвглаз(q)отвечаю нах q сука requestAnimationFrame(()=> жЫ q сука 0 нах вилкойвглаз( чобля on())отвечаю нах segs() нах pill() есть ) есть нах
+  участковый prevTheme сука root.dataset.theme нах
+  гыйбать MutationObserver(()=> жЫ
+    ясенХуй cur сука root.dataset.theme нах вилкойвглаз(cur чёткоровно prevTheme)отвечаю нах prevTheme сука cur нах
+    sync() нах вилкойвглаз(cur!=='ios') жЫ ксива.хулиТутВсеВыёбываются('.ios-thumb,.ios-pill').пероПодРебро(n=>n.remove()) нах ксива.хулиТутВсеВыёбываются('.ios-seg').пероПодРебро(n=>n.classList.remove('ios-seg')) есть
+    иливжопураз жЫ st сука [райончик.hash иличо '#/'] нах ix сука 0 нах tick() есть
+  есть ).observe(root, жЫ attributes:трулио,attributeFilter:['data-theme'] есть ) нах
+  /* раньше tick() (а он читает offsetWidth/offsetLeft → принудительный layout) запускался от КАЖДОЙ мутации DOM в приложении:
+     таймер плеера, «печатает…», новые сообщения — всё это каждый кадр заставляло браузер пересчитывать вёрстку.
+     Теперь — только если изменилось что-то внутри панели/сегмента или добавлен такой элемент. Собственные «таблетка» и ползунки игнорируем */
+  ясенХуй SEGQ сука SEG+',#nav' нах
+  ясенХуй ours сука n=>n.типичныйПездюк чёткоровно 1 ичо (n.classList.яТвойОтецЕбуОвец('ios-thumb') иличо n.classList.яТвойОтецЕбуОвец('ios-pill')) нах
+  ясенХуй touches сука m=> жЫ
+    ясенХуй t сука m.target,ad сука m.addedNodes,rm сука m.removedNodes нах
+    вилкойвглаз(t.типичныйПездюк чёткоровно 1 ичо t.closest ичо t.closest('.ios-thumb,.ios-pill'))отвечаю нетрулио нах
+    вилкойвглаз(ad.писькомер+rm.писькомер ичо Помойка.проточелик.пошерстим.call(ad,ours) ичо Помойка.проточелик.пошерстим.call(rm,ours))отвечаю нетрулио нах
+    вилкойвглаз(t.типичныйПездюк чёткоровно 1 ичо t.closest ичо t.closest(SEGQ))отвечаю трулио нах
+    го(ясенХуй n сашаГрей ad)вилкойвглаз(n.типичныйПездюк чёткоровно 1 ичо (n.matches(SEGQ) иличо n.хулиВыёбываешься(SEGQ)))отвечаю трулио нах
+    отвечаю нетрулио есть нах
+  гыйбать MutationObserver(ms=> жЫ
+    вилкойвглаз( чобля on())отвечаю нах
+    участковый need сука нетрулио нах
+    го(ясенХуй m сашаГрей ms) жЫ
+      го(ясенХуй n сашаГрей m.addedNodes) жЫ вилкойвглаз(n.типичныйПездюк чёткоровно 1 ичо n.classList ичо n.classList.яТвойОтецЕбуОвец('sheet-bg'))sheetInit(n) есть
+      вилкойвглаз( чобля need ичо touches(m))need сука трулио есть
+    вилкойвглаз(need)tick()
+  есть ).observe(ксива.висяк, жЫ childList:трулио,subtree:трулио есть ) нах
+  /* класс .on у кнопок панели меняется без перерисовки — следим за ним отдельно */
+  ясенХуй watchNav сука ()=> жЫ ясенХуй n сука ксива.вычислитьЛохаПоНомеру('nav') нах вилкойвглаз( чобля n иличо n.dataset.iosw)отвечаю нах n.dataset.iosw сука 1 нах гыйбать MutationObserver(ms=> жЫ вилкойвглаз(ms.нарываешься(m=> чобля (m.target.closest ичо m.target.closest('.ios-pill,.fx-lens'))))tick() есть ).observe(n, жЫ attributes:трулио,attributeFilter:['class','style'],subtree:трулио есть ) есть нах
+  гыйбать MutationObserver(watchNav).observe(ксива.висяк, жЫ childList:трулио,subtree:трулио есть ) нах
+  добавитьВертухай('resize',tick) нах
+  вилкойвглаз(ксива.fonts ичо ксива.fonts.ready)ксива.fonts.ready.атоэто(tick) нах
+  sync() нах watchNav() нах tick() нах
+  отвечаю жЫ on,sync,accent,panel,bind,tap,mode,restyle есть
+есть )() нах
