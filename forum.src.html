@@ -2531,7 +2531,9 @@ async function viewChat(el,peer,G){
   const nameOf=m=>G?((users[m.uid]||{}).name||'Участник'):pname;
   const prev=m=>m?(m.sticker?'🖼 Стикер':m.body?m.body.replace(/:em\d+:/g,'🙂'):(m.voice?'🎤 Голосовое сообщение':m.note?'📹 Видеосообщение':m.file?(m.file.kind==='image'?(m.file.gif?'GIF':'📷 Фото'):m.file.kind==='video'?'🎬 Видео':'📎 '+m.file.name):'')):'';
   const TK1='<svg class="tk sd" viewBox="0 0 17 11" aria-label="отправлено"><path d="M1.2 5.9 4.3 9 9.8 2.1"/></svg>',TK2='<svg class="tk rd" viewBox="0 0 17 11" aria-label="прочитано"><path d="M1.2 5.9 4.3 9 9.8 2.1M7.1 7 8.9 9 14.4 2.1"/></svg>';
-  const tick=m=>(m.pinned?'📌 ':'')+(m.edited?'изм. ':'')+'<span class="tm">'+clock(m.ts)+'</span>'+(m.tmp&&m.state==='send'?' <i class="sti"></i>':m.tmp&&m.state==='fail'?' ⚠ не отправлено':m.mine?(m.read?TK2:TK1):'');
+  /* статус своего сообщения — внутри пузыря, как раньше. Обёртка .mst (без стилей) нужна только для того, чтобы patchLog менял его на месте, не пересоздавая строку */
+  const mst=m=>{const x=m.tmp&&m.state==='send'?' <i class="sti"></i>':m.tmp&&m.state==='fail'?' ⚠ не отправлено':m.mine?(m.read?TK2:TK1):'';return x?'<span class="mst">'+x+'</span>':''};
+  const tick=m=>(m.pinned?'📌 ':'')+(m.edited?'изм. ':'')+'<span class="tm">'+clock(m.ts)+'</span>'+mst(m);
   const quoteHtml=(m,solo)=>{if(!m.reply)return'';const r=m.reply;return `<div class="rq${r.gone?' gone':''}${solo?' solo':''}" data-rq="${r.id}"><b>${esc(r.gone?'Ответ':(r.mine?'Вы':(r.name||pname)))}</b><span>${fmtPrev(r.text)}</span></div>`};
   const pqHtml=m=>{const q=m.post;if(!q)return'';
     if(q.gone)return `<div class="pq gone"><div class="pqt"><span class="pqa">Ответ на пост</span><b>Пост удалён</b></div></div>`;
@@ -2561,6 +2563,19 @@ async function viewChat(el,peer,G){
   /* Список сообщений обновляется точечно: меняются только изменившиеся строки, остальные (картинки, плеер голосовых, превью ссылок) не трогаем — чат не мигает и не зависает */
   const withOut=list=>{if(!out.length)return list;const ids=new Set(list.map(m=>+m.id));out=out.filter(o=>!(o.sid&&ids.has(+o.sid)));return out.length?list.concat(out):list};
   const keyOf=m=>m.tmp?m.k:(kmap.get(+m.id)||'m'+m.id);
+  /* Смена ТОЛЬКО статуса (отправляется → отправлено → прочитано, «не отправлено») и id (временный → настоящий): обновляем бейдж сбоку на месте.
+     Раньше строка пересоздавалась целиком — фото, стикер и сам пузырь перерисовывались и мигали при каждой смене статуса */
+  const ROWRE=/^(<div class="mrow[^"]*?)( pend| fail)?" data-mid="([^"]*)"( data-o="1")?/,MSTRE=/<span class="mst">([\s\S]*?)<\/span>/;
+  const splitRow=h=>{const m=ROWRE.exec(h);if(!m)return null;let s='';
+    const b=h.replace(ROWRE,'$1" data-mid=""').replace(MSTRE,(_,x)=>{s=x;return '<span class="mst"></span>'});
+    return{b,s,st:(m[2]||'').trim(),mid:m[3],o:!!m[4]}};
+  const inPlace=(n,it)=>{
+    const a=splitRow(it.h);if(!a)return false;
+    const p=n._p||(n._p=splitRow(n._h));if(!p||p.b!==a.b)return false;
+    const slot=n.querySelector('.mst');if(!slot)return false;
+    slot.innerHTML=a.s;n.classList.toggle('pend',a.st==='pend');n.classList.toggle('fail',a.st==='fail');
+    if(a.o)n.setAttribute('data-o','1');else n.removeAttribute('data-o');
+    n.dataset.mid=a.mid;n._h=it.h;n._p=a;return true};
   const patchLog=(items,anim)=>{
     const old=new Map();Array.prototype.forEach.call(log.children,n=>{if(n._k)old.set(n._k,n)});
     /* строки, которых больше нет на сервере (собеседник удалил): видимые — «пылью», остальные просто убираем */
@@ -2571,6 +2586,7 @@ async function viewChat(el,peer,G){
     const nodes=[],fresh=[],tp=document.createElement('template');
     items.forEach(it=>{const n=old.get(it.k);
       if(n&&n._h===it.h){old.delete(it.k);nodes.push(n);return}
+      if(n&&it.row&&inPlace(n,it)){old.delete(it.k);nodes.push(n);return}
       tp.innerHTML=it.h;const nn=tp.content.firstElementChild;nn._k=it.k;nn._h=it.h;
       if(n){old.delete(it.k);n.replaceWith(nn)}else if(it.row)fresh.push(nn);
       nodes.push(nn)});
