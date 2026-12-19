@@ -110,6 +110,12 @@ html[data-theme=ios] #app.ios-scrolled .top .wm{font-size:20px;letter-spacing:-.
 [data-theme=ios] .pill.on::after{display:none}
 [data-theme=ios] .pill .badge{top:6px;right:calc(50% - 28px)}
 [data-theme=ios] .badge{background:var(--ios-red);color:#fff;box-shadow:0 0 0 2px var(--bg);font-weight:700}
+/* в iOS значки не «пульсируют»: бесконечные анимации box-shadow / filter / border-color перерисовывались КАЖДЫЙ кадр —
+   а многие из них лежат внутри панелей с размытием (нижняя панель, поле ввода), и блюр пересчитывался вместе с ними */
+[data-theme=ios] .badge:not([hidden]){animation:badgePop .4s var(--spring) both}
+[data-theme=ios] .send:not(:disabled){animation:none}
+[data-theme=ios] .bi.dev,[data-theme=ios] .bi.adm{animation:none}
+[data-theme=ios] .avw.on::after,[data-theme=ios] .pstat i,[data-theme=ios] .code{animation:none}
 [data-theme=ios] .badge:not([hidden]){animation:iosPop .5s var(--ios-spring) both}
 [data-theme=ios] .compose-row{margin-top:10px}
 
@@ -121,7 +127,7 @@ html[data-theme=ios] #app.ios-scrolled .top .wm{font-size:20px;letter-spacing:-.
 [data-theme=ios] .tabs:not(.ios-seg) .tab.on{background:var(--card)!important;box-shadow:0 2px 6px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04)}
 [data-theme=ios] .tabs .tab:active{transform:scale(.97)}
 .ios-thumb{position:absolute;top:2px;bottom:2px;left:0;border-radius:10px;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.04);z-index:0;pointer-events:none;
-  transition:transform .5s var(--ios-spring),width .5s var(--ios-spring)}
+  transition:transform .5s var(--ios-spring),width .5s var(--ios-spring);will-change:transform}
 html[data-theme=ios][data-ios=dark] .ios-thumb,html[data-theme=ios][data-ios=dark] .tabs:not(.ios-seg) .tab.on{background:#636366!important;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 /* остальные «чипы» — капсулы */
 [data-theme=ios] .chip,[data-theme=ios] .mu-chip,[data-theme=ios] .tchip,[data-theme=ios] .bchip,[data-theme=ios] .ar-chip,[data-theme=ios] .mu-wt{
@@ -288,7 +294,7 @@ html[data-theme=ios] nav.bar .plus.on{background:var(--acc)!important;transform:
 html[data-theme=ios] nav.bar .badge{top:3px;right:calc(50% - 22px)}
 html[data-theme=ios] nav.bar .ios-pill{position:absolute;z-index:0;left:0;top:5px;height:calc(100% - 10px);border-radius:30px;pointer-events:none;
   background:var(--fill);box-shadow:inset 0 0 0 .5px var(--edge2),inset 0 1px 0 var(--edge2);opacity:0;
-  transition:transform .6s var(--ios-spring),width .6s var(--ios-spring),opacity .25s}
+  transition:transform .6s var(--ios-spring),width .6s var(--ios-spring),opacity .25s;will-change:transform}
 html[data-theme=ios] nav.bar .ios-pill.show{opacity:1}
 /* мини-плеер BAZAR WAVE — «стеклянная» плашка над панелью */
 html[data-theme=ios] #muMini{left:16px;right:16px;bottom:calc(10px + 66px + 8px + var(--safe-b));height:60px;border-radius:22px;padding:0 10px 0 8px;gap:10px;overflow:hidden;
@@ -310,7 +316,20 @@ html[data-theme=ios][data-ios=dark] .sheet-bg{background:rgba(0,0,0,.5)}
   padding:22px 10px calc(14px + var(--safe-b));max-height:86%;box-shadow:inset 0 1px 0 var(--edge),0 -10px 50px rgba(0,0,0,.25);
   animation:iosSheet .55s var(--ios-ease) backwards;will-change:transform;overscroll-behavior:contain}
 [data-theme=ios] .sheet::before,[data-theme=ios] .cs-panel::before{content:"";position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--fill2)}
-[data-theme=ios] .sheet.ios-drag{animation:none;transition:none}
+/* шторка — самый большой слой с размытием: пока она выезжает, фон под ней пересчитывался каждый кадр. Теперь она выезжает без размытия
+   (подложка на 88–90% плотная — разницы почти не видно), а размытие включается, когда шторка встала: «анимация» длиной 1 мс с задержкой.
+   В режимах «Жидкое стекло» (data-lg / data-lgr) ничего не меняем — там своя подложка и своё размытие */
+html[data-theme=ios]:not([data-lgr]):not([data-lg]) .sheet,html[data-theme=ios]:not([data-lgr]):not([data-lg]) .cs-panel{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  animation:iosSheet .55s var(--ios-ease) backwards,iosBlurOn 1ms linear .5s forwards}
+@keyframes iosBlurOn{to{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}}
+/* после первого перетаскивания (ios.js ставит ios-nofx) анимация входа больше не нужна — иначе при снятии ios-drag она запускалась заново */
+html[data-theme=ios] .sheet.ios-nofx{animation:none!important}
+html[data-theme=ios]:not([data-lgr]):not([data-lg]) .sheet.ios-nofx{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+/* пока шторку тянут пальцем — без размытия и без переходов (подложка и так почти непрозрачная) */
+html[data-theme=ios] .sheet.ios-drag{transition:none}
+html[data-theme=ios]:not([data-lgr]):not([data-lg]) .sheet.ios-drag{-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-theme=ios] .sheet-bg:has(>.sheet.ios-drag){transition:none}
 [data-theme=ios] .sheet.ios-snap{transition:transform .35s var(--ios-ease)}
 @keyframes iosSheet{from{transform:translateY(100%)}to{transform:none}}
 @keyframes iosFade{from{opacity:0}to{opacity:1}}
@@ -347,7 +366,14 @@ html[data-theme=ios][data-ios=dark] .sheet-bg{background:rgba(0,0,0,.5)}
 [data-theme=ios] .chat-h .ib svg{width:23px;height:23px}
 [data-theme=ios] .chat-log{background:var(--bg);gap:3px;padding:12px 12px 8px}
 :where([data-theme=ios]) .msg{border-radius:19px 19px 19px 6px;background:var(--in-bubble);color:var(--in-txt);border:0;box-shadow:none;padding:8px 13px;font-size:17px;line-height:1.3;letter-spacing:-.015em;
-  transform-origin:0 100%;animation:iosMsg .6s var(--ios-spring) both}
+  transform-origin:0 100%}
+/* пружинный «выскок» — только у НОВОЙ строки: форум сам ставит .mrow.in одному-трём свежим сообщениям и снимает по окончании.
+   Раньше анимация висела на каждом .msg: при открытии чата стартовали десятки пружин сразу (отсюда лаги при входе в чат),
+   а любая перерисовка строки — «прочитано», реакция, правка — заставляла пузырь подпрыгивать заново.
+   Анимируем именно строку (а не пузырь): форум снимает .in по первому animationend строки, поэтому у строки должна быть одна
+   анимация, и она же — пружина (точка трансформации .mrow.in задана в базовых стилях: нижний угол у пузыря). Так же «подпрыгивают» стикеры и кружки */
+[data-theme=ios] .mrow.in{animation:iosMsg .6s var(--ios-spring) both}
+[data-theme=ios] #csPrev .msg{animation:iosMsg .6s var(--ios-spring) both}
 :where([data-theme=ios]) .msg.me{border-radius:19px 19px 6px 19px;background:var(--me-bubble)!important;color:#fff!important;transform-origin:100% 100%}
 [data-theme=ios] .msg small{color:color-mix(in srgb,currentColor 55%,transparent);opacity:1;font-size:11px}
 [data-theme=ios] .msg.me small{color:rgba(255,255,255,.7)}
@@ -428,6 +454,12 @@ html[data-theme=ios] #view.enter .search-box,html[data-theme=ios] #view.enter .e
 /* карточки ленты и списки чуть «всплывают» по очереди — только при открытии корневых вкладок */
 html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .post,html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .grow,
 html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .tcard{animation:iosRise .6s var(--ios-spring) backwards}
+/* Появление по очереди — только у первых элементов: остальные за экраном. Раньше «всплывал» каждый пост/строка списка, и при смене вкладки
+   создавались десятки compositor-слоёв (с картинками!) под экраном — всплеск памяти и растеризации ровно в начале перехода.
+   Специфичность выше правила выше, поэтому :not(...) повторены */
+html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .post:nth-child(n+6),
+html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .grow:nth-child(n+13),
+html[data-theme=ios]:not([data-ios-dir=push]):not([data-ios-dir=back]) #view.enter .tcard:nth-child(n+11){animation:none}
 html[data-theme=ios] #view.enter .post:nth-child(2),html[data-theme=ios] #view.enter .grow:nth-child(2){animation-delay:.04s}
 html[data-theme=ios] #view.enter .post:nth-child(3),html[data-theme=ios] #view.enter .grow:nth-child(3){animation-delay:.08s}
 html[data-theme=ios] #view.enter .post:nth-child(4),html[data-theme=ios] #view.enter .grow:nth-child(4){animation-delay:.12s}

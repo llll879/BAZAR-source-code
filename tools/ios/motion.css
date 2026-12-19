@@ -2,6 +2,13 @@
 /* пока переходом управляет motion.js, старая CSS-анимация появления экрана не нужна */
 html.ios-mo[data-theme=ios] #view.enter{animation:none!important}
 html[data-theme=ios] .ios-nav-ov{contain:strict}
+/* снимок экрана — статичная «картинка»: внутри ничего не должно двигаться. Клонированное дерево заново запускало все свои анимации
+   (кольца историй, шиммеры загрузки, пружины появления) — это бесплатная нагрузка на кадр ровно в момент перехода */
+html[data-theme=ios] .ios-nav-ov *,html[data-theme=ios] .ios-nav-ov *::before,html[data-theme=ios] .ios-nav-ov *::after{animation:none!important;transition:none!important}
+
+/* пока экран едет (переход или жест; класс ставит motion.js) — декоративные бесконечные анимации на главном потоке на паузе:
+   они перерисовывают свои слои каждый кадр и отнимают время у самого движения. Индикатор ожидания (.spin) не трогаем. Потом сами продолжаются */
+html.ios-mv[data-theme=ios] :is(.stA.new,.bz-ld,.vph,.mu-skel,.ly-sk i,.mu-cv .eq i,.pm-eq u,.pm-disc .mu-cv,.cd-eqb i,.np-eq i,#nyFx *){animation-play-state:paused}
 
 /* нажатие: карточка чуть «проваливается» и пружинит обратно, как кнопка на домашнем экране */
 html[data-theme=ios] .tcard,html[data-theme=ios] .grow{transition:transform .6s var(--ios-spring),background-color .2s,opacity .2s}

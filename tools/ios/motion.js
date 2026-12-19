@@ -3,7 +3,10 @@
      у движущегося экрана — мягкая тень по кромке; «назад» — зеркально. Кривая (.32,.72,0,1) — та самая, что у iOS;
    • свайп от левого края «живой»: под пальцем виден предыдущий экран, он едет с параллаксом и светлеет (хуки из ios.js);
    • резиновая оттяжка на краях списка (как rubber-band в iOS) и плавный возврат.
-   Всё только при data-theme="ios", не на широком экране и не при «уменьшении движения». Подключается: inc:ios/motion.js */
+   Всё только при data-theme="ios", не на широком экране и не при «уменьшении движения». Подключается: inc:ios/motion.js
+   Стабильность кадров: во время движения слои заранее выносятся на GPU (will-change только на время перехода), записи стилей жеста
+   склеиваются в один requestAnimationFrame, «блокирующий» touchmove вешается только на жест, который реально может понадобиться,
+   а бесконечные декоративные анимации на главном потоке на это время ставятся на паузу (html.ios-mv, см. motion.css). */
 (()=>{
   const root=document.documentElement,rm=matchMedia('(prefers-reduced-motion:reduce)');
   const on=()=>root.dataset.theme==='ios'&&!rm.matches;
@@ -20,6 +23,10 @@
 
   const moOn=ms=>{root.classList.add('ios-mo');clearTimeout(moT);moT=setTimeout(()=>root.classList.remove('ios-mo'),ms)};
   const moOff=()=>{clearTimeout(moT);root.classList.remove('ios-mo')};
+  /* ios-mv — только пока экран реально едет (переход или жест): на это время декоративные бесконечные анимации на паузе */
+  let mvT=0;
+  const mvOn=ms=>{root.classList.add('ios-mv');clearTimeout(mvT);mvT=setTimeout(()=>root.classList.remove('ios-mv'),ms)};
+  const mvOff=()=>{clearTimeout(mvT);root.classList.remove('ios-mv')};
 
   /* ---------- снимок экрана (всё, что за пределами видимости, заменяем «распорками» — в ленте и чате сотни узлов) ---------- */
   function prune(o,c,vr,d,fix){
@@ -57,9 +64,11 @@
   /* ---------- завершение перехода ---------- */
   function finish(c,keep){
     if(!c||c.done)return;c.done=true;if(cur===c)cur=null;
-    clearTimeout(c.t);try{c.mo&&c.mo.disconnect()}catch(e){}
+    clearTimeout(c.t);clearTimeout(c.w);clearTimeout(c.rrT);try{c.mo&&c.mo.disconnect()}catch(e){}
+    if(c.rr)c.rr();                       // вдруг кто-то ещё ждёт settle() — не оставляем его висеть
+    mvOff();
     for(const a of c.anims||[]){try{a.cancel()}catch(e){}}
-    const v=c.v;if(v){try{v.getAnimations().forEach(a=>a.cancel())}catch(e){}v.style.zIndex=c.z0;v.style.background=c.bg0}
+    const v=c.v;if(v){try{v.getAnimations().forEach(a=>a.cancel())}catch(e){}v.style.zIndex=c.z0;v.style.background=c.bg0;v.style.willChange=c.ww0||''}
     for(const n of [c.dim,c.edge])if(n)try{n.remove()}catch(e){}
     if(c.ov){try{c.ov.remove()}catch(e){}
       if(keep){c.ov.style.transform='';c.ov.style.zIndex='';c.ov.style.transition='';trail.push({from:c.from,to:c.to,el:c.ov});if(trail.length>4)trail.shift()}}
@@ -72,7 +81,9 @@
     const W=c.vr.width,o={duration:DUR,easing:EZ,fill:'forwards'},A=c.anims=[];
     const {dim,edge}=layers(c.vr,c.kind==='push'?W:0);c.dim=dim;c.edge=edge;
     v.style.background='var(--bg)';
-    moOn(DUR+1100);
+    v.style.willChange='transform';dim.style.willChange='opacity';   // слои создаются до первого кадра, а не посреди движения
+    moOn(DUR+1100);mvOn(DUR+250);
+    c.rrT=setTimeout(c.rr,Math.round(DUR*.52));                      // к этому моменту пружина прошла ~90%: тяжёлое можно вставлять (см. settle)
     try{
       if(c.kind==='push'){
         c.ov.style.zIndex=Z.under;v.style.zIndex=Z.over;
@@ -96,7 +107,8 @@
     if(cur)finish(cur);
     const vr=v.getBoundingClientRect();if(!vr.width||!vr.height)return;
     const ov=snapshot(v,vr);ov.style.zIndex=kind==='push'?Z.under:Z.over;mount(ov);
-    const c=cur={kind,from,to,v,vr,ov,started:false,z0:v.style.zIndex,bg0:v.style.background};
+    const c=cur={kind,from,to,v,vr,ov,started:false,z0:v.style.zIndex,bg0:v.style.background,ww0:v.style.willChange};
+    c.ready=new Promise(r=>{c.rr=r});
     moOn(1500);
     /* ждём настоящий контент: render() сразу кладёт спиннер, а через мгновение — страницу. Если страница не успела за 200 мс — едем со спиннером */
     const spinOnly=()=>v.children.length===1&&(v.firstElementChild.classList.contains('spin'));
@@ -126,6 +138,7 @@
       const vr=v.getBoundingClientRect();
       if(Math.abs(t.el._vr.width-vr.width)>2||Math.abs(t.el._vr.height-vr.height)>2)return false;
       if(cur)finish(cur);
+      mvOn(4000);                       // после finish(): он сам снимает флаг движения
       const ov=t.el;ov.style.transition='none';ov.style.zIndex=Z.under;ov.style.transform='translateX('+(-vr.width*PAR)+'px)';mount(ov);
       const L=layers(vr,0);L.dim.style.opacity=DIM;
       drag={t,ov,v,W:vr.width,dim:L.dim,edge:L.edge,z0:v.style.zIndex,bg0:v.style.background};
@@ -139,12 +152,16 @@
       d.edge.style.transform='translateX('+dx+'px)';
     },
     p:0,
+    /* render() вызывает это перед вставкой тяжёлого экрана (чат): ждём, пока push-переход почти доехал (~52% времени), и только потом
+       кладём в DOM сотни сообщений — раньше их вёрстка попадала в середину анимации и рвала её. Если перехода нет — не ждём вообще */
+    settle(){const c=cur;return c&&c.kind==='push'&&c.started&&!c.done?c.ready:Promise.resolve()},
     spring(v,dx){                      // отпустили раньше порога: экран пружинит на место с лёгким желе
       try{v.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],{duration:760,easing:SP_JELLY})}catch(e){}
     },
     end(commit,snap){
       if(commit){skip=true;clearTimeout(skipT);skipT=setTimeout(()=>{skip=false},2200)}
       const d=drag;drag=null;if(!d)return;
+      mvOn(commit?2600:1000);
       const p=d.p||0,W=d.W,dx=p*W;
       if(commit){
         moOn(2800);
@@ -154,7 +171,7 @@
         setTimeout(()=>{d.ov.style.zIndex=Z.top},300);
         const clean=()=>{
           clearTimeout(d.tm);try{d.mo.disconnect()}catch(e){}
-          requestAnimationFrame(()=>{d.ov.remove();d.dim.remove();d.edge.remove();d.v.style.zIndex=d.z0;d.v.style.background=d.bg0;setTimeout(moOff,200)})};
+          requestAnimationFrame(()=>{d.ov.remove();d.dim.remove();d.edge.remove();d.v.style.zIndex=d.z0;d.v.style.background=d.bg0;mvOff();setTimeout(moOff,200)})};
         d.mo=new MutationObserver(()=>{if(d.v.children.length===1&&d.v.firstElementChild.classList.contains('spin'))return;clean()});
         setTimeout(()=>d.mo.observe(d.v,{childList:true}),300);
         d.tm=setTimeout(clean,2000);
@@ -166,42 +183,60 @@
           d.edge.animate([{transform:'translateX('+dx+'px)'},{transform:'translateX(0)'}],o);
         }catch(e){}
         d.ov.style.transform='translateX('+(-W*PAR)+'px)';d.dim.style.opacity=DIM;d.edge.style.transform='translateX(0)';
-        setTimeout(()=>{d.ov.getAnimations().forEach(a=>a.cancel());d.ov.remove();d.ov.style.transition='';d.dim.remove();d.edge.remove();d.v.style.zIndex=d.z0;d.v.style.background=d.bg0},800);
+        setTimeout(()=>{d.ov.getAnimations().forEach(a=>a.cancel());d.ov.remove();d.ov.style.transition='';d.dim.remove();d.edge.remove();d.v.style.zIndex=d.z0;d.v.style.background=d.bg0;mvOff()},800);
       }
     }
   };
 
-  /* ---------- резиновая оттяжка на краях прокрутки ---------- */
-  let rb=null;
+  /* ---------- резиновая оттяжка на краях прокрутки ----------
+     • «блокирующий» (passive:false) touchmove вешается ТОЛЬКО на касание, начатое у верхнего/нижнего края списка, и снимается в конце жеста.
+       Раньше он висел на window всегда — а значит каждое касание, даже обычная прокрутка, ждало ответа главного потока;
+     • проверка «нет ли внутри горизонтального/вложенного скролла» уехала с touchstart на первое заметное движение;
+     • запись transform — один раз за кадр (touchmove на некоторых телефонах приходит чаще, чем рисуются кадры). */
+  let rb=null,rbRaf=0;
   const resist=d=>{const h=Math.max(400,innerHeight);return (1-1/(d*.55/h+1))*h};
-  addEventListener('touchstart',e=>{
-    rb=null;if(!on()||wide()||e.touches.length!==1)return;
-    const v=view(),t=e.target,p=e.touches[0];
-    if(!v||v.style.overflow==='hidden'||p.clientX<24||!v.contains(t)||v.scrollHeight<=v.clientHeight+2)return;
-    if(t.closest&&t.closest('input,textarea,[contenteditable],.sheet-bg,.gal,.stV,.cz,[data-noband]'))return;
+  const nested=(t,v)=>{
+    if(t.closest&&t.closest('input,textarea,[contenteditable],.sheet-bg,.gal,.stV,.cz,[data-noband]'))return true;
     for(let n=t;n&&n!==v;n=n.parentElement){const s=getComputedStyle(n);
-      if(((s.overflowY==='auto'||s.overflowY==='scroll')&&n.scrollHeight>n.clientHeight+1)||((s.overflowX==='auto'||s.overflowX==='scroll')&&n.scrollWidth>n.clientWidth+1))return}
-    rb={v,x:p.clientX,y:p.clientY,dir:0,off:0};
-  },{passive:true});
-  addEventListener('touchmove',e=>{
+      if(((s.overflowY==='auto'||s.overflowY==='scroll')&&n.scrollHeight>n.clientHeight+1)||((s.overflowX==='auto'||s.overflowX==='scroll')&&n.scrollWidth>n.clientWidth+1))return true}
+    return false};
+  const rbPaint=()=>{rbRaf=0;if(rb&&rb.dir)rb.v.style.transform=rb.shown?'translateY('+rb.shown.toFixed(1)+'px)':''};
+  function rbMove(e){
     if(!rb)return;const p=e.touches[0],dy=p.clientY-rb.y,dx=p.clientX-rb.x;
     if(!rb.dir){
-      if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8){rb=null;return}
+      if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>8){rbStop();return}
       if(Math.abs(dy)<6)return;
       const v=rb.v;
       if(dy>0&&v.scrollTop<=0)rb.dir=1;
       else if(dy<0&&v.scrollTop+v.clientHeight>=v.scrollHeight-1)rb.dir=-1;
-      else{rb=null;return}
+      else{rbStop();return}
+      if(nested(rb.t,v)){rbStop();return}
       rb.y0=p.clientY;rb.v.getAnimations().forEach(a=>a.cancel());rb.v.style.willChange='transform';
     }
     const d=(p.clientY-rb.y0)*rb.dir;
-    if(d<=0){rb.v.style.transform='';rb.off=0;return}
-    rb.off=resist(d)*rb.dir;rb.v.style.transform='translateY('+rb.off.toFixed(1)+'px)';
+    if(d<=0){rb.off=0;rb.shown=0;if(!rbRaf)rbRaf=requestAnimationFrame(rbPaint);return}
+    rb.off=resist(d)*rb.dir;rb.shown=rb.off;
+    if(!rbRaf)rbRaf=requestAnimationFrame(rbPaint);
     if(e.cancelable)e.preventDefault();
-  },{passive:false});
+  }
+  function rbStop(){
+    if(rb&&rb.dir){rb.v.style.transform='';rb.v.style.willChange=''}      // жест прервали (второй палец и т.п.) — не оставляем экран смещённым
+    rb=null;if(rbRaf){cancelAnimationFrame(rbRaf);rbRaf=0}removeEventListener('touchmove',rbMove,{passive:false})}
+  addEventListener('touchstart',e=>{
+    if(rb)rbStop();
+    if(!on()||wide()||e.touches.length!==1)return;
+    const v=view(),t=e.target,p=e.touches[0];
+    if(!v||v.style.overflow==='hidden'||p.clientX<24||!v.contains(t)||v.scrollHeight<=v.clientHeight+2)return;
+    /* касание не у края списка — оттяжка в этом жесте невозможна (направление выбирается один раз), слушатель не нужен совсем */
+    if(v.scrollTop>1&&v.scrollTop+v.clientHeight<v.scrollHeight-2)return;
+    rb={v,t,x:p.clientX,y:p.clientY,dir:0,off:0,shown:0};
+    addEventListener('touchmove',rbMove,{passive:false});
+  },{passive:true});
   const rbEnd=()=>{
-    if(!rb)return;const {v,off}=rb;rb=null;
-    if(!off){v.style.willChange='';return}
+    if(!rb)return;const {v,off,dir}=rb;
+    if(rbRaf){cancelAnimationFrame(rbRaf);rbRaf=0}
+    rb=null;removeEventListener('touchmove',rbMove,{passive:false});
+    if(!off){if(dir){v.style.transform='';v.style.willChange=''}return}
     v.style.transform='';
     try{v.animate([{transform:'translateY('+off+'px)'},{transform:'none'}],{duration:820,easing:spring(.72)})}catch(e){}
     setTimeout(()=>{v.style.willChange=''},840);

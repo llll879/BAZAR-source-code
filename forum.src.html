@@ -3567,7 +3567,8 @@ async function render(){
     else fn=()=>viewFeed(t);
     await fn();
     if(my!==rid)return;
-    if((r==='c'||r==='g')&&window.FX&&FX.settle){await FX.settle();if(my!==rid)return}
+    /* тяжёлый чат (сотни сообщений) вставляем не посреди анимации входа, а когда экран почти доехал: IOSMO.settle() — тема iOS, FX.settle() — прежний механизм */
+    if(r==='c'||r==='g'){if(window.IOSMO&&IOSMO.settle){await IOSMO.settle();if(my!==rid)return}if(window.FX&&FX.settle){await FX.settle();if(my!==rid)return}}
     v.innerHTML='';if(!soft){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(enT);enT=setTimeout(()=>v.classList.remove('enter'),950)}v.appendChild(t);if(soft)v.scrollTop=st0;
     paintAv('#hdrAv2');chrome();
     if(r==='c'||r==='g'||r==='sc'){v.style.overflow='hidden';t.style.height='100%';const lg=$('#log',t);if(lg)lg.scrollTop=lg.scrollHeight}else v.style.overflow='';
