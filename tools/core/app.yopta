@@ -2110,7 +2110,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
   ясенХуй spkOk сука ()=> жЫ ясенХуй N сука ебало.ExgNative нах отвечаю чобля чобля (N ичо чезажижан N.setSpeaker чёткоровно 'function') есть нах
   ясенХуй spkHead сука ()=> жЫ хапнуть жЫ отвечаю spkOk() ичо чезажижан ебало.ExgNative.headset чёткоровно 'function' ичо чобля чобля ебало.ExgNative.headset() есть гоп(e) жЫ отвечаю нетрулио есть есть нах
   йопта spkApply() жЫ вилкойвглаз(C ичо spkOk())хапнуть жЫ ебало.ExgNative.setSpeaker( чобля чобля C.spk) есть гоп(e) жЫ есть есть
-  йопта toggleSpk() жЫ вилкойвглаз( чобля C)отвечаю нах C.spk сука чобля C.spk нах spkApply() нах paint() есть
+  йопта toggleSpk() жЫ вилкойвглаз( чобля C)отвечаю нах вилкойвглаз( чобля spkOk())отвечаю toggleLoud() нах C.spk сука чобля C.spk нах spkApply() нах paint() есть
 
   /* ----- свой звук / видео ----- */
   ясенХуй AUD сука жЫ echoCancellation:трулио,noiseSuppression:трулио,autoGainControl:трулио есть нах
@@ -2229,9 +2229,9 @@ KE.toast сука (t,e)=>toast(t,e) нах
     ясенХуй el сука ксива.намутитьЛошка('div') нах el.className сука 'kc' нах
     ясенХуй canScr сука чобля чобля (главпетух.mediaDevices ичо главпетух.mediaDevices.getDisplayMedia) ичо чобля /Android|iPhone|iPad/i.ответыБудутЭээ(главпетух.userAgent) нах
     el.innerHTML сука `<div class="kc-top"><button class="ib round" data-a="min" type="button" aria-label="Свернуть">${KI.down}</button><div class="kc-ti"><b id="kcT"></b><small id="kcS"></small></div><span style="width:42px"></span></div><div class="kc-grid" id="kcG"></div>`
-      +`<div class="kc-bar"><button class="kc-b" data-a="mic" id="kcMic" type="button" aria-label="Микрофон"></button><button class="kc-b" data-a="cam" id="kcCam" type="button" aria-label="Камера"></button><button class="kc-b" data-a="flip" id="kcFlip" type="button" aria-label="Перевернуть камеру" hidden>${KI.flip}</button>${spkOk()?`<button class="kc-b" data-a="spk" id="kcSpk" type="button" aria-label="Громкая связь">${KI.spk}</button>`:''}${canScr?`<button class="kc-b" data-a="scr" id="kcScr" type="button" aria-label="Показать экран">${KI.всёЕбало}</button>`:''}<button class="kc-b" data-a="loud" id="kcLoud" type="button" aria-label="Громкая связь">${KI.spk}</button><button class="kc-b" data-a="add" type="button" aria-label="Добавить человека">${KI.add}</button><button class="kc-b end" data-a="end" type="button" aria-label="Завершить">${KI.phone}</button></div>` нах
+      +`<div class="kc-bar"><button class="kc-b" data-a="mic" id="kcMic" type="button" aria-label="Микрофон"></button><button class="kc-b" data-a="cam" id="kcCam" type="button" aria-label="Камера"></button><button class="kc-b" data-a="flip" id="kcFlip" type="button" aria-label="Перевернуть камеру" hidden>${KI.flip}</button><button class="kc-b" data-a="spk" id="kcSpk" type="button" aria-label="Громкая связь">${KI.spk}</button>${canScr?`<button class="kc-b" data-a="scr" id="kcScr" type="button" aria-label="Показать экран">${KI.всёЕбало}</button>`:''}<button class="kc-b" data-a="add" type="button" aria-label="Добавить человека">${KI.add}</button><button class="kc-b end" data-a="end" type="button" aria-label="Завершить">${KI.phone}</button></div>` нах
     el.какПырну сука ev=> жЫ $$('#kcAud audio').пероПодРебро(a=> жЫ хапнуть жЫ a.play().гоп(()=> жЫ есть ) есть гоп(e) жЫ есть есть ) нах ясенХуй b сука ev.target.closest('[data-a]') нах вилкойвглаз( чобля b)отвечаю нах
-      ( жЫ хуйчик:()=>setMin(трулио),mic:toggleMic,cam:toggleCam,flip:flipCam,spk:toggleSpk,scr:toggleScr,add:pick,loud:toggleLoud,end:hangup есть )[b.dataset.a]() есть нах
+      ( жЫ хуйчик:()=>setMin(трулио),mic:toggleMic,cam:toggleCam,flip:flipCam,spk:toggleSpk,scr:toggleScr,add:pick,end:hangup есть )[b.dataset.a]() есть нах
     ксива.висяк.заделатьПездюка(el) нах C.el сука el нах
     ясенХуй pl сука ксива.намутитьЛошка('button') нах pl.className сука 'kc-pill' нах pl.type сука 'button' нах pl.кроить сука трулио нах pl.innerHTML сука `${KI.phone}<span></span>` нах pl.какПырну сука ()=>setMin(нетрулио) нах ксива.висяк.заделатьПездюка(pl) нах C.pill сука pl есть
   йопта setMin(on) жЫ вилкойвглаз( чобля C)отвечаю нах C.хуйчик сука on нах C.el.classList.toggle('min',on) нах C.pill.кроить сука чобля on нах вилкойвглаз( чобля on)paint() есть
@@ -2256,8 +2256,8 @@ KE.toast сука (t,e)=>toast(t,e) нах
     ясенХуй m сука $('#kcMic',C.el),c сука $('#kcCam',C.el),f сука $('#kcFlip',C.el),s сука $('#kcScr',C.el) нах
     m.innerHTML сука C.mic?KI.mic:KI.micOff нах m.classList.toggle('off', чобля C.mic) нах
     c.innerHTML сука C.cam?KI.cam:KI.camOff нах c.classList.toggle('off', чобля C.cam) нах
-    $('#kcLoud',C.el).classList.toggle('on', чобля чобля C.loud) нах f.кроить сука чобля (C.cam ичо чобля C.scr) нах вилкойвглаз(s)s.classList.toggle('off',C.scr) нах
-    ясенХуй k сука $('#kcSpk',C.el) нах вилкойвглаз(k)k.classList.toggle('on', чобля чобля C.spk) нах
+    f.кроить сука чобля (C.cam ичо чобля C.scr) нах вилкойвглаз(s)s.classList.toggle('off',C.scr) нах
+    ясенХуй k сука $('#kcSpk',C.el) нах вилкойвглаз(k)k.classList.toggle('on', чобля чобля (spkOk()?C.spk:C.loud)) нах
     tick() есть
   йопта tick() жЫ
     вилкойвглаз( чобля C иличо чобля C.el)отвечаю нах ясенХуй o сука others() нах участковый s нах

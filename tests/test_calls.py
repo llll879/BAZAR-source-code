@@ -71,6 +71,7 @@ class State:
         self.users = {1, 2, 3, 4, 5}
         self.members = {}
         self.blocks = set()
+        self.no_calls = set()       # пользователи с «Кто может мне звонить: никто»
         self.dm, self.gm = [], []
 
 
@@ -80,6 +81,7 @@ ST = State()
 def install_stubs():
     aio = types.ModuleType("aiohttp")
     aio.web = types.SimpleNamespace(middleware=lambda f: f, HTTPException=Exception)
+    aio.ClientTimeout = object
     sys.modules["aiohttp"] = aio
     F = types.ModuleType("forum")
     F.FErr = FErr
@@ -112,6 +114,10 @@ def install_stubs():
     async def get_prefs(uid):
         return {"tg": False}
     F.get_prefs = get_prefs
+
+    async def allowed(me, target, key):
+        return not (key == "calls" and target in ST.no_calls)
+    F.allowed = allowed
     F.bm = types.SimpleNamespace(block_state=block_state, rate_ok=lambda k, s: True, _BOT=None, WEBAPP_URL="")
     sys.modules["forum"] = F
 
@@ -129,8 +135,30 @@ def install_stubs():
     sys.modules["forum_groups"] = G
 
 
+_KEYS = ("aiohttp", "forum", "support", "forum_groups")
+_ORIG = {k: sys.modules.get(k) for k in _KEYS}
 install_stubs()
+_STUBS = {k: sys.modules[k] for k in _KEYS}
 import forum_calls as C  # noqa: E402
+
+
+def _put(d):
+    for k, v in d.items():
+        if v is None:
+            sys.modules.pop(k, None)
+        else:
+            sys.modules[k] = v
+
+
+_put(_ORIG)          # заглушки не должны жить дольше своих тестов: forum_calls берёт forum_groups/support лениво
+
+
+def use_stubs():
+    _put(_STUBS)
+
+
+def drop_stubs():
+    _put(_ORIG)
 
 
 def run(coro):
@@ -144,6 +172,8 @@ async def call(fn, uid, body=None, query=None):
 
 class CallsTest(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
+        use_stubs()
+        self.addCleanup(drop_stubs)
         C.CALLS.clear()
         C.IN_CALL.clear()
         C.BOX.clear()
@@ -227,6 +257,14 @@ class CallsTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r2.data["error"], "bad_peer")
         r2 = await call(C.a_join, 3, {"call": r.data["call"]["id"]})
         self.assertEqual(r2.status, 403)
+
+    async def test_privacy_no_calls(self):
+        ST.no_calls.add(2)
+        r = await call(C.a_start, 1, {"peer": 2})
+        self.assertEqual((r.status, r.data["error"]), (403, "blocked"))
+        self.assertEqual(C.ringing_for(2), [])
+        r = await call(C.a_start, 1, {"peer": 3})              # остальным звонить можно
+        self.assertEqual(r.status, 200)
 
     async def test_group_call(self):
         ST.members[10] = {1, 2, 3}

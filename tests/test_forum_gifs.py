@@ -14,6 +14,7 @@ def _stub():
     if "aiohttp" not in sys.modules:
         m = types.ModuleType("aiohttp")
         m.web = types.SimpleNamespace(HTTPNotFound=Exception, Response=object, middleware=lambda f: f)
+        m.ClientTimeout = object
         sys.modules["aiohttp"] = m
     if "forum" not in sys.modules or not hasattr(sys.modules["forum"], "FErr"):
         f = types.ModuleType("forum")

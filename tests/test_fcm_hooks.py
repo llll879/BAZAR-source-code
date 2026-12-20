@@ -7,13 +7,19 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import test_calls as T  # noqa: E402  (ставит заглушки окружения и импортирует forum_calls)
-import forum_fcm  # noqa: E402
+T.use_stubs()                  # forum_fcm при импорте делает `import forum` — нужна заглушка
+try:
+    import forum_fcm  # noqa: E402
+finally:
+    T.drop_stubs()
 
 C = T.C
 
 
 class FcmHooks(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
+        T.use_stubs()
+        self.addCleanup(T.drop_stubs)
         C.CALLS.clear(); C.IN_CALL.clear(); C.BOX.clear(); T.ST.__init__()
         self.sent = []
         self._en, self._ring, self._end = forum_fcm.enabled, forum_fcm.call_ring, forum_fcm.call_end

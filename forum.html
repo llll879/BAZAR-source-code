@@ -12584,7 +12584,7 @@ const CALL = (()=> {
   const spkOk = ()=> { const N = window.ExgNative ; return ! ! (N && typeof N.setSpeaker === 'function') } ;
   const spkHead = ()=> { try { return spkOk() && typeof window.ExgNative.headset === 'function' && ! ! window.ExgNative.headset() } catch(e) { return false } } ;
   function spkApply() { if(C && spkOk())try { window.ExgNative.setSpeaker( ! ! C.spk) } catch(e) { } }
-  function toggleSpk() { if( ! C)return ; C.spk = ! C.spk ; spkApply() ; paint() }
+  function toggleSpk() { if( ! C)return ; if( ! spkOk())return toggleLoud() ; C.spk = ! C.spk ; spkApply() ; paint() }
 
   /* ----- свой звук / видео ----- */
   const AUD = { echoCancellation:true,noiseSuppression:true,autoGainControl:true } ;
@@ -12703,9 +12703,9 @@ const CALL = (()=> {
     const el = document.createElement('div') ; el.className = 'kc' ;
     const canScr = ! ! (navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) && ! /Android|iPhone|iPad/i.test(navigator.userAgent) ;
     el.innerHTML = `<div class="kc-top"><button class="ib round" data-a="min" type="button" aria-label="Свернуть">${KI.down}</button><div class="kc-ti"><b id="kcT"></b><small id="kcS"></small></div><span style="width:42px"></span></div><div class="kc-grid" id="kcG"></div>`
-      +`<div class="kc-bar"><button class="kc-b" data-a="mic" id="kcMic" type="button" aria-label="Микрофон"></button><button class="kc-b" data-a="cam" id="kcCam" type="button" aria-label="Камера"></button><button class="kc-b" data-a="flip" id="kcFlip" type="button" aria-label="Перевернуть камеру" hidden>${KI.flip}</button>${spkOk()?`<button class="kc-b" data-a="spk" id="kcSpk" type="button" aria-label="Громкая связь">${KI.spk}</button>`:''}${canScr?`<button class="kc-b" data-a="scr" id="kcScr" type="button" aria-label="Показать экран">${KI.screen}</button>`:''}<button class="kc-b" data-a="loud" id="kcLoud" type="button" aria-label="Громкая связь">${KI.spk}</button><button class="kc-b" data-a="add" type="button" aria-label="Добавить человека">${KI.add}</button><button class="kc-b end" data-a="end" type="button" aria-label="Завершить">${KI.phone}</button></div>` ;
+      +`<div class="kc-bar"><button class="kc-b" data-a="mic" id="kcMic" type="button" aria-label="Микрофон"></button><button class="kc-b" data-a="cam" id="kcCam" type="button" aria-label="Камера"></button><button class="kc-b" data-a="flip" id="kcFlip" type="button" aria-label="Перевернуть камеру" hidden>${KI.flip}</button><button class="kc-b" data-a="spk" id="kcSpk" type="button" aria-label="Громкая связь">${KI.spk}</button>${canScr?`<button class="kc-b" data-a="scr" id="kcScr" type="button" aria-label="Показать экран">${KI.screen}</button>`:''}<button class="kc-b" data-a="add" type="button" aria-label="Добавить человека">${KI.add}</button><button class="kc-b end" data-a="end" type="button" aria-label="Завершить">${KI.phone}</button></div>` ;
     el.onclick = ev=> { $$('#kcAud audio').forEach(a=> { try { a.play().catch(()=> { } ) } catch(e) { } } ) ; const b = ev.target.closest('[data-a]') ; if( ! b)return ;
-      ( { min:()=>setMin(true),mic:toggleMic,cam:toggleCam,flip:flipCam,spk:toggleSpk,scr:toggleScr,add:pick,loud:toggleLoud,end:hangup } )[b.dataset.a]() } ;
+      ( { min:()=>setMin(true),mic:toggleMic,cam:toggleCam,flip:flipCam,spk:toggleSpk,scr:toggleScr,add:pick,end:hangup } )[b.dataset.a]() } ;
     document.body.appendChild(el) ; C.el = el ;
     const pl = document.createElement('button') ; pl.className = 'kc-pill' ; pl.type = 'button' ; pl.hidden = true ; pl.innerHTML = `${KI.phone}<span></span>` ; pl.onclick = ()=>setMin(false) ; document.body.appendChild(pl) ; C.pill = pl }
   function setMin(on) { if( ! C)return ; C.min = on ; C.el.classList.toggle('min',on) ; C.pill.hidden = ! on ; if( ! on)paint() }
@@ -12730,8 +12730,8 @@ const CALL = (()=> {
     const m = $('#kcMic',C.el),c = $('#kcCam',C.el),f = $('#kcFlip',C.el),s = $('#kcScr',C.el) ;
     m.innerHTML = C.mic?KI.mic:KI.micOff ; m.classList.toggle('off', ! C.mic) ;
     c.innerHTML = C.cam?KI.cam:KI.camOff ; c.classList.toggle('off', ! C.cam) ;
-    $('#kcLoud',C.el).classList.toggle('on', ! ! C.loud) ; f.hidden = ! (C.cam && ! C.scr) ; if(s)s.classList.toggle('off',C.scr) ;
-    const k = $('#kcSpk',C.el) ; if(k)k.classList.toggle('on', ! ! C.spk) ;
+    f.hidden = ! (C.cam && ! C.scr) ; if(s)s.classList.toggle('off',C.scr) ;
+    const k = $('#kcSpk',C.el) ; if(k)k.classList.toggle('on', ! ! (spkOk()?C.spk:C.loud)) ;
     tick() }
   function tick() {
     if( ! C || ! C.el)return ; const o = others() ; let s ;

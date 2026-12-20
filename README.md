@@ -22,6 +22,7 @@
 | `tools/desktop/` | версия для компьютера (от 1100px): меню слева, лента по центру, правая панель, чаты в два окна (`desktop.css`; разметка и JS — `shell()`, `railFill()`, `lpaneMount()` в `forum.src.html`). Телефонная вёрстка не затронута |
 | `tools/build_forum.py` | сборка `forum.html` из `forum.src.html` + `forum_assets/` (после правок клиента: `python tools/build_forum.py`) |
 | `tools/yopta.py`, `tools/**/*.yopta` | весь клиентский JS написан на **YoptaScript** (словарь [samgozman/YoptaScript](https://github.com/samgozman/YoptaScript), MIT): главный скрипт — `tools/core/app.yopta`, разделы — `tools/<раздел>/*.yopta`. `build_forum.py` на лету переводит их в обычный JS, так что в `forum.html` попадает чистый JS. Строки, комментарии и регулярки транспайлер не трогает. Ручной перевод: `python tools/yopta.py to-js файл.yopta`, обратно — `to-yopta`; `python tools/yopta.py check файл.js` проверяет, что JS → ёпта → JS возвращает тот же код. Новые `{{inc:…}}` пишите с расширением `.yopta` |
+| `tests/` | юнит-тесты (95 шт.): звонки, FCM, авторизация, GIF и стикеры, подборки WAVE, тексты песен, юридические документы, база знаний поддержки, транспайлер YoptaScript и целостность клиентской сборки. Ни БД, ни сети не нужны |
 | `support.py` | ИИ-поддержка / вызов оператора в чатах форума (та же, что в боте) |
 | `botcore.py` | общее ядро из `bot.py` (профили, ЛС, значки, пуши). **Сгенерирован, вручную не править** |
 | `README.txt` | база знаний для ИИ-поддержки |
@@ -128,3 +129,9 @@ python main.py     # http://localhost:10000/forum
 
 ## SoundCloud (неофициально)
 `forum_sc.py` ходит в публичный api-v2 SoundCloud без ключей разработчика: client_id берётся со страницы сайта (или задайте `SC_CLIENT_ID`). Поиск показывает отдельный блок «SoundCloud», треки/исполнители имеют id с префиксом `s`. Играются только треки с прогрессивным mp3. Это нарушает условия SoundCloud и может перестать работать при изменениях сайта.
+
+## Тесты
+`python -m unittest discover -s tests -v` — должны пройти все 95. Нужны только Python и (для одной проверки синтаксиса клиентского кода) `node`; без `node` этот тест пропускается. Внешние зависимости (`aiohttp`, `forum`, `support`…) в тестах подменяются заглушками. Заглушки звонков включаются только на время своих тестов (`use_stubs()` / `drop_stubs()` в `tests/test_calls.py`), поэтому файлы можно запускать по одному и в любом порядке. После правок `.yopta` или `forum.src.html` сначала `python tools/build_forum.py`, потом тесты: `tests/test_yopta.py` проверяет и транспайлер, и то, что `forum.html` собран.
+
+## Исходный код
+В «Настройки → Исходный код» — ссылка на открытый репозиторий: https://github.com/llll879/BAZAR-source-code (кнопка с иконкой GitHub, в `viewSettings` в `tools/core/app.yopta`).
