@@ -3601,17 +3601,122 @@ async def a_music_recommend(request):
 
 
 
-async def _ym_direct(num):
-    """Прямой адрес mp3. Раньше было три запроса подряд (tracks -> download-info -> direct link);
-    первый лишний: список вариантов качества берётся по одному только id трека."""
-    c = await _ym()
+async def _sc_same_song(track) -> str:
+    """Та же песня в SoundCloud: без минусов, ремиксов и т. п. '' — не нашли."""
     try:
-        allinfo = await c.tracks_download_info(num, get_direct_links=False)
-    except Exception:
-        tr = (await c.tracks([num]))[0]
-        allinfo = await tr.get_download_info_async()
-    infos = [i for i in allinfo if i.codec == "mp3"] or allinfo
-    return await max(infos, key=lambda i: i.bitrate_in_kbps).get_direct_link_async()
+        artists = [a.name for a in (track.artists or []) if a.name]
+        ids = await forum_sc.find_same(artists, track.title or "", (track.duration_ms or 0) / 1000)
+        for tid in ids[:4]:
+            try:
+                loc = await forum_sc.stream_url(tid)
+            except Exception:
+                continue
+            if loc:
+                return loc
+    except Exception as e:
+        log.warning("sc replacement failed: %s", e)
+    return ""
+
+
+async def _ym_stream_url(num):
+    """Из Яндекса берём только название, исполнителя и длину, а сам звук — из SoundCloud."""
+    track = (await (await _ym()).tracks([num]))[0]
+    return await _sc_same_song(track)
+
+
+async def _stream(request, job):
+    """Отдаём трек по мере скачивания, чтобы не ждать весь файл."""
+    pieces = job.follow()
+    try:
+        first = await pieces.__anext__()
+    except Exception as e:
+        log.warning("sc stream failed: %s", e)
+        raise FErr(502, "music_unavailable", "Трек сейчас недоступен")
+    resp = web.StreamResponse(headers={"Content-Type": forum_sc.kind(first), "Cache-Control": "no-store",
+                                       "Access-Control-Allow-Origin": "*",      # заголовки уходят раньше, чем их добавит cors_mw
+                                       "X-Accel-Buffering": "no"})              # чтобы nginx не копил ответ у себя
+    await resp.prepare(request)
+    try:
+        await resp.write(first)
+        async for piece in pieces:
+            await resp.write(piece)
+        await resp.write_eof()
+    except ConnectionError:
+        pass                                    # слушатель переключил трек
+    except Exception as e:
+        log.warning("sc stream broke: %s", e)
+        if request.transport:
+            request.transport.close()           # обрываем, чтобы обрезанный файл не сошёл за целый
+    return resp
+
+
+async def _serve(request, loc):
+    """Обычный адрес — редирект; «sc:ID» — отдаём собранный из HLS файл (с Range, чтобы работала перемотка)."""
+    if not loc.startswith("sc:"):
+        raise web.HTTPFound(loc)
+    try:
+        want = request.http_range
+    except ValueError:
+        want = slice(None, None)
+    job = forum_sc.start(loc[3:])
+    if not job.done and want.start in (None, 0) and want.stop is None:
+        return await _stream(request, job)
+    try:
+        data, mime = await forum_sc.audio(loc[3:])
+    except Exception as e:
+        log.warning("sc hls failed: %s", e)
+        raise FErr(502, "music_unavailable", "Трек сейчас недоступен")
+    total, head = len(data), {"Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600"}
+    try:
+        rng = request.http_range
+    except ValueError:
+        rng = slice(None, None)
+    if rng.start is None and rng.stop is None:
+        return web.Response(body=data, content_type=mime, headers=head)
+    start, stop, _ = rng.indices(total)
+    if start >= stop:
+        return web.Response(status=416, headers={"Content-Range": f"bytes */{total}"})
+    head["Content-Range"] = f"bytes {start}-{stop - 1}/{total}"
+    return web.Response(status=206, body=data[start:stop], content_type=mime, headers=head)
+
+
+_mu_diag_at = [-60.0]
+
+
+@api(auth=False)
+async def a_music_diag(request):
+    """Проверка звука по шагам: открыть /forum/api/music/diag в браузере. Не чаще раза в 30 секунд."""
+    if time.monotonic() - _mu_diag_at[0] < 30:
+        raise FErr(429, "too_fast", "Подождите 30 секунд")
+    _mu_diag_at[0] = time.monotonic()
+    out = []
+
+    def fail(e):    # без адресов и паролей прокси в тексте
+        return type(e).__name__ + ": " + re.sub(r"\S*(://|@)\S*", "<адрес>", str(e))[:200]
+
+    try:
+        found = await forum_sc.search_tracks("lofi", 5)
+        out.append(f"SoundCloud поиск: найдено {len(found)}")
+        for t in found[:3]:
+            tid = t["id"][1:]
+            rep = []
+            try:
+                proto, mime, _u = await forum_sc._transcoding(tid, rep)
+                out.extend("  " + x for x in rep)
+                out.append(f"трек {tid}: поток {proto or 'нет'} {mime}")
+                data, kind = await asyncio.wait_for(forum_sc.audio(tid), 40)
+                out.append(f"  скачано {len(data)} байт, {kind} — ОК")
+            except Exception as e:
+                out.append("  ОШИБКА " + fail(e))
+    except Exception as e:
+        out.append("SoundCloud ОШИБКА " + fail(e))
+    try:
+        got = (await (await _ym()).search("lofi", type_="track")).tracks.results[0]
+        loc = await asyncio.wait_for(_ym_stream_url(str(got.id)), 40)
+        out.append(f"Яндекс песня «{got.title}» → SoundCloud: " + ("найдена" if loc else "не нашлась"))
+    except Exception as e:
+        out.append("Яндекс ОШИБКА " + fail(e))
+    return web.Response(text="\n".join(out), content_type="text/plain", charset="utf-8")
 
 
 @api(auth=False)
@@ -3629,22 +3734,22 @@ async def a_music_stream(request):
     _mu_rate[("ip", ip)] = ih
     hit = _mu_loc.get(tid)
     if hit and now - hit[0] < 300:
-        raise web.HTTPFound(hit[1])
+        return await _serve(request, hit[1])
     if tid[0] == "s":
         loc = ""
         try:
             loc = await forum_sc.stream_url(tid[1:])
         except Exception as e:
             log.warning("sc stream failed: %s", e)
-        if not str(loc).startswith("https://"):
+        if not str(loc).startswith(("https://", "sc:")):
             raise FErr(502, "music_unavailable", "Трек сейчас недоступен")
         _mu_loc[tid] = (now, loc)
-        raise web.HTTPFound(loc)
+        return await _serve(request, loc)
     if tid[0] == "y":
         # один запрос к Яндексу на трек, даже если пришли два сразу (предзагрузка + нажатие)
         task = _mu_busy.get(tid)
         if task is None:
-            task = asyncio.ensure_future(_ym_direct(tid[1:]))
+            task = asyncio.ensure_future(_ym_stream_url(tid[1:]))
             _mu_busy[tid] = task
             task.add_done_callback(lambda _t, _k=tid: _mu_busy.pop(_k, None))
         try:
@@ -3652,12 +3757,12 @@ async def a_music_stream(request):
         except Exception as e:
             log.warning("ym stream failed: %s", e)
             loc = ""
-        if not str(loc).startswith("https://"):
+        if not str(loc).startswith(("https://", "sc:")):
             raise FErr(502, "music_unavailable", "Трек сейчас недоступен")
         _mu_loc[tid] = (time.monotonic(), loc)
         while len(_mu_loc) > 500:
             _mu_loc.pop(next(iter(_mu_loc)))
-        raise web.HTTPFound(loc)
+        return await _serve(request, loc)
 
 
 _IMG_HOSTS = re.compile(r"https://(avatars\.(mds\.)?yandex\.net|[a-z0-9-]+\.mds\.yandex\.net|i1\.sndcdn\.com)/[A-Za-z0-9_\-./%]+")
@@ -3935,6 +4040,7 @@ def install(app, bot_module):
     r.add_get(A + "/music/artist", a_music_artist)
     r.add_get(A + "/music/search", a_music_search)
     r.add_get(A + "/music/stream", a_music_stream)
+    r.add_get(A + "/music/diag", a_music_diag)
     r.add_get(A + "/music/img", a_music_img)
     r.add_get(A + "/music/lyrics", a_music_lyrics)
     r.add_post(A + "/music/recommend", a_music_recommend)

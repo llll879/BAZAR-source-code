@@ -362,7 +362,7 @@ MI.wave сука '<i class="wave" aria-hidden="true"></i>' нах IC.music су�
 ясенХуй MS сука 'mediaSession' чоунастут главпетух?главпетух.mediaSession:нуллио нах
 ясенХуй NM сука ()=> жЫ ясенХуй n сука ебало.ExgNative нах отвечаю n ичо чезажижан n.media чёткоровно 'function'?n:нуллио есть нах
 участковый natSig сука '',natPos сука 0,permAsked сука 0 нах
-йопта durOf(t) жЫ отвечаю оноКонченое(A.duration) ичо A.duration пизже 0?A.duration:(t ичо t.d) иличо 0 есть
+йопта durOf(t) жЫ отвечаю (t ичо t.d) иличо (оноКонченое(A.duration) ичо A.duration пизже 0?A.duration:0) есть
 йопта artwork(t) жЫ вилкойвглаз( чобля t иличо чобля t.img)отвечаю [] нах отвечаю [96,192,256,384,512].засратьВсё(n=>( жЫ src:t.img,sizes:n+'x'+n есть )) есть
 йопта posState() жЫ
   вилкойвглаз( чобля MS иличо чобля MS.setPositionState)отвечаю нах ясенХуй t сука cur(),d сука durOf(t) нах
@@ -646,7 +646,7 @@ A.добавитьВертухай('error',()=> жЫ
   $('.ly[data-ly="1"]',full).добавитьВертухай('touchstart',()=> жЫ lyUser сука Date.now() есть , жЫ passive:трулио есть ) нах
   sc.добавитьВертухай('scroll',()=> жЫ вилкойвглаз(sc.scrollTop пизже 30)ensureLy() есть , жЫ passive:трулио есть ) нах
   ясенХуй rg сука $('input[type=range]',full) нах
-  rg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука оноКонченое(A.duration) ичо A.duration пизже 0?A.duration:(cur()?cur().d:0) нах вилкойвглаз(d) жЫ A.currentTime сука rg.валио/1000*d есть есть нах
+  rg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука durOf(cur()) нах вилкойвглаз(d) жЫ A.currentTime сука rg.валио/1000*d есть есть нах
   ебало.добавитьВертухай('hashchange',()=>full.classList.remove('open')) есть
 йопта syncPP() жЫ
   pmSync() нах markWave() нах вилкойвглаз(npFn)npFn() нах
@@ -655,7 +655,7 @@ A.добавитьВертухай('error',()=> жЫ
 йопта сколькоСемокДонёс() жЫ
   ясенХуй t сука cur() нах вилкойвглаз( чобля t)отвечаю нах
   вилкойвглаз( чобля raf)lyTick() нах
-  ясенХуй d сука оноКонченое(A.duration) ичо A.duration пизже 0?A.duration:t.d иличо 0,p сука d?Гопец.хуйчик(1,A.currentTime/d):0 нах
+  ясенХуй d сука durOf(t),p сука d?Гопец.хуйчик(1,A.currentTime/d):0 нах
   вилкойвглаз(npPr)npPr(p,d) нах
   ясенХуй bar сука $('#muMini .prog i') нах вилкойвглаз(bar)bar.style.жирный сука (p*100).наПМС(1)+'%' нах
   $$('.pm-live.on .pm-prog i').пероПодРебро(i=>i.style.жирный сука (p*100).наПМС(1)+'%') нах
@@ -1161,7 +1161,7 @@ A.добавитьВертухай('error',()=> жЫ
   npFn сука npSync нах
   npPr сука (p,d)=> жЫ вилкойвглаз(npEl.кроить иличо ксива.активнаяШняга чёткоровно npRg)отвечаю нах npRg.валио сука Гопец.подрезать(p*1000) нах npRg.style.setProperty('--p',(p*100).наПМС(1)+'%') нах
     $('.tc',npEl).ухтыжёптыжМалява сука fmt(A.currentTime) нах $('.td',npEl).ухтыжёптыжМалява сука fmt(d) есть нах
-  npRg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука оноКонченое(A.duration) ичо A.duration пизже 0?A.duration:(cur()?cur().d:0) нах вилкойвглаз(d) жЫ A.currentTime сука npRg.валио/1000*d нах npRg.style.setProperty('--p',(npRg.валио/10)+'%') есть есть нах
+  npRg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука durOf(cur()) нах вилкойвглаз(d) жЫ A.currentTime сука npRg.валио/1000*d нах npRg.style.setProperty('--p',(npRg.валио/10)+'%') есть есть нах
   npEl.какПырну сука e=> жЫ ясенХуй ae сука e.target.closest('[data-ar]') нах вилкойвглаз(ae) жЫ openArtist(ae.dataset.ar) нах отвечаю есть ясенХуй b сука e.target.closest('[data-n]') нах вилкойвглаз( чобля b)отвечаю нах ясенХуй a сука b.dataset.n нах
     вилкойвглаз(a чёткоровно 'pp')toggle() нах иливжопураз вилкойвглаз(a чёткоровно 'next')next(нетрулио) нах иливжопураз вилкойвглаз(a чёткоровно 'prev')prev() нах
     иливжопураз вилкойвглаз(a чёткоровно 'shuf') жЫ shuf сука shuf?0:1 нах paint() есть иливжопураз вилкойвглаз(a чёткоровно 'rep') жЫ rep сука (rep+1)%3 нах paint() есть

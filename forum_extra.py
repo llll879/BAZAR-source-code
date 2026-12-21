@@ -19,7 +19,7 @@ ALTER TABLE forum_groups ADD COLUMN IF NOT EXISTS banner_rev INT NOT NULL DEFAUL
 ALTER TABLE forum_groups ADD COLUMN IF NOT EXISTS slow INT NOT NULL DEFAULT 0;
 CREATE TABLE IF NOT EXISTS forum_group_mutes(group_id INT NOT NULL REFERENCES forum_groups(id) ON DELETE CASCADE,
   user_id BIGINT NOT NULL, until TIMESTAMPTZ NOT NULL, PRIMARY KEY(group_id,user_id));
-CREATE TABLE IF NOT EXISTS forum_scheduled(id BIGSERIAL PRIMARY KEY, group_id INT NOT NULL REFERENCES forum_groups(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS forum_scheduled_msgs(id BIGSERIAL PRIMARY KEY, group_id INT NOT NULL REFERENCES forum_groups(id) ON DELETE CASCADE,
   sender_id BIGINT NOT NULL, body TEXT NOT NULL, silent BOOLEAN NOT NULL DEFAULT FALSE, at TIMESTAMPTZ NOT NULL);
 CREATE TABLE IF NOT EXISTS forum_post_views(msg_id BIGINT NOT NULL REFERENCES forum_group_msgs(id) ON DELETE CASCADE,
   user_id BIGINT NOT NULL, PRIMARY KEY(msg_id,user_id));
@@ -100,17 +100,17 @@ async def a_mod(request):
         if not text or not time.time() + 30 < at < time.time() + 366 * 86400:
             raise FErr(400, "bad_time", "Нужен текст и время в будущем (до года)")
         G.check_text(text)
-        if await P().fetchval("SELECT count(*) FROM forum_scheduled WHERE group_id=$1", gid) >= 50:
+        if await P().fetchval("SELECT count(*) FROM forum_scheduled_msgs WHERE group_id=$1", gid) >= 50:
             raise FErr(400, "limit", "Не больше 50 отложенных")
-        await P().execute("INSERT INTO forum_scheduled(group_id,sender_id,body,silent,at) VALUES($1,$2,$3,$4,to_timestamp($5))", gid, me, text, bool(d.get("silent")), at)
+        await P().execute("INSERT INTO forum_scheduled_msgs(group_id,sender_id,body,silent,at) VALUES($1,$2,$3,$4,to_timestamp($5))", gid, me, text, bool(d.get("silent")), at)
     elif act == "unschedule":
-        await P().execute("DELETE FROM forum_scheduled WHERE id=$1 AND group_id=$2", to_int(d.get("sid")), gid)
+        await P().execute("DELETE FROM forum_scheduled_msgs WHERE id=$1 AND group_id=$2", to_int(d.get("sid")), gid)
     mutes = await P().fetch("SELECT user_id FROM forum_group_mutes WHERE group_id=$1 AND until>now() LIMIT 30", gid)
     um = await users_map([r["user_id"] for r in mutes])
     return J({"slow": await P().fetchval("SELECT slow FROM forum_groups WHERE id=$1", gid),
               "mutes": [{"uid": r["user_id"], "name": (um.get(r["user_id"]) or ghost(r["user_id"]))["name"]} for r in mutes],
               "scheduled": [{"id": r["id"], "text": r["body"][:80], "at": r["at"].timestamp(), "silent": r["silent"]}
-                            for r in await P().fetch("SELECT * FROM forum_scheduled WHERE group_id=$1 ORDER BY at", gid)]})
+                            for r in await P().fetch("SELECT * FROM forum_scheduled_msgs WHERE group_id=$1 ORDER BY at", gid)]})
 
 
 @api
@@ -145,7 +145,7 @@ async def publish_due():
     async with P().acquire() as con:
         async with con.transaction():
             done = []
-            for r in await con.fetch("DELETE FROM forum_scheduled WHERE id IN (SELECT id FROM forum_scheduled WHERE at<=now() ORDER BY at LIMIT 20 FOR UPDATE SKIP LOCKED) RETURNING *"):
+            for r in await con.fetch("DELETE FROM forum_scheduled_msgs WHERE id IN (SELECT id FROM forum_scheduled_msgs WHERE at<=now() ORDER BY at LIMIT 20 FOR UPDATE SKIP LOCKED) RETURNING *"):
                 title = await con.fetchrow("""SELECT g.title,g.kind FROM forum_groups g JOIN forum_group_members m ON m.group_id=g.id
                     WHERE g.id=$1 AND NOT g.deleted AND m.user_id=$2 AND (g.kind<>'channel' OR m.role IN ('owner','admin'))""", r["group_id"], r["sender_id"])
                 if title:   # автор всё ещё вправе писать
