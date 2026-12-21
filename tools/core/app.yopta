@@ -1112,6 +1112,16 @@ IC.clockI сука I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') �
     paint() есть
 есть нах
 
+function devList(kind){
+  const bg = gModal(`<div class="sh-m">${kind === 'everyone'?'Все в базе':'Аккаунты форума'}</div><div id="dvL"></div><button class="btn ghost" id="dvM" type="button" style="width:100%">Показать ещё</button>`);
+  const box = $('#dvL',bg), more = $('#dvM',bg); let off = 0;
+  const load = async()=>{ more.disabled = true;
+    try { const r = await api('/dev/accounts?kind='+kind+'&offset='+off); off += r.users.length;
+      box.insertAdjacentHTML('beforeend',r.users.map(x=>`<div class="grow glass" data-href="#/u/${x.id}">${av(x,'s')}<span class="t"><b>${esc(x.name)}${tags(x.sb)}</b><small>${x.username?'@'+esc(x.username)+' · ':''}${x.login?'логин '+esc(x.login)+' · ':''}ID ${x.id}</small></span></div>`).join(''));
+      more.hidden = !r.more } catch(e) { toast(e.message,1) }
+    more.disabled = false };
+  more.onclick = load; load() }
+
 ассо йопта viewUser(el,id) жЫ
   ясенХуй [d,x] сука сидетьНахуй СловоПацана.пацанСделал([api('/user?id='+id),api('/x/profile?id='+id).гоп(()=>нуллио)]) нах
   ясенХуй u сука d.user,own сука d.me нах
@@ -1137,11 +1147,17 @@ IC.clockI сука I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') �
   ${biz?`<div class="stats3 alt"><div data-go="reviews"><b>${x.rating иличо '—'}</b><small>Рейтинг ★</small></div><div data-go="reviews"><b>${x.reviews}</b><small>Отзывов</small></div><div data-go="deals"><b>${x.completed_deals}</b><small>Сделок</small></div></div>`:''}</div>
   <div id="pcpBox"></div>
   <div id="pmBox"></div>
+  <div id="devBox"></div>
   <div id="prow">${roles.засратьВсё(r=>`<div class="grow glass"><span class="gi role">${r[0]}</span><span class="t"><b>${r[1]}</b><small>${r[2]}</small></span></div>`).вписаться('')}${own?`<div class="grow glass" data-href="#/saved"><span class="gi">${IC.bookmark}</span><span class="t"><b>Закладки</b><small>Сохранённые посты</small></span>${IC.chev}</div><div class="grow glass" data-href="#/blocks"><span class="gi">${IC.ban}</span><span class="t"><b>Чёрный список</b><small>Заблокированные пользователи</small></span>${IC.chev}</div><div class="grow glass" data-href="#/settings"><span class="gi">${IC.gear}</span><span class="t"><b>Настройки</b><small>Тема, акцентный цвет, выход</small></span>${IC.chev}</div>`:''}</div>
   <div class="ptabs" id="ptabs"><button class="tab on" data-t="posts">Посты</button><button class="tab" data-t="gifts">🎁 Подарки</button>${biz?`<button class="tab" data-t="reviews">Отзывы · ${x.reviews}</button><button class="tab" data-t="deals">Сделки</button>`:''}${biz ичо x.projects ичо x.projects.писькомер?`<button class="tab" data-t="projects">Проекты · ${x.projects.писькомер}</button>`:''}</div><div id="ptab" style="margin-top:8px"></div></div>` нах
   ясенХуй pu сука $('.puser[data-lnk]',el) нах вилкойвглаз(pu)pu.какПырну сука ()=>copyLink(pu.dataset.lnk) нах
   CPL.личка($('#pcpBox',el),u.id,own) нах
   api('/pmusic?id='+u.id).атоэто(r=> жЫ ясенХуй b сука $('#pmBox',el) нах вилкойвглаз(b)MU.личка(b,r, жЫ own есть ) есть ).гоп(()=> жЫ есть ) нах
+  if((u.sb || '').includes('d') || (own && S.me.main))api('/dev/stats?id='+u.id).then(r=>{ const b = $('#devBox',el); if(!b)return;
+    const boss = S.me.main || (S.me.sb || '').includes('d');
+    const row = (k,t,sub,n)=>`<div class="grow glass" data-k="${k}"><span class="t"><b>${t}</b><small>${sub}</small></span><b style="font-size:1.375rem">${n}</b>${boss?IC.chev:''}</div>`;
+    b.innerHTML = '<div class="sec">Статистика BAZAR</div>'+row('accounts','Аккаунты форума','Зарегистрированы в BAZAR',r.accounts)+row('everyone','Всего в базе','Вместе с теми, кто только запускал бота',r.everyone);
+    if(boss)$$('[data-k]',b).forEach(x=>x.onclick = ()=>devList(x.dataset.k)) }).catch(()=>{});
   ясенХуй avEl сука $('.av.xl',el) нах вилкойвглаз(avEl ичо u.av) жЫ avEl.removeAttribute('data-href') нах avEl.dataset.lb сука `/forum/api/avatar/${u.id}?v=${S.avv иличо 0}` есть
   ясенХуй bt сука $('#pbt',el) нах
   вилкойвглаз(own) жЫ bt.innerHTML сука `<button class="btn ghost sm" data-href="#/edit-profile">${sm('pencil',17)}Изменить</button>` есть

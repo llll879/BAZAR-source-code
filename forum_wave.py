@@ -103,24 +103,47 @@ PERKS = [
 ]
 
 
+async def find_by_nick(nick) -> int:
+    """user_id по никнейму в BAZAR (@ник или ссылка …/ник). Внутренний ник главнее ника из Telegram. 0 — не найден."""
+    n = str(nick or "").strip().rstrip("/").rsplit("/", 1)[-1].lstrip("@").lower()
+    if not n:
+        return 0
+    uid = await P().fetchval("SELECT ref FROM forum_names WHERE kind='user' AND name=$1", n)
+    if uid:
+        return uid
+    # ник из Telegram действует, только пока человек не задал свой ник в BAZAR
+    rows = await P().fetch(
+        "SELECT u.user_id FROM users u WHERE lower(u.username)=$1 "
+        "AND NOT EXISTS(SELECT 1 FROM forum_names f WHERE f.kind='user' AND f.ref=u.user_id) LIMIT 2", n)
+    if len(rows) > 1:
+        raise FErr(409, "ambiguous", "Этот ник есть у нескольких аккаунтов — введите ID")
+    if rows:
+        return rows[0]["user_id"]
+    return to_int(n) if n.isdigit() and len(n) < 19 else 0      # запасной вариант: ID (для людей без ника)
+
+
 @api
 async def a_premium_grant(request):
-    """Выдать / забрать Premium. Только админы (is_staff). {user_id, days} — days=0 забирает."""
+    """Выдать / забрать Premium. Только админы (is_staff). {nick или user_id, days} — days=0 забирает."""
     me = request["fuid"]
     if not await F.is_staff(me):
         raise FErr(403, "forbidden", "Только для админов")
     d = await jbody(request)
-    uid, days = to_int(d.get("user_id")), max(0, min(to_int(d.get("days")), 3650))
+    uid = await find_by_nick(d.get("nick")) if d.get("nick") else to_int(d.get("user_id"))
+    days = max(0, min(to_int(d.get("days"), -1), 3650))
+    if d.get("days") is None or to_int(d.get("days"), -1) < 0:
+        raise FErr(400, "bad_days", "Укажите число дней")
     if not uid or not await P().fetchval("SELECT 1 FROM users WHERE user_id=$1", uid):
         raise FErr(404, "not_found", "Пользователь не найден")
     if not days:
         await P().execute("DELETE FROM forum_premium WHERE user_id=$1", uid)
-        return J({"ok": True, "active": False})
+        return J({"ok": True, "active": False, "user": (await F.users_map([uid])).get(uid)})
     await P().execute(
         "INSERT INTO forum_premium(user_id,until,granted_by,note) VALUES($1, now() + make_interval(days => $2), $3, $4) "
         "ON CONFLICT(user_id) DO UPDATE SET until = GREATEST(forum_premium.until, now()) + make_interval(days => $2), granted_by=$3, note=$4",
         uid, days, me, str(d.get("note") or "")[:120])
-    return J({"ok": True, "active": True})
+    u = await premium_until(uid)
+    return J({"ok": True, "active": True, "until": u.timestamp(), "user": (await F.users_map([uid])).get(uid)})
 
 
 async def premium_ids(ids):

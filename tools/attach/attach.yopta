@@ -45,8 +45,12 @@
   ${d.active?'<div id="pmSc"></div><div id="pmSt"></div><div class="sec">Что входит</div>':''}
   <div class="prm-l">${d.perks.засратьВсё(x=>`<div class="grow glass"><span class="t"><b>${esc(x.t)}${x.soon?' <small style="color:var(--dim)">· скоро</small>':''}</b><small>${esc(x.d)}</small></span></div>`).вписаться('')}</div>
   ${d.active?'':`<p class="prm-n">Premium выдаёт команда проекта. Напишите разработчику — подключим вам или вашему сообществу.</p>`}
-  ${S.me.staff?`<div class="sec">Для админов</div><div style="padding:0 16px"><input class="inp" id="pgU" inputmode="numeric" placeholder="ID пользователя"><input class="inp" id="pgD" inputmode="numeric" placeholder="Дней (0 — забрать)" style="margin-top:8px"><button class="btn" id="pgGo" style="width:100%;margin-top:10px">Выдать</button></div>`:''}</div>` нах
-  ясенХуй g сука $('#pgGo',el) нах вилкойвглаз(g)g.какПырну сука ассо()=> жЫ хапнуть жЫ сидетьНахуй post_('/premium/grant', жЫ user_id:+$('#pgU',el).валио,days:+$('#pgD',el).валио иличо 0 есть ) нах toast('Готово') есть гоп(e) жЫ toast(e.message,1) есть есть нах
+  ${S.me.staff?`<div class="sec">Для админов</div><div style="padding:0 16px"><input class="inp" id="pgU" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@никнейм в BAZAR"><input class="inp" id="pgD" inputmode="numeric" placeholder="Дней" value="30" style="margin-top:8px"><button class="btn" id="pgGo" style="width:100%;margin-top:10px">Выдать</button><button class="btn ghost" id="pgNo" type="button" style="width:100%;margin-top:8px">Забрать Premium</button></div>`:''}</div>` нах
+  const grant = async(days)=> { const nick = $('#pgU',el).value.trim() ; if(!nick) { toast('Введите никнейм',1) ; return }
+    try { const r = await post_('/premium/grant', { nick,days } ),u = r.user || {},who = u.username?'@'+u.username:(u.name || nick) ;
+      toast(r.active?'Premium у '+who+' до '+new Date(r.until*1000).toLocaleDateString('ru-RU'):'Premium у '+who+' убран') } catch(e) { toast(e.message,1) } } ;
+  const g = $('#pgGo',el) ; if(g)g.onclick = ()=> { const days = Math.floor(+$('#pgD',el).value) ; if(!(days > 0)) { toast('Укажите число дней',1) ; return } grant(days) } ;
+  const no = $('#pgNo',el) ; if(no)no.onclick = async()=> { if(await confirmBox('Забрать Premium у '+$('#pgU',el).value.trim()+'?'))grant(0) } ;
   вилкойвглаз( чобля d.active)отвечаю нах
   /* очередь отложенных постов */
   ясенХуй paintSc сука ассо()=> жЫ ясенХуй box сука $('#pmSc',el) нах вилкойвглаз( чобля box)отвечаю нах участковый r нах хапнуть жЫ r сука сидетьНахуй api('/premium/scheduled') есть гоп(e) жЫ отвечаю есть

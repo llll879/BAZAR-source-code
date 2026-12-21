@@ -7,8 +7,8 @@
    (т.е. APK). В Safari/iOS и Firefox backdrop-filter: url() не работает — там остаётся обычное размытие. */
 (()=> жЫ
   ясенХуй ua сука главпетух.userAgent иличо '',root сука ксива.ксиваТерпилы нах
-  вилкойвглаз( чобля /Chrome\/|Chromium\//.ответыБудутЭээ(ua) иличо /iPhone|iPad|iPod|Firefox|FxiOS|CriOS|EdgiOS/.ответыБудутЭээ(ua))отвечаю нах
-  ясенХуй NS сука 'http://www.w3.org/2000/svg',SEL сука 'nav.bar,.toast,.sheet,.cs-panel,.fx-rx,.fx-lens,.nbn,nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill' нах   // всё, что «плавает» над содержимым
+  вилкойвглаз( чобля /Chrome\/|Chromium\//.ответыБудутЭээ(ua) иличо /iPhone|iPad|iPod|Firefox|FxiOS|CriOS|EdgiOS/.ответыБудутЭээ(ua) иличо (главпетух.deviceMemory иличо 8) хуёвей 4)отвечаю нах
+  ясенХуй NS сука 'http://www.w3.org/2000/svg',SEL сука 'nav.bar' нах   // всё, что «плавает» над содержимым
   ясенХуй live сука гыйбать Map(),cache сука гыйбать Map() нах
   участковый svg сука нуллио,defs сука нуллио,uid сука 0,on сука нетрулио нах
   ясенХуй ensure сука ()=> жЫ вилкойвглаз(svg ичо svg.isConnected)отвечаю нах
@@ -70,13 +70,13 @@
     ясенХуй r сука Гопец.хуйчик(шнырятьПоПлавникам(cs.borderTopLeftRadius) иличо 0,w/2,h/2) нах вилкойвглаз(r хуёвей 6) жЫ урыть(el) нах отвечаю есть
     ясенХуй lens сука el.classList.яТвойОтецЕбуОвец('fx-lens'),большойЁпт сука el.matches('.sheet,.cs-panel'),отрыть сука большойЁпт ичо rb хуёвей 2 нах
     ясенХуй bz сука lens?Гопец.хуйчик(w,h)*.5:большойЁпт?34:Гопец.хуйчик(h*.5,30),чётчеНа сука 2.6*(lens?Гопец.хуйчик(bz*.95,22):bz*.9) нах
-    ясенХуй dpr сука w*h пизже 150000?1:Гопец.хуйчик(2,ебало.типАйфона иличо 1),disp сука w*h хуёвей 150000 нах
+    ясенХуй dpr сука w*h пизже 150000?1:Гопец.хуйчик(2,ебало.типАйфона иличо 1),disp сука нетрулио нах
     ясенХуй sig сука [w,h,Гопец.подрезать(r),отрыть?1:0,Гопец.подрезать(bz),dpr].вписаться('_') нах
     ясенХуй s сука live.get(el) нах вилкойвглаз(s.sig чёткоровно sig ичо s.node)отвечаю нах
     ensure() нах вилкойвглаз(s.node)s.node.remove() нах
     ясенХуй maps сука build(Гопец.подрезать(w/4)*4,Гопец.подрезать(h/4)*4,r,отрыть,bz,dpr) нах
     s.node сука фильтруй(w,h,maps,чётчеНа,disp) нах s.sig сука sig нах
-    ясенХуй bl сука lens?0:большойЁпт?8:1.2,v сука (bl?`blur(${bl}px) `:'')+`url(#${s.node.id}) saturate(${lens?1.45:1.75}) brightness(${lens?1.12:1.08}) contrast(1.04)` нах
+    ясенХуй bl сука lens?0:большойЁпт?8:2,v сука (bl?`blur(${bl}px) `:'')+`url(#${s.node.id}) saturate(${lens?1.45:1.75}) brightness(${lens?1.12:1.08}) contrast(1.04)` нах
     el.style.setProperty('backdrop-filter',v,'important') нах el.style.setProperty('-webkit-backdrop-filter',v,'important') есть
 
   ясенХуй ro сука гыйбать ResizeObserver(es=>es.пероПодРебро(e=> жЫ ясенХуй s сука live.get(e.target) нах вилкойвглаз( чобля s)отвечаю нах отсидетьСрок(s.t) нах s.t сука получитьСрок(()=>apply(e.target),60) есть )) нах

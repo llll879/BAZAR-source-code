@@ -84,6 +84,7 @@ CREATE TABLE IF NOT EXISTS forum_privacy(
     searchable BOOLEAN NOT NULL DEFAULT TRUE, typing BOOLEAN NOT NULL DEFAULT TRUE, show_joined BOOLEAN NOT NULL DEFAULT TRUE,
     tg_find BOOLEAN NOT NULL DEFAULT TRUE);
 CREATE SEQUENCE IF NOT EXISTS forum_acc_seq;
+CREATE TABLE IF NOT EXISTS forum_members(user_id BIGINT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS forum_accounts(user_id BIGINT PRIMARY KEY, login TEXT NOT NULL, pass_hash TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE UNIQUE INDEX IF NOT EXISTS forum_accounts_login_idx ON forum_accounts(login);
 CREATE TABLE IF NOT EXISTS forum_boards(id SERIAL PRIMARY KEY, name TEXT NOT NULL, emoji TEXT NOT NULL DEFAULT '💬', sort INT NOT NULL DEFAULT 0, admin_only BOOLEAN NOT NULL DEFAULT FALSE);
@@ -355,6 +356,7 @@ def _check_password(pw):
 async def _new_session(uid, request=None):
     tok = secrets.token_urlsafe(32)
     ua = (request.headers.get("User-Agent") or "")[:300] if request is not None else ""
+    await P().execute("INSERT INTO forum_members(user_id) VALUES($1) ON CONFLICT DO NOTHING", uid)
     await P().execute("INSERT INTO forum_sessions(token,user_id,ua,ip) VALUES($1,$2,$3,$4)", tok, uid, ua, _client_ip(request) if request is not None else "")
     return tok
 
@@ -801,6 +803,49 @@ async def a_user(request):
     return J({"user": dict(u), "posts": st["posts"], "followers": st["followers"], "following": st["following"],
               "is_following": st["is_following"], "me": uid == me,
               "joined": st["joined"].timestamp() if st["joined"] and (uid == me or (await get_privacy(uid))["show_joined"]) else None})
+
+
+async def _is_dev(uid):
+    return uid == bm.OWNER_ID or "d" in (await bm.staff_badges([uid])).get(uid, "")
+
+
+@api
+async def a_dev_stats(request):
+    me = request["fuid"]
+    # цифры видят все, но только в профиле разработчика
+    if not await _is_dev(to_int(request.query.get("id")) or me):
+        raise FErr(404, "not_found")
+    # добираем тех, кто зарегистрировался раньше: по всем следам, что остались в базе
+    await P().execute(
+        "INSERT INTO forum_members(user_id) "
+        "SELECT user_id FROM forum_sessions UNION SELECT user_id FROM forum_accounts "
+        "UNION SELECT user_id FROM forum_google UNION SELECT user_id FROM forum_emails "
+        "UNION SELECT user_id FROM forum_posts UNION SELECT user_id FROM forum_comments "
+        "UNION SELECT follower_id FROM forum_follows UNION SELECT user_id FROM forum_privacy "
+        "ON CONFLICT DO NOTHING")
+    virt = [SAVED_ID, -777]   # «Избранное» и «Поддержка» — не люди
+    r = await P().fetchrow(
+        "SELECT (SELECT count(*) FROM forum_members WHERE user_id<>ALL($1::bigint[]))::int accounts,"
+        "(SELECT count(*) FROM users WHERE user_id<>ALL($1::bigint[]))::int everyone", virt)
+    return J({"accounts": r["accounts"], "everyone": r["everyone"]})
+
+
+@api
+async def a_dev_accounts(request):
+    """Список аккаунтов — только для разработчика."""
+    if not await _is_dev(request["fuid"]):
+        raise FErr(403, "forbidden", "Только для разработчика")
+    table = "users" if request.query.get("kind") == "everyone" else "forum_members"
+    off = max(0, to_int(request.query.get("offset")))
+    rows = await P().fetch(
+        f"SELECT t.user_id, a.login FROM {table} t LEFT JOIN forum_accounts a USING(user_id) "
+        "WHERE t.user_id<>ALL($1::bigint[]) ORDER BY t.user_id LIMIT 51 OFFSET $2", [SAVED_ID, -777], off)
+    um = await users_map([r["user_id"] for r in rows[:50]])
+    out = []
+    for r in rows[:50]:
+        u = um.get(r["user_id"]) or {"id": r["user_id"], "name": "Пользователь", "username": "", "av": False, "sb": ""}
+        out.append({**u, "login": r["login"] or ""})
+    return J({"users": out, "more": len(rows) > 50})
 
 
 @api
@@ -3862,6 +3907,8 @@ def install(app, bot_module):
     r.add_get(A + "/resolve", a_resolve)
     r.add_get(A + "/name/check", a_name_check)
     r.add_get(A + "/user", a_user)
+    r.add_get(A + "/dev/stats", a_dev_stats)
+    r.add_get(A + "/dev/accounts", a_dev_accounts)
     r.add_get(A + "/user/list", a_user_list)
     r.add_post(A + "/follow", a_follow)
     r.add_get(A + "/feed", a_feed)

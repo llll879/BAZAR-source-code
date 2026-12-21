@@ -4534,15 +4534,14 @@ html[data-lg] nav.bar,html[data-lg] .toast{
   border:1px solid var(--lg-edge)!important;
   box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 -1px 0 rgba(255,255,255,.05),0 12px 32px -10px var(--lg-shadow)!important}
 html[data-lg] .sheet{
-  background:var(--lg-fill)!important;-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);
+  background:var(--solid,#16161a)!important;
   border:1px solid var(--lg-edge)!important;border-bottom:0!important;
   box-shadow:inset 0 1px 0 var(--lg-hi),0 -10px 40px -12px var(--lg-shadow)!important}
-html[data-lg] .sheet-bg{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);background:rgba(0,0,0,.34)}
+html[data-lg] .sheet-bg{background:rgba(0,0,0,.45)}
 html[data-lg] .rxbar{background:rgba(255,255,255,.07);border:1px solid var(--lg-edge);border-radius:999px;margin:0 2px 8px;padding:3px 4px;box-shadow:inset 0 1px 0 var(--lg-hi)}
 /* «линза» под активной вкладкой: скользит между вкладками */
 nav.bar .fx-lens{position:absolute;left:0;top:0;pointer-events:none;z-index:0;border-radius:999px;
   background:linear-gradient(180deg,var(--lg-lens),rgba(255,255,255,.04));
-  -webkit-backdrop-filter:blur(1px) saturate(230%) brightness(1.18);backdrop-filter:blur(1px) saturate(230%) brightness(1.18);
   box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1px 1px rgba(255,255,255,.14),0 4px 14px -4px rgba(0,0,0,.4);
   transform-origin:0 50%;transition:opacity .2s}
 nav.bar.has-lens button:not(.plus){position:relative;z-index:1}
@@ -4550,8 +4549,8 @@ nav.bar.has-lens button.on:not(.plus){background:none!important;box-shadow:none!
 
 
 /* ---------- Меню сообщения у самого сообщения (как в iOS): размытый фон, сообщение «поднимается», сверху реакции, снизу меню ---------- */
-.sheet-bg.fx-ctx{display:block;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-html[data-lg] .sheet-bg.fx-ctx{background:rgba(0,0,0,.26);-webkit-backdrop-filter:blur(14px) saturate(130%);backdrop-filter:blur(14px) saturate(130%)}
+.sheet-bg.fx-ctx{display:block;background:rgba(0,0,0,.55)}
+html[data-lg] .sheet-bg.fx-ctx{background:rgba(0,0,0,.55)}
 html .sheet-bg.fx-ctx .sheet{position:fixed;animation:none;max-height:none;overflow:hidden;padding:6px;border-radius:22px;border:1px solid var(--line2);box-shadow:0 18px 50px -10px rgba(0,0,0,.6)}
 html[data-lg] .sheet-bg.fx-ctx .sheet{border:1px solid var(--lg-edge)!important;box-shadow:inset 0 1px 0 var(--lg-hi),0 18px 50px -10px var(--lg-shadow)!important}
 .sheet-bg.fx-ctx .sheet .row{animation:none;min-height:40px;border-radius:12px;padding:0 12px;font-size:.9375rem}
@@ -4560,7 +4559,7 @@ html[data-lg] .sheet-bg.fx-ctx .sheet{border:1px solid var(--lg-edge)!important;
 .sheet-bg.fx-ctx .sheet .row.fx-back{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;margin-bottom:4px}
 .sheet-bg.fx-ctx .sheet .row.fx-back svg{width:18px;height:18px}
 .sheet-bg.fx-ctx .fx-rx{position:fixed;z-index:2;display:flex;width:max-content;max-width:calc(100vw - 20px);margin:0;padding:3px 5px;gap:0;border-radius:999px;border:1px solid var(--line2);background:var(--solid);animation:none;box-shadow:0 12px 34px -10px rgba(0,0,0,.55)}
-html[data-lg] .sheet-bg.fx-ctx .fx-rx{background:var(--lg-fill);border:1px solid var(--lg-edge);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:inset 0 1px 0 var(--lg-hi),0 12px 34px -10px var(--lg-shadow)}
+html[data-lg] .sheet-bg.fx-ctx .fx-rx{background:var(--solid,#16161a);border:1px solid var(--lg-edge);box-shadow:inset 0 1px 0 var(--lg-hi),0 12px 34px -10px var(--lg-shadow)}
 .sheet-bg.fx-ctx .fx-rx button{flex:none;width:42px;min-height:42px;animation:none}
 .sheet-bg.fx-ctx .fx-ghost{pointer-events:none;opacity:.5}
 
@@ -4916,34 +4915,32 @@ body.stOpen .sheet-bg{z-index:90}
 
 /* в колонке flex:1 из .stIn сплющивал поле подписи */
 .stCf .stIn{flex:none}
-/* ===== настоящее «жидкое стекло» (tools/liquidglass/liquidglass.css) =====
-   html[data-lgr] ставит liquidglass.js, когда включено «Жидкое стекло» и браузер умеет преломление (Chromium / WebView).
-   Подложку делаем почти прозрачной — иначе преломление не видно; текст в шторках остаётся читаемым за счёт размытия фона. */
-html[data-lgr]{--lg-fill:color-mix(in srgb,var(--solid,#16161a) 18%,transparent);--lg-edge:rgba(255,255,255,.2);--lg-hi:rgba(255,255,255,.5)}
-html[data-lgr]:is([data-theme=light],[data-ios=light]){--lg-fill:color-mix(in srgb,var(--solid,#fff) 24%,transparent);--lg-edge:rgba(255,255,255,.85);--lg-hi:#fff}
-html[data-lgr] .sheet,html[data-lgr] .cs-panel{background:color-mix(in srgb,var(--solid,#16161a) 46%,transparent)!important}
-html[data-lgr] nav.bar,html[data-lgr] .toast,html[data-lgr] .nbn{box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 0 0 1px var(--lg-edge),inset 0 -10px 18px -12px rgba(255,255,255,.22),0 14px 34px -12px var(--lg-shadow)!important}
-html[data-lgr] nav.bar .fx-lens{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2),0 6px 16px -6px rgba(0,0,0,.45)}
-/* ===== стекло как на макете LIQUID GLASS: подложка почти прозрачная, блик по кромке яркий сверху-слева и слабый снизу-справа, внутри мягкое свечение ===== */
-html[data-lg]{--lg-glass:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.035) 45%,rgba(255,255,255,.09));--lg-rim:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.68),inset -1px -1px 0 -.5px rgba(255,255,255,.3),inset 0 0 24px rgba(255,255,255,.07),inset 0 -14px 20px -16px rgba(255,255,255,.34)}
-html[data-lg]:is([data-theme=light],[data-ios=light]){--lg-glass:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.3) 45%,rgba(255,255,255,.52));--lg-rim:inset 1.5px 1.5px 0 -.5px #fff,inset -1px -1px 0 -.5px rgba(255,255,255,.85),inset 0 0 24px rgba(255,255,255,.4)}
-/* с преломлением (Chromium / WebView): стекло почти прозрачное — фон виден и «гнётся» у краёв */
-html[data-lgr] :is(nav.bar,.toast,.nbn,nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill){background:var(--lg-glass)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:var(--lg-rim),0 14px 30px -14px var(--lg-shadow,rgba(0,0,0,.5))!important}
-html[data-lgr] nav.bar .plus{background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.08))!important}
-/* без преломления (Safari / iOS / Firefox): то же оформление на обычном размытии */
-html[data-lg]:not([data-lgr]) :is(nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill){background:var(--lg-glass),color-mix(in srgb,var(--solid,#16161a) 30%,transparent)!important;border-color:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:var(--lg-rim),0 12px 26px -14px var(--lg-shadow,rgba(0,0,0,.5))!important}
-/* мини-панель голосового в стеклянном режиме — плавающая «таблетка» */
+/* ===== «жидкое стекло» LIQUID GLASS (tools/liquidglass/liquidglass.css) =====
+   Стекло только у нижней панели: она одна действительно плавает над лентой, и это не лагает.
+   Остальные элементы — спокойный непрозрачный материал в тон темы, без backdrop-filter. */
+html[data-lg]:not([data-theme=xp]){--ui-fill:color-mix(in srgb,var(--txt,#fff) 7%,var(--solid,#16161a));--ui-edge:color-mix(in srgb,var(--txt,#fff) 11%,transparent)}
+html[data-lg]:not([data-theme=xp]) :is(.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.cform .mtx,.vb-r,.kz-bar,.kc-pill,.toast,.nbn){background:var(--ui-fill)!important;border:1px solid var(--ui-edge)!important;box-shadow:0 4px 12px -8px rgba(0,0,0,.4)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-lg]:not([data-theme=xp]) .search-box{background:var(--ui-fill)!important;border:1px solid var(--ui-edge)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* карточки в ленте не размываем: за ними ровный фон */
+html[data-lg] .glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-lgr] nav.bar{background:color-mix(in srgb,var(--solid,#16161a) 58%,transparent)!important;border-color:color-mix(in srgb,var(--txt,#fff) 13%,transparent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 10px 26px -14px var(--lg-shadow,rgba(0,0,0,.5))!important}
 html[data-lg] .vb-w{padding:6px 10px 2px}
-html[data-lg] .vb-r{height:46px;border-radius:24px;border:1px solid rgba(255,255,255,.14)}
+html[data-lg] .vb-r{height:46px;border-radius:24px}
 html[data-lg] .vb-r .vb-pr{left:20px;right:20px;bottom:4px;border-radius:2px}
-html[data-lgr] .vb-r{background:linear-gradient(135deg,rgba(90,174,247,.26),rgba(90,174,247,.06) 50%,rgba(255,255,255,.1))!important}
-/* подписи на прозрачном стекле светлее, чтобы читались на любом фоне */
-html[data-lg]{--lg-sub:rgba(255,255,255,.74)}
-html[data-lg]:is([data-theme=light],[data-ios=light]){--lg-sub:rgba(30,30,50,.66)}
-html[data-lg] nav.bar button:not(.on):not(.plus){color:var(--lg-sub)}
-html[data-lg] .cform .mtx:empty::before,html[data-lg] .search-box input::placeholder{color:var(--lg-sub)}
-html[data-lg] .search-box,html[data-lg] .chat-h .chn small{color:var(--lg-sub)}
-html[data-lg] .vb{--kvb:#a9d6ff}
+/* ----- прозрачная «капля» как на макете: фон виден, тонкий блик по кромке, преломление у краёв ----- */
+@media (max-width:899px){
+html[data-lg]:not([data-theme=xp]) nav.bar{border-radius:999px!important;border:0!important;
+  background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.015) 50%,rgba(255,255,255,.05)),color-mix(in srgb,var(--solid,#16161a) 16%,transparent)!important;
+  box-shadow:inset 0 0 22px rgba(255,255,255,.08),0 12px 30px -16px rgba(0,0,0,.55)!important}
+html[data-lg]:not([data-lgr]):not([data-theme=xp]) nav.bar{-webkit-backdrop-filter:blur(7px) saturate(180%);backdrop-filter:blur(7px) saturate(180%)}
+html[data-lg]:not([data-theme=xp]) nav.bar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,255,255,.85),rgba(255,255,255,.08) 32%,rgba(255,255,255,.04) 65%,rgba(255,255,255,.55));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+html[data-lg]:not([data-theme=xp]) nav.bar button:not(.plus){text-shadow:0 1px 4px rgba(0,0,0,.45)}
+html[data-lg]:is([data-theme=light],[data-ios=light]) nav.bar{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.28))!important}
+html[data-lg]:is([data-theme=light],[data-ios=light]) nav.bar button{text-shadow:none!important}
+}
+html[data-lg]:not([data-theme=xp]) :is(.chat-h>.ib.round,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.cform .mtx){box-shadow:inset 1px 1px 0 rgba(255,255,255,.22),inset -1px -1px 0 rgba(255,255,255,.1)!important}
 .xbar{background:none;border:0;font-size:20px;padding:0 4px}
 </style>
 
@@ -6276,6 +6273,16 @@ const GIFT = {
     paint() }
 } ;
 
+function devList(kind){
+  const bg = gModal(`<div class="sh-m">${kind === 'everyone'?'Все в базе':'Аккаунты форума'}</div><div id="dvL"></div><button class="btn ghost" id="dvM" type="button" style="width:100%">Показать ещё</button>`);
+  const box = $('#dvL',bg), more = $('#dvM',bg); let off = 0;
+  const load = async()=>{ more.disabled = true;
+    try { const r = await api('/dev/accounts?kind='+kind+'&offset='+off); off += r.users.length;
+      box.insertAdjacentHTML('beforeend',r.users.map(x=>`<div class="grow glass" data-href="#/u/${x.id}">${av(x,'s')}<span class="t"><b>${esc(x.name)}${tags(x.sb)}</b><small>${x.username?'@'+esc(x.username)+' · ':''}${x.login?'логин '+esc(x.login)+' · ':''}ID ${x.id}</small></span></div>`).join(''));
+      more.hidden = !r.more } catch(e) { toast(e.message,1) }
+    more.disabled = false };
+  more.onclick = load; load() }
+
 async function viewUser(el,id) {
   const [d,x] = await Promise.all([api('/user?id='+id),api('/x/profile?id='+id).catch(()=>null)]) ;
   const u = d.user,own = d.me ;
@@ -6301,11 +6308,17 @@ async function viewUser(el,id) {
   ${biz?`<div class="stats3 alt"><div data-go="reviews"><b>${x.rating || '—'}</b><small>Рейтинг ★</small></div><div data-go="reviews"><b>${x.reviews}</b><small>Отзывов</small></div><div data-go="deals"><b>${x.completed_deals}</b><small>Сделок</small></div></div>`:''}</div>
   <div id="pcpBox"></div>
   <div id="pmBox"></div>
+  <div id="devBox"></div>
   <div id="prow">${roles.map(r=>`<div class="grow glass"><span class="gi role">${r[0]}</span><span class="t"><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join('')}${own?`<div class="grow glass" data-href="#/saved"><span class="gi">${IC.bookmark}</span><span class="t"><b>Закладки</b><small>Сохранённые посты</small></span>${IC.chev}</div><div class="grow glass" data-href="#/blocks"><span class="gi">${IC.ban}</span><span class="t"><b>Чёрный список</b><small>Заблокированные пользователи</small></span>${IC.chev}</div><div class="grow glass" data-href="#/settings"><span class="gi">${IC.gear}</span><span class="t"><b>Настройки</b><small>Тема, акцентный цвет, выход</small></span>${IC.chev}</div>`:''}</div>
   <div class="ptabs" id="ptabs"><button class="tab on" data-t="posts">Посты</button><button class="tab" data-t="gifts">🎁 Подарки</button>${biz?`<button class="tab" data-t="reviews">Отзывы · ${x.reviews}</button><button class="tab" data-t="deals">Сделки</button>`:''}${biz && x.projects && x.projects.length?`<button class="tab" data-t="projects">Проекты · ${x.projects.length}</button>`:''}</div><div id="ptab" style="margin-top:8px"></div></div>` ;
   const pu = $('.puser[data-lnk]',el) ; if(pu)pu.onclick = ()=>copyLink(pu.dataset.lnk) ;
   CPL.profile($('#pcpBox',el),u.id,own) ;
   api('/pmusic?id='+u.id).then(r=> { const b = $('#pmBox',el) ; if(b)MU.profile(b,r, { own } ) } ).catch(()=> { } ) ;
+  if((u.sb || '').includes('d') || (own && S.me.main))api('/dev/stats?id='+u.id).then(r=>{ const b = $('#devBox',el); if(!b)return;
+    const boss = S.me.main || (S.me.sb || '').includes('d');
+    const row = (k,t,sub,n)=>`<div class="grow glass" data-k="${k}"><span class="t"><b>${t}</b><small>${sub}</small></span><b style="font-size:1.375rem">${n}</b>${boss?IC.chev:''}</div>`;
+    b.innerHTML = '<div class="sec">Статистика BAZAR</div>'+row('accounts','Аккаунты форума','Зарегистрированы в BAZAR',r.accounts)+row('everyone','Всего в базе','Вместе с теми, кто только запускал бота',r.everyone);
+    if(boss)$$('[data-k]',b).forEach(x=>x.onclick = ()=>devList(x.dataset.k)) }).catch(()=>{});
   const avEl = $('.av.xl',el) ; if(avEl && u.av) { avEl.removeAttribute('data-href') ; avEl.dataset.lb = `/forum/api/avatar/${u.id}?v=${S.avv || 0}` }
   const bt = $('#pbt',el) ;
   if(own) { bt.innerHTML = `<button class="btn ghost sm" data-href="#/edit-profile">${sm('pencil',17)}Изменить</button>` }
@@ -9901,8 +9914,12 @@ async function viewPremium(el) {
   ${d.active?'<div id="pmSc"></div><div id="pmSt"></div><div class="sec">Что входит</div>':''}
   <div class="prm-l">${d.perks.map(x=>`<div class="grow glass"><span class="t"><b>${esc(x.t)}${x.soon?' <small style="color:var(--dim)">· скоро</small>':''}</b><small>${esc(x.d)}</small></span></div>`).join('')}</div>
   ${d.active?'':`<p class="prm-n">Premium выдаёт команда проекта. Напишите разработчику — подключим вам или вашему сообществу.</p>`}
-  ${S.me.staff?`<div class="sec">Для админов</div><div style="padding:0 16px"><input class="inp" id="pgU" inputmode="numeric" placeholder="ID пользователя"><input class="inp" id="pgD" inputmode="numeric" placeholder="Дней (0 — забрать)" style="margin-top:8px"><button class="btn" id="pgGo" style="width:100%;margin-top:10px">Выдать</button></div>`:''}</div>` ;
-  const g = $('#pgGo',el) ; if(g)g.onclick = async()=> { try { await post_('/premium/grant', { user_id:+$('#pgU',el).value,days:+$('#pgD',el).value || 0 } ) ; toast('Готово') } catch(e) { toast(e.message,1) } } ;
+  ${S.me.staff?`<div class="sec">Для админов</div><div style="padding:0 16px"><input class="inp" id="pgU" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@никнейм в BAZAR"><input class="inp" id="pgD" inputmode="numeric" placeholder="Дней" value="30" style="margin-top:8px"><button class="btn" id="pgGo" style="width:100%;margin-top:10px">Выдать</button><button class="btn ghost" id="pgNo" type="button" style="width:100%;margin-top:8px">Забрать Premium</button></div>`:''}</div>` ;
+  const grant = async(days)=> { const nick = $('#pgU',el).value.trim() ; if(!nick) { toast('Введите никнейм',1) ; return }
+    try { const r = await post_('/premium/grant', { nick,days } ),u = r.user || {},who = u.username?'@'+u.username:(u.name || nick) ;
+      toast(r.active?'Premium у '+who+' до '+new Date(r.until*1000).toLocaleDateString('ru-RU'):'Premium у '+who+' убран') } catch(e) { toast(e.message,1) } } ;
+  const g = $('#pgGo',el) ; if(g)g.onclick = ()=> { const days = Math.floor(+$('#pgD',el).value) ; if(!(days > 0)) { toast('Укажите число дней',1) ; return } grant(days) } ;
+  const no = $('#pgNo',el) ; if(no)no.onclick = async()=> { if(await confirmBox('Забрать Premium у '+$('#pgU',el).value.trim()+'?'))grant(0) } ;
   if( ! d.active)return ;
   /* очередь отложенных постов */
   const paintSc = async()=> { const box = $('#pmSc',el) ; if( ! box)return ; let r ; try { r = await api('/premium/scheduled') } catch(e) { return }
@@ -12369,8 +12386,8 @@ const STORIES = (()=> {
    (т.е. APK). В Safari/iOS и Firefox backdrop-filter: url() не работает — там остаётся обычное размытие. */
 (()=> {
   const ua = navigator.userAgent || '',root = document.documentElement ;
-  if( ! /Chrome\/|Chromium\//.test(ua) || /iPhone|iPad|iPod|Firefox|FxiOS|CriOS|EdgiOS/.test(ua))return ;
-  const NS = 'http://www.w3.org/2000/svg',SEL = 'nav.bar,.toast,.sheet,.cs-panel,.fx-rx,.fx-lens,.nbn,nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill' ;   // всё, что «плавает» над содержимым
+  if( ! /Chrome\/|Chromium\//.test(ua) || /iPhone|iPad|iPod|Firefox|FxiOS|CriOS|EdgiOS/.test(ua) || (navigator.deviceMemory || 8) < 4)return ;
+  const NS = 'http://www.w3.org/2000/svg',SEL = 'nav.bar' ;   // всё, что «плавает» над содержимым
   const live = new Map(),cache = new Map() ;
   let svg = null,defs = null,uid = 0,on = false ;
   const ensure = ()=> { if(svg && svg.isConnected)return ;
@@ -12432,13 +12449,13 @@ const STORIES = (()=> {
     const r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0,w/2,h/2) ; if(r < 6) { clear(el) ; return }
     const lens = el.classList.contains('fx-lens'),big = el.matches('.sheet,.cs-panel'),open = big && rb < 2 ;
     const bz = lens?Math.min(w,h)*.5:big?34:Math.min(h*.5,30),scale = 2.6*(lens?Math.min(bz*.95,22):bz*.9) ;
-    const dpr = w*h > 150000?1:Math.min(2,window.devicePixelRatio || 1),disp = w*h < 150000 ;
+    const dpr = w*h > 150000?1:Math.min(2,window.devicePixelRatio || 1),disp = false ;
     const sig = [w,h,Math.round(r),open?1:0,Math.round(bz),dpr].join('_') ;
     const s = live.get(el) ; if(s.sig === sig && s.node)return ;
     ensure() ; if(s.node)s.node.remove() ;
     const maps = build(Math.round(w/4)*4,Math.round(h/4)*4,r,open,bz,dpr) ;
     s.node = filter(w,h,maps,scale,disp) ; s.sig = sig ;
-    const bl = lens?0:big?8:1.2,v = (bl?`blur(${bl}px) `:'')+`url(#${s.node.id}) saturate(${lens?1.45:1.75}) brightness(${lens?1.12:1.08}) contrast(1.04)` ;
+    const bl = lens?0:big?8:2,v = (bl?`blur(${bl}px) `:'')+`url(#${s.node.id}) saturate(${lens?1.45:1.75}) brightness(${lens?1.12:1.08}) contrast(1.04)` ;
     el.style.setProperty('backdrop-filter',v,'important') ; el.style.setProperty('-webkit-backdrop-filter',v,'important') }
 
   const ro = new ResizeObserver(es=>es.forEach(e=> { const s = live.get(e.target) ; if( ! s)return ; clearTimeout(s.t) ; s.t = setTimeout(()=>apply(e.target),60) } )) ;
