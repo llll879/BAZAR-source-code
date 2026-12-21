@@ -1,0 +1,82 @@
+/* ===== KVX: кружок на весь экран, перемотка по кромке, мини-панель голосового (источник: tools/voice/kvx.css) ===== */
+
+/* --- кружок в чате: пока он «текущий», кольцо видно всегда, а по кромке можно вести пальцем --- */
+.kn{--kz-s:1.24;transition:margin .4s cubic-bezier(.34,1.3,.5,1)}
+.kn.kn-cur .kn-c{touch-action:none}
+.kn.kn-cur .kn-r{opacity:1}
+.kn.kn-cur .kn-r circle{stroke-width:3.4}
+.kn .kn-c.scrub .kn-r circle{stroke-width:5.2}
+.kn .kn-r circle{transition:stroke-width .2s}
+/* свернули полноэкранный кружок — он играет в чате чуть крупнее, чем пришёл */
+.kn.kn-big{margin-top:17px;margin-bottom:17px}
+.kn.kn-big .kn-c,.kn.kn-big.playing .kn-c{transform:scale(var(--kz-s));transform-origin:left center}
+.kn.me.kn-big .kn-c{transform-origin:right center}
+.kn.kn-big .kn-c{box-shadow:0 22px 44px -16px rgba(0,0,0,.9)}
+.kn.kn-big{z-index:2}
+/* пока кружок открыт на весь экран — в пузыре остаётся пустая «лунка» */
+.kn.kz-away .kn-c{background:radial-gradient(circle at 35% 30%,#2e2a46,#12101a)}
+.kn.kz-away .kn-r,.kn.kz-away .kn-t,.kn.kz-away .kn-tm,.kn.kz-away .kn-pl,.kn.kz-away .kz-ex{opacity:0}
+/* кнопка «развернуть» на увеличенном кружке */
+.kz-ex{display:none;position:absolute;top:9px;right:9px;z-index:2;width:30px;height:30px;padding:0;border:0;border-radius:50%;place-items:center;color:#fff;cursor:pointer;
+  background:rgba(10,8,18,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.kz-ex svg{display:block;pointer-events:none}
+.kn.kn-big .kz-ex{display:grid;animation:kzPop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes kzPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+
+/* --- кружок на весь экран --- */
+.kz{position:fixed;inset:0;z-index:400;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.kz-bg{position:absolute;inset:0;background:rgba(6,5,12,.8);-webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);opacity:0;transition:opacity .36s ease}
+.kz.open .kz-bg{opacity:1}
+.kz.closing .kz-bg{transition-duration:.3s}
+.kz.drag .kz-bg{transition:none}
+.kz-st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  padding:calc(24px + var(--safe-t,0px)) 16px calc(52px + var(--safe-b,0px));transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.kz-c{position:relative;flex:none;width:var(--kz-d,300px);height:var(--kz-d,300px);will-change:transform}
+.kz-hole{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2e2a46,#12101a);
+  box-shadow:0 34px 90px -22px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.1)}
+.kz-hole>video{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:0;background:transparent;pointer-events:none}
+.kz-r{position:absolute;pointer-events:none;overflow:visible;opacity:0;transition:opacity .35s .22s}
+.kz.open .kz-r{opacity:1}
+.kz-rb{fill:none;stroke:rgba(255,255,255,.2)}
+.kz-rf{fill:none;stroke:var(--acc,#fff);stroke-linecap:round;transition:stroke-width .18s}
+.kz-kn{fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));transition:r .18s}
+.kz.scrub .kz-rf{stroke-width:6}
+.kz.scrub .kz-kn{r:10}
+.kz-pl{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;color:#fff;pointer-events:none;
+  background:rgba(10,8,18,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:scale(.7);transition:opacity .2s,transform .32s cubic-bezier(.34,1.56,.64,1)}
+.kz-pl svg{margin-left:3px}
+.kz.paused .kz-pl{opacity:1;transform:none}
+.kz-bar{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 18px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);
+  opacity:0;transform:translateY(14px);transition:opacity .3s,transform .4s cubic-bezier(.22,1,.36,1)}
+.kz.open .kz-bar{opacity:1;transform:none;transition-delay:.2s}
+.kz-tm{font-variant-numeric:tabular-nums;font-weight:600;font-size:.9062rem;color:#fff;min-width:78px;text-align:center}
+.kz-sp{border:0;border-radius:99px;padding:8px 14px;min-width:50px;font:inherit;font-weight:700;font-size:.875rem;color:#fff;background:rgba(255,255,255,.16);cursor:pointer;touch-action:manipulation}
+.kz-sp:active{transform:scale(.92)}
+.kz-hint{position:absolute;left:0;right:0;bottom:calc(20px + var(--safe-b,0px));text-align:center;color:rgba(255,255,255,.58);font-size:.8125rem;pointer-events:none;opacity:0;transition:opacity .5s}
+.kz-hint.on{opacity:1}
+.kz.closing .kz-r,.kz.closing .kz-bar,.kz.closing .kz-hint,.kz.closing .kz-pl{opacity:0;transition-duration:.16s;transition-delay:0s}
+
+/* --- мини-панель голосового в шапке чатов (как в Telegram) --- */
+.vb{--kvb:#5aaef7;flex:none;display:grid;grid-template-rows:0fr;position:relative;z-index:5;transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1)}
+.vb.in{grid-template-rows:1fr}
+.vb-w{min-height:0;overflow:hidden}
+.vb-r{position:relative;display:flex;align-items:center;gap:4px;height:48px;padding:0 6px 0 4px;box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(90,174,247,.12),rgba(90,174,247,.05)),var(--solid,#12101a);border-bottom:1px solid var(--line,rgba(255,255,255,.1));
+  opacity:0;transition:opacity .28s}
+.vb.in .vb-r{opacity:1}
+.vb button{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vb-pp{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--kvb);border-radius:50%;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.vb-pp:active{transform:scale(.86)}
+.vb-pp svg{display:block}
+.vb-t{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:flex-start;text-align:left;color:var(--txt,#f4f2fb);font-size:1rem}
+.vb-t b{flex:0 1 auto;min-width:0;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-t span{flex:none;white-space:pre;color:var(--dim,#8a8a8e)}
+.vb-sp{flex:none;min-width:46px;padding:4px 8px!important;border:1.8px solid var(--kvb)!important;border-radius:9px;color:var(--kvb)!important;font-weight:800!important;font-size:.8125rem!important;letter-spacing:.2px;line-height:1.15}
+.vb-sp:active{transform:scale(.92)}
+.vb-x{flex:none;width:42px;height:44px;display:grid;place-items:center;color:var(--dim,#8a8a8e)}
+.vb-x svg{display:block}
+.vb-pr{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--kvb);transform-origin:left center;transform:scaleX(0);opacity:.85;pointer-events:none}
+.vb.paused .vb-pr{opacity:.45}
+[data-theme=light] .vb-r{background:linear-gradient(180deg,rgba(40,130,230,.1),rgba(40,130,230,.04)),var(--solid,#fff)}
+[data-theme=light] .vb{--kvb:#2a86e8}
+@media (prefers-reduced-motion:reduce){.vb,.vb-r,.kn,.kz-bg,.kz-bar,.kz-st{transition:none!important}.kn.kn-big .kz-ex{animation:none}}

@@ -4924,6 +4924,26 @@ html[data-lgr]:is([data-theme=light],[data-ios=light]){--lg-fill:color-mix(in sr
 html[data-lgr] .sheet,html[data-lgr] .cs-panel{background:color-mix(in srgb,var(--solid,#16161a) 46%,transparent)!important}
 html[data-lgr] nav.bar,html[data-lgr] .toast,html[data-lgr] .nbn{box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 0 0 1px var(--lg-edge),inset 0 -10px 18px -12px rgba(255,255,255,.22),0 14px 34px -12px var(--lg-shadow)!important}
 html[data-lgr] nav.bar .fx-lens{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2),0 6px 16px -6px rgba(0,0,0,.45)}
+/* ===== стекло как на макете LIQUID GLASS: подложка почти прозрачная, блик по кромке яркий сверху-слева и слабый снизу-справа, внутри мягкое свечение ===== */
+html[data-lg]{--lg-glass:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.035) 45%,rgba(255,255,255,.09));--lg-rim:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.68),inset -1px -1px 0 -.5px rgba(255,255,255,.3),inset 0 0 24px rgba(255,255,255,.07),inset 0 -14px 20px -16px rgba(255,255,255,.34)}
+html[data-lg]:is([data-theme=light],[data-ios=light]){--lg-glass:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.3) 45%,rgba(255,255,255,.52));--lg-rim:inset 1.5px 1.5px 0 -.5px #fff,inset -1px -1px 0 -.5px rgba(255,255,255,.85),inset 0 0 24px rgba(255,255,255,.4)}
+/* с преломлением (Chromium / WebView): стекло почти прозрачное — фон виден и «гнётся» у краёв */
+html[data-lgr] :is(nav.bar,.toast,.nbn,nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill){background:var(--lg-glass)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:var(--lg-rim),0 14px 30px -14px var(--lg-shadow,rgba(0,0,0,.5))!important}
+html[data-lgr] nav.bar .plus{background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.08))!important}
+/* без преломления (Safari / iOS / Firefox): то же оформление на обычном размытии */
+html[data-lg]:not([data-lgr]) :is(nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill){background:var(--lg-glass),color-mix(in srgb,var(--solid,#16161a) 30%,transparent)!important;border-color:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:var(--lg-rim),0 12px 26px -14px var(--lg-shadow,rgba(0,0,0,.5))!important}
+/* мини-панель голосового в стеклянном режиме — плавающая «таблетка» */
+html[data-lg] .vb-w{padding:6px 10px 2px}
+html[data-lg] .vb-r{height:46px;border-radius:24px;border:1px solid rgba(255,255,255,.14)}
+html[data-lg] .vb-r .vb-pr{left:20px;right:20px;bottom:4px;border-radius:2px}
+html[data-lgr] .vb-r{background:linear-gradient(135deg,rgba(90,174,247,.26),rgba(90,174,247,.06) 50%,rgba(255,255,255,.1))!important}
+/* подписи на прозрачном стекле светлее, чтобы читались на любом фоне */
+html[data-lg]{--lg-sub:rgba(255,255,255,.74)}
+html[data-lg]:is([data-theme=light],[data-ios=light]){--lg-sub:rgba(30,30,50,.66)}
+html[data-lg] nav.bar button:not(.on):not(.plus){color:var(--lg-sub)}
+html[data-lg] .cform .mtx:empty::before,html[data-lg] .search-box input::placeholder{color:var(--lg-sub)}
+html[data-lg] .search-box,html[data-lg] .chat-h .chn small{color:var(--lg-sub)}
+html[data-lg] .vb{--kvb:#a9d6ff}
 .xbar{background:none;border:0;font-size:20px;padding:0 4px}
 </style>
 
@@ -5055,6 +5075,88 @@ html.ny-pause #nyFx *{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){.btn,.ib{transition:none}}
 /* гирлянда мигает только прозрачностью: без перерисовки свечения каждый кадр */
 @keyframes nyBlink{50%{opacity:.25}}
+/* ===== KVX: кружок на весь экран, перемотка по кромке, мини-панель голосового (источник: tools/voice/kvx.css) ===== */
+
+/* --- кружок в чате: пока он «текущий», кольцо видно всегда, а по кромке можно вести пальцем --- */
+.kn{--kz-s:1.24;transition:margin .4s cubic-bezier(.34,1.3,.5,1)}
+.kn.kn-cur .kn-c{touch-action:none}
+.kn.kn-cur .kn-r{opacity:1}
+.kn.kn-cur .kn-r circle{stroke-width:3.4}
+.kn .kn-c.scrub .kn-r circle{stroke-width:5.2}
+.kn .kn-r circle{transition:stroke-width .2s}
+/* свернули полноэкранный кружок — он играет в чате чуть крупнее, чем пришёл */
+.kn.kn-big{margin-top:17px;margin-bottom:17px}
+.kn.kn-big .kn-c,.kn.kn-big.playing .kn-c{transform:scale(var(--kz-s));transform-origin:left center}
+.kn.me.kn-big .kn-c{transform-origin:right center}
+.kn.kn-big .kn-c{box-shadow:0 22px 44px -16px rgba(0,0,0,.9)}
+.kn.kn-big{z-index:2}
+/* пока кружок открыт на весь экран — в пузыре остаётся пустая «лунка» */
+.kn.kz-away .kn-c{background:radial-gradient(circle at 35% 30%,#2e2a46,#12101a)}
+.kn.kz-away .kn-r,.kn.kz-away .kn-t,.kn.kz-away .kn-tm,.kn.kz-away .kn-pl,.kn.kz-away .kz-ex{opacity:0}
+/* кнопка «развернуть» на увеличенном кружке */
+.kz-ex{display:none;position:absolute;top:9px;right:9px;z-index:2;width:30px;height:30px;padding:0;border:0;border-radius:50%;place-items:center;color:#fff;cursor:pointer;
+  background:rgba(10,8,18,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.kz-ex svg{display:block;pointer-events:none}
+.kn.kn-big .kz-ex{display:grid;animation:kzPop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes kzPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+
+/* --- кружок на весь экран --- */
+.kz{position:fixed;inset:0;z-index:400;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.kz-bg{position:absolute;inset:0;background:rgba(6,5,12,.8);-webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);opacity:0;transition:opacity .36s ease}
+.kz.open .kz-bg{opacity:1}
+.kz.closing .kz-bg{transition-duration:.3s}
+.kz.drag .kz-bg{transition:none}
+.kz-st{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  padding:calc(24px + var(--safe-t,0px)) 16px calc(52px + var(--safe-b,0px));transition:transform .32s cubic-bezier(.22,1,.36,1)}
+.kz-c{position:relative;flex:none;width:var(--kz-d,300px);height:var(--kz-d,300px);will-change:transform}
+.kz-hole{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#2e2a46,#12101a);
+  box-shadow:0 34px 90px -22px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.1)}
+.kz-hole>video{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:0;background:transparent;pointer-events:none}
+.kz-r{position:absolute;pointer-events:none;overflow:visible;opacity:0;transition:opacity .35s .22s}
+.kz.open .kz-r{opacity:1}
+.kz-rb{fill:none;stroke:rgba(255,255,255,.2)}
+.kz-rf{fill:none;stroke:var(--acc,#fff);stroke-linecap:round;transition:stroke-width .18s}
+.kz-kn{fill:#fff;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));transition:r .18s}
+.kz.scrub .kz-rf{stroke-width:6}
+.kz.scrub .kz-kn{r:10}
+.kz-pl{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;color:#fff;pointer-events:none;
+  background:rgba(10,8,18,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:scale(.7);transition:opacity .2s,transform .32s cubic-bezier(.34,1.56,.64,1)}
+.kz-pl svg{margin-left:3px}
+.kz.paused .kz-pl{opacity:1;transform:none}
+.kz-bar{display:flex;align-items:center;gap:12px;padding:6px 6px 6px 18px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);
+  opacity:0;transform:translateY(14px);transition:opacity .3s,transform .4s cubic-bezier(.22,1,.36,1)}
+.kz.open .kz-bar{opacity:1;transform:none;transition-delay:.2s}
+.kz-tm{font-variant-numeric:tabular-nums;font-weight:600;font-size:.9062rem;color:#fff;min-width:78px;text-align:center}
+.kz-sp{border:0;border-radius:99px;padding:8px 14px;min-width:50px;font:inherit;font-weight:700;font-size:.875rem;color:#fff;background:rgba(255,255,255,.16);cursor:pointer;touch-action:manipulation}
+.kz-sp:active{transform:scale(.92)}
+.kz-hint{position:absolute;left:0;right:0;bottom:calc(20px + var(--safe-b,0px));text-align:center;color:rgba(255,255,255,.58);font-size:.8125rem;pointer-events:none;opacity:0;transition:opacity .5s}
+.kz-hint.on{opacity:1}
+.kz.closing .kz-r,.kz.closing .kz-bar,.kz.closing .kz-hint,.kz.closing .kz-pl{opacity:0;transition-duration:.16s;transition-delay:0s}
+
+/* --- мини-панель голосового в шапке чатов (как в Telegram) --- */
+.vb{--kvb:#5aaef7;flex:none;display:grid;grid-template-rows:0fr;position:relative;z-index:5;transition:grid-template-rows .32s cubic-bezier(.22,1,.36,1)}
+.vb.in{grid-template-rows:1fr}
+.vb-w{min-height:0;overflow:hidden}
+.vb-r{position:relative;display:flex;align-items:center;gap:4px;height:48px;padding:0 6px 0 4px;box-sizing:border-box;
+  background:linear-gradient(180deg,rgba(90,174,247,.12),rgba(90,174,247,.05)),var(--solid,#12101a);border-bottom:1px solid var(--line,rgba(255,255,255,.1));
+  opacity:0;transition:opacity .28s}
+.vb.in .vb-r{opacity:1}
+.vb button{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.vb-pp{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--kvb);border-radius:50%;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.vb-pp:active{transform:scale(.86)}
+.vb-pp svg{display:block}
+.vb-t{flex:1 1 0;min-width:0;height:44px;display:flex;align-items:center;justify-content:flex-start;text-align:left;color:var(--txt,#f4f2fb);font-size:1rem}
+.vb-t b{flex:0 1 auto;min-width:0;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-t span{flex:none;white-space:pre;color:var(--dim,#8a8a8e)}
+.vb-sp{flex:none;min-width:46px;padding:4px 8px!important;border:1.8px solid var(--kvb)!important;border-radius:9px;color:var(--kvb)!important;font-weight:800!important;font-size:.8125rem!important;letter-spacing:.2px;line-height:1.15}
+.vb-sp:active{transform:scale(.92)}
+.vb-x{flex:none;width:42px;height:44px;display:grid;place-items:center;color:var(--dim,#8a8a8e)}
+.vb-x svg{display:block}
+.vb-pr{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--kvb);transform-origin:left center;transform:scaleX(0);opacity:.85;pointer-events:none}
+.vb.paused .vb-pr{opacity:.45}
+[data-theme=light] .vb-r{background:linear-gradient(180deg,rgba(40,130,230,.1),rgba(40,130,230,.04)),var(--solid,#fff)}
+[data-theme=light] .vb{--kvb:#2a86e8}
+@media (prefers-reduced-motion:reduce){.vb,.vb-r,.kn,.kz-bg,.kz-bar,.kz-st{transition:none!important}.kn.kn-big .kz-ex{animation:none}}
 </style>
 </head>
 <body>
@@ -5120,7 +5222,11 @@ const KV = (()=> {
 const CH = '0123456789abcdefghijklmnopqrstuv',N = 48,MIN_MS = 700,MAX_MS = 600000,SPEEDS = [1,1.5,2] ;
 let cfg = { heard() { } ,toast() { } } ;
 const A = new Audio() ; A.preload = 'none' ;
-let cur = null,raf = 0,speed = 1 ;
+let cur = null,raf = 0,speed = 1,nfs = false ;
+const hooks = { } ;
+const emit = (n,a)=> { (hooks[n] || []).forEach(f=> { try { f(a) } catch(e) { } } ) } ;
+const on = (n,f)=> { (hooks[n] || (hooks[n] = [])).push(f) } ;
+const sameCk = (a,b)=> ! a || ! b || a === b ;   // id сообщений в личке и в группе могут совпасть — различаем по ключу чата
 try { speed = parseFloat(localStorage.getItem('kv_speed')) || 1 } catch(e) { }
 if(SPEEDS.indexOf(speed) < 0)speed = 1 ;
 const svg = (b,w)=>`<svg viewBox="0 0 24 24" width="${w || 22}" height="${w || 22}" aria-hidden="true">${b}</svg>` ;
@@ -5131,6 +5237,7 @@ const IC_MIC = svg(`<g ${st}><rect x="9" y="3" width="6" height="11" rx="3"/><pa
 const IC_SEND = svg(`<g ${st} stroke-width="2.3"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></g>`) ;
 const IC_TRASH = svg(`<g ${st}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 1.8h6a2 2 0 0 0 2-1.8l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></g>`,20) ;
 const IC_CAM = svg(`<g ${st}><rect x="3" y="6.5" width="13" height="11" rx="3"/><path d="m16 11 5-3v8l-5-3z"/></g>`) ;
+const IC_EXP = svg(`<g ${st}><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></g>`,16) ;
 const IC_LOCK = svg(`<g ${st}><rect x="5" y="11" width="14" height="9.5" rx="2.4"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>`,17) ;
 const esc = s=>String(s == null?'':s).replace(/[&<>"']/g,c=>( { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' } [c])) ;
 const fmtT = ms=> { const s = Math.max(0,Math.round(ms/1000)) ; return Math.floor(s/60)+':'+String(s%60).padStart(2,'0') } ;
@@ -5154,7 +5261,7 @@ function waveStr(levels) { // levels: 0..1, любое число значени
 
 /* ---------- разметка сообщения ---------- */
 function inner(v) { return `<button class="vp" type="button" aria-label="Воспроизвести">${IC_PLAY}</button><div class="vc"><div class="vw" data-w="${esc(v.wave || '')}"><i class="vwv"></i></div><div class="vi"><span class="vt">${fmtT(v.dur)}</span><i class="vdot"></i><button class="vs" type="button" hidden>${spd(speed)}</button>${v.meta?`<small>${v.meta}</small>`:''}</div></div>` }
-function bubble(cls,v) { return `<div class="${esc(cls)} vm" data-id="${esc(v.id)}" data-url="${esc(v.url || '')}" data-dur="${v.dur|0}" data-heard="${v.heard?1:0}" data-mine="${v.mine?1:0}"${v.pending?' data-pending="1"':''}>${inner(v)}</div>` }
+function bubble(cls,v) { return `<div class="${esc(cls)} vm" data-id="${esc(v.id)}" data-url="${esc(v.url || '')}" data-dur="${v.dur|0}" data-heard="${v.heard?1:0}" data-mine="${v.mine?1:0}"${v.pending?' data-pending="1"':''} data-ck="${esc(cfg.ck || '')}" data-who="${esc(v.who || '')}" data-at="${esc(v.at || '')}" data-chat="${esc(v.chat || '')}">${inner(v)}</div>` }
 const setP = (el,p)=> { const w = el.querySelector('.vw') ; if(w)w.style.setProperty('--p',p) } ;
 const durOf = el=>Math.max(1,parseInt(el.dataset.dur,10) || 1) ;
 
@@ -5166,47 +5273,47 @@ function paint(el,playing) {
 function bind(root) {
   root.querySelectorAll('.vm').forEach(el=> {
     const w = el.querySelector('.vw') ; if(w && ! w.dataset.m) { w.dataset.m = 1 ; w.style.setProperty('--m',maskUrl(w.dataset.w)) }
-    if(cur && cur.id === el.dataset.id) { cur.el = el ; el._pl = null ; paint(el, ! A.paused) ; const t = A.currentTime*1000 ; setP(el,Math.min(1,t/cur.dur)) ; el.querySelector('.vt').textContent = fmtT(t) } } ) ;
+    if(cur && cur.id === el.dataset.id && sameCk(cur.ck,el.dataset.ck)) { cur.el = el ; el._pl = null ; paint(el, ! A.paused) ; const t = A.currentTime*1000 ; setP(el,Math.min(1,t/cur.dur)) ; el.querySelector('.vt').textContent = fmtT(t) } } ) ;
   root.querySelectorAll('.kn').forEach(el=> {
-    if(curN && curN.id === el.dataset.id) { const nv = el.querySelector('.kn-v') ; if(nv && nv!==curN.v)nv.replaceWith(curN.v) ; // играющее видео переезжает в новый пузырь (в том же такте — не прерывается)
-      curN.el = el ; el.classList.toggle('playing', ! curN.v.paused) ; const t = curN.v.currentTime*1000 ; nP(el,Math.min(1,t/curN.dur)) ; el.querySelector('.kn-t').textContent = fmtT(t) } } ) ;
+    if(curN && curN.id === el.dataset.id && sameCk(curN.ck,el.dataset.ck)) { const nv = el.querySelector('.kn-v') ; if(nv && nv!==curN.v && ! nfs)nv.replaceWith(curN.v) ; // играющее видео переезжает в новый пузырь (в том же такте — не прерывается)
+      curN.el = el ; el.classList.add('kn-cur') ; el.classList.toggle('kn-big', ! ! curN.big) ; el.classList.toggle('kz-away',nfs) ; el.classList.toggle('playing', ! curN.v.paused) ; const t = curN.v.currentTime*1000 ; nP(el,Math.min(1,t/curN.dur)) ; el.querySelector('.kn-t').textContent = fmtT(t) } } ) ;
   listen(root) }
 
 /* ---------- плеер ---------- */
-function tick() { raf = 0 ; if( ! cur || A.paused)return ; const t = A.currentTime*1000 ; setP(cur.el,Math.min(1,t/cur.dur)) ; cur.el.querySelector('.vt').textContent = fmtT(t) ; raf = requestAnimationFrame(tick) }
+function tick() { raf = 0 ; if( ! cur || A.paused)return ; const t = A.currentTime*1000 ; setP(cur.el,Math.min(1,t/cur.dur)) ; cur.el.querySelector('.vt').textContent = fmtT(t) ; emit('vt') ; raf = requestAnimationFrame(tick) }
 function reset(el) { if( ! el)return ; paint(el,false) ; setP(el,0) ; const t = el.querySelector('.vt') ; if(t)t.textContent = fmtT(durOf(el)) ; const s = el.querySelector('.vs') ; if(s)s.hidden = true }
-function stop() { if( ! cur)return ; const c = cur ; cur = null ; try { A.pause() } catch(e) { } reset(c.el) }
+function stop() { if( ! cur)return ; const c = cur ; cur = null ; try { A.pause() } catch(e) { } reset(c.el) ; emit('v') }
 function nextUnheard(el) { const all = Array.prototype.slice.call(document.querySelectorAll('.vm')),i = all.indexOf(el) ; for(let k = i+1 ; k < all.length ; k ++ ) { const n = all[k] ; if(n.dataset.mine!=='1' && n.dataset.heard === '0' && n.dataset.url)return n } return null }
 function begin(el,r) {
   nStop() ;
   if(cur && cur.el!==el)reset(cur.el) ;
-  cur = { id:el.dataset.id,el,dur:durOf(el) } ;
+  cur = { id:el.dataset.id,ck:el.dataset.ck || '',el,dur:durOf(el),heard:cfg.heard,who:el.dataset.who || '',at:el.dataset.at || '',chat:el.dataset.chat || '' } ;   // heard запоминаем сразу: чат может смениться, а голосовое продолжит играть
   const seek = (r || 0)*cur.dur/1000 ;
   const fail = ()=> { cfg.toast('Не удалось воспроизвести запись',1) ; if(cur && cur.el === el) { paint(el,false) ; cur = null } } ;
   const go = u=> { if( ! cur || cur.el!==el)return ; A.src = u ; A.defaultPlaybackRate = speed ;
     if(seek > 0.05)A.addEventListener('loadedmetadata',()=> { try { A.currentTime = seek } catch(e) { } } , { once:true } ) ;
     const p = A.play() ; if(p && p.catch)p.catch(fail) } ;
   if(cfg.res)cfg.res(el.dataset.url).then(go).catch(fail) ; else go(el.dataset.url) ; // cfg.res: форум отдаёт blob, адрес сервера не светится
-  markHeard(el) }
-function markHeard(el) { if(el.dataset.mine!=='1' && el.dataset.heard === '0') { el.dataset.heard = '1' ; try { cfg.heard(el.dataset.id) } catch(e) { } } }
+  markHeard(el,cur.heard) ; emit('v') }
+function markHeard(el,h) { if(el.dataset.mine!=='1' && el.dataset.heard === '0') { el.dataset.heard = '1' ; try { (h || cfg.heard)(el.dataset.id) } catch(e) { } } }
 function toggle(el) {
   if( ! el || el.dataset.pending || ! el.dataset.url)return ;
   if(cur && cur.id === el.dataset.id) { if(A.paused) { const p = A.play() ; if(p && p.catch)p.catch(()=> { } ) } else A.pause() ; return }
   begin(el,0) }
-A.addEventListener('play',()=> { A.playbackRate = speed ; if(cur) { paint(cur.el,true) ; cancelAnimationFrame(raf) ; raf = requestAnimationFrame(tick) } } ) ;
-A.addEventListener('pause',()=> { if(cur && ! A.ended)paint(cur.el,false) } ) ;
-A.addEventListener('ended',()=> { const c = cur ; if( ! c)return ; cur = null ; reset(c.el) ; const nx = nextUnheard(c.el) ; if(nx)begin(nx,0) } ) ;
-A.addEventListener('error',()=> { if(cur && A.src) { cfg.toast('Не удалось воспроизвести запись',1) ; paint(cur.el,false) } } ) ;
+A.addEventListener('play',()=> { A.playbackRate = speed ; if(cur) { paint(cur.el,true) ; cancelAnimationFrame(raf) ; raf = requestAnimationFrame(tick) } emit('v') } ) ;
+A.addEventListener('pause',()=> { if(cur && ! A.ended)paint(cur.el,false) ; emit('v') } ) ;
+A.addEventListener('ended',()=> { const c = cur ; if( ! c)return ; cur = null ; reset(c.el) ; const nx = c.el.isConnected?nextUnheard(c.el):null ; if(nx)begin(nx,0) ; else emit('v') } ) ;   // чат уже закрыт — следующее не включаем
+A.addEventListener('error',()=> { if(cur && A.src) { cfg.toast('Не удалось воспроизвести запись',1) ; paint(cur.el,false) ; emit('v') } } ) ;
 
 function listen(root) {
   if(root._kv)return ; root._kv = 1 ;
   root.addEventListener('click',e=> {
     const sp = e.target.closest('.vs') ;
-    if(sp) { e.stopPropagation() ; speed = SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length] ; try { localStorage.setItem('kv_speed',speed) } catch(x) { }
-      A.playbackRate = speed ; A.defaultPlaybackRate = speed ; sp.textContent = spd(speed) ; return }
-    const kc = e.target.closest('.kn-c') ; if(kc) { e.stopPropagation() ; nToggle(kc.closest('.kn')) ; return }
+    if(sp) { e.stopPropagation() ; nextSpeed() ; return }
+    const kc = e.target.closest('.kn-c') ; if(kc) { e.stopPropagation() ; if( ! window.KVX)nToggle(kc.closest('.kn')) ; return }
     const b = e.target.closest('.vp') ; if(b) { e.stopPropagation() ; toggle(b.closest('.vm')) } } ) ;
   root.addEventListener('pointerdown',e=> {
+    const kn = e.target.closest('.kn-c') ; if(kn && window.KVX) { KVX.knDown(e,kn.closest('.kn')) ; return }
     const w = e.target.closest('.vw') ; if( ! w)return ; const el = w.closest('.vm') ; if( ! el || el.dataset.pending || ! el.dataset.url)return ;
     const rc = w.getBoundingClientRect(),pid = e.pointerId,rt = ev=>Math.min(1,Math.max(0,(ev.clientX-rc.left)/Math.max(1,rc.width))) ;
     try { w.setPointerCapture(pid) } catch(x) { }
@@ -5220,27 +5327,27 @@ function listen(root) {
     w.addEventListener('pointermove',mv) ; w.addEventListener('pointerup',up) ; w.addEventListener('pointercancel',cn) } ) }
 
 /* ---------- кружки: разметка и плеер ---------- */
-function knInner(v) { return `<div class="kn-c"><video class="kn-v" playsinline webkit-playsinline muted preload="metadata" disablepictureinpicture${v.url?(cfg.res?` data-bsrc="${esc(v.url)}"`:` src="${esc(v.url)}#t=0.1"`):''}${v.poster?` poster="${esc(v.poster)}"`:''}></video><svg class="kn-r" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span class="kn-t">${fmtT(v.dur)}</span><span class="kn-pl">${IC_PLAY}</span>${v.meta?`<span class="kn-tm">${v.meta}</span>`:''}</div>` }
-function knBubble(cls,v) { return `<div class="${esc(cls)} kn" data-id="${esc(v.id)}" data-url="${esc(v.url || '')}" data-dur="${v.dur|0}" data-heard="${v.heard?1:0}" data-mine="${v.mine?1:0}"${v.pending?' data-pending="1"':''}>${knInner(v)}</div>` }
+function knInner(v) { return `<div class="kn-c"><video class="kn-v" playsinline webkit-playsinline muted preload="metadata" disablepictureinpicture${v.url?(cfg.res?` data-bsrc="${esc(v.url)}"`:` src="${esc(v.url)}#t=0.1"`):''}${v.poster?` poster="${esc(v.poster)}"`:''}></video><svg class="kn-r" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><span class="kn-t">${fmtT(v.dur)}</span><span class="kn-pl">${IC_PLAY}</span><button class="kz-ex" type="button" aria-label="Развернуть">${IC_EXP}</button>${v.meta?`<span class="kn-tm">${v.meta}</span>`:''}</div>` }
+function knBubble(cls,v) { return `<div class="${esc(cls)} kn" data-id="${esc(v.id)}" data-url="${esc(v.url || '')}" data-dur="${v.dur|0}" data-heard="${v.heard?1:0}" data-mine="${v.mine?1:0}"${v.pending?' data-pending="1"':''} data-ck="${esc(cfg.ck || '')}">${knInner(v)}</div>` }
 let curN = null,rafN = 0 ;
 const nP = (el,p)=> { const c = el.querySelector('.kn-c') ; if(c)c.style.setProperty('--p',p) } ;
-function nTick() { rafN = 0 ; if( ! curN || curN.v.paused)return ; const t = curN.v.currentTime*1000 ; nP(curN.el,Math.min(1,t/curN.dur)) ; curN.el.querySelector('.kn-t').textContent = fmtT(t) ; rafN = requestAnimationFrame(nTick) }
-function nReset(el) { if( ! el)return ; el.classList.remove('playing') ; nP(el,0) ; const t = el.querySelector('.kn-t') ; if(t)t.textContent = fmtT(durOf(el)) }
-function nStop() { if( ! curN)return ; const c = curN ; curN = null ; try { c.v.pause() ; c.v.muted = true ; c.v.currentTime = 0.1 } catch(e) { } nReset(c.el) }
+function nTick() { rafN = 0 ; if( ! curN || curN.v.paused)return ; if( ! curN.scr) { const t = curN.v.currentTime*1000 ; nP(curN.el,Math.min(1,t/curN.dur)) ; curN.el.querySelector('.kn-t').textContent = fmtT(t) } rafN = requestAnimationFrame(nTick) }
+function nReset(el) { if( ! el)return ; el.classList.remove('playing','kn-big','kn-cur','kz-away') ; nP(el,0) ; const t = el.querySelector('.kn-t') ; if(t)t.textContent = fmtT(durOf(el)) }
+function nStop() { if( ! curN)return ; const c = curN ; curN = null ; emit('nstop', { c,ended:false } ) ; try { c.v.pause() ; c.v.muted = true ; c.v.currentTime = 0.1 } catch(e) { } nReset(c.el) }
 function stopAll() { stop() ; nStop() }
-function nToggle(el) {
+function nToggle(el,vv) {
   if( ! el || el.dataset.pending || ! el.dataset.url)return ;
-  const v = el.querySelector('.kn-v') ; if( ! v)return ;
-  if(cfg.res && ! v.getAttribute('src')) { cfg.res(el.dataset.url).then(u=> { v.src = u ; nToggle(el) } ).catch(()=>cfg.toast('Не удалось воспроизвести видео',1)) ; return }
+  const v = vv || el.querySelector('.kn-v') ; if( ! v)return ;
+  if(cfg.res && ! v.getAttribute('src')) { cfg.res(el.dataset.url).then(u=> { v.src = u ; nToggle(el,v) } ).catch(()=>cfg.toast('Не удалось воспроизвести видео',1)) ; return }
   if(curN && curN.el === el) { if(v.paused) { const p = v.play() ; if(p && p.catch)p.catch(()=> { } ) } else v.pause() ; return }
   stop() ; nStop() ;
-  curN = { id:el.dataset.id,el,v,dur:durOf(el) } ;
+  curN = { id:el.dataset.id,ck:el.dataset.ck || '',el,v,dur:durOf(el),big:false } ; el.classList.add('kn-cur') ;
   if( ! v._kn) { v._kn = 1 ;
-    v.addEventListener('play',()=> { if(curN && curN.v === v) { curN.el.classList.add('playing') ; cancelAnimationFrame(rafN) ; rafN = requestAnimationFrame(nTick) } } ) ;
-    v.addEventListener('pause',()=> { if(curN && curN.v === v && ! v.ended)curN.el.classList.remove('playing') } ) ;
-    v.addEventListener('ended',()=> { if(curN && curN.v === v) { const c = curN ; curN = null ; v.muted = true ; try { v.currentTime = 0.1 } catch(e) { } nReset(c.el) } } ) ;
+    v.addEventListener('play',()=> { if(curN && curN.v === v) { v.playbackRate = speed ; curN.el.classList.add('playing') ; cancelAnimationFrame(rafN) ; rafN = requestAnimationFrame(nTick) ; emit('n') } } ) ;
+    v.addEventListener('pause',()=> { if(curN && curN.v === v && ! v.ended) { curN.el.classList.remove('playing') ; emit('n') } } ) ;
+    v.addEventListener('ended',()=> { if(curN && curN.v === v) { const c = curN ; curN = null ; emit('nstop', { c,ended:true } ) ; v.muted = true ; try { v.currentTime = 0.1 } catch(e) { } nReset(c.el) } } ) ;
     v.addEventListener('error',()=> { if(curN && curN.v === v) { cfg.toast('Не удалось воспроизвести видео',1) ; nStop() } } ) }
-  v.muted = false ; try { if(v.ended || (v.duration && v.currentTime > v.duration-0.2))v.currentTime = 0 } catch(e) { }
+  v.defaultPlaybackRate = speed ; v.playbackRate = speed ; v.muted = false ; try { if(v.ended || (v.duration && v.currentTime > v.duration-0.2))v.currentTime = 0 } catch(e) { }
   const p = v.play() ; if(p && p.catch)p.catch(()=> { cfg.toast('Не удалось воспроизвести видео',1) ; nStop() } ) ;
   markHeard(el) }
 
@@ -5424,8 +5531,22 @@ function attach(o) {
   $x.addEventListener('click',()=> { if(state === 'locked' || state === 'rec') { vib(10) ; abort() } } ) ;
   window.addEventListener('resize',()=> { if(state!=='idle') { place() ; sizeCv() } } ) ;
 }
+/* ---------- общее для мини-панели и полноэкранного кружка ---------- */
+function setSpeed(x) { speed = x ; try { localStorage.setItem('kv_speed',speed) } catch(e) { }
+  A.playbackRate = speed ; A.defaultPlaybackRate = speed ;
+  if(curN) { try { curN.v.defaultPlaybackRate = speed ; curN.v.playbackRate = speed } catch(e) { } }
+  document.querySelectorAll('.vs').forEach(s=> { s.textContent = spd(speed) } ) ; emit('v') ; emit('n') }
+function nextSpeed() { setSpeed(SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length]) }
+function vstate() { if( ! cur)return null ; const t = A.currentTime*1000 ;
+  return { id:cur.id,ck:cur.ck,who:cur.who,at:cur.at,chat:cur.chat,dur:cur.dur,t,p:Math.min(1,t/cur.dur),playing: ! A.paused,speed } }
+function vToggle() { if( ! cur)return ; if(A.paused) { const p = A.play() ; if(p && p.catch)p.catch(()=> { } ) } else A.pause() }
+function nPlay(el,vv) {   // включить (не ставя на паузу) кружок; vv — само <video>, если оно уже в оверлее
+  if( ! el || el.dataset.pending || ! el.dataset.url)return ; const v = vv || el.querySelector('.kn-v') ; if( ! v)return ;
+  if(curN && curN.el === el) { if(v.paused) { const p = v.play() ; if(p && p.catch)p.catch(()=> { } ) } return }
+  nToggle(el,v) }
+function leave() { nStop() }   // вышли из чата: кружок гасим, голосовое продолжает играть
 function init(c) { cfg = Object.assign(cfg,c || { } ) }
-return { init,attach,bind,bubble,inner,knBubble,knInner,stop:stopAll,waveStr }
+return { init,attach,bind,bubble,inner,knBubble,knInner,stop:stopAll,waveStr,leave,on,vstate,vToggle,vStop:stop,nextSpeed,nPlay,nToggle,nStop,nstate:()=>curN,nfs:x=> { nfs = ! ! x } ,nP,fmtT,spd,speed:()=>speed }
 } )() ;
 /*KV-JS:END*/
 const BASE = (()=> { let b = ls.get('base') || (SERVER0.indexOf('__BASE') === 0?'':SERVER0) ; if( ! b && /^https?:/.test(location.protocol))b = location.origin ; return (b || '').replace(/\/+$/,'') } )() ;
@@ -6746,8 +6867,8 @@ async function viewChats(el) {
     if(e.target.closest('#cl .crow.arc')) { arch = true ; paint() ; return }
     const j = e.target.closest('[data-jm]') ; if(j)S.jump = j.dataset.jg? { g:+j.dataset.jg,id:+j.dataset.jm,q:q.trim() } : { peer:+j.dataset.jp,id:+j.dataset.jm,q:q.trim() } } ) }
 async function viewChat(el,peer,G) {
-  KV.stop() ;
-  const X = chatX(peer,G) ; KV.init( { heard:id=>post_(X.ep('heard'),X.body( { id } )).catch(()=> { } ) } ) ;
+  KV.leave() ;
+  const X = chatX(peer,G) ; KV.init( { ck:(S.me?S.me.id:0)+':'+(G?'g':'d')+peer,heard:id=>post_(X.ep('heard'),X.body( { id } )).catch(()=> { } ) } ) ;
   let grp = null,users = { } ,peerU = null,gbSig = '',sel = null,sq = '',marks = [],mi = -1,lim = (S.jump && (G?S.jump.g === peer:S.jump.peer === peer))?1000:120,last = '',sup = null,typedAt = 0,isSup = false,cur = [],pinList = [],pinIdx = 0,replyTo = null,editing = null,lpAt = 0,hdrDone = false,busy = false ;
   const meId = S.me?S.me.id:0,ck = meId+':'+(G?'g':'d')+peer ;
   let out = [],oSeq = 0,oChain = Promise.resolve(),inflight = 0,dq = 0,dApplied = 0,dT = 0 ;   // out — исходящие, которые ещё не подтвердил сервер
@@ -6779,7 +6900,7 @@ async function viewChat(el,peer,G) {
     const ci = ! m.tmp?CR.info(m):null,tk = tick(m),hd = fwdHtml(m)+quoteHtml(m)+pqHtml(m),k = m.gift?'gf':m.sticker?'st':m.note?'kn':m.voice?'vm':m.file?(m.file.kind === 'file'?'mf':'mm'):'tx' ;
     let inner ;
     if(m.note)inner = KV.knBubble(vme?'me':'', { id:m.id,url:m.note.url,dur:m.note.dur,heard:m.note.heard || m.mine,mine:vme,meta:tk } ) ;
-    else if(m.voice)inner = KV.bubble('msg'+(vme?' me':''), { id:m.id,url:m.voice.url,dur:m.voice.dur,wave:m.voice.wave,heard:m.voice.heard || m.mine,mine:vme,meta:tk } ) ;
+    else if(m.voice)inner = KV.bubble('msg'+(vme?' me':''), { id:m.id,url:m.voice.url,dur:m.voice.dur,wave:m.voice.wave,heard:m.voice.heard || m.mine,mine:vme,meta:tk,who:vme?'Вы':(G && grp && grp.kind === 'channel'?grp.title:nameOf(m)),at:m.ts?clock(m.ts):'',chat:(G?'#/g/':'#/c/')+peer } ) ;
     else if(m.poll)inner = POLL.card(m,vme,tk) ;
     else if(m.gift)inner = giftBubble(m.gift,vme,tk) ;
     else if(m.sticker)inner = `<div class="stk" data-sid="${m.sticker.id}" role="button" aria-label="Открыть набор стикеров"><img data-bsrc="/forum/api/stickers/img/${m.sticker.id}" alt=""></div><small class="stt">${tk}</small>` ;
@@ -7160,7 +7281,7 @@ async function viewChat(el,peer,G) {
   if( ! isSup)KV.attach( { form:$('.cform',el),ta,sendBtn:sb,log,cls:'msg me',clsN:'me',nowMeta:()=>clock(Date.now()/1000),
     typing:k=>X.typing( { kind:k === 'video'?'vid':'rec' } ).catch(()=> { } ),
     send:async r=> { const fd = new FormData() ; fd.append(X.idf,peer) ; if(replyTo)fd.append('reply_to',replyTo.id) ; if(r.kind === 'video') { fd.append('note_dur',r.dur) ; fd.append('file',r.blob,'circle.'+r.ext) } else { fd.append('voice_dur',r.dur) ; fd.append('voice_wave',r.wave) ; fd.append('file',r.blob,'voice.'+r.ext) } await retryTF(()=>api(X.send, { method:'POST',form:fd } )) ; replyTo = null ; showBar() ; try { await draw(true) } finally { $$('[data-id^="tmp"]',log).forEach(n=>n.remove()) } } } ) ;
-  clearInterval(chatT) ; chatT = setInterval(()=> { if( ! el.isConnected) { clearInterval(chatT) ; KV.stop() ; return } if( ! document.hidden && ! busy && ! inflight)draw().catch(()=> { } ) } ,2500) ;
+  clearInterval(chatT) ; chatT = setInterval(()=> { if( ! el.isConnected) { clearInterval(chatT) ; KV.leave() ; return } if( ! document.hidden && ! busy && ! inflight)draw().catch(()=> { } ) } ,2500) ;
   ta.oninput = ()=> { sb.disabled = ! ta.value.trim() ; ta.style.height = '52px' ; ta.style.height = Math.min(Math.max(ta.scrollHeight,52),120)+'px' ; if( ! editing && Date.now()-typedAt > 3000) { typedAt = Date.now() ; X.typing( { } ).catch(()=> { } ) } mnSync() } ;
   sb.addEventListener('pointerdown',e=>e.preventDefault()) ;      // кнопка не забирает фокус — клавиатура на телефоне остаётся открытой
   sb.onclick = ()=> { const t = ta.value ; if( ! t.trim())return ;
@@ -11407,7 +11528,7 @@ const CR = (()=> {
   function panel() {
     const row = (id,t,s,on)=>`<div class="grow glass fx-row" id="${id}" style="margin:0 0 10px" role="switch" aria-checked="${on}" tabindex="0"><span class="t"><b>${t}</b><small>${s}</small></span><i class="sw ${on?'on':''}"></i></div>` ;
     return `<label class="lbl" style="margin-top:22px">Эффекты</label>`
-      +row('fxLg','Жидкое стекло','Прозрачные панели и шторки с размытием, скользящая «линза» на вкладках',get('lg')) ;
+      +row('fxLg','Жидкое стекло','Прозрачное преломляющее стекло: панель вкладок, шапки чатов, кнопки, поле ввода, поиск, шторки и мини-панель голосового',get('lg')) ;
   }
   function bind(el) {
     for(const [id,k] of [['#fxLg','lg']]) {
@@ -12249,7 +12370,7 @@ const STORIES = (()=> {
 (()=> {
   const ua = navigator.userAgent || '',root = document.documentElement ;
   if( ! /Chrome\/|Chromium\//.test(ua) || /iPhone|iPad|iPod|Firefox|FxiOS|CriOS|EdgiOS/.test(ua))return ;
-  const NS = 'http://www.w3.org/2000/svg',SEL = 'nav.bar,.toast,.sheet,.cs-panel,.fx-rx,.fx-lens,.nbn' ;
+  const NS = 'http://www.w3.org/2000/svg',SEL = 'nav.bar,.toast,.sheet,.cs-panel,.fx-rx,.fx-lens,.nbn,nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill' ;   // всё, что «плавает» над содержимым
   const live = new Map(),cache = new Map() ;
   let svg = null,defs = null,uid = 0,on = false ;
   const ensure = ()=> { if(svg && svg.isConnected)return ;
@@ -12265,7 +12386,7 @@ const STORIES = (()=> {
     const hx = W/2,hy = (H+(open?400*dpr:0))/2,ex = hx-R,ey = hy-R ;
     const cd = document.createElement('canvas'),cs = document.createElement('canvas') ; cd.width = cs.width = W ; cd.height = cs.height = H ;
     const xd = cd.getContext('2d'),xs = cs.getContext('2d'),di = xd.createImageData(W,H),si = xs.createImageData(W,H),dd = di.data,ss = si.data ;
-    const Lx = -.55,Ly = -.83,rim = 1.6*dpr ;
+    const Lx = -.55,Ly = -.83,rim = 2*dpr ;
     for(let y = 0 ; y < H ; y ++ )for(let x = 0 ; x < W ; x ++ ) {
       const px = x+.5-hx,py = y+.5-hy,qx = Math.abs(px)-ex,qy = Math.abs(py)-ey,ox = Math.max(qx,0),oy = Math.max(qy,0) ;
       const d = R-(Math.hypot(ox,oy)+Math.min(Math.max(qx,qy),0)) ;      // расстояние от контура вглубь стекла (<0 — снаружи)
@@ -12276,7 +12397,7 @@ const STORIES = (()=> {
         const u = 1-d/bz,u4 = u*u*u*u,slope = u*u*u/Math.pow(Math.max(1-u4,1e-3),.75) ;   // наклон выпуклой «фаски» (squircle)
         const m = Math.tanh(slope*.8) ; dx = -gx*m ; dy = -gy*m ;                                // берём фон из глубины стекла
         const lit = Math.max(0,gx*Lx+gy*Ly)+.45*Math.max(0,-(gx*Lx+gy*Ly)) ;            // свет сверху-слева + слабый отсвет снизу-справа
-        al = Math.min(1,(Math.exp(-d/rim)+.3*u*u*u*u)*lit)*.9 ;
+        al = Math.min(1,(Math.exp(-d/rim)+.42*u*u*u*u)*lit)*.92 ;
       }
       dd[i] = Math.round(128+dx*127) ; dd[i+1] = Math.round(128+dy*127) ; dd[i+2] = 128 ; dd[i+3] = 255 ;
       ss[i] = ss[i+1] = ss[i+2] = 255 ; ss[i+3] = Math.round(al*255) ;
@@ -12310,14 +12431,14 @@ const STORIES = (()=> {
     const cs = getComputedStyle(el),rb = parseFloat(cs.borderBottomLeftRadius) || 0 ;
     const r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0,w/2,h/2) ; if(r < 6) { clear(el) ; return }
     const lens = el.classList.contains('fx-lens'),big = el.matches('.sheet,.cs-panel'),open = big && rb < 2 ;
-    const bz = lens?Math.min(w,h)*.5:big?26:Math.min(h*.38,24),scale = 2*(lens?Math.min(bz*.95,20):bz*.85) ;
+    const bz = lens?Math.min(w,h)*.5:big?34:Math.min(h*.5,30),scale = 2.6*(lens?Math.min(bz*.95,22):bz*.9) ;
     const dpr = w*h > 150000?1:Math.min(2,window.devicePixelRatio || 1),disp = w*h < 150000 ;
     const sig = [w,h,Math.round(r),open?1:0,Math.round(bz),dpr].join('_') ;
     const s = live.get(el) ; if(s.sig === sig && s.node)return ;
     ensure() ; if(s.node)s.node.remove() ;
     const maps = build(Math.round(w/4)*4,Math.round(h/4)*4,r,open,bz,dpr) ;
     s.node = filter(w,h,maps,scale,disp) ; s.sig = sig ;
-    const bl = lens?0:big?10:4,v = (bl?`blur(${bl}px) `:'')+`url(#${s.node.id}) saturate(${lens?1.4:1.6}) brightness(${lens?1.1:1.06})` ;
+    const bl = lens?0:big?8:1.2,v = (bl?`blur(${bl}px) `:'')+`url(#${s.node.id}) saturate(${lens?1.45:1.75}) brightness(${lens?1.12:1.08}) contrast(1.04)` ;
     el.style.setProperty('backdrop-filter',v,'important') ; el.style.setProperty('-webkit-backdrop-filter',v,'important') }
 
   const ro = new ResizeObserver(es=>es.forEach(e=> { const s = live.get(e.target) ; if( ! s)return ; clearTimeout(s.t) ; s.t = setTimeout(()=>apply(e.target),60) } )) ;
@@ -12926,6 +13047,7 @@ let enT = 0 ;
 async function render() {
   const app = $('#app') ; const soft = SOFTR ; SOFTR = false ; const my = ++ rid ; clearInterval(chatT) ; applyTheme() ; LOCAL_URLS.splice(0).forEach(u=> { try { URL.revokeObjectURL(u) } catch(e) { } } ) ;
   const h = (location.hash || '#/').replace(/^#\/?/,'') ; const [r,a,b] = h.split('/') ;
+  if( ! soft && r!=='c' && r!=='g')KV.leave() ;   // кружок не играет вне чата, а голосовые — играют (мини-панель в шапке чатов)
   if( ! S.token && r === 'n' && a)ls.set('pend_n',a) ;
   if( ! S.token || r === 'login') { MU.stop() ; if(S.token && r === 'login') { location.hash = '#/' ; return } $('#app').innerHTML = '<div id="view" style="padding:0"></div>' ; $('#app').dataset.page = 'login' ; await viewLogin($('#view')) ; return }
   if( ! S.me) { try { await boot() } catch(e) { $('#app').innerHTML = `<div class="login"><div class="logo"><i class="lg-mark"></i>BAZAR</div><p style="color:var(--bad)">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Повторить</button></div>` ; return } }
@@ -12982,7 +13104,7 @@ async function render() {
     /* тяжёлый чат (сотни сообщений) вставляем не посреди анимации входа, а когда экран почти доехал: IOSMO.settle() — тема iOS, FX.settle() — прежний механизм */
     if(r === 'c' || r === 'g') { if(window.IOSMO && IOSMO.settle) { await IOSMO.settle() ; if(my!==rid)return } if(window.FX && FX.settle) { await FX.settle() ; if(my!==rid)return } }
     v.innerHTML = '' ; if( ! soft) { v.classList.remove('enter') ; void v.offsetWidth ; v.classList.add('enter') ; clearTimeout(enT) ; enT = setTimeout(()=>v.classList.remove('enter'),950) } v.appendChild(t) ; if(soft)v.scrollTop = st0 ;
-    paintAv('#hdrAv2') ; chrome() ;
+    paintAv('#hdrAv2') ; chrome() ; if(window.KVX)KVX.sync() ;
     if(r === 'c' || r === 'g' || r === 'sc') { v.style.overflow = 'hidden' ; t.style.height = '100%' ; const lg = $('#log',t) ; if(lg)lg.scrollTop = lg.scrollHeight } else v.style.overflow = '' ;
   } catch(e) { if(my === rid && ! soft)v.innerHTML = `<div class="empty"><div class="big">${IC.bellbig}</div>${esc(e.message)}<br><br><button class="btn ghost" onclick="render()">Повторить</button></div>` }
 }
@@ -13006,7 +13128,7 @@ window.addEventListener('hashchange',render) ;
   const trail = [location.hash || '#/'] ; let exitAt = 0 ;
   addEventListener('hashchange',()=> { const h = location.hash || '#/',n = trail.length ;
     if(n > 1 && trail[n-2] === h)trail.pop() ; else if(trail[n-1]!==h) { trail.push(h) ; if(trail.length > 60)trail.shift() } } ,true) ;
-  const closeTop = ()=> { const x = document.querySelector('.rx-ed:not(.out) .rx-x') ; if(x) { x.click() ; return true }
+  const closeTop = ()=> { if(window.KVX && KVX.close())return true ; const x = document.querySelector('.rx-ed:not(.out) .rx-x') ; if(x) { x.click() ; return true }
     const sh = document.querySelector('.sheet-bg') ; if(sh) { sh.click() ; return true }
     const sx = document.querySelector('.stV [data-x],.stC [data-x]') ; if(sx) { sx.click() ; return true } return false } ;
   const exitStep = ()=> { if(Date.now()-exitAt < 2500) { exitAt = 0 ; return false }
@@ -13061,6 +13183,267 @@ document.addEventListener('visibilitychange',()=> { if( ! document.hidden && S.t
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=> { if(n.nodeType === 1)scan(n) } ))).observe(document.documentElement, { childList:true,subtree:true } ) ;
   scan(document.documentElement) ;
 } )() ;
+</script>
+<script>
+/* ===== KVX: кружок на весь экран, перемотка по кромке и мини-панель голосового (как в Telegram) =====
+   Опирается на KV из core/app.yopta (KV.on / KV.nstate / KV.nPlay / KV.vstate …).
+   · тап по кружку в чате → он «выезжает» на весь экран и играет со звуком;
+   · тап по пустому месту (или свайп вниз, «Назад», Esc) → сворачивается обратно в пузырь и играет там чуть крупнее;
+   · по кромке кружка (в оверлее и в чате) можно перематывать, ведя пальцем по кругу;
+   · голосовое играет и после выхода из чата — в шапке чатов висит мини-панель: пауза, скорость, закрыть. */
+const KVX = (()=> {
+  'use strict' ;
+  const D = document ;
+  const clamp = (x,a,b)=>Math.min(b,Math.max(a,x)) ;
+  const reduce = ()=> { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch(e) { return false } } ;
+  const svg = (b,w)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true">${b}</svg>` ;
+  const I_PLAY = svg('<path fill="currentColor" d="M8.2 5.3v13.4a1 1 0 0 0 1.5.86l10.6-6.7a1 1 0 0 0 0-1.72L9.7 4.44a1 1 0 0 0-1.5.86z"/>',22) ;
+  const I_PLAY_BIG = svg('<path fill="currentColor" d="M8.2 5.3v13.4a1 1 0 0 0 1.5.86l10.6-6.7a1 1 0 0 0 0-1.72L9.7 4.44a1 1 0 0 0-1.5.86z"/>',34) ;
+  const I_PAUSE = svg('<rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/>',22) ;
+  const I_X = svg('<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',20) ;
+  const spdTxt = x=>String(x)+'X' ;
+  const vib = n=> { try { navigator.vibrate && navigator.vibrate(n) } catch(e) { } } ;
+
+  /* ---------- угол на кромке → доля записи (0..1), с «непрерывностью» через 12 часов ---------- */
+  const fracAt = (rc,x,y,prev)=> {
+    const a = Math.atan2(x-(rc.left+rc.width/2),-(y-(rc.top+rc.height/2))) ; let f = a/(Math.PI*2) ; if(f < 0)f+=1 ;
+    if(prev == null)return f ;
+    let d = f-prev ; if(d > .5)d-=1 ; else if(d < -.5)d+=1 ;
+    return clamp(prev+d,0,1) } ;
+
+  /* MediaRecorder-WebM приходит без длительности (Infinity) и без индекса: чтобы по нему можно было перематывать,
+     один раз «проматываем» в конец — браузер узнаёт длительность — и возвращаемся на нужное место. */
+  function seekNote(v,durMs,f) {
+    f = clamp(f,0,1) ;
+    try {
+      if(isFinite(v.duration) && v.duration > 0) { v.currentTime = Math.min(f*v.duration,Math.max(0,v.duration-0.05)) ; return }
+      const t = f*durMs/1000 ; v._kzT = t ; if(v._kzFix)return ; v._kzFix = 1 ;
+      const was = ! v.paused ; if(was)v.pause() ;
+      const done = ()=> { v.removeEventListener('timeupdate',done) ; v._kzFix = 0 ;
+        try { v.currentTime = isFinite(v.duration)?Math.min(v._kzT,Math.max(0,v.duration-0.05)):v._kzT } catch(e) { }
+        if(was) { const p = v.play() ; if(p && p.catch)p.catch(()=> { } ) } } ;
+      v.addEventListener('timeupdate',done) ; v.currentTime = 1e101
+    } catch(e) { v._kzFix = 0 } }
+
+  const findBubble = (id,ck)=> { const l = D.querySelectorAll('.kn') ;
+    for(const n of l) { if(n.dataset.id === String(id) && ( ! ck || ! n.dataset.ck || n.dataset.ck === ck))return n } return null } ;
+
+  /* ========================================================================
+     Перемотка по кромке кружка прямо в чате + тап (пауза / открыть на весь экран)
+     ======================================================================== */
+  function knDown(e,el) {
+    if( ! el || el.dataset.pending || ! el.dataset.url)return ;
+    if(e.pointerType === 'mouse' && e.button)return ;
+    if(Z)return ;
+    const kc = el.querySelector('.kn-c') ; if( ! kc)return ;
+    const ex = ! ! e.target.closest('.kz-ex') ;
+    const st = KV.nstate(),isCur = ! ! (st && st.el === el) ;
+    const rc = kc.getBoundingClientRect(),R = rc.width/2 ;
+    const d = Math.hypot(e.clientX-rc.left-R,e.clientY-rc.top-R)/R ;
+    if(isCur && ! ex && d >= .74) { scrubBubble(e,el,kc,st) ; return }
+    const pid = e.pointerId,sx = e.clientX,sy = e.clientY,t0 = performance.now() ; let moved = false ;
+    const mv = ev=> { if(ev.pointerId === pid && Math.hypot(ev.clientX-sx,ev.clientY-sy) > 10)moved = true } ;
+    const off = ()=> { removeEventListener('pointermove',mv,true) ; removeEventListener('pointerup',up,true) ; removeEventListener('pointercancel',off,true) } ;
+    const up = ev=> { if(ev.pointerId!==pid)return ; off() ; if(moved || performance.now()-t0 > 650)return ;
+      if(ex) { open(el) ; return }
+      if(isCur) { const s = KV.nstate() ; if(s && s.v.paused) { const p = s.v.play() ; if(p && p.catch)p.catch(()=> { } ) } else if(s)s.v.pause() ; vib(6) ; return }
+      open(el) } ;
+    addEventListener('pointermove',mv,true) ; addEventListener('pointerup',up,true) ; addEventListener('pointercancel',off,true) }
+
+  function scrubBubble(e,el,kc,st) {
+    const v = st.v,pid = e.pointerId,rc = kc.getBoundingClientRect() ;
+    e.preventDefault() ; try { kc.setPointerCapture(pid) } catch(x) { }
+    const wasMuted = v.muted ; v.muted = true ; st.scr = true ; kc.classList.add('scrub') ; vib(6) ;
+    let f = fracAt(rc,e.clientX,e.clientY,null),pend = 0 ;
+    const apply = ()=> { pend = 0 ; KV.nP(el,f) ; const t = el.querySelector('.kn-t') ; if(t)t.textContent = KV.fmtT(f*st.dur) ; seekNote(v,st.dur,f) } ;
+    const upd = ()=> { if( ! pend)pend = requestAnimationFrame(apply) } ;
+    upd() ;
+    const mv = ev=> { if(ev.pointerId!==pid)return ; f = fracAt(rc,ev.clientX,ev.clientY,f) ; upd() } ;
+    const end = ev=> { if(ev.pointerId!==pid)return ; kc.removeEventListener('pointermove',mv) ; kc.removeEventListener('pointerup',end) ; kc.removeEventListener('pointercancel',end) ;
+      cancelAnimationFrame(pend) ; apply() ; kc.classList.remove('scrub') ; st.scr = false ; v.muted = wasMuted ; try { kc.releasePointerCapture(pid) } catch(x) { } } ;
+    kc.addEventListener('pointermove',mv) ; kc.addEventListener('pointerup',end) ; kc.addEventListener('pointercancel',end) }
+
+  /* ========================================================================
+     Кружок на весь экран
+     ======================================================================== */
+  let Z = null ;
+  const TPL = `<div class="kz-bg"></div><div class="kz-st"><div class="kz-c"><div class="kz-hole"></div><svg class="kz-r" aria-hidden="true"><circle class="kz-rb"/><circle class="kz-rf"/><circle class="kz-kn"/></svg><span class="kz-pl">${I_PLAY_BIG}</span></div><div class="kz-bar"><span class="kz-tm">0:00</span><button class="kz-sp" type="button" aria-label="Скорость">1×</button></div></div><div class="kz-hint">Нажмите на пустое место, чтобы свернуть</div>` ;
+
+  function ringLayout(S) {
+    const G = 14,rr = S/2+8,box = S+G*2 ;
+    const r = Z.root.querySelector('.kz-r') ; r.setAttribute('width',box) ; r.setAttribute('height',box) ; r.setAttribute('viewBox','0 0 '+box+' '+box) ;
+    r.style.left = r.style.top = (-G)+'px' ;
+    const set = (c,o)=> { for(const k in o)c.setAttribute(k,o[k]) } ;
+    const b = r.querySelector('.kz-rb'),f = r.querySelector('.kz-rf'),k = r.querySelector('.kz-kn') ;
+    set(b, { cx:box/2,cy:box/2,r:rr,'stroke-width':3.5 } ) ;
+    set(f, { cx:box/2,cy:box/2,r:rr,'stroke-width':4,transform:`rotate(-90 ${box/2} ${box/2})` } ) ;
+    set(k, { r:7.5,cx:box/2,cy:box/2-rr } ) ;
+    Z.ring = { rr,box,len:2*Math.PI*rr,f,k } ;
+    f.style.strokeDasharray = Z.ring.len ; f.style.strokeDashoffset = Z.ring.len }
+
+  function paintFs(p) {
+    if( ! Z || ! Z.ring)return ; const R = Z.ring ; p = clamp(p,0,1) ;
+    R.f.style.strokeDashoffset = R.len*(1-p) ;
+    const a = p*Math.PI*2-Math.PI/2 ; R.k.setAttribute('cx',R.box/2+R.rr*Math.cos(a)) ; R.k.setAttribute('cy',R.box/2+R.rr*Math.sin(a)) }
+
+  function loop() {
+    if( ! Z)return ; Z.raf = requestAnimationFrame(loop) ;
+    const v = Z.v,dur = Z.dur ; if( ! Z.scrub) { const t = v.currentTime*1000 ; paintFs(t/dur) ; Z.tm.textContent = KV.fmtT(t)+' / '+KV.fmtT(dur) }
+    Z.root.classList.toggle('paused', v.paused && (performance.now()-Z.born > 700 || Z.v.readyState >= 2)) }
+
+  function open(el) {
+    if(Z || ! el)return ;
+    const kc = el.querySelector('.kn-c'),v = kc && kc.querySelector('.kn-v') ; if( ! v)return ;
+    const r0 = kc.getBoundingClientRect() ;
+    const root = D.createElement('div') ; root.className = 'kz' ; root.setAttribute('role','dialog') ; root.setAttribute('aria-label','Видеосообщение') ; root.innerHTML = TPL ;
+    D.body.appendChild(root) ;
+    const c = root.querySelector('.kz-c'),S = Math.round(Math.min(innerWidth*.9,innerHeight*.6,560)) ;
+    c.style.setProperty('--kz-d',S+'px') ;
+    Z = { el,id:el.dataset.id,ck:el.dataset.ck || '',v,root,c,S,dur:Math.max(1000,parseInt(el.dataset.dur,10) || 1000),   // длительность в проекте — в миллисекундах
+      busy:true,scrub:false,born:performance.now(),
+      tm:root.querySelector('.kz-tm'),sp:root.querySelector('.kz-sp'),st:root.querySelector('.kz-st'),dy:0 } ;
+    ringLayout(S) ;
+    root.querySelector('.kz-sp').textContent = KV.spd(KV.speed()) ;
+    root.querySelector('.kz-hole').appendChild(v) ;      // то же <video> переезжает в этом же такте — кадр и звук не прерываются
+    KV.nfs(true) ; el.classList.add('kz-away') ;
+    KV.nPlay(el,v) ;
+    const F = c.getBoundingClientRect() ;
+    const k = r0.width/F.width,dx = r0.left+r0.width/2-(F.left+F.width/2),dy = r0.top+r0.height/2-(F.top+F.height/2) ;
+    void root.offsetWidth ; root.classList.add('open') ; vib(8) ;
+    if( ! reduce()) { const a = c.animate([ { transform:`translate(${dx}px,${dy}px) scale(${k})` } , { transform:'translate(0,0) scale(1)' } ] , { duration:560,easing:'cubic-bezier(.17,.9,.22,1.03)' } ) ;
+      a.onfinish = a.oncancel = ()=> { if(Z)Z.busy = false } }
+    else Z.busy = false ;
+    const hint = root.querySelector('.kz-hint') ;
+    try { if( ! localStorage.getItem('kz_hint')) { localStorage.setItem('kz_hint','1') ; setTimeout(()=>hint.classList.add('on'),700) ; setTimeout(()=>hint.classList.remove('on'),4200) } } catch(x) { }
+    root.addEventListener('pointerdown',fsDown) ;
+    Z.sp.addEventListener('pointerdown',ev=>ev.stopPropagation()) ;
+    Z.sp.addEventListener('click',ev=> { ev.stopPropagation() ; KV.nextSpeed() ; Z.sp.textContent = KV.spd(KV.speed()) ; vib(6) } ) ;
+    Z.raf = requestAnimationFrame(loop) }
+
+  /* жесты в оверлее: кромка — перемотка, центр — пауза, пустое место — свернуть, свайп вниз — свернуть */
+  function fsDown(e) {
+    if( ! Z || Z.busy || (e.pointerType === 'mouse' && e.button))return ;
+    if(e.target.closest('.kz-sp'))return ;
+    e.preventDefault() ;
+    const rc = Z.c.getBoundingClientRect(),R = rc.width/2,pid = e.pointerId,sx = e.clientX,sy = e.clientY,t0 = performance.now() ;
+    const d = Math.hypot(sx-rc.left-R,sy-rc.top-R)/R ;
+    if(d >= .76 && d <= 1.3) { fsScrub(e,rc) ; return }
+    const inside = d < .76 ; let moved = false,drag = false ;
+    const mv = ev=> { if(ev.pointerId!==pid)return ; const dx = ev.clientX-sx,dy = ev.clientY-sy ;
+      if( ! moved && Math.hypot(dx,dy) > 10)moved = true ;
+      if(moved && dy > 8 && Math.abs(dy) > Math.abs(dx)) { drag = true ; Z.dy = dy ; Z.root.classList.add('drag') ; Z.st.style.transition = 'none' ; Z.st.style.transform = `translateY(${dy*.6}px)` ; Z.root.querySelector('.kz-bg').style.opacity = String(clamp(1-dy/420,.2,1)) } } ;
+    const off = ()=> { removeEventListener('pointermove',mv,true) ; removeEventListener('pointerup',up,true) ; removeEventListener('pointercancel',cn,true) } ;
+    const reset = ()=> { Z.root.classList.remove('drag') ; Z.st.style.transition = '' ; Z.st.style.transform = '' ; Z.root.querySelector('.kz-bg').style.opacity = '' ; Z.dy = 0 } ;
+    const up = ev=> { if(ev.pointerId!==pid)return ; off() ;
+      if(drag) { if(Z.dy > 90) { const off0 = Z.dy*.6 ; reset() ; close(off0) } else reset() ; return }
+      if(moved || performance.now()-t0 > 600)return ;
+      if(inside) { const v = Z.v ; if(v.paused) { const p = v.play() ; if(p && p.catch)p.catch(()=> { } ) } else v.pause() ; vib(6) }
+      else close(0) } ;
+    const cn = ev=> { if(ev.pointerId!==pid)return ; off() ; if(drag)reset() } ;
+    addEventListener('pointermove',mv,true) ; addEventListener('pointerup',up,true) ; addEventListener('pointercancel',cn,true) }
+
+  function fsScrub(e,rc) {
+    const v = Z.v,pid = e.pointerId,wasMuted = v.muted ; v.muted = true ; Z.scrub = true ; Z.root.classList.add('scrub') ; vib(6) ;
+    let f = fracAt(rc,e.clientX,e.clientY,null),pend = 0 ;
+    const apply = ()=> { pend = 0 ; if( ! Z)return ; paintFs(f) ; Z.tm.textContent = KV.fmtT(f*Z.dur)+' / '+KV.fmtT(Z.dur) ; seekNote(v,Z.dur,f) } ;
+    const upd = ()=> { if( ! pend)pend = requestAnimationFrame(apply) } ; upd() ;
+    const mv = ev=> { if(ev.pointerId!==pid)return ; f = fracAt(rc,ev.clientX,ev.clientY,f) ; upd() } ;
+    const end = ev=> { if(ev.pointerId!==pid)return ; removeEventListener('pointermove',mv,true) ; removeEventListener('pointerup',end,true) ; removeEventListener('pointercancel',end,true) ;
+      cancelAnimationFrame(pend) ; if(Z) { apply() ; Z.scrub = false ; Z.root.classList.remove('scrub') } v.muted = wasMuted }
+    addEventListener('pointermove',mv,true) ; addEventListener('pointerup',end,true) ; addEventListener('pointercancel',end,true) }
+
+  /* куда «приземлять» кружок при сворачивании: в пузырь, уже слегка увеличенный (если запись ещё не закончилась) */
+  function prepTarget(playing) {
+    const tel = findBubble(Z.id,Z.ck) || Z.el ; if( ! tel || ! tel.isConnected)return null ;
+    const tc = tel.querySelector('.kn-c') ; if( ! tc)return null ;
+    const cn = KV.nstate() ;
+    tc.style.transition = 'none' ; tel.style.transition = 'none' ;
+    if(playing && cn) { tel.classList.add('kn-cur','kn-big') ; cn.big = true } else tel.classList.remove('kn-big')
+    const T = tc.getBoundingClientRect() ; void tc.offsetWidth ;
+    requestAnimationFrame(()=> { tc.style.transition = '' ; tel.style.transition = '' } ) ;
+    return { tel,tc,T } }
+
+  function land(t) {   // видео возвращается в пузырь, оверлей исчезает
+    const z = Z ; if( ! z)return ; Z = null ; cancelAnimationFrame(z.raf) ; KV.nfs(false) ;
+    const tel = t?t.tel:(findBubble(z.id,z.ck) || z.el),tc = tel && tel.isConnected?tel.querySelector('.kn-c'):null ;
+    if(tc) { const nv = tc.querySelector('.kn-v') ; if(nv && nv!==z.v)nv.replaceWith(z.v) ; else if( ! nv)tc.insertBefore(z.v,tc.firstChild) ; tel.classList.remove('kz-away') }
+    else { try { z.v.pause() } catch(e) { } }
+    z.root.remove() }
+
+  function close(off) {
+    if( ! Z || Z.closing)return false ; Z.closing = true ; Z.busy = true ;
+    const z = Z,cn = KV.nstate(),playing = ! ! (cn && cn.v === z.v) ;
+    const tg = prepTarget(playing) ;
+    z.root.classList.remove('open') ; z.root.classList.add('closing') ;
+    const c = z.c ; try { c.getAnimations().forEach(a=>a.cancel()) } catch(e) { }
+    const F = c.getBoundingClientRect() ;
+    if(tg && ! reduce()) {
+      const k = tg.T.width/F.width,dx = tg.T.left+tg.T.width/2-(F.left+F.width/2),dy = tg.T.top+tg.T.height/2-(F.top+F.height/2) ;
+      const a = c.animate([ { transform:`translate(0px,${off || 0}px) scale(1)` } , { transform:`translate(${dx}px,${dy}px) scale(${k})` } ] , { duration:440,easing:'cubic-bezier(.3,.8,.25,1)',fill:'forwards' } ) ;
+      a.onfinish = ()=> land(tg) ; a.oncancel = ()=> land(tg) }
+    else setTimeout(()=>land(tg),reduce()?0:200)
+    return true }
+
+  function closeNow() {   // мгновенно: сменили чат, «Назад» через историю, запись закончилась не здесь
+    if( ! Z)return ; const z = Z ; z.closing = true ; try { z.c.getAnimations().forEach(a=>a.cancel()) } catch(e) { }
+    if(Z === z)land(null) }
+
+  KV.on('nstop',a=> { if( ! Z || ! a || ! a.c || a.c.v!==Z.v)return ;   // остановился другой кружок (переключились) — оверлей не трогаем
+    if(a.ended) { if( ! Z.closing)close(0) } else closeNow() } ) ;
+  addEventListener('hashchange',()=> { if(Z) { KV.nStop() ; closeNow() } } ) ;
+  addEventListener('keydown',e=> { if(Z && e.key === 'Escape') { e.preventDefault() ; close(0) } } ) ;
+
+  /* ========================================================================
+     Мини-панель голосового (в шапке чатов)
+     ======================================================================== */
+  let B = null,hideT = 0 ;
+  const NAV = /^(chats|c|g|sc)$/ ;
+  function build() {
+    const d = D.createElement('div') ; d.className = 'vb' ; d.setAttribute('role','region') ; d.setAttribute('aria-label','Играет голосовое сообщение') ;
+    d.innerHTML = `<div class="vb-w"><div class="vb-r"><button class="vb-pp" type="button" aria-label="Пауза"></button><button class="vb-t" type="button"><b></b><span></span></button><button class="vb-sp" type="button" aria-label="Скорость"></button><button class="vb-x" type="button" aria-label="Закрыть">${I_X}</button><i class="vb-pr"></i></div></div>` ;
+    d.querySelector('.vb-pp').addEventListener('click',()=>KV.vToggle()) ;
+    d.querySelector('.vb-sp').addEventListener('click',()=> { KV.nextSpeed() ; vib(6) } ) ;
+    d.querySelector('.vb-x').addEventListener('click',()=>KV.vStop()) ;
+    d.querySelector('.vb-t').addEventListener('click',()=> { const s = KV.vstate() ; if(s)goTo(s) } ) ;
+    return d }
+  function goTo(s) {   // к сообщению, которое играет
+    const m = /^#\/(c|g)\/(-?\d+)$/.exec(s.chat || '') ; const here = (location.hash || '') === s.chat ;
+    if(here || ! m) { const n = D.querySelector(`.vm[data-id="${s.id}"]`) ; if(n && n.scrollIntoView)n.scrollIntoView( { block:'center',behavior:'smooth' } ) ; return }
+    try { S.jump = m[1] === 'g'? { g:+m[2],id:+s.id,q:'' } : { peer:+m[2],id:+s.id,q:'' } } catch(e) { }
+    location.hash = s.chat }
+  function anchor() {
+    const v = D.getElementById('view') ; if( ! v)return null ;
+    const r = (location.hash || '').replace(/^#\/?/,'').split('/')[0] ; if( ! NAV.test(r))return null ;
+    return v.querySelector('.chat-h') || v.querySelector('#ch') }
+  function paintBar(s) {
+    if( ! B || ! s)return ;
+    B.querySelector('.vb-pp').innerHTML = s.playing?I_PAUSE:I_PLAY ; B.querySelector('.vb-pp').setAttribute('aria-label',s.playing?'Пауза':'Воспроизвести') ;
+    B.querySelector('.vb-t b').textContent = s.who || 'Голосовое сообщение' ;
+    B.querySelector('.vb-t span').textContent = s.at?' в '+s.at:'' ;
+    B.querySelector('.vb-sp').textContent = spdTxt(s.speed) ;
+    B.querySelector('.vb-pr').style.transform = `scaleX(${s.p})` ;
+    B.classList.toggle('paused', ! s.playing) }
+  function hide() {
+    if( ! B)return ; B._on = false ; B.classList.remove('in') ; clearTimeout(hideT) ; const b = B ;
+    hideT = setTimeout(()=> { if( ! b._on)b.remove() } ,320) }
+  function sync() {
+    const s = KV.vstate() ;
+    if( ! s) { hide() ; return }                                  // голосовое закончилось / закрыли — панель уезжает
+    const a = anchor() ;
+    if( ! a) { if(B && B.isConnected)B.remove() ; return }        // не экран чатов — панель не показываем, но звук играет
+    clearTimeout(hideT) ; if( ! B)B = build() ;
+    if( ! B.isConnected || B.previousSibling!==a) {
+      const anim = ! B._on ;                                      // первый показ для этого голосового — с выездом, при смене экрана — сразу на месте
+      B.classList.toggle('in', ! anim) ; a.parentNode.insertBefore(B,a.nextSibling) ;
+      if(anim) { void B.offsetHeight ; requestAnimationFrame(()=>B.classList.add('in')) }
+      B._on = true }
+    paintBar(s) }
+  KV.on('v',sync) ;
+  KV.on('vt',()=> { const s = KV.vstate() ; if(s && B && B.parentNode)B.querySelector('.vb-pr').style.transform = `scaleX(${s.p})` } ) ;
+
+  return { sync,knDown,open,close:()=> { if( ! Z)return false ; close(0) ; return true } }
+} )() ;
+window.KVX = KVX ;
 </script>
 <script>
 (()=> {

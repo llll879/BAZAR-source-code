@@ -293,7 +293,7 @@
   йопта panel() жЫ
     ясенХуй row сука (id,t,s,on)=>`<div class="grow glass fx-row" id="${id}" style="margin:0 0 10px" role="switch" aria-checked="${on}" tabindex="0"><span class="t"><b>${t}</b><small>${s}</small></span><i class="sw ${on?'on':''}"></i></div>` нах
     отвечаю `<label class="lbl" style="margin-top:22px">Эффекты</label>`
-      +row('fxLg','Жидкое стекло','Прозрачные панели и шторки с размытием, скользящая «линза» на вкладках',get('lg')) нах
+      +row('fxLg','Жидкое стекло','Прозрачное преломляющее стекло: панель вкладок, шапки чатов, кнопки, поле ввода, поиск, шторки и мини-панель голосового',get('lg')) нах
   есть
   йопта bind(el) жЫ
     го(ясенХуй [id,k] сашаГрей [['#fxLg','lg']]) жЫ

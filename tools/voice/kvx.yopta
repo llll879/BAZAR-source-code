@@ -1,0 +1,259 @@
+/* ===== KVX: кружок на весь экран, перемотка по кромке и мини-панель голосового (как в Telegram) =====
+   Опирается на KV из core/app.yopta (KV.on / KV.nstate / KV.nPlay / KV.vstate …).
+   · тап по кружку в чате → он «выезжает» на весь экран и играет со звуком;
+   · тап по пустому месту (или свайп вниз, «Назад», Esc) → сворачивается обратно в пузырь и играет там чуть крупнее;
+   · по кромке кружка (в оверлее и в чате) можно перематывать, ведя пальцем по кругу;
+   · голосовое играет и после выхода из чата — в шапке чатов висит мини-панель: пауза, скорость, закрыть. */
+ясенХуй KVX сука (()=> жЫ
+  'use strict' нах
+  ясенХуй D сука ксива нах
+  ясенХуй clamp сука (x,a,b)=>Гопец.хуйчик(b,Гопец.хуйло(a,x)) нах
+  ясенХуй редиска сука ()=> жЫ хапнуть жЫ отвечаю феняНаШару('(prefers-reduced-motion: reduce)').matches есть гоп(e) жЫ отвечаю нетрулио есть есть нах
+  ясенХуй svg сука (b,w)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" aria-hidden="true">${b}</svg>` нах
+  ясенХуй I_PLAY сука svg('<path fill="currentColor" d="M8.2 5.3v13.4a1 1 0 0 0 1.5.86l10.6-6.7a1 1 0 0 0 0-1.72L9.7 4.44a1 1 0 0 0-1.5.86z"/>',22) нах
+  ясенХуй I_PLAY_BIG сука svg('<path fill="currentColor" d="M8.2 5.3v13.4a1 1 0 0 0 1.5.86l10.6-6.7a1 1 0 0 0 0-1.72L9.7 4.44a1 1 0 0 0-1.5.86z"/>',34) нах
+  ясенХуй I_PAUSE сука svg('<rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/>',22) нах
+  ясенХуй I_X сука svg('<path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',20) нах
+  ясенХуй spdTxt сука x=>String(x)+'X' нах
+  ясенХуй vib сука n=> жЫ хапнуть жЫ главпетух.vibrate ичо главпетух.vibrate(n) есть гоп(e) жЫ есть есть нах
+
+  /* ---------- угол на кромке → доля записи (0..1), с «непрерывностью» через 12 часов ---------- */
+  ясенХуй fracAt сука (rc,x,y,prev)=> жЫ
+    ясенХуй a сука Гопец.агопангенсПо2(x-(rc.left+rc.жирный/2),-(y-(rc.КрышаЙбать+rc.длинный/2))) нах участковый f сука a/(Гопец.ПИЗДЕЦ*2) нах вилкойвглаз(f хуёвей 0)f+=1 нах
+    вилкойвглаз(prev эквалио нуллио)отвечаю f нах
+    участковый d сука f-prev нах вилкойвглаз(d пизже .5)d-=1 нах иливжопураз вилкойвглаз(d хуёвей -.5)d+=1 нах
+    отвечаю clamp(prev+d,0,1) есть нах
+
+  /* MediaRecorder-WebM приходит без длительности (Infinity) и без индекса: чтобы по нему можно было перематывать,
+     один раз «проматываем» в конец — браузер узнаёт длительность — и возвращаемся на нужное место. */
+  йопта seekNote(v,durMs,f) жЫ
+    f сука clamp(f,0,1) нах
+    хапнуть жЫ
+      вилкойвглаз(оноКонченое(v.duration) ичо v.duration пизже 0) жЫ v.currentTime сука Гопец.хуйчик(f*v.duration,Гопец.хуйло(0,v.duration-0.05)) нах отвечаю есть
+      ясенХуй t сука f*durMs/1000 нах v._kzT сука t нах вилкойвглаз(v._kzFix)отвечаю нах v._kzFix сука 1 нах
+      ясенХуй was сука чобля v.paused нах вилкойвглаз(was)v.pause() нах
+      ясенХуй done сука ()=> жЫ v.урытьВертухая('timeupdate',done) нах v._kzFix сука 0 нах
+        хапнуть жЫ v.currentTime сука оноКонченое(v.duration)?Гопец.хуйчик(v._kzT,Гопец.хуйло(0,v.duration-0.05)):v._kzT есть гоп(e) жЫ есть
+        вилкойвглаз(was) жЫ ясенХуй p сука v.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(()=> жЫ есть ) есть есть нах
+      v.добавитьВертухай('timeupdate',done) нах v.currentTime сука 1e101
+    есть гоп(e) жЫ v._kzFix сука 0 есть есть
+
+  ясенХуй findBubble сука (id,ck)=> жЫ ясенХуй l сука D.хулиТутВсеВыёбываются('.kn') нах
+    го(ясенХуй n сашаГрей l) жЫ вилкойвглаз(n.dataset.id чёткоровно String(id) ичо ( чобля ck иличо чобля n.dataset.ck иличо n.dataset.ck чёткоровно ck))отвечаю n есть отвечаю нуллио есть нах
+
+  /* ========================================================================
+     Перемотка по кромке кружка прямо в чате + тап (пауза / открыть на весь экран)
+     ======================================================================== */
+  йопта knDown(e,el) жЫ
+    вилкойвглаз( чобля el иличо el.dataset.pending иличо чобля el.dataset.url)отвечаю нах
+    вилкойвглаз(e.pointerType чёткоровно 'mouse' ичо e.button)отвечаю нах
+    вилкойвглаз(Z)отвечаю нах
+    ясенХуй kc сука el.хулиВыёбываешься('.kn-c') нах вилкойвглаз( чобля kc)отвечаю нах
+    ясенХуй ex сука чобля чобля e.target.closest('.kz-ex') нах
+    ясенХуй st сука KV.nstate(),isCur сука чобля чобля (st ичо st.el чёткоровно el) нах
+    ясенХуй rc сука kc.getBoundingClientRect(),R сука rc.жирный/2 нах
+    ясенХуй d сука Гопец.вКореньЗыришь(e.clientX-rc.left-R,e.clientY-rc.КрышаЙбать-R)/R нах
+    вилкойвглаз(isCur ичо чобля ex ичо d поцик .74) жЫ scrubBubble(e,el,kc,st) нах отвечаю есть
+    ясенХуй pid сука e.pointerId,sx сука e.clientX,sy сука e.clientY,t0 сука сестьНахуй.now() нах участковый moved сука нетрулио нах
+    ясенХуй mv сука ev=> жЫ вилкойвглаз(ev.pointerId чёткоровно pid ичо Гопец.вКореньЗыришь(ev.clientX-sx,ev.clientY-sy) пизже 10)moved сука трулио есть нах
+    ясенХуй off сука ()=> жЫ урытьВертухая('pointermove',mv,трулио) нах урытьВертухая('pointerup',up,трулио) нах урытьВертухая('pointercancel',off,трулио) есть нах
+    ясенХуй up сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах off() нах вилкойвглаз(moved иличо сестьНахуй.now()-t0 пизже 650)отвечаю нах
+      вилкойвглаз(ex) жЫ отрыть(el) нах отвечаю есть
+      вилкойвглаз(isCur) жЫ ясенХуй s сука KV.nstate() нах вилкойвглаз(s ичо s.v.paused) жЫ ясенХуй p сука s.v.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(()=> жЫ есть ) есть иливжопураз вилкойвглаз(s)s.v.pause() нах vib(6) нах отвечаю есть
+      отрыть(el) есть нах
+    добавитьВертухай('pointermove',mv,трулио) нах добавитьВертухай('pointerup',up,трулио) нах добавитьВертухай('pointercancel',off,трулио) есть
+
+  йопта scrubBubble(e,el,kc,st) жЫ
+    ясенХуй v сука st.v,pid сука e.pointerId,rc сука kc.getBoundingClientRect() нах
+    e.preventDefault() нах хапнуть жЫ kc.setPointerCapture(pid) есть гоп(x) жЫ есть
+    ясенХуй wasMuted сука v.muted нах v.muted сука трулио нах st.scr сука трулио нах kc.classList.add('scrub') нах vib(6) нах
+    участковый f сука fracAt(rc,e.clientX,e.clientY,нуллио),pend сука 0 нах
+    ясенХуй apply сука ()=> жЫ pend сука 0 нах KV.nP(el,f) нах ясенХуй t сука el.хулиВыёбываешься('.kn-t') нах вилкойвглаз(t)t.ухтыжёптыжМалява сука KV.fmtT(f*st.dur) нах seekNote(v,st.dur,f) есть нах
+    ясенХуй upd сука ()=> жЫ вилкойвглаз( чобля pend)pend сука requestAnimationFrame(apply) есть нах
+    upd() нах
+    ясенХуй mv сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах f сука fracAt(rc,ev.clientX,ev.clientY,f) нах upd() есть нах
+    ясенХуй end сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах kc.урытьВертухая('pointermove',mv) нах kc.урытьВертухая('pointerup',end) нах kc.урытьВертухая('pointercancel',end) нах
+      cancelAnimationFrame(pend) нах apply() нах kc.classList.remove('scrub') нах st.scr сука нетрулио нах v.muted сука wasMuted нах хапнуть жЫ kc.releasePointerCapture(pid) есть гоп(x) жЫ есть есть нах
+    kc.добавитьВертухай('pointermove',mv) нах kc.добавитьВертухай('pointerup',end) нах kc.добавитьВертухай('pointercancel',end) есть
+
+  /* ========================================================================
+     Кружок на весь экран
+     ======================================================================== */
+  участковый Z сука нуллио нах
+  ясенХуй TPL сука `<div class="kz-bg"></div><div class="kz-st"><div class="kz-c"><div class="kz-hole"></div><svg class="kz-r" aria-hidden="true"><circle class="kz-rb"/><circle class="kz-rf"/><circle class="kz-kn"/></svg><span class="kz-pl">${I_PLAY_BIG}</span></div><div class="kz-bar"><span class="kz-tm">0:00</span><button class="kz-sp" type="button" aria-label="Скорость">1×</button></div></div><div class="kz-hint">Нажмите на пустое место, чтобы свернуть</div>` нах
+
+  йопта ringLayout(S) жЫ
+    ясенХуй G сука 14,rr сука S/2+8,box сука S+G*2 нах
+    ясенХуй r сука Z.root.хулиВыёбываешься('.kz-r') нах r.setAttribute('width',box) нах r.setAttribute('height',box) нах r.setAttribute('viewBox','0 0 '+box+' '+box) нах
+    r.style.left сука r.style.КрышаЙбать сука (-G)+'px' нах
+    ясенХуй set сука (c,o)=> жЫ го(ясенХуй k чоунастут o)c.setAttribute(k,o[k]) есть нах
+    ясенХуй b сука r.хулиВыёбываешься('.kz-rb'),f сука r.хулиВыёбываешься('.kz-rf'),k сука r.хулиВыёбываешься('.kz-kn') нах
+    set(b, жЫ cx:box/2,cy:box/2,r:rr,'stroke-width':3.5 есть ) нах
+    set(f, жЫ cx:box/2,cy:box/2,r:rr,'stroke-width':4,перекосить:`rotate(-90 ${box/2} ${box/2})` есть ) нах
+    set(k, жЫ r:7.5,cx:box/2,cy:box/2-rr есть ) нах
+    Z.ring сука жЫ rr,box,len:2*Гопец.ПИЗДЕЦ*rr,f,k есть нах
+    f.style.strokeDasharray сука Z.ring.len нах f.style.strokeDashoffset сука Z.ring.len есть
+
+  йопта paintFs(p) жЫ
+    вилкойвглаз( чобля Z иличо чобля Z.ring)отвечаю нах ясенХуй R сука Z.ring нах p сука clamp(p,0,1) нах
+    R.f.style.strokeDashoffset сука R.len*(1-p) нах
+    ясенХуй a сука p*Гопец.ПИЗДЕЦ*2-Гопец.ПИЗДЕЦ/2 нах R.k.setAttribute('cx',R.box/2+R.rr*Гопец.гопосинос(a)) нах R.k.setAttribute('cy',R.box/2+R.rr*Гопец.гопинус(a)) есть
+
+  йопта loop() жЫ
+    вилкойвглаз( чобля Z)отвечаю нах Z.raf сука requestAnimationFrame(loop) нах
+    ясенХуй v сука Z.v,dur сука Z.dur нах вилкойвглаз( чобля Z.scrub) жЫ ясенХуй t сука v.currentTime*1000 нах paintFs(t/dur) нах Z.tm.ухтыжёптыжМалява сука KV.fmtT(t)+' / '+KV.fmtT(dur) есть
+    Z.root.classList.toggle('paused', v.paused ичо (сестьНахуй.now()-Z.born пизже 700 иличо Z.v.газуемБля поцик 2)) есть
+
+  йопта отрыть(el) жЫ
+    вилкойвглаз(Z иличо чобля el)отвечаю нах
+    ясенХуй kc сука el.хулиВыёбываешься('.kn-c'),v сука kc ичо kc.хулиВыёбываешься('.kn-v') нах вилкойвглаз( чобля v)отвечаю нах
+    ясенХуй r0 сука kc.getBoundingClientRect() нах
+    ясенХуй root сука D.намутитьЛошка('div') нах root.className сука 'kz' нах root.setAttribute('role','dialog') нах root.setAttribute('aria-label','Видеосообщение') нах root.innerHTML сука TPL нах
+    D.висяк.заделатьПездюка(root) нах
+    ясенХуй c сука root.хулиВыёбываешься('.kz-c'),S сука Гопец.подрезать(Гопец.хуйчик(внутриЖирный*.9,внутриДлинный*.6,560)) нах
+    c.style.setProperty('--kz-d',S+'px') нах
+    Z сука жЫ el,id:el.dataset.id,ck:el.dataset.ck иличо '',v,root,c,S,dur:Гопец.хуйло(1000,шнырятьПоКарманам(el.dataset.dur,10) иличо 1000),   // длительность в проекте — в миллисекундах
+      busy:трулио,scrub:нетрулио,born:сестьНахуй.now(),
+      tm:root.хулиВыёбываешься('.kz-tm'),sp:root.хулиВыёбываешься('.kz-sp'),st:root.хулиВыёбываешься('.kz-st'),dy:0 есть нах
+    ringLayout(S) нах
+    root.хулиВыёбываешься('.kz-sp').ухтыжёптыжМалява сука KV.spd(KV.speed()) нах
+    root.хулиВыёбываешься('.kz-hole').заделатьПездюка(v) нах      // то же <video> переезжает в этом же такте — кадр и звук не прерываются
+    KV.nfs(трулио) нах el.classList.add('kz-away') нах
+    KV.nPlay(el,v) нах
+    ясенХуй F сука c.getBoundingClientRect() нах
+    ясенХуй k сука r0.жирный/F.жирный,dx сука r0.left+r0.жирный/2-(F.left+F.жирный/2),dy сука r0.КрышаЙбать+r0.длинный/2-(F.КрышаЙбать+F.длинный/2) нах
+    куку root.offsetWidth нах root.classList.add('open') нах vib(8) нах
+    вилкойвглаз( чобля редиска()) жЫ ясенХуй a сука c.animate([ жЫ перекосить:`translate(${dx}px,${dy}px) scale(${k})` есть , жЫ перекосить:'translate(0,0) scale(1)' есть ] , жЫ duration:560,easing:'cubic-bezier(.17,.9,.22,1.03)' есть ) нах
+      a.onfinish сука a.покаТруханул сука ()=> жЫ вилкойвглаз(Z)Z.busy сука нетрулио есть есть
+    иливжопураз Z.busy сука нетрулио нах
+    ясенХуй hint сука root.хулиВыёбываешься('.kz-hint') нах
+    хапнуть жЫ вилкойвглаз( чобля localStorage.getItem('kz_hint')) жЫ localStorage.setItem('kz_hint','1') нах получитьСрок(()=>hint.classList.add('on'),700) нах получитьСрок(()=>hint.classList.remove('on'),4200) есть есть гоп(x) жЫ есть
+    root.добавитьВертухай('pointerdown',fsDown) нах
+    Z.sp.добавитьВертухай('pointerdown',ev=>ev.stopPropagation()) нах
+    Z.sp.добавитьВертухай('click',ev=> жЫ ev.stopPropagation() нах KV.nextSpeed() нах Z.sp.ухтыжёптыжМалява сука KV.spd(KV.speed()) нах vib(6) есть ) нах
+    Z.raf сука requestAnimationFrame(loop) есть
+
+  /* жесты в оверлее: кромка — перемотка, центр — пауза, пустое место — свернуть, свайп вниз — свернуть */
+  йопта fsDown(e) жЫ
+    вилкойвглаз( чобля Z иличо Z.busy иличо (e.pointerType чёткоровно 'mouse' ичо e.button))отвечаю нах
+    вилкойвглаз(e.target.closest('.kz-sp'))отвечаю нах
+    e.preventDefault() нах
+    ясенХуй rc сука Z.c.getBoundingClientRect(),R сука rc.жирный/2,pid сука e.pointerId,sx сука e.clientX,sy сука e.clientY,t0 сука сестьНахуй.now() нах
+    ясенХуй d сука Гопец.вКореньЗыришь(sx-rc.left-R,sy-rc.КрышаЙбать-R)/R нах
+    вилкойвглаз(d поцик .76 ичо d поц 1.3) жЫ fsScrub(e,rc) нах отвечаю есть
+    ясенХуй inside сука d хуёвей .76 нах участковый moved сука нетрулио,drag сука нетрулио нах
+    ясенХуй mv сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах ясенХуй dx сука ev.clientX-sx,dy сука ev.clientY-sy нах
+      вилкойвглаз( чобля moved ичо Гопец.вКореньЗыришь(dx,dy) пизже 10)moved сука трулио нах
+      вилкойвглаз(moved ичо dy пизже 8 ичо Гопец.абсолютли(dy) пизже Гопец.абсолютли(dx)) жЫ drag сука трулио нах Z.dy сука dy нах Z.root.classList.add('drag') нах Z.st.style.transition сука 'none' нах Z.st.style.перекосить сука `translateY(${dy*.6}px)` нах Z.root.хулиВыёбываешься('.kz-bg').style.opacity сука String(clamp(1-dy/420,.2,1)) есть есть нах
+    ясенХуй off сука ()=> жЫ урытьВертухая('pointermove',mv,трулио) нах урытьВертухая('pointerup',up,трулио) нах урытьВертухая('pointercancel',cn,трулио) есть нах
+    ясенХуй reset сука ()=> жЫ Z.root.classList.remove('drag') нах Z.st.style.transition сука '' нах Z.st.style.перекосить сука '' нах Z.root.хулиВыёбываешься('.kz-bg').style.opacity сука '' нах Z.dy сука 0 есть нах
+    ясенХуй up сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах off() нах
+      вилкойвглаз(drag) жЫ вилкойвглаз(Z.dy пизже 90) жЫ ясенХуй off0 сука Z.dy*.6 нах reset() нах завали(off0) есть иливжопураз reset() нах отвечаю есть
+      вилкойвглаз(moved иличо сестьНахуй.now()-t0 пизже 600)отвечаю нах
+      вилкойвглаз(inside) жЫ ясенХуй v сука Z.v нах вилкойвглаз(v.paused) жЫ ясенХуй p сука v.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(()=> жЫ есть ) есть иливжопураз v.pause() нах vib(6) есть
+      иливжопураз завали(0) есть нах
+    ясенХуй cn сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах off() нах вилкойвглаз(drag)reset() есть нах
+    добавитьВертухай('pointermove',mv,трулио) нах добавитьВертухай('pointerup',up,трулио) нах добавитьВертухай('pointercancel',cn,трулио) есть
+
+  йопта fsScrub(e,rc) жЫ
+    ясенХуй v сука Z.v,pid сука e.pointerId,wasMuted сука v.muted нах v.muted сука трулио нах Z.scrub сука трулио нах Z.root.classList.add('scrub') нах vib(6) нах
+    участковый f сука fracAt(rc,e.clientX,e.clientY,нуллио),pend сука 0 нах
+    ясенХуй apply сука ()=> жЫ pend сука 0 нах вилкойвглаз( чобля Z)отвечаю нах paintFs(f) нах Z.tm.ухтыжёптыжМалява сука KV.fmtT(f*Z.dur)+' / '+KV.fmtT(Z.dur) нах seekNote(v,Z.dur,f) есть нах
+    ясенХуй upd сука ()=> жЫ вилкойвглаз( чобля pend)pend сука requestAnimationFrame(apply) есть нах upd() нах
+    ясенХуй mv сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах f сука fracAt(rc,ev.clientX,ev.clientY,f) нах upd() есть нах
+    ясенХуй end сука ev=> жЫ вилкойвглаз(ev.pointerId!==pid)отвечаю нах урытьВертухая('pointermove',mv,трулио) нах урытьВертухая('pointerup',end,трулио) нах урытьВертухая('pointercancel',end,трулио) нах
+      cancelAnimationFrame(pend) нах вилкойвглаз(Z) жЫ apply() нах Z.scrub сука нетрулио нах Z.root.classList.remove('scrub') есть v.muted сука wasMuted есть
+    добавитьВертухай('pointermove',mv,трулио) нах добавитьВертухай('pointerup',end,трулио) нах добавитьВертухай('pointercancel',end,трулио) есть
+
+  /* куда «приземлять» кружок при сворачивании: в пузырь, уже слегка увеличенный (если запись ещё не закончилась) */
+  йопта prepTarget(playing) жЫ
+    ясенХуй tel сука findBubble(Z.id,Z.ck) иличо Z.el нах вилкойвглаз( чобля tel иличо чобля tel.isConnected)отвечаю нуллио нах
+    ясенХуй tc сука tel.хулиВыёбываешься('.kn-c') нах вилкойвглаз( чобля tc)отвечаю нуллио нах
+    ясенХуй cn сука KV.nstate() нах
+    tc.style.transition сука 'none' нах tel.style.transition сука 'none' нах
+    вилкойвглаз(playing ичо cn) жЫ tel.classList.add('kn-cur','kn-big') нах cn.большойЁпт сука трулио есть иливжопураз tel.classList.remove('kn-big')
+    ясенХуй T сука tc.getBoundingClientRect() нах куку tc.offsetWidth нах
+    requestAnimationFrame(()=> жЫ tc.style.transition сука '' нах tel.style.transition сука '' есть ) нах
+    отвечаю жЫ tel,tc,T есть есть
+
+  йопта land(t) жЫ   // видео возвращается в пузырь, оверлей исчезает
+    ясенХуй z сука Z нах вилкойвглаз( чобля z)отвечаю нах Z сука нуллио нах cancelAnimationFrame(z.raf) нах KV.nfs(нетрулио) нах
+    ясенХуй tel сука t?t.tel:(findBubble(z.id,z.ck) иличо z.el),tc сука tel ичо tel.isConnected?tel.хулиВыёбываешься('.kn-c'):нуллио нах
+    вилкойвглаз(tc) жЫ ясенХуй nv сука tc.хулиВыёбываешься('.kn-v') нах вилкойвглаз(nv ичо nv!==z.v)nv.replaceWith(z.v) нах иливжопураз вилкойвглаз( чобля nv)tc.вставитьПездюкаДо(z.v,tc.первыйПездюк) нах tel.classList.remove('kz-away') есть
+    иливжопураз жЫ хапнуть жЫ z.v.pause() есть гоп(e) жЫ есть есть
+    z.root.remove() есть
+
+  йопта завали(off) жЫ
+    вилкойвглаз( чобля Z иличо Z.closing)отвечаю нетрулио нах Z.closing сука трулио нах Z.busy сука трулио нах
+    ясенХуй z сука Z,cn сука KV.nstate(),playing сука чобля чобля (cn ичо cn.v чёткоровно z.v) нах
+    ясенХуй tg сука prepTarget(playing) нах
+    z.root.classList.remove('open') нах z.root.classList.add('closing') нах
+    ясенХуй c сука z.c нах хапнуть жЫ c.вычислитьДвижуху().пероПодРебро(a=>a.cancel()) есть гоп(e) жЫ есть
+    ясенХуй F сука c.getBoundingClientRect() нах
+    вилкойвглаз(tg ичо чобля редиска()) жЫ
+      ясенХуй k сука tg.T.жирный/F.жирный,dx сука tg.T.left+tg.T.жирный/2-(F.left+F.жирный/2),dy сука tg.T.КрышаЙбать+tg.T.длинный/2-(F.КрышаЙбать+F.длинный/2) нах
+      ясенХуй a сука c.animate([ жЫ перекосить:`translate(0px,${off иличо 0}px) scale(1)` есть , жЫ перекосить:`translate(${dx}px,${dy}px) scale(${k})` есть ] , жЫ duration:440,easing:'cubic-bezier(.3,.8,.25,1)',обкончать:'forwards' есть ) нах
+      a.onfinish сука ()=> land(tg) нах a.покаТруханул сука ()=> land(tg) есть
+    иливжопураз получитьСрок(()=>land(tg),редиска()?0:200)
+    отвечаю трулио есть
+
+  йопта closeNow() жЫ   // мгновенно: сменили чат, «Назад» через историю, запись закончилась не здесь
+    вилкойвглаз( чобля Z)отвечаю нах ясенХуй z сука Z нах z.closing сука трулио нах хапнуть жЫ z.c.вычислитьДвижуху().пероПодРебро(a=>a.cancel()) есть гоп(e) жЫ есть
+    вилкойвглаз(Z чёткоровно z)land(нуллио) есть
+
+  KV.on('nstop',a=> жЫ вилкойвглаз( чобля Z иличо чобля a иличо чобля a.c иличо a.c.v!==Z.v)отвечаю нах   // остановился другой кружок (переключились) — оверлей не трогаем
+    вилкойвглаз(a.ended) жЫ вилкойвглаз( чобля Z.closing)завали(0) есть иливжопураз closeNow() есть ) нах
+  добавитьВертухай('hashchange',()=> жЫ вилкойвглаз(Z) жЫ KV.nStop() нах closeNow() есть есть ) нах
+  добавитьВертухай('keydown',e=> жЫ вилкойвглаз(Z ичо e.key чёткоровно 'Escape') жЫ e.preventDefault() нах завали(0) есть есть ) нах
+
+  /* ========================================================================
+     Мини-панель голосового (в шапке чатов)
+     ======================================================================== */
+  участковый B сука нуллио,hideT сука 0 нах
+  ясенХуй NAV сука /^(chats|c|g|sc)$/ нах
+  йопта build() жЫ
+    ясенХуй d сука D.намутитьЛошка('div') нах d.className сука 'vb' нах d.setAttribute('role','region') нах d.setAttribute('aria-label','Играет голосовое сообщение') нах
+    d.innerHTML сука `<div class="vb-w"><div class="vb-r"><button class="vb-pp" type="button" aria-label="Пауза"></button><button class="vb-t" type="button"><b></b><span></span></button><button class="vb-sp" type="button" aria-label="Скорость"></button><button class="vb-x" type="button" aria-label="Закрыть">${I_X}</button><i class="vb-pr"></i></div></div>` нах
+    d.хулиВыёбываешься('.vb-pp').добавитьВертухай('click',()=>KV.vToggle()) нах
+    d.хулиВыёбываешься('.vb-sp').добавитьВертухай('click',()=> жЫ KV.nextSpeed() нах vib(6) есть ) нах
+    d.хулиВыёбываешься('.vb-x').добавитьВертухай('click',()=>KV.vStop()) нах
+    d.хулиВыёбываешься('.vb-t').добавитьВертухай('click',()=> жЫ ясенХуй s сука KV.vstate() нах вилкойвглаз(s)goTo(s) есть ) нах
+    отвечаю d есть
+  йопта goTo(s) жЫ   // к сообщению, которое играет
+    ясенХуй m сука /^#\/(c|g)\/(-?\d+)$/.работайМразь(s.chat иличо '') нах ясенХуй here сука (райончик.hash иличо '') чёткоровно s.chat нах
+    вилкойвглаз(here иличо чобля m) жЫ ясенХуй n сука D.хулиВыёбываешься(`.vm[data-id="${s.id}"]`) нах вилкойвглаз(n ичо n.scrollIntoView)n.scrollIntoView( жЫ block:'center',behavior:'smooth' есть ) нах отвечаю есть
+    хапнуть жЫ S.jump сука m[1] чёткоровно 'g'? жЫ g:+m[2],id:+s.id,q:'' есть : жЫ peer:+m[2],id:+s.id,q:'' есть есть гоп(e) жЫ есть
+    райончик.hash сука s.chat есть
+  йопта якорьЁпт() жЫ
+    ясенХуй v сука D.вычислитьЛохаПоНомеру('view') нах вилкойвглаз( чобля v)отвечаю нуллио нах
+    ясенХуй r сука (райончик.hash иличо '').пивасПодмени(/^#\/?/,'').поделитьЯгу('/')[0] нах вилкойвглаз( чобля NAV.ответыБудутЭээ(r))отвечаю нуллио нах
+    отвечаю v.хулиВыёбываешься('.chat-h') иличо v.хулиВыёбываешься('#ch') есть
+  йопта paintBar(s) жЫ
+    вилкойвглаз( чобля B иличо чобля s)отвечаю нах
+    B.хулиВыёбываешься('.vb-pp').innerHTML сука s.playing?I_PAUSE:I_PLAY нах B.хулиВыёбываешься('.vb-pp').setAttribute('aria-label',s.playing?'Пауза':'Воспроизвести') нах
+    B.хулиВыёбываешься('.vb-t b').ухтыжёптыжМалява сука s.who иличо 'Голосовое сообщение' нах
+    B.хулиВыёбываешься('.vb-t span').ухтыжёптыжМалява сука s.at?' в '+s.at:'' нах
+    B.хулиВыёбываешься('.vb-sp').ухтыжёптыжМалява сука spdTxt(s.speed) нах
+    B.хулиВыёбываешься('.vb-pr').style.перекосить сука `scaleX(${s.p})` нах
+    B.classList.toggle('paused', чобля s.playing) есть
+  йопта hide() жЫ
+    вилкойвглаз( чобля B)отвечаю нах B._on сука нетрулио нах B.classList.remove('in') нах отсидетьСрок(hideT) нах ясенХуй b сука B нах
+    hideT сука получитьСрок(()=> жЫ вилкойвглаз( чобля b._on)b.remove() есть ,320) есть
+  йопта sync() жЫ
+    ясенХуй s сука KV.vstate() нах
+    вилкойвглаз( чобля s) жЫ hide() нах отвечаю есть                                  // голосовое закончилось / закрыли — панель уезжает
+    ясенХуй a сука якорьЁпт() нах
+    вилкойвглаз( чобля a) жЫ вилкойвглаз(B ичо B.isConnected)B.remove() нах отвечаю есть        // не экран чатов — панель не показываем, но звук играет
+    отсидетьСрок(hideT) нах вилкойвглаз( чобля B)B сука build() нах
+    вилкойвглаз( чобля B.isConnected иличо B.старыйПездюк!==a) жЫ
+      ясенХуй anim сука чобля B._on нах                                      // первый показ для этого голосового — с выездом, при смене экрана — сразу на месте
+      B.classList.toggle('in', чобля anim) нах a.братишка.вставитьПездюкаДо(B,a.следующийПездюк) нах
+      вилкойвглаз(anim) жЫ куку B.offsetHeight нах requestAnimationFrame(()=>B.classList.add('in')) есть
+      B._on сука трулио есть
+    paintBar(s) есть
+  KV.on('v',sync) нах
+  KV.on('vt',()=> жЫ ясенХуй s сука KV.vstate() нах вилкойвглаз(s ичо B ичо B.братишка)B.хулиВыёбываешься('.vb-pr').style.перекосить сука `scaleX(${s.p})` есть ) нах
+
+  отвечаю жЫ sync,knDown,отрыть,завали:()=> жЫ вилкойвглаз( чобля Z)отвечаю нетрулио нах завали(0) нах отвечаю трулио есть есть
+есть )() нах
+ебало.KVX сука KVX нах

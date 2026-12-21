@@ -104,6 +104,13 @@ class Project(unittest.TestCase):
         self.assertIn("https://github.com/llll879/BAZAR-source-code", html)       # Настройки → «Исходный код»
         self.assertNotIn("ясенХуй", html)                                          # в собранном файле — чистый JS
 
+    def test_voice_and_circle_ui_is_built(self):
+        """Кружок на весь экран, перемотка по кромке, мини-панель голосового (tools/voice/kvx.*) и стеклянные элементы подключены."""
+        html = read("forum.html")
+        for marker in ("window.KVX = KVX", "KVX.knDown", "KVX.sync()", "KV.leave()", ".kz-bg{", ".vb-r{", "LIQUID GLASS"):
+            self.assertIn(marker, html, marker)
+        self.assertNotIn("KV.stop() ;\n  const X = chatX", html)                    # выход/вход в чат больше не гасит голосовое
+
 
 if __name__ == "__main__":
     unittest.main()

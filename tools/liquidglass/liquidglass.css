@@ -6,6 +6,26 @@ html[data-lgr]:is([data-theme=light],[data-ios=light]){--lg-fill:color-mix(in sr
 html[data-lgr] .sheet,html[data-lgr] .cs-panel{background:color-mix(in srgb,var(--solid,#16161a) 46%,transparent)!important}
 html[data-lgr] nav.bar,html[data-lgr] .toast,html[data-lgr] .nbn{box-shadow:inset 0 1px 0 var(--lg-hi),inset 0 0 0 1px var(--lg-edge),inset 0 -10px 18px -12px rgba(255,255,255,.22),0 14px 34px -12px var(--lg-shadow)!important}
 html[data-lgr] nav.bar .fx-lens{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.02));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -1px 1px rgba(255,255,255,.2),0 6px 16px -6px rgba(0,0,0,.45)}
+/* ===== стекло как на макете LIQUID GLASS: подложка почти прозрачная, блик по кромке яркий сверху-слева и слабый снизу-справа, внутри мягкое свечение ===== */
+html[data-lg]{--lg-glass:linear-gradient(135deg,rgba(255,255,255,.15),rgba(255,255,255,.035) 45%,rgba(255,255,255,.09));--lg-rim:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.68),inset -1px -1px 0 -.5px rgba(255,255,255,.3),inset 0 0 24px rgba(255,255,255,.07),inset 0 -14px 20px -16px rgba(255,255,255,.34)}
+html[data-lg]:is([data-theme=light],[data-ios=light]){--lg-glass:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.3) 45%,rgba(255,255,255,.52));--lg-rim:inset 1.5px 1.5px 0 -.5px #fff,inset -1px -1px 0 -.5px rgba(255,255,255,.85),inset 0 0 24px rgba(255,255,255,.4)}
+/* с преломлением (Chromium / WebView): стекло почти прозрачное — фон виден и «гнётся» у краёв */
+html[data-lgr] :is(nav.bar,.toast,.nbn,nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill){background:var(--lg-glass)!important;border-color:rgba(255,255,255,.14)!important;box-shadow:var(--lg-rim),0 14px 30px -14px var(--lg-shadow,rgba(0,0,0,.5))!important}
+html[data-lgr] nav.bar .plus{background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,.08))!important}
+/* без преломления (Safari / iOS / Firefox): то же оформление на обычном размытии */
+html[data-lg]:not([data-lgr]) :is(nav.bar .plus,.chat-h>.ib.round,.chat-h .chp,.chat-h .chr,.chead .ib.round,.ph2 .ib.round,.ptop .ib.round,.search-box,.cform .mtx,.vb-r,.kz-bar,.kc-pill){background:var(--lg-glass),color-mix(in srgb,var(--solid,#16161a) 30%,transparent)!important;border-color:rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);box-shadow:var(--lg-rim),0 12px 26px -14px var(--lg-shadow,rgba(0,0,0,.5))!important}
+/* мини-панель голосового в стеклянном режиме — плавающая «таблетка» */
+html[data-lg] .vb-w{padding:6px 10px 2px}
+html[data-lg] .vb-r{height:46px;border-radius:24px;border:1px solid rgba(255,255,255,.14)}
+html[data-lg] .vb-r .vb-pr{left:20px;right:20px;bottom:4px;border-radius:2px}
+html[data-lgr] .vb-r{background:linear-gradient(135deg,rgba(90,174,247,.26),rgba(90,174,247,.06) 50%,rgba(255,255,255,.1))!important}
+/* подписи на прозрачном стекле светлее, чтобы читались на любом фоне */
+html[data-lg]{--lg-sub:rgba(255,255,255,.74)}
+html[data-lg]:is([data-theme=light],[data-ios=light]){--lg-sub:rgba(30,30,50,.66)}
+html[data-lg] nav.bar button:not(.on):not(.plus){color:var(--lg-sub)}
+html[data-lg] .cform .mtx:empty::before,html[data-lg] .search-box input::placeholder{color:var(--lg-sub)}
+html[data-lg] .search-box,html[data-lg] .chat-h .chn small{color:var(--lg-sub)}
+html[data-lg] .vb{--kvb:#a9d6ff}
 .xbar{background:none;border:0;font-size:20px;padding:0 4px}
 </style>
 
