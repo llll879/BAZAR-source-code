@@ -829,7 +829,9 @@ async def api_profile_update(request):
     if "profile_theme" in d:
         # тема, в которой другие люди видят профиль; пусто = у зрителя своя тема
         pt=str(d.get("profile_theme") or "")
-        if pt and pt not in themes:
+        ui = ("ui:dark","ui:amoled","ui:light","ui:xp","ui:ios","ui:tg","ui:tgbw")
+        parts = pt.split("+") if pt else []          # «ui:ios», «ocean» или «ui:ios+ocean»
+        if len(parts) > 2 or any(p not in themes and p not in ui for p in parts) or sum(p in ui for p in parts) > 1 or sum(p in themes for p in parts) > 1:
             raise ApiError(400,"bad_theme")
         add("profile_theme",pt)
     if sets:
