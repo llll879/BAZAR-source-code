@@ -5193,6 +5193,28 @@ html.ny-pause #nyFx *{animation-play-state:paused}
 @media (prefers-reduced-motion:reduce){
   #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ---------- мягкие переходы вместо резких ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* экран всплывает и проявляется (если своя анимация переходов выключена) */
+  html:not(.fx-nav):not(.ios-mo) #app #view.enter{animation:bzScreen .45s cubic-bezier(.22,.61,.36,1) backwards}
+  /* окна снизу, затемнение и подсказки */
+  html:not([data-jelly]) .sheet-bg:not(.fx-ctx)>.sheet{animation-duration:.48s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+  html .sheet-bg{animation-duration:.36s}
+  /* нажатие отпускается мягче */
+  #app :is(.btn,.ib,.post,.grow,.crow,.tcard,.row,.pill,.tab,.act){transition-duration:.28s}
+  #app :is(.btn,.ib,.post,.grow,.crow,.tcard,.row,.pill,.tab,.act):active{transition-duration:.1s}
+}
+@keyframes bzScreen{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- размытие при быстрой прокрутке ленты ---------- */
+@media (prefers-reduced-motion:no-preference){
+  html #app #view .post:not(.full){transition:filter .22s ease-out,transform .18s ease,opacity .18s ease}
+  html #app #view[data-blur] .post:not(.full){transition-duration:.08s,.18s,.18s}
+  html #app #view[data-blur="1"] .post:not(.full){filter:blur(1px)}
+  html #app #view[data-blur="2"] .post:not(.full){filter:blur(2.2px)}
+  html #app #view[data-blur="3"] .post:not(.full){filter:blur(3.5px)}
+}
 </style>
 </head>
 <body>
@@ -5225,6 +5247,38 @@ window.BZSTABLE = {
     });
   }
 };
+
+/* картинки проявляются плавно, а не выскакивают (загруженные повторно не мигают: событие load не срабатывает) */
+document.addEventListener('load', e => {
+  const i = e.target;
+  if (i.tagName !== 'IMG' || i.dataset.faded || !i.animate || i.src.startsWith('data:image/gif')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  i.dataset.faded = '1';
+  i.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'});
+}, true);
+
+/* размытие ленты при быстрой прокрутке: сила зависит от скорости (0–3) */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let box = null, y = 0, t = 0, level = 0, stop = 0;
+  const set = n => {
+    if (!box || n === level) return;
+    level = n;
+    if (n) box.dataset.blur = n; else delete box.dataset.blur;
+  };
+  document.addEventListener('scroll', e => {
+    const v = e.target;
+    if (!v || v.id !== 'view') return;
+    const now = performance.now();
+    if (v !== box || now - t > 120) { set(0); box = v; level = 0; y = v.scrollTop; t = now; return; }
+    if (now - t < 16) return;
+    const speed = Math.abs(v.scrollTop - y) / (now - t);   // px за мс
+    y = v.scrollTop; t = now;
+    set(speed > 4.5 ? 3 : speed > 2.8 ? 2 : speed > 1.6 ? 1 : 0);
+    clearTimeout(stop);
+    stop = setTimeout(() => set(0), 90);
+  }, {capture: true, passive: true});
+})();
 </script>
 <script>
 "use strict" ;
