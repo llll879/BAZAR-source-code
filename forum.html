@@ -5180,6 +5180,19 @@ html.ny-pause #nyFx *{animation-play-state:paused}
 
 /* Без «проявления» постов при прокрутке (моргало в Android WebView) */
 #app .post{content-visibility:visible}
+/* ---------- плавность на телефоне ---------- */
+@media (pointer:coarse){
+  /* анимируем только то, что дёшево рисуется: сдвиг, масштаб и прозрачность */
+  #app :is(.post,.grow,.crow,.tcard,.row,.hero,.compose-row,.pick,.pill,.tab,.act){
+    transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .18s ease;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  #app :is(.post:not(.full),.grow,.crow,.tcard):active{transform:scale(.985);opacity:.92}
+}
+/* прокрутка с инерцией и без «протаскивания» всего экрана */
+#app #view,#app #log{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (prefers-reduced-motion:reduce){
+  #app *,#app *::before,#app *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
