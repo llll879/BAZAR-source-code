@@ -5154,10 +5154,65 @@ html.ny-pause #nyFx *{animation-play-state:paused}
 [data-theme=light] .vb-r{background:linear-gradient(180deg,rgba(40,130,230,.1),rgba(40,130,230,.04)),var(--solid,#fff)}
 [data-theme=light] .vb{--kvb:#2a86e8}
 @media (prefers-reduced-motion:reduce){.vb,.vb-r,.kn,.kz-bg,.kz-bar,.kz-st{transition:none!important}.kn.kn-big .kz-ex{animation:none}}
+/* Адаптация под любой экран телефона. Подключается последним, после всех тем. */
+
+/* Всё, что задано в rem, плавно уменьшается на узких экранах (320–393px).
+   Выше ~393px остаётся 100%. Проценты сохраняют пользовательский размер шрифта. */
+@media (max-width:680px){
+  html{font-size:clamp(87.5%,4.07vw,100%)}
+  #app .post:not(.full){margin-left:clamp(8px,3.4vw,14px);margin-right:clamp(8px,3.4vw,14px)}
+  #app .post.full{padding-left:clamp(10px,3.6vw,16px);padding-right:clamp(10px,3.6vw,16px)}
+}
+
+/* Шапка поста: имя и дата в первой строке, метки и «Подписаться» — во второй */
+#app .post .ph{flex-wrap:wrap;column-gap:clamp(6px,2.6vw,12px);row-gap:0}
+#app .post .ph>.pn{flex:1 1 0;min-width:0}
+#app .post .ph>.ib,#app .post .ph>.av,#app .post .ph>.avw{flex:none}
+#app .post .ph::after{content:"";order:2;flex-basis:100%;height:0}
+#app .post .ph>.tag,#app .post .ph>#fbtn{order:3;margin-top:8px}
+#app .post .ph>#fbtn:empty{display:none}
+#app .post .pn b{max-width:100%;overflow-wrap:anywhere}
+#app .post .pn small{overflow-wrap:break-word;hyphens:manual;-webkit-hyphens:manual}
+
+/* Длинные слова, ссылки и картинки не распирают экран */
+#app .post .pt,#app .post .pb{overflow-wrap:anywhere}
+#app img,#app video{max-width:100%}
+
+/* Без «проявления» постов при прокрутке (моргало в Android WebView) */
+#app .post{content-visibility:visible}
 </style>
 </head>
 <body>
 <div id="app"><div class="login"><div class="logo"><i class="lg-mark"></i>BAZAR</div></div></div>
+<script>
+/* Стабильность экрана: без лишних перерисовок и морганий */
+window.BZSTABLE = {
+  /* спиннер только если экран грузится дольше 220 мс */
+  spin(v, alive) {
+    v._raw = null;
+    v.innerHTML = '';
+    setTimeout(() => { if (alive() && !v.firstChild) v.innerHTML = '<div class="spin"></div>'; }, 220);
+  },
+  /* фоновое обновление ничего не изменило — экран не трогаем */
+  same(v, t) { return v._raw === location.hash + t.innerHTML; },
+  /* запоминаем разметку; уже загруженные картинки переносим в новый экран */
+  keep(v, t, soft) {
+    v._raw = location.hash + t.innerHTML;
+    if (!soft) return;
+    const ready = new Map();
+    v.querySelectorAll('img[data-bsrc]').forEach(i => {
+      if (!i.complete || !i.naturalWidth) return;
+      const k = i.dataset.bsrc + '|' + i.className;
+      if (!ready.has(k)) ready.set(k, []);
+      ready.get(k).push(i);
+    });
+    t.querySelectorAll('img[data-bsrc]').forEach(i => {
+      const old = (ready.get(i.dataset.bsrc + '|' + i.className) || []).shift();
+      if (old) i.replaceWith(old);
+    });
+  }
+};
+</script>
 <script>
 "use strict" ;
 /* ============ настройки сервера ============
@@ -5696,7 +5751,7 @@ function netSet(off) {
   try { MU.net() } catch(e) { }
   clearTimeout(NET.tm) ;
   if(off)NET.tm = setTimeout(netProbe,3000) ;
-  else if(NET.stale) { NET.stale = false ; if( ! busyView())render() } }
+  else if(NET.stale) { NET.stale = false ; if( ! busyView())softRefresh(rid) } }
 let nfBusy = false ;
 async function netFail() {
   if(navigator.onLine === false) { netSet(true) ; return }
@@ -13091,7 +13146,7 @@ async function render() {
   v.style.paddingBottom = noNav?'0':'' ; MU.mount(noNav) ;
   const nav = ( { '':'feed',boards:'boards',b:'boards',music:'boards',chats:'chats',c:'chats',g:'chats',me:'me',couple:'me',notif:'notif',saved:'saved',settings:'set',u:(a == S.me.id?'me':'') } )[r] ;
   $$('#nav button[data-n]').forEach(x=>x.classList.toggle('on',x.dataset.n === nav)) ;
-  const st0 = soft?v.scrollTop:0 ; if( ! soft) { v.scrollTop = 0 ; v.innerHTML = '<div class="spin"></div>' ;
+  const st0 = soft?v.scrollTop:0 ; if( ! soft) { v.scrollTop = 0 ; window.BZSTABLE.spin(v,()=>my === rid) ;
     /* чат: сразу рисуем обои и шапку, чтобы при выезде экрана (желе) обои были на месте, а не пустой фон со спиннером */
     if( ! D && (r === 'c' || r === 'g') && a && typeof CS!=='undefined' && CS.skeleton) { try { const sk = CS.skeleton((r === 'g'?'g':'d')+(+a),r === 'g'?+a:0,IC.back) ; v.innerHTML = '' ; v.style.overflow = 'hidden' ; v.appendChild(sk) } catch(e) { } } }
   try {
@@ -13135,6 +13190,8 @@ async function render() {
     if(my!==rid)return ;
     /* тяжёлый чат (сотни сообщений) вставляем не посреди анимации входа, а когда экран почти доехал: IOSMO.settle() — тема iOS, FX.settle() — прежний механизм */
     if(r === 'c' || r === 'g') { if(window.IOSMO && IOSMO.settle) { await IOSMO.settle() ; if(my!==rid)return } if(window.FX && FX.settle) { await FX.settle() ; if(my!==rid)return } }
+    if(soft && window.BZSTABLE.same(v,t))return ;
+    window.BZSTABLE.keep(v,t,soft) ;
     v.innerHTML = '' ; if( ! soft) { v.classList.remove('enter') ; void v.offsetWidth ; v.classList.add('enter') ; clearTimeout(enT) ; enT = setTimeout(()=>v.classList.remove('enter'),950) } v.appendChild(t) ; if(soft)v.scrollTop = st0 ;
     paintAv('#hdrAv2') ; chrome() ; if(window.KVX)KVX.sync() ;
     if(r === 'c' || r === 'g' || r === 'sc') { v.style.overflow = 'hidden' ; t.style.height = '100%' ; const lg = $('#log',t) ; if(lg)lg.scrollTop = lg.scrollHeight } else v.style.overflow = '' ;

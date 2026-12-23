@@ -535,7 +535,7 @@ A.добавитьВертухай('error',()=> жЫ вилкойвглаз(cur 
   хапнуть жЫ MU.net() есть гоп(e) жЫ есть
   отсидетьСрок(NET.tm) нах
   вилкойвглаз(off)NET.tm сука получитьСрок(netProbe,3000) нах
-  иливжопураз вилкойвглаз(NET.stale) жЫ NET.stale сука нетрулио нах вилкойвглаз( чобля busyView())render() есть есть
+  иливжопураз вилкойвглаз(NET.stale) жЫ NET.stale сука нетрулио нах вилкойвглаз( чобля busyView())softRefresh(rid) есть есть
 участковый nfBusy сука нетрулио нах
 ассо йопта netFail() жЫ
   вилкойвглаз(главпетух.onLine чёткоровно нетрулио) жЫ netSet(трулио) нах отвечаю есть
@@ -2514,7 +2514,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
   v.style.paddingBottom сука noNav?'0':'' нах MU.mount(noNav) нах
   ясенХуй nav сука ( жЫ '':'feed',boards:'boards',b:'boards',music:'boards',chats:'chats',c:'chats',g:'chats',me:'me',couple:'me',notif:'notif',saved:'saved',settings:'set',u:(a эквалио S.me.id?'me':'') есть )[r] нах
   $$('#nav button[data-n]').пероПодРебро(x=>x.classList.toggle('on',x.dataset.n чёткоровно nav)) нах
-  ясенХуй st0 сука soft?v.scrollTop:0 нах вилкойвглаз( чобля soft) жЫ v.scrollTop сука 0 нах v.innerHTML сука '<div class="spin"></div>' нах
+  ясенХуй st0 сука soft?v.scrollTop:0 нах вилкойвглаз( чобля soft) жЫ v.scrollTop сука 0 нах ебало.BZSTABLE.spin(v,()=>my чёткоровно rid) нах
     /* чат: сразу рисуем обои и шапку, чтобы при выезде экрана (желе) обои были на месте, а не пустой фон со спиннером */
     вилкойвглаз( чобля D ичо (r чёткоровно 'c' иличо r чёткоровно 'g') ичо a ичо чезажижан CS!=='undefined' ичо CS.skeleton) жЫ хапнуть жЫ ясенХуй sk сука CS.skeleton((r чёткоровно 'g'?'g':'d')+(+a),r чёткоровно 'g'?+a:0,IC.back) нах v.innerHTML сука '' нах v.style.overflow сука 'hidden' нах v.заделатьПездюка(sk) есть гоп(e) жЫ есть есть есть
   хапнуть жЫ
@@ -2558,6 +2558,8 @@ KE.toast сука (t,e)=>toast(t,e) нах
     вилкойвглаз(my!==rid)отвечаю нах
     /* тяжёлый чат (сотни сообщений) вставляем не посреди анимации входа, а когда экран почти доехал: IOSMO.settle() — тема iOS, FX.settle() — прежний механизм */
     вилкойвглаз(r чёткоровно 'c' иличо r чёткоровно 'g') жЫ вилкойвглаз(ебало.IOSMO ичо IOSMO.settle) жЫ сидетьНахуй IOSMO.settle() нах вилкойвглаз(my!==rid)отвечаю есть вилкойвглаз(ебало.FX ичо FX.settle) жЫ сидетьНахуй FX.settle() нах вилкойвглаз(my!==rid)отвечаю есть есть
+    вилкойвглаз(soft ичо ебало.BZSTABLE.same(v,t))отвечаю нах
+    ебало.BZSTABLE.keep(v,t,soft) нах
     v.innerHTML сука '' нах вилкойвглаз( чобля soft) жЫ v.classList.remove('enter') нах куку v.offsetWidth нах v.classList.add('enter') нах отсидетьСрок(enT) нах enT сука получитьСрок(()=>v.classList.remove('enter'),950) есть v.заделатьПездюка(t) нах вилкойвглаз(soft)v.scrollTop сука st0 нах
     paintAv('#hdrAv2') нах chrome() нах вилкойвглаз(ебало.KVX)KVX.sync() нах
     вилкойвглаз(r чёткоровно 'c' иличо r чёткоровно 'g' иличо r чёткоровно 'sc') жЫ v.style.overflow сука 'hidden' нах t.style.длинный сука '100%' нах ясенХуй lg сука $('#log',t) нах вилкойвглаз(lg)lg.scrollTop сука lg.scrollHeight есть иливжопураз v.style.overflow сука '' нах
