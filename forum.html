@@ -4170,6 +4170,25 @@ html.tg-fabhide[data-theme=tg] #newC,html.tg-fabhide[data-theme=tg] nav.bar butt
 [data-theme=tg] .spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.1);border-top-color:#fff;border-right-color:#fff;animation:sp .75s linear infinite,tgArc 1.4s ease-in-out infinite,fadeIn .3s .15s both}
 @keyframes tgArc{0%,100%{border-right-color:rgba(255,255,255,.1)}50%{border-right-color:#fff}}
 @media (prefers-reduced-motion:reduce){[data-theme=tg] *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* профиль из чата */
+.ci{padding:8px 12px 40px;max-width:640px;margin:0 auto}
+.ci-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.ci-head h2{margin:8px 0 0;cursor:pointer}
+.ci-head small,.ci-card small,.ci-t small,.ci-voice>small{color:var(--dim);font-size:.8125rem}
+.ci-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.ci-acts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border:0;border-radius:14px;background:rgba(127,127,127,.16);color:inherit;font:inherit;font-size:.8125rem}
+.ci-acts svg{width:22px;height:22px}
+.ci-card{border-radius:14px;padding:4px 14px;overflow-wrap:anywhere}
+.ci-card>div{padding:8px 0}.ci-card p,.ci-card b{display:block;margin:0}
+.ci-tabs{display:flex;overflow-x:auto;margin:14px 0 8px}.ci-tabs .tab{flex:1 0 auto}
+.ci-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.ci-cell{position:relative;aspect-ratio:1;overflow:hidden;background:rgba(127,127,127,.16);cursor:pointer}
+.ci-cell img,.ci-cell video{width:100%;height:100%;object-fit:cover}
+.ci-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff}.ci-play svg{width:28px;height:28px}
+.ci-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none}
+.ci-ic{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(127,127,127,.16)}.ci-ic svg{width:22px;height:22px}
+.ci-t{min-width:0;display:flex;flex-direction:column}.ci-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci-voice{padding:8px 0}
 /* ===== «Моя пара» и подарок в чате ===== */
 /* темы: --cp — главный цвет, --cp1/--cp2 — фон карточки */
 .t-rose{--cp:#ff6fa5;--cp1:#35101f;--cp2:#0d0509}
@@ -6383,6 +6402,42 @@ async function viewCompose(el,boardId,editId) {
         if(r.scheduled) { toast('Пост выйдет '+new Date(r.at*1000).toLocaleString('ru-RU', { day:'numeric',month:'long',hour:'2-digit',minute:'2-digit' } )) ; location.hash = '#/premium' } else location.hash = '#/p/'+r.id }
     } catch(e) { toast(e.message,1) ; b.disabled = false ; b.textContent = lbl ; busy = false } } }
 
+/* ---------- профиль из чата (как в Telegram): шапка, действия и всё, что присылали в переписке ---------- */
+async function viewChatInfo(el,id){
+  const [d,x,m]=await Promise.all([api('/user?id='+id),api('/x/profile?id='+id).catch(()=>null),api('/chats/media?peer='+id)]);
+  const u=d.user,main='#/u/'+u.id,online=x&&x.online;
+  const when=ts=>new Date(ts*1000).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  const L={media:[],file:[],voice:[],link:[],music:[],gif:[]};
+  for(const it of m.items){
+    const f=it.file;
+    if(it.voice||it.note)L.voice.push(it);
+    else if(f)L[f.gif?'gif':f.kind==='image'||f.kind==='video'?'media':f.kind==='audio'?'music':'file'].push(it);
+    for(let h of (it.body||'').match(/(?:https?:\/\/|www\.)[^\s<>"|]+/gi)||[])L.link.push({ts:it.ts,url:h.replace(/[.,!?;:)\]*_~]+$/,''),text:it.body});
+  }
+  const cell=it=>{const f=it.file,v=f.kind==='video';
+    return `<div class="ci-cell" data-gal="${v?'video':'image'}" data-u="${esc(f.url)}" data-n="${esc(f.name)}">${v?`<video muted playsinline preload="metadata" ${f.size<6291456?`data-bsrc="${esc(f.url)}"`:''}></video><span class="ci-play">${IC.play}</span>`:`<img data-bsrc="${esc(f.url)}" alt="">`}</div>`};
+  const fileRow=it=>`<button class="ci-row" type="button" data-dl="${esc(it.file.url)}" data-n="${esc(it.file.name)}"><span class="ci-ic">${IC.file}</span><span class="ci-t"><b>${esc(it.file.name)}</b><small>${fsize(it.file.size)} · ${when(it.ts)}</small></span></button>`;
+  const voiceRow=it=>{const v=it.voice||it.note,who=it.mine?'Вы':u.name;
+    if(it.note)return `<button class="ci-row" type="button" data-dl="${esc(v.url)}" data-n="video-message.mp4"><span class="ci-ic">${IC.play}</span><span class="ci-t"><b>${esc(who)}</b><small>Видеосообщение · ${when(it.ts)}</small></span></button>`;
+    return `<div class="ci-voice"><small>${esc(who)} · ${when(it.ts)}</small>${KV.bubble('msg mm',{id:it.id,url:v.url,dur:v.dur,wave:v.wave,heard:true,mine:it.mine,who:who})}</div>`};
+  const linkRow=it=>`<a class="ci-row" href="${esc(/^www\./i.test(it.url)?'https://'+it.url:it.url)}" target="_blank" rel="noopener noreferrer"><span class="ci-ic">🔗</span><span class="ci-t"><b>${esc(it.url)}</b><small>${when(it.ts)}</small></span></a>`;
+  const tabs=[['media','Медиа',cell],['file','Файлы',fileRow],['voice','Голосовые',voiceRow],['link','Ссылки',linkRow],['music','Музыка',fileRow],['gif','GIF',cell]].filter(t=>L[t[0]].length);
+  el.innerHTML=`<div class="ci"><div class="ci-top"><button class="ib round" onclick="history.back()" aria-label="Назад">${IC.back}</button></div>
+    <div class="ci-head"><span class="avw ${online?'on':''}">${av(u,'xl')}</span><h2 data-href="${main}">${esc(u.name)}${tags(u.sb)}</h2><small>${online?'в сети':'не в сети'}</small></div>
+    <div class="ci-acts"><button type="button" data-href="#/c/${u.id}">${sm('dm',22)}Чат</button><button type="button" id="ciCall">${KI.phone}Звонок</button><button type="button" data-href="${main}">ⓘ<span>Профиль</span></button></div>
+    ${u.username||u.bio?`<div class="ci-card glass">${u.username?`<div><b>@${esc(u.username)}</b><small>Имя пользователя</small></div>`:''}${u.bio?`<div><p>${fmt(u.bio)}</p><small>О себе</small></div>`:''}</div>`:''}
+    <div class="ptabs ci-tabs">${tabs.map(t=>`<button class="tab" type="button" data-t="${t[0]}">${t[1]} ${L[t[0]].length}</button>`).join('')}</div><div id="ciBox">${tabs.length?'':'<div class="empty">В этом чате пока нет медиа, файлов и ссылок</div>'}</div></div>`;
+  const box=$('#ciBox',el);
+  const show=k=>{const t=tabs.find(t=>t[0]===k);if(!t)return;
+    $$('.ci-tabs .tab',el).forEach(b=>b.classList.toggle('on',b.dataset.t===k));
+    box.className=t[2]===cell?'ci-grid':'ci-list';box.innerHTML=L[k].map(t[2]).join('');if(k==='voice')KV.bind(box)};
+  $$('.ci-tabs .tab',el).forEach(b=>b.onclick=()=>show(b.dataset.t));
+  if(tabs.length)show(tabs[0][0]);
+  $('#ciCall',el).onclick=()=>CALL.start({peer:u.id});
+  box.onclick=e=>{const g=e.target.closest('[data-gal]'),f=e.target.closest('[data-dl]');
+    if(g){e.stopPropagation();openGal(box,g)}else if(f){e.stopPropagation();saveBlob(f.dataset.dl,f.dataset.n)}};
+}
+
 /* ---------- профиль ---------- */
 /* ---------- профиль (как в мини-аппе: рейтинг, отзывы, сделки, проекты, жалобы, блокировки, темы, значки) ---------- */
 const PALS = { violet: { n:'Фиолет',acc:'#8b5cf6' } ,green: { n:'Зелёный',acc:'#22c55e' } ,blue: { n:'Синяя ночь',acc:'#3b82f6' } ,pink: { n:'Розовый',acc:'#ec4899' } ,mono: { n:'Моно',acc:'#a1a1aa' } ,lilac: { n:'Сирень',light:1,acc:'#6d5ef0' } ,sky: { n:'Небо',light:1,acc:'#4f7cf0' } } ;
@@ -7173,7 +7228,8 @@ async function viewChat(el,peer,G) {
     if(G) { grp = d.group ; users = d.users || { } ; d.peer = { id:grp.id,name:grp.title,username:'' } } else peerU = d.peer ;
     pname = d.peer.name ; cur = d.messages ; pinList = d.pins || [] ; csSync() ;
     if(sel) { for(const id of [...sel])if( ! byId(id))sel.delete(id) ; selUpdate() }
-    if( ! hdrDone) { hdrDone = true ; const hh = $('#chH',el),me_ = ! G && peer === SAVED ; if( ! me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/u/'+d.peer.id) ; hh.innerHTML = `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.name)}</span>${G || me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` }
+    if( ! hdrDone) { hdrDone = true ; const hh = $('#chH',el),me_ = ! G && peer === SAVED ; if( ! me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/ci/'+d.peer.id) ; hh.innerHTML = `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.name)}</span>${G || me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` }
+    if(!G){const ha=hh.querySelector('.av[data-href]');if(ha)ha.removeAttribute('data-href')}
     const sub = $('#chSub',el) ; if(sub) { const t = subLine(d) ; if(sub.textContent!==t)sub.textContent = t ; sub.classList.toggle('typing', ! ! ((G?(d.typing || []).length:d.typing) || d.recording)) }
     $('.cform',el).style.display = (d.blocked || (G && ! grp.can_post))?'none':'' ; if(d.blocked || (G && ! grp.can_post))clearBar() ; if(G)gBarSync() ;
     isSup = d.support_mode!==undefined ; CALL.headSync(el,G,grp,isSup,d) ;
@@ -13409,7 +13465,7 @@ async function render() {
   if( ! S.token || r === 'login') { MU.stop() ; if(S.token && r === 'login') { location.hash = '#/' ; return } $('#app').innerHTML = '<div id="view" style="padding:0"></div>' ; $('#app').dataset.page = 'login' ; await viewLogin($('#view')) ; return }
   if( ! S.me) { try { await boot() } catch(e) { $('#app').innerHTML = `<div class="login"><div class="logo"><i class="lg-mark"></i>BAZAR</div><p style="color:var(--bad)">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Повторить</button></div>` ; return } }
   shell() ; const v = $('#view') ;
-  const noNav = ['c','g','sc','p','post','edit','edit-profile','new'].includes(r) ;
+  const noNav = ['ci','c','g','sc','p','post','edit','edit-profile','new'].includes(r) ;
   const D = DESK(),split = D && (r === 'chats' || r === 'c' || r === 'g') ;
   $('#nav').style.display = noNav && ! D?'none':'' ; app.classList.toggle('split',split) ; app.classList.toggle('chatopen',split && r!=='chats') ;
   if(D)railFill() ; $('#app').dataset.page = ( { '':'feed',feed:'feed',boards:'boards',chats:'chats',new:'new',edit:'new' } )[r] || r ;
@@ -13431,6 +13487,7 @@ async function render() {
     else if(r === 'b')fn = ()=>viewBoard(t,a) ;
     else if(r === 'p' || r === 'post')fn = ()=>viewPost(t,a) ;
     else if(r === 'u')fn = ()=>viewUser(t,a) ;
+    else if(r === 'ci')fn = ()=>viewChatInfo(t,+a) ;
     else if(r === 'me')fn = ()=>viewUser(t,S.me.id) ;
     else if(r === 'fl')fn = ()=>viewFollows(t,a,b) ;
     else if(r === 'new')fn = ()=>viewCompose(t,a) ;
@@ -13478,6 +13535,7 @@ window.addEventListener('hashchange',render) ;
   const parent = h=> { h = String(h || '').replace(/^#\/?/,'') ; const [r,a] = h.split('/') ;
     if( ! r || r === 'feed' || r === 'login')return null ;
     if(r === 'c' || r === 'g' || r === 'sc' || r === 'gnew' || r === 'gfind' || r === 'stickers' || r === 'pack' || r === 'n')return '#/chats' ;
+    if(r === 'ci')return a?'#/c/'+a:'#/chats' ;
     if(r === 'ginfo')return a?'#/g/'+a:'#/chats' ;
     if(r === 'b')return '#/boards' ;
     if(r === 'fl')return a?'#/u/'+a:'#/' ;

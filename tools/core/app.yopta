@@ -1050,6 +1050,42 @@ IC.clockI сука I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>') �
         вилкойвглаз(r.scheduled) жЫ toast('Пост выйдет '+гыйбать Date(r.at*1000).кПацанамНаРайоне('ru-RU', жЫ day:'numeric',month:'long',hour:'2-digit',minute:'2-digit' есть )) нах райончик.hash сука '#/premium' есть иливжопураз райончик.hash сука '#/p/'+r.id есть
     есть гоп(e) жЫ toast(e.message,1) нах b.disabled сука нетрулио нах b.ухтыжёптыжМалява сука lbl нах busy сука нетрулио есть есть есть
 
+/* ---------- профиль из чата (как в Telegram): шапка, действия и всё, что присылали в переписке ---------- */
+async function viewChatInfo(el,id){
+  const [d,x,m]=await Promise.all([api('/user?id='+id),api('/x/profile?id='+id).catch(()=>null),api('/chats/media?peer='+id)]);
+  const u=d.user,main='#/u/'+u.id,online=x&&x.online;
+  const when=ts=>new Date(ts*1000).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  const L={media:[],file:[],voice:[],link:[],music:[],gif:[]};
+  for(const it of m.items){
+    const f=it.file;
+    if(it.voice||it.note)L.voice.push(it);
+    else if(f)L[f.gif?'gif':f.kind==='image'||f.kind==='video'?'media':f.kind==='audio'?'music':'file'].push(it);
+    for(let h of (it.body||'').match(/(?:https?:\/\/|www\.)[^\s<>"|]+/gi)||[])L.link.push({ts:it.ts,url:h.replace(/[.,!?;:)\]*_~]+$/,''),text:it.body});
+  }
+  const cell=it=>{const f=it.file,v=f.kind==='video';
+    return `<div class="ci-cell" data-gal="${v?'video':'image'}" data-u="${esc(f.url)}" data-n="${esc(f.name)}">${v?`<video muted playsinline preload="metadata" ${f.size<6291456?`data-bsrc="${esc(f.url)}"`:''}></video><span class="ci-play">${IC.play}</span>`:`<img data-bsrc="${esc(f.url)}" alt="">`}</div>`};
+  const fileRow=it=>`<button class="ci-row" type="button" data-dl="${esc(it.file.url)}" data-n="${esc(it.file.name)}"><span class="ci-ic">${IC.file}</span><span class="ci-t"><b>${esc(it.file.name)}</b><small>${fsize(it.file.size)} · ${when(it.ts)}</small></span></button>`;
+  const voiceRow=it=>{const v=it.voice||it.note,who=it.mine?'Вы':u.name;
+    if(it.note)return `<button class="ci-row" type="button" data-dl="${esc(v.url)}" data-n="video-message.mp4"><span class="ci-ic">${IC.play}</span><span class="ci-t"><b>${esc(who)}</b><small>Видеосообщение · ${when(it.ts)}</small></span></button>`;
+    return `<div class="ci-voice"><small>${esc(who)} · ${when(it.ts)}</small>${KV.bubble('msg mm',{id:it.id,url:v.url,dur:v.dur,wave:v.wave,heard:true,mine:it.mine,who:who})}</div>`};
+  const linkRow=it=>`<a class="ci-row" href="${esc(/^www\./i.test(it.url)?'https://'+it.url:it.url)}" target="_blank" rel="noopener noreferrer"><span class="ci-ic">🔗</span><span class="ci-t"><b>${esc(it.url)}</b><small>${when(it.ts)}</small></span></a>`;
+  const tabs=[['media','Медиа',cell],['file','Файлы',fileRow],['voice','Голосовые',voiceRow],['link','Ссылки',linkRow],['music','Музыка',fileRow],['gif','GIF',cell]].filter(t=>L[t[0]].length);
+  el.innerHTML=`<div class="ci"><div class="ci-top"><button class="ib round" onclick="history.back()" aria-label="Назад">${IC.back}</button></div>
+    <div class="ci-head"><span class="avw ${online?'on':''}">${av(u,'xl')}</span><h2 data-href="${main}">${esc(u.name)}${tags(u.sb)}</h2><small>${online?'в сети':'не в сети'}</small></div>
+    <div class="ci-acts"><button type="button" data-href="#/c/${u.id}">${sm('dm',22)}Чат</button><button type="button" id="ciCall">${KI.phone}Звонок</button><button type="button" data-href="${main}">ⓘ<span>Профиль</span></button></div>
+    ${u.username||u.bio?`<div class="ci-card glass">${u.username?`<div><b>@${esc(u.username)}</b><small>Имя пользователя</small></div>`:''}${u.bio?`<div><p>${fmt(u.bio)}</p><small>О себе</small></div>`:''}</div>`:''}
+    <div class="ptabs ci-tabs">${tabs.map(t=>`<button class="tab" type="button" data-t="${t[0]}">${t[1]} ${L[t[0]].length}</button>`).join('')}</div><div id="ciBox">${tabs.length?'':'<div class="empty">В этом чате пока нет медиа, файлов и ссылок</div>'}</div></div>`;
+  const box=$('#ciBox',el);
+  const show=k=>{const t=tabs.find(t=>t[0]===k);if(!t)return;
+    $$('.ci-tabs .tab',el).forEach(b=>b.classList.toggle('on',b.dataset.t===k));
+    box.className=t[2]===cell?'ci-grid':'ci-list';box.innerHTML=L[k].map(t[2]).join('');if(k==='voice')KV.bind(box)};
+  $$('.ci-tabs .tab',el).forEach(b=>b.onclick=()=>show(b.dataset.t));
+  if(tabs.length)show(tabs[0][0]);
+  $('#ciCall',el).onclick=()=>CALL.start({peer:u.id});
+  box.onclick=e=>{const g=e.target.closest('[data-gal]'),f=e.target.closest('[data-dl]');
+    if(g){e.stopPropagation();openGal(box,g)}else if(f){e.stopPropagation();saveBlob(f.dataset.dl,f.dataset.n)}};
+}
+
 /* ---------- профиль ---------- */
 /* ---------- профиль (как в мини-аппе: рейтинг, отзывы, сделки, проекты, жалобы, блокировки, темы, значки) ---------- */
 ясенХуй PALS сука жЫ violet: жЫ n:'Фиолет',acc:'#8b5cf6' есть ,green: жЫ n:'Зелёный',acc:'#22c55e' есть ,blue: жЫ n:'Синяя ночь',acc:'#3b82f6' есть ,pink: жЫ n:'Розовый',acc:'#ec4899' есть ,mono: жЫ n:'Моно',acc:'#a1a1aa' есть ,lilac: жЫ n:'Сирень',light:1,acc:'#6d5ef0' есть ,sky: жЫ n:'Небо',light:1,acc:'#4f7cf0' есть есть нах
@@ -1563,7 +1599,8 @@ KE.toast сука (t,e)=>toast(t,e) нах
     вилкойвглаз(G) жЫ grp сука d.банда нах users сука d.users иличо жЫ есть нах d.peer сука жЫ id:grp.id,погоняло:grp.вася,username:'' есть есть иливжопураз peerU сука d.peer нах
     pname сука d.peer.погоняло нах cur сука d.messages нах pinList сука d.pins иличо [] нах csSync() нах
     вилкойвглаз(sel) жЫ го(ясенХуй id сашаГрей [...sel])вилкойвглаз( чобля byId(id))sel.ёбнуть(id) нах selUpdate() есть
-    вилкойвглаз( чобля hdrDone) жЫ hdrDone сука трулио нах ясенХуй hh сука $('#chH',el),me_ сука чобля G ичо peer чёткоровно SAVED нах вилкойвглаз( чобля me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/u/'+d.peer.id) нах hh.innerHTML сука `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.погоняло)}</span>${G иличо me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` есть
+    вилкойвглаз( чобля hdrDone) жЫ hdrDone сука трулио нах ясенХуй hh сука $('#chH',el),me_ сука чобля G ичо peer чёткоровно SAVED нах вилкойвглаз( чобля me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/ci/'+d.peer.id) нах hh.innerHTML сука `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.погоняло)}</span>${G иличо me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` есть
+    if(!G){const ha=hh.querySelector('.av[data-href]');if(ha)ha.removeAttribute('data-href')}
     ясенХуй sub сука $('#chSub',el) нах вилкойвглаз(sub) жЫ ясенХуй t сука subLine(d) нах вилкойвглаз(sub.ухтыжёптыжМалява!==t)sub.ухтыжёптыжМалява сука t нах sub.classList.toggle('typing', чобля чобля ((G?(d.typing иличо []).писькомер:d.typing) иличо d.recording)) есть
     $('.cform',el).style.display сука (d.blocked иличо (G ичо чобля grp.can_post))?'none':'' нах вилкойвглаз(d.blocked иличо (G ичо чобля grp.can_post))clearBar() нах вилкойвглаз(G)gBarSync() нах
     isSup сука d.support_mode!==неибу нах CALL.headSync(el,G,grp,isSup,d) нах
@@ -2507,7 +2544,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
   вилкойвглаз( чобля S.token иличо r чёткоровно 'login') жЫ MU.стопээ() нах вилкойвглаз(S.token ичо r чёткоровно 'login') жЫ райончик.hash сука '#/' нах отвечаю есть $('#app').innerHTML сука '<div id="view" style="padding:0"></div>' нах $('#app').dataset.page сука 'login' нах сидетьНахуй viewLogin($('#view')) нах отвечаю есть
   вилкойвглаз( чобля S.me) жЫ хапнуть жЫ сидетьНахуй boot() есть гоп(e) жЫ $('#app').innerHTML сука `<div class="login"><div class="logo"><i class="lg-mark"></i>BAZAR</div><p style="color:var(--bad)">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Повторить</button></div>` нах отвечаю есть есть
   shell() нах ясенХуй v сука $('#view') нах
-  ясенХуй noNav сука ['c','g','sc','p','post','edit','edit-profile','new'].лучшеНетВлагалищаЧемОчкоТоварища(r) нах
+  ясенХуй noNav сука ['ci','c','g','sc','p','post','edit','edit-profile','new'].лучшеНетВлагалищаЧемОчкоТоварища(r) нах
   ясенХуй D сука DESK(),поделитьЯгу сука D ичо (r чёткоровно 'chats' иличо r чёткоровно 'c' иличо r чёткоровно 'g') нах
   $('#nav').style.display сука noNav ичо чобля D?'none':'' нах app.classList.toggle('split',поделитьЯгу) нах app.classList.toggle('chatopen',поделитьЯгу ичо r!=='chats') нах
   вилкойвглаз(D)railFill() нах $('#app').dataset.page сука ( жЫ '':'feed',feed:'feed',boards:'boards',chats:'chats',гыйбать:'new',edit:'new' есть )[r] иличо r нах
@@ -2529,6 +2566,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
     иливжопураз вилкойвглаз(r чёткоровно 'b')fn сука ()=>viewBoard(t,a) нах
     иливжопураз вилкойвглаз(r чёткоровно 'p' иличо r чёткоровно 'post')fn сука ()=>viewPost(t,a) нах
     иливжопураз вилкойвглаз(r чёткоровно 'u')fn сука ()=>viewUser(t,a) нах
+    иливжопураз вилкойвглаз(r чёткоровно 'ci')fn сука ()=>viewChatInfo(t,+a) нах
     иливжопураз вилкойвглаз(r чёткоровно 'me')fn сука ()=>viewUser(t,S.me.id) нах
     иливжопураз вилкойвглаз(r чёткоровно 'fl')fn сука ()=>viewFollows(t,a,b) нах
     иливжопураз вилкойвглаз(r чёткоровно 'new')fn сука ()=>viewCompose(t,a) нах
@@ -2576,6 +2614,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
   ясенХуй родаки сука h=> жЫ h сука String(h иличо '').пивасПодмени(/^#\/?/,'') нах ясенХуй [r,a] сука h.поделитьЯгу('/') нах
     вилкойвглаз( чобля r иличо r чёткоровно 'feed' иличо r чёткоровно 'login')отвечаю нуллио нах
     вилкойвглаз(r чёткоровно 'c' иличо r чёткоровно 'g' иличо r чёткоровно 'sc' иличо r чёткоровно 'gnew' иличо r чёткоровно 'gfind' иличо r чёткоровно 'stickers' иличо r чёткоровно 'pack' иличо r чёткоровно 'n')отвечаю '#/chats' нах
+    вилкойвглаз(r чёткоровно 'ci')отвечаю a?'#/c/'+a:'#/chats' нах
     вилкойвглаз(r чёткоровно 'ginfo')отвечаю a?'#/g/'+a:'#/chats' нах
     вилкойвглаз(r чёткоровно 'b')отвечаю '#/boards' нах
     вилкойвглаз(r чёткоровно 'fl')отвечаю a?'#/u/'+a:'#/' нах

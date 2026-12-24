@@ -1813,6 +1813,38 @@ async def a_messages(request):
 
 
 @api
+async def a_chat_media(request):
+    """Всё, что присылали в личной переписке: для профиля из чата. Сообщения прочитанными не помечает."""
+    me = request["fuid"]
+    peer = to_int(request.query.get("peer"))
+    if not peer or peer == me:
+        raise FErr(400, "bad_peer")
+    rows = await P().fetch(
+        """SELECT id,sender_id,body,created_at,file_name,file_mime,file_size,voice_dur,voice_wave,(file_data IS NOT NULL) has_file
+           FROM direct_messages
+           WHERE ((sender_id=$1 AND recipient_id=$2) OR (sender_id=$2 AND recipient_id=$1))
+           AND (file_data IS NOT NULL OR body ~* '(https?://|www\\.)')
+           AND NOT EXISTS(SELECT 1 FROM dm_hidden h WHERE h.user_id=$1 AND h.msg_id=direct_messages.id)
+           ORDER BY id DESC LIMIT 3000""", me, peer)
+    items = []
+    for r in rows:
+        m = {"id": r["id"], "mine": r["sender_id"] == me, "body": r["body"] or "", "ts": r["created_at"].timestamp()}
+        if r["has_file"]:
+            url = bm.img_url("dm", r["id"])
+            if r["voice_dur"]:
+                if bm.note_mime(r["file_mime"]):
+                    m["note"] = {"url": url, "dur": r["voice_dur"]}
+                else:
+                    m["voice"] = {"url": url, "dur": r["voice_dur"], "wave": r["voice_wave"] or ""}
+            else:
+                kind, _ = attach_info(r["file_name"] or "", r["file_mime"])
+                m["file"] = {"url": url, "name": r["file_name"] or "Файл", "size": r["file_size"] or 0,
+                             "kind": kind, "gif": r["file_mime"] == "image/gif"}
+        items.append(m)
+    return J({"items": items})
+
+
+@api
 async def a_message_send(request):
     me = request["fuid"]
     fdata = fmime = fname = None
@@ -4053,6 +4085,7 @@ def install(app, bot_module):
     r.add_get(A + "/pmusic/cover/{pid}", a_pmusic_cover)
     r.add_get(A + "/chats", a_chats)
     r.add_get(A + "/chats/search", a_chats_search)
+    r.add_get(A + "/chats/media", a_chat_media)
     r.add_post(A + "/chats/pref", a_chat_pref)
     r.add_get(A + "/messages", a_messages)
     r.add_post(A + "/messages", a_message_send)

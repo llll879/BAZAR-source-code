@@ -1,0 +1,19 @@
+/* профиль из чата */
+.ci{padding:8px 12px 40px;max-width:640px;margin:0 auto}
+.ci-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.ci-head h2{margin:8px 0 0;cursor:pointer}
+.ci-head small,.ci-card small,.ci-t small,.ci-voice>small{color:var(--dim);font-size:.8125rem}
+.ci-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.ci-acts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px;border:0;border-radius:14px;background:rgba(127,127,127,.16);color:inherit;font:inherit;font-size:.8125rem}
+.ci-acts svg{width:22px;height:22px}
+.ci-card{border-radius:14px;padding:4px 14px;overflow-wrap:anywhere}
+.ci-card>div{padding:8px 0}.ci-card p,.ci-card b{display:block;margin:0}
+.ci-tabs{display:flex;overflow-x:auto;margin:14px 0 8px}.ci-tabs .tab{flex:1 0 auto}
+.ci-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.ci-cell{position:relative;aspect-ratio:1;overflow:hidden;background:rgba(127,127,127,.16);cursor:pointer}
+.ci-cell img,.ci-cell video{width:100%;height:100%;object-fit:cover}
+.ci-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff}.ci-play svg{width:28px;height:28px}
+.ci-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 2px;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:none}
+.ci-ic{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:10px;background:rgba(127,127,127,.16)}.ci-ic svg{width:22px;height:22px}
+.ci-t{min-width:0;display:flex;flex-direction:column}.ci-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ci-voice{padding:8px 0}
