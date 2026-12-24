@@ -7228,8 +7228,7 @@ async function viewChat(el,peer,G) {
     if(G) { grp = d.group ; users = d.users || { } ; d.peer = { id:grp.id,name:grp.title,username:'' } } else peerU = d.peer ;
     pname = d.peer.name ; cur = d.messages ; pinList = d.pins || [] ; csSync() ;
     if(sel) { for(const id of [...sel])if( ! byId(id))sel.delete(id) ; selUpdate() }
-    if( ! hdrDone) { hdrDone = true ; const hh = $('#chH',el),me_ = ! G && peer === SAVED ; if( ! me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/ci/'+d.peer.id) ; hh.innerHTML = `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.name)}</span>${G || me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` }
-    if(!G){const ha=hh.querySelector('.av[data-href]');if(ha)ha.removeAttribute('data-href')}
+    if( ! hdrDone) { hdrDone = true ; const hh = $('#chH',el),me_ = ! G && peer === SAVED ; if( ! me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/ci/'+d.peer.id) ; hh.innerHTML = `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.name)}</span>${G || me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` ; if(!G){const ha=hh.querySelector('.av[data-href]');if(ha)ha.removeAttribute('data-href')} }
     const sub = $('#chSub',el) ; if(sub) { const t = subLine(d) ; if(sub.textContent!==t)sub.textContent = t ; sub.classList.toggle('typing', ! ! ((G?(d.typing || []).length:d.typing) || d.recording)) }
     $('.cform',el).style.display = (d.blocked || (G && ! grp.can_post))?'none':'' ; if(d.blocked || (G && ! grp.can_post))clearBar() ; if(G)gBarSync() ;
     isSup = d.support_mode!==undefined ; CALL.headSync(el,G,grp,isSup,d) ;
