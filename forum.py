@@ -3635,23 +3635,76 @@ async def a_music_recommend(request):
 
 async def _sc_same_song(track) -> str:
     """Та же песня в SoundCloud: без минусов, ремиксов и т. п. '' — не нашли."""
+    num = str(track.id).split(":")[0]
+    known = _sc_known(num)
+    if known is not None:
+        return known
     try:
         artists = [a.name for a in (track.artists or []) if a.name]
         ids = await forum_sc.find_same(artists, track.title or "", (track.duration_ms or 0) / 1000)
+        failed = False
         for tid in ids[:4]:
             try:
                 loc = await forum_sc.stream_url(tid)
             except Exception:
+                failed = True
                 continue
             if loc:
+                _sc_remember(num, loc)
                 return loc
+        if not failed:
+            _sc_remember(num, "")
     except Exception as e:
         log.warning("sc replacement failed: %s", e)
     return ""
 
 
+_sc_map = {}      # номер трека Яндекса -> (когда, «sc:ID» или '' — в SoundCloud его нет)
+_sc_gate = asyncio.Semaphore(6)
+
+
+def _sc_known(num):
+    hit = _sc_map.get(num)
+    if hit and time.monotonic() - hit[0] < (86400 if hit[1] else 3600):
+        return hit[1]
+    return None
+
+
+def _sc_remember(num, loc):
+    _sc_map[num] = (time.monotonic(), loc)
+    while len(_sc_map) > 5000:
+        _sc_map.pop(next(iter(_sc_map)))
+
+
+@api()
+async def a_music_check(request):
+    """{ids:["y1",…]} -> {"bad":[…]}: каких треков нет в SoundCloud. Ошибка сети — не считается «нет»."""
+    now, me = time.monotonic(), request["fuid"]
+    hist = [t for t in _mu_rate.get(("c", me), []) if now - t < 60]
+    if len(hist) >= 60:
+        raise FErr(429, "too_fast", "Не так быстро")
+    _mu_rate[("c", me)] = hist + [now]
+    d = await jbody(request)
+    nums = [str(i)[1:] for i in (d.get("ids") or [])[:8] if re.fullmatch(r"y[0-9]{1,12}", str(i))]
+    new = [n for n in nums if _sc_known(n) is None]
+    if new and YM_TOKEN:
+        try:
+            tracks = await (await _ym()).tracks(new)
+
+            async def one(t):
+                async with _sc_gate:
+                    await asyncio.wait_for(_sc_same_song(t), 8)
+            await asyncio.gather(*[one(t) for t in tracks], return_exceptions=True)
+        except Exception as e:
+            log.warning("music check failed: %s", e)
+    return J({"bad": ["y" + n for n in nums if _sc_known(n) == ""]})
+
+
 async def _ym_stream_url(num):
     """Из Яндекса берём только название, исполнителя и длину, а сам звук — из SoundCloud."""
+    known = _sc_known(num)
+    if known:
+        return known
     track = (await (await _ym()).tracks([num]))[0]
     return await _sc_same_song(track)
 
@@ -4076,6 +4129,7 @@ def install(app, bot_module):
     r.add_get(A + "/music/img", a_music_img)
     r.add_get(A + "/music/lyrics", a_music_lyrics)
     r.add_post(A + "/music/recommend", a_music_recommend)
+    r.add_post(A + "/music/check", a_music_check)
     r.add_get(A + "/pmusic", a_pmusic_list)
     r.add_post(A + "/pmusic/add", a_pmusic_add)
     r.add_post(A + "/pmusic/delete", a_pmusic_delete)

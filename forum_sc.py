@@ -175,12 +175,19 @@ async def find_same(artists, title, sec) -> list:
     """id треков SoundCloud с той же песней, лучшие первыми."""
     main = artists[0] if artists else ""
     seen = {}
-    for q in (f"{main} {title}", f"{title} {main}", title):
+
+    async def look(q):
         d = await _get("/search/tracks", {"q": q.strip(), "limit": 30})
         for t in d.get("collection") or []:
             if t.get("id"):
                 seen[t["id"]] = t
-    return [str(t["id"]) for t in rank(seen.values(), artists, title, sec)]
+
+    await look(f"{main} {title}")
+    best = rank(seen.values(), artists, title, sec)
+    if not best:
+        await asyncio.gather(look(f"{title} {main}"), look(title))
+        best = rank(seen.values(), artists, title, sec)
+    return [str(t["id"]) for t in best]
 
 
 async def search_artists(q, limit=6):

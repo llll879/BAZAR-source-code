@@ -8633,7 +8633,7 @@ const skel = n=>'<div class="mu-skel"></div>'.repeat(n || 6) ;
 
 /* ---------- плеер ---------- */
 const uiOn = ()=> { const a = $('#app') ; if(a)a.classList.add('mu-on') } ;
-function start(arr,i) { wave = 0 ; waveSel = null ; Q = arr.slice() ; fxUser = 1 ; playAt(i) }
+function start(arr,i) { waveGen ++ ; wave = 0 ; waveSel = null ; Q = arr.slice() ; fxUser = 1 ; playAt(i) }
 function playAt(i) {
   const t = Q[i] ; if( ! t)return ; qi = i ;
   { const u = fxUser ; fxUser = 0 ; if(u && isLiked(t.id))fxOpen(t) }
@@ -8680,7 +8680,18 @@ async function recoWave(append) {
     recoNote = (d && d.profile) || '' ;
     const l = ((d && d.tracks) || []).map(norm).filter(t=> ! blocked(t)) ; return l.length >= 4?l:null }
   catch(e) { return null } }
+/* в волну попадают только треки, для которых сервер нашёл звук в SoundCloud */
+let waveGen = 0 ;
+async function avail(arr) {
+  const ids = arr.map(t=>t.id).filter(id=>/^y\d+$/.test(id)) ; if( ! ids.length)return arr ;
+  try { const d = await api('/music/check', { method:'POST',body: { ids } } ),bad = new Set((d && d.bad) || []) ; return arr.filter(t=> ! bad.has(t.id)) }
+  catch(e) { return arr } }
+async function waveFill(rest,gen) {
+  while(rest.length) { const part = await avail(rest.slice(0,8)) ; rest = rest.slice(8) ;
+    if(gen!==waveGen || ! wave)return ;
+    Q = Q.concat(part) } }
 async function loadWave(append,w) {
+  const gen = ++ waveGen ;
   if(w === undefined)w = append?waveSel:null ;          /* без аргумента — продолжаем текущую волну */
   document.body.classList.add('mu-loading') ;
   try {
@@ -8690,18 +8701,21 @@ async function loadWave(append,w) {
       l = await recoWave(append) ; pers = ! ! l ;
       if( ! l) { const g = GENRES[Math.floor(Math.random()*GENRES.length)][0] ; l = await ymOr( { k:'mix',q:GQ[g] || 'русские хиты',limit:50 } ) } }
     l = l.filter(x=> ! blocked(x)) ;
-    if( ! pers)l = shuffled(l) ; if( ! l.length)throw new Error('empty') ;
+    if( ! pers)l = shuffled(l) ;
+    let rest = l ; l = [] ;                                 /* первые проверяем сразу и включаем, остальные — в фоне */
+    while(rest.length && l.length < 2) { const part = rest.slice(0,4) ; rest = rest.slice(4) ; l = l.concat(await avail(part)) ; if(gen!==waveGen)return }
+    if( ! l.length)throw new Error('empty') ;
     if(append && wave) {
       const have = new Set(Q.map(x=>x.id)),f = l.filter(x=> ! have.has(x.id)) ; if(f.length >= 3)l = f ;
       if(qi > 60) { Q = Q.slice(qi-10) ; qi = 10 }
-      Q = Q.concat(l) ; playAt(qi+1) }
-    else { wave = 1 ; waveSel = w || null ; Q = l ; playAt(0) ; if(w)toast('Волна «'+w.t+'»') ; else if(pers)toast('Волна подобрана по смыслу ваших любимых песен') } }
+      Q = Q.concat(l) ; playAt(qi+1) ; waveFill(rest,gen) }
+    else { wave = 1 ; waveSel = w || null ; Q = l ; playAt(0) ; waveFill(rest,gen) ; if(w)toast('Волна «'+w.t+'»') ; else if(pers)toast('Волна подобрана по смыслу ваших любимых песен') } }
   catch(e) { document.body.classList.remove('mu-loading') ;
     const dl = shuffled(dlList()) ;                   /* сервер не отвечает — молча крутим скачанное */
     if(dl.length) { wave = 1 ; waveSel = null ; Q = dl ; playAt(0) ; toast('Сервер недоступен — играет скачанное') ; return }
     toast('Не удалось загрузить '+(w?'волну «'+w.t+'»':'«Мою волну»'),1) } }
 function toggleLike(t) { const i = likes.findIndex(x=>x.id === t.id) ; if(i >= 0)likes.splice(i,1) ; else { likes.unshift(t) ; const di = dis.findIndex(x=>x.id === t.id) ; if(di >= 0) { dis.splice(di,1) ; disSave() } } likes = likes.slice(0,500) ; ls.set('mu_likes',JSON.stringify(likes)) ; if(subsFn)subsFn() ;
-  $$('.mu-row').forEach(r=> { if(r.dataset.id === t.id) { const b = $('.mu-lk',r) ; if(b)b.classList.toggle('on',isLiked(t.id)) } } ) ; paint() ;
+  $$('.mu-row').forEach(r=> { if(r.dataset.id === t.id) { const b = $('[data-lk]',r) ; if(b)b.classList.toggle('on',isLiked(t.id)) } } ) ; paint() ;
   toast(i >= 0?'Убрано из любимого':'Добавлено в любимое') }
 /* ---------- фоновое воспроизведение и управление из шторки/экрана блокировки ----------
    Браузер: Media Session API (уведомление Chrome, экран блокировки, гарнитура, Bluetooth).
@@ -8770,7 +8784,8 @@ A.addEventListener('error',()=> {
   if( ! tryFb) { tryFb = 1 ; A.src = fbUrl(t.id) ; const p = A.play() ; if(p && p.catch)p.catch(()=> { } ) ; return }
   document.body.classList.remove('mu-loading') ;
   if( ++ fails >= 4) { toast('Не удалось воспроизвести музыку. Проверьте интернет',1) ; try { A.pause() } catch(e) { } return }
-  toast('Трек недоступен — включаю следующий',1) ; setTimeout(()=>next(true),500) } ) ;
+    if(wave) { Q.splice(qi,1) ; if(qi < Q.length)playAt(qi) ; else { qi = Q.length-1 ; loadWave(true) } return }   /* в волне — молча дальше */
+  setTimeout(()=>next(true),100) } ) ;
 
 /* ---------- тексты песен ---------- */
 /* Сервер: /music/lyrics -> {sync:[[сек,строка]…], plain, src}. Показываем в двух местах одновременно:
@@ -9510,7 +9525,9 @@ function view(el) {
   npPr = (p,d)=> { if(npEl.hidden || document.activeElement === npRg)return ; npRg.value = Math.round(p*1000) ; npRg.style.setProperty('--p',(p*100).toFixed(1)+'%') ;
     $('.tc',npEl).textContent = fmt(A.currentTime) ; $('.td',npEl).textContent = fmt(d) } ;
   npRg.oninput = ()=> { const d = durOf(cur()) ; if(d) { A.currentTime = npRg.value/1000*d ; npRg.style.setProperty('--p',(npRg.value/10)+'%') } } ;
-  npEl.onclick = e=> { const ae = e.target.closest('[data-ar]') ; if(ae) { openArtist(ae.dataset.ar) ; return } const b = e.target.closest('[data-n]') ; if( ! b)return ; const a = b.dataset.n ;
+  npEl.onclick = e=> { const ae = e.target.closest('[data-ar]') ; if(ae) { openArtist(ae.dataset.ar) ; return }
+    if(e.target.closest('.np-cv')) { const f = $('#muFull') ; if(f && cur()) { f.classList.add('open') ; ensureLy() ; lyRun() ; progress() } return }
+    const b = e.target.closest('[data-n]') ; if( ! b)return ; const a = b.dataset.n ;
     if(a === 'pp')toggle() ; else if(a === 'next')next(false) ; else if(a === 'prev')prev() ;
     else if(a === 'shuf') { shuf = shuf?0:1 ; paint() } else if(a === 'rep') { rep = (rep+1)%3 ; paint() }
     else if(a === 'drum') { st.npOff = 1 ; npApply() ; requestAnimationFrame(()=> { if(measure())fit() } ) } } ;
