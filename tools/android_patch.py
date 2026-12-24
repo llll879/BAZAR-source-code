@@ -18,6 +18,8 @@ main = sys.argv[1] if len(sys.argv) > 1 else "android/app/src/main"
 mp = os.path.join(main, "AndroidManifest.xml")
 m = open(mp, encoding="utf-8").read()
 perms = [
+    '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />',
+    '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />',
     '<uses-permission android:name="android.permission.CAMERA" />',
     '<uses-permission android:name="android.permission.RECORD_AUDIO" />',
     '<uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
@@ -260,6 +262,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         inst = this;
+        if (android.os.Build.VERSION.SDK_INT < 29) requestPermissions(new String[] { "android.permission.WRITE_EXTERNAL_STORAGE" }, 9911);
         Push.channels(this);
         stash(getIntent());
         getBridge().getWebView().addJavascriptInterface(new Native(), "ExgNative");
@@ -437,6 +440,109 @@ public class MainActivity extends BridgeActivity {
         }
 
         /** Если пользователь отказал навсегда — системное окно уже не появится, ведём в настройки приложения. */
+        @JavascriptInterface
+        public int appVersion() {
+            try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
+            catch (Exception e) { return 0; }
+        }
+
+        /* ---- файлы в «Загрузки/BAZAR» ---- */
+        private final java.util.Map<String, Object[]> saves = new java.util.concurrent.ConcurrentHashMap<String, Object[]>();
+
+        /** {поток, Uri, File} нового файла; папка BAZAR создаётся сама */
+        private Object[] create(String name, String mime) throws Exception {
+            name = name.replaceAll("[/:*?<>|]", "_");
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put("_display_name", name);
+                v.put("mime_type", mime);
+                v.put("relative_path", "Download/BAZAR");
+                v.put("is_pending", 1);
+                Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                return new Object[] { getContentResolver().openOutputStream(u), u, null };
+            }
+            java.io.File dir = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "BAZAR");
+            dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name);
+            for (int i = 1; f.exists(); i++) f = new java.io.File(dir, i + " " + name);
+            Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", f);
+            return new Object[] { new java.io.FileOutputStream(f), u, f };
+        }
+
+        private void finishFile(Object[] s, boolean ok) throws Exception {
+            ((java.io.OutputStream) s[0]).close();
+            Uri u = (Uri) s[1];
+            java.io.File f = (java.io.File) s[2];
+            if (f != null) {
+                if (!ok) f.delete();
+                else android.media.MediaScannerConnection.scanFile(MainActivity.this, new String[] { f.getPath() }, null, null);
+            } else if (ok) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put("is_pending", 0);
+                getContentResolver().update(u, v, null, null);
+            } else getContentResolver().delete(u, null, null);
+        }
+
+        @JavascriptInterface
+        public String saveStart(String name, String mime) {
+            try {
+                String id = java.util.UUID.randomUUID().toString();
+                saves.put(id, create(name, mime));
+                return id;
+            } catch (Exception e) { return ""; }
+        }
+
+        @JavascriptInterface
+        public boolean saveChunk(String id, String data) {
+            try {
+                ((java.io.OutputStream) saves.get(id)[0]).write(android.util.Base64.decode(data, android.util.Base64.DEFAULT));
+                return true;
+            } catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public void saveEnd(String id, boolean ok) {
+            try { finishFile(saves.remove(id), ok); } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void say(final String text) {
+            runOnUiThread(new Runnable() {
+                public void run() { android.widget.Toast.makeText(MainActivity.this, text, android.widget.Toast.LENGTH_SHORT).show(); }
+            });
+        }
+
+        @JavascriptInterface
+        public void openApk(final String url, final String name) {
+            if (url == null || !url.startsWith("https://")) return;
+            say("Скачиваю обновление…");
+            new Thread(new Runnable() {
+                public void run() {
+                    Object[] s = null;
+                    try {
+                        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                        if (c.getResponseCode() != 200) throw new Exception("http");
+                        String mime = "application/vnd.android.package-archive";
+                        s = create(name, mime);
+                        java.io.InputStream in = c.getInputStream();
+                        byte[] buf = new byte[65536];
+                        long got = 0;
+                        for (int n; (n = in.read(buf)) > 0; got += n) ((java.io.OutputStream) s[0]).write(buf, 0, n);
+                        in.close();
+                        if (c.getContentLength() > 0 && got != c.getContentLength()) throw new Exception("cut");
+                        finishFile(s, true);
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType((Uri) s[1], mime);
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(i);
+                    } catch (Exception e) {
+                        try { if (s != null) finishFile(s, false); } catch (Exception ignored) { }
+                        say("Не удалось скачать обновление");
+                    }
+                }
+            }).start();
+        }
+
         @JavascriptInterface
         public void openSettings() {
             runOnUiThread(new Runnable() {

@@ -4182,6 +4182,8 @@ def install(app, bot_module):
     import forum_legal
     forum_legal.install(r, A)                  # публичные страницы документов: политика, соглашение, правила, cookie…
     r.add_post(A + "/support/{act}", a_support_act)
+    import forum_update
+    forum_update.install(r, A)                 # «Обновить BAZAR»
     X = A + "/x"
     r.add_get(X + "/profile", a_x_profile)
     r.add_post(X + "/profile", bridge("api_profile_update"))
