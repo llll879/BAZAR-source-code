@@ -15,15 +15,13 @@
 .cpl:active{transform:scale(.985)}
 .cpl.hid{opacity:.8}
 .cpl-bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}
-.cpl-bg i{position:absolute;font-style:normal;color:var(--cp);opacity:.32;filter:blur(1.5px);line-height:1}
-.cpl-bg i:nth-child(1){right:14px;top:34px;font-size:46px;transform:rotate(12deg)}
-.cpl-bg i:nth-child(2){right:48px;bottom:6px;font-size:58px;opacity:.26;transform:rotate(-10deg);filter:blur(3px)}
-.cpl-bg i:nth-child(3){right:2px;bottom:16px;font-size:32px;opacity:.4;transform:rotate(18deg)}
-.cpl-bg i:nth-child(4){right:96px;top:12px;font-size:20px;opacity:.22}
-.fx .cpl-bg i{animation:cplFloat 5.5s ease-in-out infinite}
-.fx .cpl-bg i:nth-child(2){animation-duration:7s;animation-delay:-2s}.fx .cpl-bg i:nth-child(3){animation-duration:6.2s;animation-delay:-4s}.fx .cpl-bg i:nth-child(4){animation-duration:8s;animation-delay:-1s}
-@keyframes cplFloat{0%,100%{translate:0 0;scale:1}50%{translate:-6px -12px;scale:1.12}}
-.cpl.crown::before,.cpv-hero.crown::before{content:"♛";position:absolute;top:-17px;left:50%;margin-left:-14px;font-size:26px;transform:rotate(-6deg);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));z-index:2}
+.cpl-bg i{position:absolute;width:110px;height:110px;right:-20px;top:-30px;border-radius:44% 56% 52% 48%;border:1px solid color-mix(in srgb,var(--cp) 40%,transparent);box-shadow:inset 0 0 28px color-mix(in srgb,var(--cp) 35%,transparent)}
+.cpl-bg i:nth-child(2){right:70px;top:auto;bottom:-50px;width:90px;height:90px}
+.cpl-bg i:nth-child(3){right:auto;left:-30px;top:auto;bottom:-20px;width:70px;height:70px}
+.fx .cpl-bg i{animation:cplFloat 7s ease-in-out infinite}.fx .cpl-bg i:nth-child(2){animation-delay:-2s}.fx .cpl-bg i:nth-child(3){animation-delay:-4s}
+@keyframes cplFloat{0%,100%{translate:0 0;rotate:0deg}50%{translate:-8px 10px;rotate:40deg}}
+.cpl.crown::before,.cpv-hero.crown::before{content:"";position:absolute;top:-14px;left:50%;margin-left:-17px;width:34px;height:22px;background:var(--cp);clip-path:polygon(0 100%,0 15%,25% 55%,50% 0,75% 55%,100% 15%,100% 100%);z-index:2}
+.cpl-fl{display:flex;align-items:center;gap:4px}.cpl-fl .cs-i{width:15px;height:15px}.cpl-mk svg{width:1em;height:1em;vertical-align:-.1em}
 .cpl-h{display:flex;align-items:center;gap:10px;font-size:1.0625rem}
 .cpl-h b{font-weight:700}
 .cpl-h>svg:last-child{margin-left:auto;width:20px;height:20px;color:var(--cp)}

@@ -1,28 +1,35 @@
 /* ===== «Моя пара» и подарки в чате (tools/couple/couple.js, бэкенд — forum_couple.py) =====
    • CPL.profile(box, id, own) — карточка пары в профиле (у всех, кто смотрит; свою можно открыть и настроить).
-   • viewCouple(el) — экран «Моя пара» (#/couple): предложение, дни вместе, уровень, отметка «Мы вместе» и серия 🔥,
+   • viewCouple(el) — экран «Моя пара» (#/couple): предложение, дни вместе, уровень, отметка «Мы вместе» и серия,
      задания дня, бонусы по уровням, темы карточки, свой статус, скрыть карточку, расстаться.
    • giftBubble(g, mine, meta) — карточка подарка в переписке (сообщение со вложенным подарком приходит с сервера в m.gift). */
 ясенХуй CPL сука (()=> жЫ
+{{inc:couple/space.yopta}}
+  ясенХуй ICO сука d=>`<svg class="cs-i" viewBox="0 0 24 24"><path d="${d}"/></svg>` нах
+  ясенХуй FLAME сука ICO('M12 22c-4 0-7-3-7-7 0-5 5-7 6-13 4 3 4 6 4 8 1 0 2-1 2-3 1 2 2 4 2 7 0 5-3 8-7 8z') нах
+  ясенХуй CHK сука ICO('M5 12l5 5 9-10') нах
+  ясенХуй LOCK сука ICO('M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4') нах
+  ясенХуй STAR сука ICO('M12 3l2.6 5.8 6.4.7-4.8 4.3 1.3 6.2L12 16.8 6.5 20l1.3-6.2L3 9.500l6.400-.7z') нах
+  ясенХуй GIFTI сука ICO('M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7S10 3 7.500 4 9 7 12 7s6 0 4.500-3S12 7 12 7') нах
   ясенХуй fd сука iso=>iso?гыйбать Date(iso+'T00:00:00').toLocaleDateString('ru-RU', жЫ day:'numeric',month:'long',year:'numeric' есть ):'' нах
   ясенХуй dn сука n=>n+' '+plural(n,'день','дня','дней') нах
   ясенХуй HR сука '<svg class="i" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg>' нах
   ясенХуй HRF сука '<svg class="i f" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20.5s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg>' нах
-  ясенХуй hearts сука '<div class="cpl-bg"><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div>' нах
+  ясенХуй hearts сука '<div class="cpl-bg"><i></i><i></i><i></i></div>' нах
   /* состояние /couple/me → поля карточки */
-  ясенХуй norm сука s=>( жЫ partner:s.partner,since:s.since,days:s.days,theme:s.theme,status:s.level поцик 2?s.status:'',level:s.level,streak:s.streak,mark:s.level поцик 3,fx:s.level поцик 5,crown:s.level поцик s.max_level,кроить:s.кроить есть ) нах
+  ясенХуй norm сука s=>( жЫ partner:s.partner,since:s.since,days:s.days,theme:s.theme,status:s.level поцик 2?s.status:'',level:s.level,streak:s.streak,mark:s.level поцик 3 ичо чобля s.nomark,fx:s.level поцик 5,crown:s.level поцик s.max_level,кроить:s.кроить есть ) нах
 
   йопта card(c,own) жЫ
     ясенХуй p сука c.partner нах
     отвечаю `<section class="cpl t-${esc(c.theme иличо 'rose')}${c.fx?' fx':''}${c.crown?' crown':''}${c.кроить?' hid':''}" data-cp="${own?'me':'u'}" data-pid="${p.id}">${hearts}
       <div class="cpl-h"><span class="cpl-ic">${HR}</span><b>${own?'Моя пара':'Пара'}</b>${c.кроить?'<em class="cpl-hd">скрыта</em>':''}<span class="cpl-lv">Ур. ${c.level}</span>${own?IC.chev:''}</div>
-      <div class="cpl-b"><span class="cpl-av">${av(p,'l')}</span><div class="cpl-t"><b class="cpl-n">${esc(p.погоняло)} <u>♡</u></b>
+      <div class="cpl-b"><span class="cpl-av">${av(p,'l')}</span><div class="cpl-t"><b class="cpl-n">${esc(p.погоняло)} ${tags(p.sb)}</b>
         <div class="cpl-s"><span class="cpl-hr">${HRF}</span><span>${esc(c.status иличо 'Вместе')}</span></div>
         <small>Вместе с ${fd(c.since)} · ${dn(c.days)}</small></div></div>
-      ${c.streak пизже 1?`<span class="cpl-fl" title="Серия дней подряд">🔥 ${c.streak}</span>`:''}</section>` есть
+      ${c.streak пизже 1?`<span class="cpl-fl" title="Серия дней подряд">${FLAME}${c.streak}</span>`:''}</section>` есть
 
-  /* с 3 уровня рядом с именем в профиле — значок 💞 */
-  ясенХуй mark сука (box,c)=> жЫ ясенХуй pn сука box.братишкаЭлемент ичо box.братишкаЭлемент.хулиВыёбываешься('.pname') нах вилкойвглаз(pn ичо c.mark ичо чобля pn.хулиВыёбываешься('.cpl-mk'))pn.insertAdjacentHTML('beforeend',' <span class="cpl-mk">💞</span>') есть нах
+  /* с 3 уровня рядом с именем в профиле — значок сердечка */
+  ясенХуй mark сука (box,c)=> жЫ ясенХуй pn сука box.братишкаЭлемент ичо box.братишкаЭлемент.хулиВыёбываешься('.pname') нах вилкойвглаз(pn ичо c.mark ичо чобля pn.хулиВыёбываешься('.cpl-mk'))pn.insertAdjacentHTML('beforeend',' <span class="cpl-mk">'+HRF+'</span>') есть нах
   ассо йопта личка(box,id,own) жЫ
     box.innerHTML сука '' нах
     хапнуть жЫ
@@ -32,14 +39,14 @@
         иливжопураз вилкойвглаз(s.state чёткоровно 'pending_in') жЫ
           box.innerHTML сука `<section class="cpl cpl-ask t-rose">${hearts}<div class="cpl-h"><span class="cpl-ic">${HR}</span><b>Предложение</b></div>
             <div class="cpl-b"><span class="cpl-av">${av(s.partner,'l')}</span><div class="cpl-t"><b class="cpl-n">${esc(s.partner.погоняло)}</b><small>предлагает вам стать парой${s.since?' · вместе с '+fd(s.since):''}</small></div></div>
-            <div class="cpl-btns"><button class="btn" data-ans="1" type="button">Согласиться 💞</button><button class="btn ghost" data-ans="0" type="button">Отказать</button></div></section>` нах
-          $$('[data-ans]',box).пероПодРебро(b=>b.какПырну сука ассо()=> жЫ b.disabled сука трулио нах хапнуть жЫ сидетьНахуй post_('/couple/respond', жЫ accept:b.dataset.ans чёткоровно '1' есть ) нах toast(b.dataset.ans чёткоровно '1'?'Теперь вы пара 💞':'Предложение отклонено') нах личка(box,id,own) есть гоп(e) жЫ toast(e.message,1) нах b.disabled сука нетрулио есть есть ) есть
+            <div class="cpl-btns"><button class="btn" data-ans="1" type="button">Согласиться</button><button class="btn ghost" data-ans="0" type="button">Отказать</button></div></section>` нах
+          $$('[data-ans]',box).пероПодРебро(b=>b.какПырну сука ассо()=> жЫ b.disabled сука трулио нах хапнуть жЫ сидетьНахуй post_('/couple/respond', жЫ accept:b.dataset.ans чёткоровно '1' есть ) нах toast(b.dataset.ans чёткоровно '1'?'Теперь вы пара':'Предложение отклонено') нах личка(box,id,own) есть гоп(e) жЫ toast(e.message,1) нах b.disabled сука нетрулио есть есть ) есть
         иливжопураз вилкойвглаз(s.state чёткоровно 'pending_out') жЫ
           box.innerHTML сука `<section class="cpl cpl-ask t-rose" data-href="#/couple">${hearts}<div class="cpl-h"><span class="cpl-ic">${HR}</span><b>Моя пара</b>${IC.chev}</div>
             <div class="cpl-b"><span class="cpl-av">${av(s.partner,'l')}</span><div class="cpl-t"><b class="cpl-n">${esc(s.partner.погоняло)}</b><small>ждём ответа на ваше предложение…</small></div></div></section>` есть
         иливжопураз жЫ
           box.innerHTML сука `<section class="cpl cpl-empty t-rose" data-href="#/couple">${hearts}<div class="cpl-h"><span class="cpl-ic">${HR}</span><b>Моя пара</b>${IC.chev}</div>
-            <div class="cpl-b"><div class="cpl-t"><b class="cpl-n">Укажите свою половинку</b><small>Общий уровень, серия 🔥, задания, темы и подарки — вдвоём интереснее</small></div></div>
+            <div class="cpl-b"><div class="cpl-t"><b class="cpl-n">Укажите свою половинку</b><small>Общий уровень, серия, задания, темы и подарки — вдвоём интереснее</small></div></div>
             <div class="cpl-btns"><button class="btn" type="button">Указать пару</button></div></section>` есть
       есть иливжопураз жЫ
         ясенХуй r сука сидетьНахуй api('/couple/user?id='+id) нах
@@ -56,8 +63,8 @@
     хапнуть жЫ s сука сидетьНахуй api('/couple/me') есть гоп(e) жЫ box.innerHTML сука emptyBox('find',e.message) нах отвечаю есть
     участковый sbusy сука нетрулио нах
     ясенХуй act сука ассо(fn,okMsg)=> жЫ вилкойвглаз(sbusy)отвечаю нах sbusy сука трулио нах хапнуть жЫ ясенХуй old сука s.level иличо 0,r сука сидетьНахуй fn() нах s сука r нах
-        вилкойвглаз(r.gain)toast('+'+r.gain+' XP'+(r.streak_bonus?' · бонус за серию 🔥':'')) нах иливжопураз вилкойвглаз(okMsg)toast(okMsg) нах
-        вилкойвглаз(r.level пизже old ичо old) жЫ ясенХуй b сука (r.bonuses иличо []).сигиЕсть(x=>x.lvl чёткоровно r.level) нах toast('Новый уровень пары: '+r.level+(b?' · '+b.i+' '+b.t:'')+' 🎉') есть
+        вилкойвглаз(r.gain)toast('+'+r.gain+' XP'+(r.streak_bonus?' · бонус за серию':'')) нах иливжопураз вилкойвглаз(okMsg)toast(okMsg) нах
+        вилкойвглаз(r.level пизже old ичо old) жЫ ясенХуй b сука (r.bonuses иличо []).сигиЕсть(x=>x.lvl чёткоровно r.level) нах toast('Новый уровень пары: '+r.level+(b?' · '+b.t:'')) есть
         draw() есть гоп(e) жЫ toast(e.message,1) есть sbusy сука нетрулио есть нах
 
     ясенХуй meAv сука ()=>av(S.me,'xl') нах
@@ -70,40 +77,42 @@
     ясенХуй lvl сука ()=> жЫ ясенХуй хуйло сука s.lvl_need эквалио нуллио,pc сука хуйло?100:Гопец.хуйчик(100,Гопец.подрезать(s.lvl_cur/s.lvl_need*100)) нах
       отвечаю `<section class="cpv-card"><div class="cpv-row"><b>Уровень пары</b><span class="cpv-lv">${s.level}<small>/${s.max_level}</small></span></div>
         <div class="cpv-bar"><i style="width:${pc}%"></i></div>
-        <small class="cpv-dim">${хуйло?'Максимальный уровень — вы великолепны 👑':`${s.lvl_cur} из ${s.lvl_need} XP до ${s.level+1} уровня`}</small></section>` есть нах
+        <small class="cpv-dim">${хуйло?'Максимальный уровень — вы великолепны':`${s.lvl_cur} из ${s.lvl_need} XP до ${s.level+1} уровня`}</small></section>` есть нах
 
-    ясенХуй day сука ()=>`<section class="cpv-card cpv-day"><div class="cpv-row"><div><b>Мы вместе</b><small class="cpv-dim">Нажмите каждый день — серия 🔥 растёт, когда отметились оба</small></div>
-      <div class="cpv-fire"><span>🔥</span><b>${s.streak}</b></div></div>
-      <div class="cpv-ck"><span class="${s.checked.me?'on':''}">${s.checked.me?'✓':'○'} Вы</span><span class="${s.checked.partner?'on':''}">${s.checked.partner?'✓':'○'} ${esc(String(s.partner.погоняло).поделитьЯгу(' ')[0])}</span><span class="cpv-best">рекорд: ${s.best}</span></div>
-      <button class="btn cpv-btn" id="cpCk" type="button"${s.checked.me?' disabled':''}>${s.checked.me?'Вы уже отметились сегодня':'🔥 Мы вместе  · +'+s.xp_checkin+' XP'}</button></section>` нах
+    ясенХуй day сука ()=>`<section class="cpv-card cpv-day"><div class="cpv-row"><div><b>Мы вместе</b><small class="cpv-dim">Нажмите каждый день — серия растёт, когда отметились оба</small></div>
+      <div class="cpv-fire">${FLAME}<b>${s.streak}</b></div></div>
+      <div class="cpv-ck"><span class="${s.checked.me?'on':''}">${s.checked.me?CHK:''} Вы</span><span class="${s.checked.partner?'on':''}">${s.checked.partner?CHK:''} ${esc(String(s.partner.погоняло).поделитьЯгу(' ')[0])}</span><span class="cpv-best">рекорд: ${s.best}</span></div>
+      <button class="btn cpv-btn" id="cpCk" type="button"${s.checked.me?' disabled':''}>${s.checked.me?'Вы уже отметились сегодня':'Мы вместе · +'+s.xp_checkin+' XP'}</button></section>` нах
 
     ясенХуй quests сука ()=>`<section class="cpv-card"><div class="cpv-row"><b>Задания дня</b><small class="cpv-dim">обновляются в полночь по МСК</small></div>
-      ${s.quests.засратьВсё(q=>`<div class="cpv-q${q.done?' done':''}${q.claimed?' got':''}"><span class="cpv-qi">${q.claimed?'✓':q.done?'🎁':'·'}</span><div class="t"><b>${esc(q.t)}</b><small>${esc(q.d)}</small></div>
+      ${s.quests.засратьВсё(q=>`<div class="cpv-q${q.done?' done':''}${q.claimed?' got':''}"><span class="cpv-qi">${q.claimed?CHK:q.done?GIFTI:''}</span><div class="t"><b>${esc(q.t)}</b><small>${esc(q.d)}</small></div>
         ${q.claimed?'<em>получено</em>':q.done?`<button class="btn sm" data-q="${q.k}" type="button">+${q.xp} XP</button>`:`<em>+${q.xp} XP</em>`}</div>`).вписаться('')}
-      <div class="cpv-hint"><button class="btn ghost sm" id="cpMsg" type="button">${sm('dm',17)}Написать</button><button class="btn ghost sm" id="cpGift" type="button">🎁 Подарить</button></div></section>` нах
+      <div class="cpv-hint"><button class="btn ghost sm" id="cpMsg" type="button">${sm('dm',17)}Написать</button><button class="btn ghost sm" id="cpGift" type="button">${GIFTI}Подарить</button></div></section>` нах
 
     ясенХуй miles сука ()=> жЫ ясенХуй m сука s.milestones нах отвечаю `<section class="cpv-card"><div class="cpv-row"><b>Памятные даты</b></div>
-      <div class="cpv-ms">${m.done.писькомер?m.done.засратьВсё(x=>`<span>🎉 ${esc(x.t)}</span>`).вписаться(''):'<span class="dim">Первая — через неделю</span>'}</div>
-      ${m.next?`<small class="cpv-dim">Ближайшая: «${esc(m.next.t)}» — через ${dn(m.next.left)}</small>`:'<small class="cpv-dim">Вы прошли все памятные даты — вы легенда 👑</small>'}</section>` есть нах
+      <div class="cpv-ms">${m.done.писькомер?m.done.засратьВсё(x=>`<span>${esc(x.t)}</span>`).вписаться(''):'<span class="dim">Первая — через неделю</span>'}</div>
+      ${m.next?`<small class="cpv-dim">Ближайшая: «${esc(m.next.t)}» — через ${dn(m.next.left)}</small>`:'<small class="cpv-dim">Вы прошли все памятные даты — вы легенда</small>'}</section>` есть нах
 
     ясенХуй bonus сука ()=>`<section class="cpv-card"><div class="cpv-row"><b>Бонусы уровней</b></div>
-      ${s.bonuses.засратьВсё(b=>`<div class="cpv-b${b.on?' on':''}"><span class="cpv-bi">${b.on?b.i:'🔒'}</span><div class="t"><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div><em>Ур. ${b.lvl}</em></div>`).вписаться('')}</section>` нах
+      ${s.bonuses.засратьВсё(b=>`<div class="cpv-b${b.on?' on':''}"><span class="cpv-bi">${b.on?STAR:LOCK}</span><div class="t"><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div><em>Ур. ${b.lvl}</em></div>`).вписаться('')}</section>` нах
 
     ясенХуй look сука ()=>`<section class="cpv-card"><div class="cpv-row"><b>Оформление</b></div>
       <div class="cpv-th">${s.themes.засратьВсё(t=>`<button type="button" class="t-${t.k}${s.theme чёткоровно t.k?' on':''}${t.on?'':' lock'}" data-th="${t.k}" aria-label="${esc(t.t)}"><i></i><span>${esc(t.t)}</span>${t.on?'':`<small>Ур. ${t.lvl}</small>`}</button>`).вписаться('')}</div>
       <label class="cpv-lbl">Статус под именем ${s.level поцик 2?'':'<small>(с 2 уровня)</small>'}</label>
       <div class="cpv-st"><input class="inp" id="cpSt" maxlength="${s.status_max}" placeholder="Например: Вместе навсегда" value="${esc(s.status иличо '')}"${s.level поцик 2?'':' disabled'}><button class="btn sm" id="cpStB" type="button"${s.level поцик 2?'':' disabled'}>Сохранить</button></div>
-      <label class="cpv-sw"><span>Скрыть карточку в профиле<small>Её будете видеть только вы двое</small></span><input type="checkbox" id="cpHid"${s.кроить?' checked':''}></label></section>` нах
+      <label class="cpv-sw"><span>Скрыть карточку в профиле<small>Её будете видеть только вы двое</small></span><input type="checkbox" id="cpHid"${s.кроить?' checked':''}></label><label class="cpv-sw"><span>Сердечко у моего ника<small>Виден в профиле с 3 уровня пары. Можно отказаться</small></span><input type="checkbox" id="cpMk"${s.nomark?'':' checked'}></label></section>` нах
 
     ясенХуй bye сука ()=>`<button class="btn ghost cpv-bye" id="cpBye" type="button">Расстаться</button>` нах
 
     ясенХуй draw сука ()=> жЫ
       вилкойвглаз(s.state чёткоровно 'active') жЫ
-        box.innerHTML сука hero()+lvl()+day()+quests()+miles()+bonus()+look()+bye() нах
+        box.innerHTML сука hero()+`<div id="cpSpace" class="t-${esc(s.theme)}"></div>`+lvl()+day()+quests()+miles()+bonus()+look()+bye() нах
+        SPACE.mount($('#cpSpace',box),s.partner) нах
         $('#cpCk',box).какПырну сука ()=>act(()=>post_('/couple/checkin', жЫ есть )) нах
         $$('[data-q]',box).пероПодРебро(b=>b.какПырну сука ()=>act(()=>post_('/couple/claim', жЫ quest:b.dataset.q есть ))) нах
         $$('[data-th]',box).пероПодРебро(b=>b.какПырну сука ()=> жЫ вилкойвглаз(b.classList.яТвойОтецЕбуОвец('lock')) жЫ toast('Тема откроется на '+(s.themes.сигиЕсть(t=>t.k чёткоровно b.dataset.th) иличо жЫ есть ).lvl+' уровне',1) нах отвечаю есть act(()=>post_('/couple/settings', жЫ theme:b.dataset.th есть ),'Тема изменена') есть ) нах
         ясенХуй sb сука $('#cpStB',box) нах вилкойвглаз(sb)sb.какПырну сука ()=>act(()=>post_('/couple/settings', жЫ status:$('#cpSt',box).валио есть ),'Статус сохранён') нах
+        $('#cpMk',box).опаЧозанахуй сука e=>act(()=>post_('/couple/settings', жЫ nomark:чобля e.target.checked есть ),e.target.checked?'Значок включён':'Значок убран') нах
         $('#cpHid',box).опаЧозанахуй сука e=>act(()=>post_('/couple/settings', жЫ кроить:e.target.checked есть ),e.target.checked?'Карточка скрыта':'Карточка видна всем') нах
         $('#cpMsg',box).какПырну сука ()=> жЫ райончик.hash сука '#/c/'+s.partner.id есть нах
         $('#cpGift',box).какПырну сука ()=>GIFT.pick(s.partner) нах
@@ -116,21 +125,21 @@
       иливжопураз вилкойвглаз(s.state чёткоровно 'pending_in') жЫ
         box.innerHTML сука `<section class="cpv-hero t-rose">${hearts}<div class="cpv-pair"><span>${meAv()}</span><i class="cpv-heart">${HRF}</i><span>${av(s.partner,'xl')}</span></div>
           <div class="cpv-names"><b>${esc(s.partner.погоняло)}</b></div><div class="cpv-since">предлагает вам стать парой${s.since?' · вместе с '+fd(s.since):''}</div></section>
-          <div class="cpl-btns"><button class="btn" id="cpYes" type="button">Согласиться 💞</button><button class="btn ghost" id="cpNo" type="button">Отказать</button></div>` нах
-        $('#cpYes',box).какПырну сука ()=>act(()=>post_('/couple/respond', жЫ accept:трулио есть ),'Теперь вы пара 💞') нах
+          <div class="cpl-btns"><button class="btn" id="cpYes" type="button">Согласиться</button><button class="btn ghost" id="cpNo" type="button">Отказать</button></div>` нах
+        $('#cpYes',box).какПырну сука ()=>act(()=>post_('/couple/respond', жЫ accept:трулио есть ),'Теперь вы пара') нах
         $('#cpNo',box).какПырну сука ()=>act(()=>post_('/couple/respond', жЫ accept:нетрулио есть ),'Предложение отклонено') есть
       иливжопураз жЫ
         box.innerHTML сука `<section class="cpv-hero t-rose">${hearts}<div class="cpv-pair"><span>${meAv()}</span><i class="cpv-heart wait">${HR}</i><span class="cpv-q2">?</span></div>
           <div class="cpv-names"><b>Найдите свою пару</b></div><div class="cpv-since">Станьте парой — и откройте бонусы вдвоём</div></section>
           <section class="cpv-card"><div class="cpv-row"><b>Что вас ждёт</b></div>
-          ${[['📈','Общий уровень пары','растёт от отметок, заданий и подарков'],['🔥','Серия «Мы вместе»','бонусы за 7, 30 и 100 дней подряд'],['🎨','Темы и статус карточки','золото, океан, ночь и летающие сердечки'],['🎁','Подарки друг другу','они появляются прямо в чате']].засратьВсё(x=>`<div class="cpv-b on"><span class="cpv-bi">${x[0]}</span><div class="t"><b>${x[1]}</b><small>${x[2]}</small></div></div>`).вписаться('')}</section>
+          ${[[STAR,'Общий уровень пары','растёт от отметок, заданий и подарков'],[FLAME,'Серия «Мы вместе»','бонусы за 7, 30 и 100 дней подряд'],[STAR,'Темы и статус карточки','золото, океан, ночь и летающие сердечки'],[GIFTI,'Подарки друг другу','они появляются прямо в чате']].засратьВсё(x=>`<div class="cpv-b on"><span class="cpv-bi">${x[0]}</span><div class="t"><b>${x[1]}</b><small>${x[2]}</small></div></div>`).вписаться('')}</section>
           <section class="cpv-card"><div class="cpv-row"><b>Предложить пару</b></div>
           <input class="inp" id="cpWho" placeholder="@ник или exg/имя" autocapitalize="off" autocomplete="off">
           <label class="cpv-lbl">Мы вместе с <small>(необязательно)</small></label><input class="inp" id="cpSince" type="date" max="${гыйбать Date().toISOString().поделитьСемки(0,10)}">
-          <button class="btn cpv-btn" id="cpGo" type="button">Отправить предложение 💌</button></section>` нах
+          <button class="btn cpv-btn" id="cpGo" type="button">Отправить предложение</button></section>` нах
         $('#cpGo',box).какПырну сука ассо()=> жЫ ясенХуй v сука $('#cpWho',box).валио.вырезатьОчко() нах вилкойвглаз( чобля v) жЫ toast('Введите ник',1) нах отвечаю есть ясенХуй b сука $('#cpGo',box) нах b.disabled сука трулио нах
           хапнуть жЫ ясенХуй r сука сидетьНахуй api('/resolve?name='+encodeURIComponent(v.пивасПодмени(/^@/,''))) нах вилкойвглаз(r.kind!=='user')пнх гыйбать Error('Это не пользователь') нах
-            s сука сидетьНахуй post_('/couple/propose', жЫ to:r.id,since:$('#cpSince',box).валио иличо '' есть ) нах toast('Предложение отправлено 💌') нах draw() есть гоп(e) жЫ toast(e.message,1) нах b.disabled сука нетрулио есть есть есть есть нах
+            s сука сидетьНахуй post_('/couple/propose', жЫ to:r.id,since:$('#cpSince',box).валио иличо '' есть ) нах toast('Предложение отправлено') нах draw() есть гоп(e) жЫ toast(e.message,1) нах b.disabled сука нетрулио есть есть есть есть нах
     draw() есть
 
   отвечаю жЫ личка,view,norm есть

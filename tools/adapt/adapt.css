@@ -24,3 +24,8 @@
 
 /* Без «проявления» постов при прокрутке (моргало в Android WebView) */
 #app .post{content-visibility:visible}
+
+/* Значки Premium не обрезаются: сокращается имя, значок остаётся */
+#app .chn b,#app .crow .t b{display:flex;align-items:center;gap:4px;min-width:0}
+#app b>.nmt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app b>.prem,#app b>.tag,#app b>.bi,#app .snm .prem,#app .snm .tag{flex:none}

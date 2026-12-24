@@ -930,7 +930,7 @@ async def notify(to, kind, actor, post_id=None, comment_id=None, group_id=None, 
 _FCM_WHAT = {"like_p": "оценил(а) ваш пост", "like_c": "оценил(а) ваш комментарий", "comment": "прокомментировал(а) ваш пост",
              "reply": "ответил(а) на ваш комментарий", "mention": "упомянул(а) вас", "follow": "подписался(лась) на вас",
              "gmention": "упомянул(а) вас в чате", "greply": "ответил(а) вам в чате", "gift": "подарил(а) вам NFT-подарок",
-             "couple_req": "предлагает вам стать парой 💞", "couple_yes": "согласился(лась) — теперь вы пара 💞", "couple_day": "отметился(лась) «Мы вместе» 🔥"}
+             "couple_req": "предлагает вам стать парой", "couple_yes": "согласился(лась) — теперь вы пара", "couple_day": "отметился(лась) «Мы вместе»", "couple_miss": "скучает по вам"}
 
 
 async def _fcm_notify(to, kind, actor, post_id, comment_id, group_id):
@@ -4088,6 +4088,8 @@ def install(app, bot_module):
     forum_gifts.install(r, A)                  # NFT-подарки: коллекции, отправка, передача, подарки в профиле
     import forum_couple
     forum_couple.install(r, A)                 # «Моя пара»: предложение, уровень, серия, задания, бонусы, темы карточки
+    import forum_couple_space
+    forum_couple_space.install(r, A)           # «Моя пара»: виджеты, питомец, вопрос дня, игра, общие списки
     import forum_prem
     forum_prem.install(r, A)                   # Premium: отложенные посты, статистика, закреплённый пост в профиле
     import forum_legal
@@ -4136,6 +4138,8 @@ async def start(bot_module):
     await bm.pool.execute(forum_gifts.DDL)         # NFT-подарки: экземпляры, счётчики тиража, журнал
     import forum_couple
     await bm.pool.execute(forum_couple.DDL)        # пары: связи, отметки «Мы вместе», задания дня
+    import forum_couple_space
+    await bm.pool.execute(forum_couple_space.DDL)  # пары: виджеты, списки, ежедневные действия, питомец
     await bm.pool.execute(forum_prem.DDL)          # очередь отложенных постов, закреплённый пост профиля
     forum_prem.start()                             # фон: публикует отложенные посты в назначенное время
     import forum_auth

@@ -204,6 +204,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onStop() {
         applyIcon();
+        Widgets.refresh(this);          // свернули приложение — виджеты получают свежие данные
         super.onStop();
     }
 
@@ -496,7 +497,14 @@ public class MainActivity extends BridgeActivity {
         @JavascriptInterface
         public void setAuth(String base, String token) {
             Push.sp(MainActivity.this).edit().putString("base", base == null ? "" : base)
-                .putString("token", token == null ? "" : token).apply();
+                .putString("token", token == null ? "" : token).remove("widget").apply();
+            Widgets.refresh(MainActivity.this);
+        }
+
+        /** Виджет на рабочий стол: kind = pair | days | draw. */
+        @JavascriptInterface
+        public boolean pinWidget(String kind) {
+            return Widgets.pin(MainActivity.this, kind);
         }
 
         /** Действие из уведомления, с которого запустили приложение (JSON или пустая строка). Забирается один раз. */
@@ -1037,6 +1045,7 @@ public class ExgMessagingService extends FirebaseMessagingService {
         Map<String, String> d = m.getData();
         String type = d.get("type");
         if (type == null) return;
+        Widgets.refresh(this);
         try {
             if ("call_end".equals(type)) {
                 Push.dismissCall(this, d.get("call"));
@@ -1296,3 +1305,8 @@ try {
 if not os.path.exists(os.path.join(app_dir, "google-services.json")):
     print("ВНИМАНИЕ: нет android/app/google-services.json — APK соберётся, но push при закрытом приложении работать не будут "
           "(положите файл из Firebase Console или секрет GOOGLE_SERVICES_JSON в GitHub)")
+
+# ---------- виджеты «Моя пара» на рабочий стол ----------
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import android_widgets
+android_widgets.install(main, jdir, pkg)

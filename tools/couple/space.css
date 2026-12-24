@@ -1,0 +1,51 @@
+/* --- общее пространство пары --- */
+#cpSpace{display:flex;flex-direction:column;gap:12px}
+.cs-i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cs-w{position:relative;overflow:hidden;min-width:0;min-height:128px;padding:14px;border-radius:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;text-align:left;color:var(--txt);font:inherit;border:1px solid var(--line2)}
+.cs-glass{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,rgba(255,255,255,.08)),var(--card);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -10px 24px rgba(255,255,255,.05)}
+button.cs-w{cursor:pointer}button.cs-w:active{transform:scale(.97)}
+.cs-w>.cs-i{width:44px;height:44px;margin-bottom:auto;color:var(--cp)}
+.cs-w b{font-size:1.0625rem;max-width:100%;overflow-wrap:anywhere}
+.cs-w small{font-size:.75rem;color:var(--dim);overflow-wrap:anywhere}
+.cs-w b.cs-big{font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.cs-wide2{grid-column:1/-1}
+.cs-miss{min-height:150px;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 120%,var(--cp),var(--cp1) 60%,var(--cp2));color:#fff}
+.cs-miss b{font-size:2.4rem;z-index:1}.cs-miss small{color:rgba(255,255,255,.8);z-index:1}
+.cs-miss i{position:absolute;width:120px;height:120px;border-radius:44% 56% 52% 48%;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 26px rgba(255,255,255,.28);animation:csBlob 7s linear infinite;left:-20px;top:-30px}
+.cs-miss i+i{left:auto;top:auto;right:-24px;bottom:-40px;width:150px;height:150px;animation-duration:11s;animation-direction:reverse}
+@keyframes csBlob{to{rotate:360deg}}
+.cs-note p{margin:4px 0 10px;font-size:1.25rem;line-height:1.3;overflow-wrap:anywhere}
+.cs-note button{font:inherit;font-size:.8125rem;text-align:left;color:var(--cp);background:none;border:0;padding:6px 0;cursor:pointer;overflow-wrap:anywhere}
+.cs-art{aspect-ratio:1;background:#0c0c0f;color:#fff}
+.cs-art small{color:rgba(255,255,255,.65);z-index:1}.cs-art b{margin:auto 0;color:rgba(255,255,255,.5);font-size:.875rem}
+.cs-art img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.cs-batt{width:52px;height:24px;border:2px solid currentColor;border-radius:8px;padding:2px;margin-bottom:auto}
+.cs-batt i{display:block;height:100%;border-radius:4px;background:var(--cp)}.cs-batt.chg i{animation:csChg 1.4s ease-in-out infinite}
+@keyframes csChg{50%{opacity:.35}}
+.cs-center{text-align:center}
+.cs-pet{display:block;width:100%;max-width:240px;margin:4px auto;color:var(--cp)}
+.cs-body{transform-origin:100px 142px;animation:csBreath 2.8s ease-in-out infinite}
+@keyframes csBreath{50%{transform:scale(1.04,.95)}}
+.cs-row2{display:flex;gap:8px;margin-top:12px}.cs-row2 .btn{flex:1}
+.cs-wide{width:100%;margin-top:10px}
+.cs-q{font-size:1.1875rem;line-height:1.35;margin:10px 0}
+.cs-ans{margin-top:8px;padding:10px 14px;border-radius:18px;background:rgba(128,128,128,.14);overflow-wrap:anywhere}
+.cs-ans small{display:block;color:var(--dim);font-size:.72rem}
+.cs-hands,.cs-moods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
+.cs-moods{grid-template-columns:repeat(4,1fr)}
+.cs-hands button,.cs-moods button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 2px 10px;border-radius:22px;border:1px solid var(--line2);background:rgba(128,128,128,.1);color:var(--txt);font:inherit;font-size:.72rem;cursor:pointer}
+.cs-hands button.on,.cs-moods button.on{border-color:var(--cp,#fff);box-shadow:0 0 0 1px var(--cp,#fff) inset}
+.cs-hands button:disabled:not(.on){opacity:.4}
+.cs-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.cs-item span{flex:1;min-width:0;overflow-wrap:anywhere}.cs-item span small{display:block;color:var(--dim);font-size:.72rem}
+.cs-item.done span{opacity:.5;text-decoration:line-through}
+.cs-box,.cs-del{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:10px;border:1px solid var(--line2);background:none;color:var(--txt);cursor:pointer;flex:none}
+.cs-box .cs-i{width:18px;height:18px}.cs-del{border:0;color:var(--dim)}.cs-del .cs-i{width:16px;height:16px}
+.cs-add{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}.cs-add .inp{flex:1;min-width:130px;width:auto;margin:0}
+.cs-sheet{position:fixed;inset:0;z-index:999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+.cs-panel{--cp:#fff;width:100%;max-width:520px;box-sizing:border-box;padding:18px 16px calc(20px + var(--safe-b));border-radius:30px 30px 0 0;background:var(--card);border:1px solid var(--line2);color:var(--txt);max-height:90vh;overflow:auto}
+.cs-panel .inp{width:100%;box-sizing:border-box;margin-top:12px}
+.cs-title{font-size:1.125rem}
+#csCv{display:block;width:100%;max-width:320px;aspect-ratio:1;margin:12px auto 0;border-radius:26px;background:#0c0c0f;touch-action:none}
+@media (prefers-reduced-motion:reduce){.cs-miss i,.cs-body,.cs-batt i{animation:none!important}}

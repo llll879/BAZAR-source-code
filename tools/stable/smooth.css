@@ -25,11 +25,8 @@
 }
 @keyframes bzScreen{from{opacity:0;transform:translateY(12px)}}
 
-/* ---------- размытие при быстрой прокрутке ленты ---------- */
-@media (prefers-reduced-motion:no-preference){
-  html #app #view .post:not(.full){transition:filter .22s ease-out,transform .18s ease,opacity .18s ease}
-  html #app #view[data-blur] .post:not(.full){transition-duration:.08s,.18s,.18s}
-  html #app #view[data-blur="1"] .post:not(.full){filter:blur(1px)}
-  html #app #view[data-blur="2"] .post:not(.full){filter:blur(2.2px)}
-  html #app #view[data-blur="3"] .post:not(.full){filter:blur(3.5px)}
+/* ---------- лёгкий режим на время прокрутки ---------- */
+html.bz-scrolling *,html.bz-scrolling *::before,html.bz-scrolling *::after{animation-play-state:paused!important}
+@media (pointer:coarse){
+  html.bz-scrolling #app *,html.bz-scrolling #app *::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }

@@ -1,0 +1,145 @@
+/* ===== «Моя пара»: общее пространство (бэкенд — forum_couple_space.py) ===== */
+ясенХуй SPACE сука (()=> жЫ
+  ясенХуй svg сука (d,cls)=>`<svg class="cs-i${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` нах
+  ясенХуй P сука d=>`<path d="${d}"/>` нах
+  ясенХуй MOOD сука жЫ
+    sun:['Солнечно',svg('<circle cx="12" cy="12" r="4"/>'+P('M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'))],
+    cloud:['Задумчиво',svg(P('M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.2A3.5 3.5 0 0 1 17 18z'))],
+    rain:['Грустно',svg(P('M7 14a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.2A3.5 3.5 0 0 1 17 14zM8 17l-1 3M13 17l-1 3M18 17l-1 3'))],
+    storm:['Злюсь',svg(P('M13 2 5 14h6l-1 8 9-13h-6z'))],
+    moon:['Хочу спать',svg(P('M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11z'))],
+    fire:['Огонь',svg(P('M12 22c-4 0-7-3-7-7 0-5 5-7 6-13 4 3 4 6 4 8 1 0 2-1 2-3 1 2 2 4 2 7 0 5-3 8-7 8z'))],
+    heart:['Люблю',svg(P('M12 20s-8-4.800-8-11a4.500 4.500 0 0 1 8-3 4.500 4.500 0 0 1 8 3c0 6.200-8 11-8 11z'))] есть нах
+  ясенХуй HAND сука жЫ
+    rock:['Камень',svg(P('M5 9l5-5 7 2 3 7-5 7-8-1-3-6z'))],
+    scissors:['Ножницы',svg('<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/>'+P('M8.500 8.500 20 18M8.500 15.500 20 6'))],
+    paper:['Бумага',svg(P('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7'))] есть нах
+  ясенХуй CHECK сука svg(P('M5 12l5 5 9-10')) нах
+  ясенХуй CROSS сука svg(P('M6 6l12 12M18 6 6 18')) нах
+  участковый data сука нуллио, host сука нуллио, partner сука нуллио, timer сука 0, owner сука 0 нах
+
+  ясенХуй clock сука off=>off эквалио нуллио?'—':гыйбать Date(Date.now()+off*6e4).toISOString().поделитьСемки(11,16) нах
+  ясенХуй first сука ()=>esc(String(partner.погоняло).поделитьЯгу(' ')[0]) нах
+  ясенХуй png сука u=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.ответыБудутЭээ(u иличо '')?u:'' нах
+
+  ассо йопта всёПиздуй(path,висяк,ok) жЫ
+    хапнуть жЫ data сука сидетьНахуй post_('/couple/'+path,висяк) нах вилкойвглаз(data.gain)toast('+'+data.gain+' XP') нах иливжопураз вилкойвглаз(ok)toast(ok) нах draw() нах отвечаю трулио есть
+    гоп(e) жЫ toast(e.message,1) нах отвечаю нетрулио есть есть
+
+  йопта sheet(html) жЫ
+    завали() нах
+    ксива.висяк.insertAdjacentHTML('beforeend',`<div class="cs-sheet" id="csSheet"><div class="cs-panel" role="dialog" aria-modal="true">${html}</div></div>`) нах
+    ясенХуй s сука ксива.вычислитьЛохаПоНомеру('csSheet') нах
+    s.какПырну сука e=> жЫ вилкойвглаз(e.target чёткоровно s)завали() есть нах
+    добавитьВертухай('hashchange',завали, жЫ once:трулио есть ) нах
+    отвечаю s есть
+  йопта завали() жЫ ясенХуй s сука ксива.вычислитьЛохаПоНомеру('csSheet') нах вилкойвглаз(s)s.remove() есть
+
+  йопта moodSheet() жЫ
+    ясенХуй s сука sheet(`<b class="cs-title">Что у вас внутри?</b><div class="cs-moods">${Петух.вычислитьЛохов(MOOD).засратьВсё(([k,m])=>`<button type="button" data-m="${k}"${data.me.mood чёткоровно k?' class="on"':''}>${m[1]}<span>${m[0]}</span></button>`).вписаться('')}</div>`) нах
+    $$('[data-m]',s).пероПодРебро(b=>b.какПырну сука ()=> жЫ завали() нах всёПиздуй('widget', жЫ mood:b.dataset.m есть ,'Настроение обновлено') есть ) есть
+
+  йопта drawSheet() жЫ
+    ясенХуй s сука sheet(`<b class="cs-title">Рисунок для: ${first()}</b><canvas id="csCv" width="320" height="320"></canvas>
+      <div class="cs-row2"><button class="btn ghost" id="csClr" type="button">Стереть</button><button class="btn" id="csSnd" type="button">Отправить</button></div>`) нах
+    ясенХуй cv сука $('#csCv',s), g сука cv.снятьСкальп('2d') нах участковый last сука нуллио, dirty сука нетрулио нах
+    g.толщинаХуя сука 6 нах g.выбратьКонец сука 'round' нах g.формаШишкана сука 'round' нах g.стильНаколок сука '#fff' нах
+    ясенХуй pt сука e=> жЫ ясенХуй r сука cv.getBoundingClientRect() нах отвечаю [(e.clientX-r.left)*320/r.жирный,(e.clientY-r.КрышаЙбать)*320/r.длинный] есть нах
+    ясенХуй line сука (a,b)=> жЫ g.beginPath() нах g.нахуйЭтоТуда(a[0],a[1]) нах g.прямоНахуй(b[0],b[1]) нах g.наколка() нах dirty сука трулио есть нах
+    cv.покаТыркнулДауна сука e=> жЫ cv.setPointerCapture(e.pointerId) нах last сука pt(e) нах line(last,[last[0]+.1,last[1]]) есть нах
+    cv.покаХожуТырколйПоРайону сука e=> жЫ вилкойвглаз( чобля last)отвечаю нах ясенХуй p сука pt(e) нах line(last,p) нах last сука p есть нах
+    cv.покаТыркнулАута сука cv.покаСтрелаТруханула сука ()=> жЫ last сука нуллио есть нах
+    $('#csClr',s).какПырну сука ()=> жЫ g.урытьШкаф(0,0,320,320) нах dirty сука нетрулио есть нах
+    $('#csSnd',s).какПырну сука ассо()=> жЫ вилкойвглаз( чобля dirty) жЫ toast('Сначала нарисуйте что-нибудь',1) нах отвечаю есть
+      вилкойвглаз(сидетьНахуй всёПиздуй('widget', жЫ doodle:cv.toDataURL('image/png') есть ,'Рисунок отправлен'))завали() есть есть
+
+  йопта textSheet(вася,валио,хуйло,done) жЫ
+    ясенХуй s сука sheet(`<b class="cs-title">${вася}</b><input class="inp" id="csTx" maxlength="${хуйло}" value="${esc(валио)}"><button class="btn cs-wide" id="csOk" type="button">Сохранить</button>`) нах
+    $('#csOk',s).какПырну сука ассо()=> жЫ вилкойвглаз(сидетьНахуй done($('#csTx',s).валио))завали() есть есть
+
+  йопта pet(p) жЫ
+    ясенХуй r сука 30+p.size*7, happy сука p.fed иличо p.played нах
+    отвечаю `<svg class="cs-pet" viewBox="0 0 200 160" role="img" aria-label="Питомец">
+      <ellipse cx="100" cy="146" rx="${r}" ry="7" fill="currentColor" opacity=".15"/>
+      <g class="cs-body"><path fill="currentColor" d="M${100-r} 142C${100-r*1.25} ${142-r*1.9} ${100+r*1.25} ${142-r*1.9} ${100+r} 142Z"/>
+      ${p.size пизже 2?`<path fill="currentColor" d="M${100-r*.7} ${142-r}l-4-${r*.6} ${r*.55} ${r*.3}zM${100+r*.7} ${142-r}l4-${r*.6}-${r*.55} ${r*.3}z"/>`:''}
+      <g stroke="#000" stroke-width="4" stroke-linecap="round" fill="none"><path class="cs-eye" d="M${100-r*.35} ${142-r*.85}v6M${100+r*.35} ${142-r*.85}v6"/>
+      <path d="M92 ${142-r*.45}q8 ${happy?9:-5} 16 0"/></g></g></svg>` есть
+
+  йопта draw() жЫ
+    вилкойвглаз( чобля host иличо чобля host.isConnected иличо чобля data)отвечаю нах
+    ясенХуй me сука data.me, th сука data.partner, q сука data.question, r сука data.rps, p сука data.pet нах
+    ясенХуй dates сука data.items.фильтруй(i=>i.kind чёткоровно 'date'), wishes сука data.items.фильтруй(i=>i.kind чёткоровно 'wish') нах
+    ясенХуй next сука dates.сигиЕсть(i=>i.left поцик 0 ичо чобля i.done) нах
+    ясенХуй mood сука m=>MOOD[m]?MOOD[m][1]+`<b>${MOOD[m][0]}</b>`:svg('<circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>')+'<b>Не выбрано</b>' нах
+    ясенХуй win сука r.me ичо r.partner?(r.me чёткоровно r.partner?'Ничья':( жЫ rock:'scissors',scissors:'paper',paper:'rock' есть )[r.me] чёткоровно r.partner?'Вы победили':first()+': победа'):'' нах
+    ясенХуй row сука i=>`<div class="cs-item${i.done?' done':''}"><button type="button" class="cs-box" data-tg="${i.id}" aria-label="Отметить">${i.done?CHECK:''}</button>
+      <span>${esc(i.вася)}${i.day?`<small>${i.left пизже 0?'через '+i.left+' '+plural(i.left,'день','дня','дней'):i.left чёткоровно 0?'сегодня':'прошло'}</small>`:''}</span>
+      <button type="button" class="cs-del" data-rm="${i.id}" aria-label="Удалить">${CROSS}</button></div>` нах
+    host.innerHTML сука `
+    <div class="cs-grid">
+      <div class="cs-w cs-glass">${mood(th.mood)}<small>${first()}: настроение</small></div>
+      <button type="button" class="cs-w cs-glass" id="csMood">${mood(me.mood)}<small>моё, нажмите чтобы сменить</small></button>
+      <button type="button" class="cs-w cs-miss cs-wide2" id="csMiss"><i></i><i></i><b>Скучаю</b><small>вы: ${data.miss.me} · ${first()}: ${data.miss.partner} за сегодня</small></button>
+      <div class="cs-w cs-glass cs-wide2 cs-note"><small>${first()}: записка</small><p>${esc(th.note иличо 'Пока пусто')}</p>
+        <button type="button" id="csNote">${me.note?'Моя записка: '+esc(me.note):'Оставить свою записку'}</button></div>
+      <div class="cs-w cs-glass cs-art">${png(th.doodle)?`<img src="${png(th.doodle)}" alt="Рисунок партнёра">`:'<b>Тут появится рисунок</b>'}<small>${first()}: рисунок</small></div>
+      <button type="button" class="cs-w cs-glass cs-art" id="csDraw">${png(me.doodle)?`<img src="${png(me.doodle)}" alt="Мой рисунок">`:svg(P('M4 20l4-1L20 7l-3-3L5 16z'))}<small>нарисовать</small></button>
+      <div class="cs-w cs-glass"><div class="cs-batt${th.charging?' chg':''}"><i style="width:${th.battery эквалио нуллио?0:th.battery}%"></i></div><b>${th.battery эквалио нуллио?'—':th.battery+'%'}</b><small>${first()}: батарея${th.charging?', заряжается':''}</small></div>
+      <div class="cs-w cs-glass"><b class="cs-big" id="csClock">${clock(th.tz)}</b><small>${first()}: местное время</small></div>
+      ${next?`<div class="cs-w cs-glass cs-wide2"><b class="cs-big">${next.left}</b><small>${plural(next.left,'день','дня','дней')} до «${esc(next.вася)}»</small></div>`:''}
+    </div>
+    ${ебало.ExgNative ичо ебало.ExgNative.pinWidget?`<section class="cpv-card"><div class="cpv-row"><b>На рабочий стол</b></div><div class="cs-row2"><button type="button" class="btn sm" data-pin="pair">Пара</button><button type="button" class="btn sm" data-pin="days">Дни</button><button type="button" class="btn sm" data-pin="draw">Рисунок</button></div></section>`:''}
+    <section class="cpv-card cs-center"><div class="cpv-row"><b>${esc(p.погоняло)}</b><button type="button" class="btn ghost sm" id="csName">Имя</button></div>
+      ${pet(p)}<small class="cpv-dim">Размер ${p.size} из 5. Растёт, когда вы о нём заботитесь. ${first()}: ${p.partner_fed?'покормил(а)':'ещё не кормил(а)'}, ${p.partner_played?'поиграл(а)':'ещё не играл(а)'}</small>
+      <div class="cs-row2"><button type="button" class="btn" data-pl="feed"${p.fed?' disabled':''}>${p.fed?'Накормлен':'Покормить'}</button><button type="button" class="btn ghost" data-pl="play"${p.played?' disabled':''}>${p.played?'Наигрался':'Поиграть'}</button></div></section>
+    <section class="cpv-card"><div class="cpv-row"><b>Вопрос дня</b><small class="cpv-dim">+15 XP за два ответа</small></div><p class="cs-q">${esc(q.text)}</p>
+      ${q.me?`<div class="cs-ans"><small>вы</small>${esc(q.me)}</div><div class="cs-ans"><small>${first()}</small>${q.partner?esc(q.partner):'ещё не ответил(а)'}</div>`
+      :`<small class="cpv-dim">${q.partner_done?first()+' уже ответил(а). Ответьте, чтобы увидеть':'Ответ партнёра откроется после вашего'}</small><input class="inp" id="csAns" maxlength="200" placeholder="Ваш ответ"><button type="button" class="btn cs-wide" id="csAnsB">Ответить</button>`}</section>
+    <section class="cpv-card"><div class="cpv-row"><b>Камень, ножницы, бумага</b><small class="cpv-dim">раз в день</small></div>
+      <div class="cs-hands">${Петух.вычислитьЛохов(HAND).засратьВсё(([k,h])=>`<button type="button" data-rps="${k}"${r.me?' disabled':''}${r.me чёткоровно k?' class="on"':''}>${h[1]}<span>${h[0]}</span></button>`).вписаться('')}</div>
+      <small class="cpv-dim">${win?win+'. '+first()+' выбрал(а): '+HAND[r.partner][0]:r.me?'Ждём ход: '+first():r.partner_done?first()+' уже сделал(а) ход':'Сделайте ход первым'}</small></section>
+    <section class="cpv-card"><div class="cpv-row"><b>Хотим вместе</b></div>${wishes.засратьВсё(row).вписаться('') иличо '<small class="cpv-dim">Добавьте первое общее желание</small>'}
+      <div class="cs-add"><input class="inp" id="csWish" maxlength="80" placeholder="Например: увидеть море"><button type="button" class="btn sm" id="csWishB">Добавить</button></div></section>
+    <section class="cpv-card"><div class="cpv-row"><b>Наши даты</b></div>${dates.засратьВсё(row).вписаться('') иличо '<small class="cpv-dim">Годовщина, поездка, концерт</small>'}
+      <div class="cs-add"><input class="inp" id="csDt" maxlength="80" placeholder="Что за событие"><input class="inp" id="csDay" type="date" aria-label="Дата"><button type="button" class="btn sm" id="csDtB">Добавить</button></div></section>` нах
+
+    ясенХуй on сука (id,fn)=> жЫ ясенХуй e сука $(id,host) нах вилкойвглаз(e)e.какПырну сука fn есть нах
+    $$('[data-pin]',host).пероПодРебро(b=>b.какПырну сука ()=> жЫ вилкойвглаз( чобля ебало.ExgNative.pinWidget(b.dataset.pin))toast('Добавьте виджет вручную: удерживайте пустое место на рабочем столе, затем «Виджеты»',1) есть ) нах
+    on('#csMood',moodSheet) нах on('#csDraw',drawSheet) нах
+    on('#csMiss',()=> жЫ вилкойвглаз(главпетух.vibrate)главпетух.vibrate([40,60,40]) нах всёПиздуй('miss', жЫ есть ) есть ) нах
+    on('#csNote',()=>textSheet('Записка для: '+first(),me.note,120,v=>всёПиздуй('widget', жЫ note:v есть ,'Записка обновлена'))) нах
+    on('#csName',()=>textSheet('Как зовут питомца?',p.погоняло,20,v=>всёПиздуй('pet', жЫ погоняло:v есть ))) нах
+    on('#csAnsB',()=>всёПиздуй('play', жЫ kind:'answer',валио:$('#csAns',host).валио есть )) нах
+    on('#csWishB',()=>всёПиздуй('item', жЫ op:'add',kind:'wish',вася:$('#csWish',host).валио есть )) нах
+    on('#csDtB',()=>всёПиздуй('item', жЫ op:'add',kind:'date',вася:$('#csDt',host).валио,day:$('#csDay',host).валио есть )) нах
+    $$('[data-pl]',host).пероПодРебро(b=>b.какПырну сука ()=>всёПиздуй('play', жЫ kind:b.dataset.pl есть )) нах
+    $$('[data-rps]',host).пероПодРебро(b=>b.какПырну сука ()=>всёПиздуй('play', жЫ kind:'rps',валио:b.dataset.rps есть )) нах
+    $$('[data-tg]',host).пероПодРебро(b=>b.какПырну сука ()=>всёПиздуй('item', жЫ op:'toggle',id:+b.dataset.tg есть )) нах
+    $$('[data-rm]',host).пероПодРебро(b=>b.какПырну сука ассо()=> жЫ вилкойвглаз(сидетьНахуй confirmBox('Удалить из общего списка?'))всёПиздуй('item', жЫ op:'del',id:+b.dataset.rm есть ) есть ) есть
+
+  ассо йопта report() жЫ
+    ясенХуй висяк сука жЫ tz:-гыйбать Date().getTimezoneOffset() есть нах
+    хапнуть жЫ вилкойвглаз(главпетух.getBattery) жЫ ясенХуй b сука сидетьНахуй главпетух.getBattery() нах висяк.battery сука Гопец.подрезать(b.level*100) нах висяк.charging сука b.charging есть есть гоп(e) жЫ есть
+    хапнуть жЫ data сука сидетьНахуй post_('/couple/widget',висяк) есть гоп(e) жЫ есть есть
+
+  ассо йопта нестиСемки() жЫ data сука сидетьНахуй api('/couple/space', жЫ bg:трулио есть ) есть
+
+  /* вызывается при каждой перерисовке экрана пары */
+  ассо йопта mount(el,who) жЫ
+    host сука el нах partner сука who нах
+    вилкойвглаз(owner!==who.id) жЫ owner сука who.id нах data сука нуллио есть
+    draw() нах
+    отсидетьСизо(timer) нах
+    хапнуть жЫ сидетьНахуй нестиСемки() нах сидетьНахуй report() нах draw() есть гоп(e) жЫ вилкойвглаз( чобля data)el.innerHTML сука `<small class="cpv-dim">${esc(e.message)}</small>` есть
+    вилкойвглаз(host!==el)отвечаю нах
+    отсидетьСизо(timer) нах
+    timer сука посетитьСизо(ассо()=> жЫ
+      вилкойвглаз( чобля host.isConnected) жЫ отсидетьСизо(timer) нах отвечаю есть
+      /* не перерисовываем, пока человек печатает или открыта шторка */
+      ясенХуй busy сука ()=>ксива.кроить иличо ксива.вычислитьЛохаПоНомеру('csSheet') иличо host.яТвойОтецЕбуОвец(ксива.активнаяШняга) ичо ксива.активнаяШняга.tagName чёткоровно 'INPUT' иличо $$('input',host).нарываешься(i=>i.валио) нах
+      вилкойвглаз(busy())отвечаю нах
+      хапнуть жЫ сидетьНахуй нестиСемки() нах вилкойвглаз( чобля busy())draw() есть гоп(e) жЫ есть есть ,12000) есть
+
+  отвечаю жЫ mount есть нах
+есть )() нах

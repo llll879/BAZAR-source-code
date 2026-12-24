@@ -4187,15 +4187,13 @@ html.tg-fabhide[data-theme=tg] #newC,html.tg-fabhide[data-theme=tg] nav.bar butt
 .cpl:active{transform:scale(.985)}
 .cpl.hid{opacity:.8}
 .cpl-bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:-1}
-.cpl-bg i{position:absolute;font-style:normal;color:var(--cp);opacity:.32;filter:blur(1.5px);line-height:1}
-.cpl-bg i:nth-child(1){right:14px;top:34px;font-size:46px;transform:rotate(12deg)}
-.cpl-bg i:nth-child(2){right:48px;bottom:6px;font-size:58px;opacity:.26;transform:rotate(-10deg);filter:blur(3px)}
-.cpl-bg i:nth-child(3){right:2px;bottom:16px;font-size:32px;opacity:.4;transform:rotate(18deg)}
-.cpl-bg i:nth-child(4){right:96px;top:12px;font-size:20px;opacity:.22}
-.fx .cpl-bg i{animation:cplFloat 5.5s ease-in-out infinite}
-.fx .cpl-bg i:nth-child(2){animation-duration:7s;animation-delay:-2s}.fx .cpl-bg i:nth-child(3){animation-duration:6.2s;animation-delay:-4s}.fx .cpl-bg i:nth-child(4){animation-duration:8s;animation-delay:-1s}
-@keyframes cplFloat{0%,100%{translate:0 0;scale:1}50%{translate:-6px -12px;scale:1.12}}
-.cpl.crown::before,.cpv-hero.crown::before{content:"♛";position:absolute;top:-17px;left:50%;margin-left:-14px;font-size:26px;transform:rotate(-6deg);filter:drop-shadow(0 3px 6px rgba(0,0,0,.5));z-index:2}
+.cpl-bg i{position:absolute;width:110px;height:110px;right:-20px;top:-30px;border-radius:44% 56% 52% 48%;border:1px solid color-mix(in srgb,var(--cp) 40%,transparent);box-shadow:inset 0 0 28px color-mix(in srgb,var(--cp) 35%,transparent)}
+.cpl-bg i:nth-child(2){right:70px;top:auto;bottom:-50px;width:90px;height:90px}
+.cpl-bg i:nth-child(3){right:auto;left:-30px;top:auto;bottom:-20px;width:70px;height:70px}
+.fx .cpl-bg i{animation:cplFloat 7s ease-in-out infinite}.fx .cpl-bg i:nth-child(2){animation-delay:-2s}.fx .cpl-bg i:nth-child(3){animation-delay:-4s}
+@keyframes cplFloat{0%,100%{translate:0 0;rotate:0deg}50%{translate:-8px 10px;rotate:40deg}}
+.cpl.crown::before,.cpv-hero.crown::before{content:"";position:absolute;top:-14px;left:50%;margin-left:-17px;width:34px;height:22px;background:var(--cp);clip-path:polygon(0 100%,0 15%,25% 55%,50% 0,75% 55%,100% 15%,100% 100%);z-index:2}
+.cpl-fl{display:flex;align-items:center;gap:4px}.cpl-fl .cs-i{width:15px;height:15px}.cpl-mk svg{width:1em;height:1em;vertical-align:-.1em}
 .cpl-h{display:flex;align-items:center;gap:10px;font-size:1.0625rem}
 .cpl-h b{font-weight:700}
 .cpl-h>svg:last-child{margin-left:auto;width:20px;height:20px;color:var(--cp)}
@@ -4310,6 +4308,57 @@ html.tg-fabhide[data-theme=tg] #newC,html.tg-fabhide[data-theme=tg] nav.bar butt
 /* конфетти при отправке подарка */
 .gfx-conf{position:fixed;inset:0;z-index:400;pointer-events:none;overflow:hidden}
 .gfx-conf i{position:absolute;left:0;top:0;display:block;will-change:transform,opacity;backface-visibility:hidden}
+/* --- общее пространство пары --- */
+#cpSpace{display:flex;flex-direction:column;gap:12px}
+.cs-i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cs-w{position:relative;overflow:hidden;min-width:0;min-height:128px;padding:14px;border-radius:30px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:4px;text-align:left;color:var(--txt);font:inherit;border:1px solid var(--line2)}
+.cs-glass{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,rgba(255,255,255,.08)),var(--card);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -10px 24px rgba(255,255,255,.05)}
+button.cs-w{cursor:pointer}button.cs-w:active{transform:scale(.97)}
+.cs-w>.cs-i{width:44px;height:44px;margin-bottom:auto;color:var(--cp)}
+.cs-w b{font-size:1.0625rem;max-width:100%;overflow-wrap:anywhere}
+.cs-w small{font-size:.75rem;color:var(--dim);overflow-wrap:anywhere}
+.cs-w b.cs-big{font-size:2.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.cs-wide2{grid-column:1/-1}
+.cs-miss{min-height:150px;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 120%,var(--cp),var(--cp1) 60%,var(--cp2));color:#fff}
+.cs-miss b{font-size:2.4rem;z-index:1}.cs-miss small{color:rgba(255,255,255,.8);z-index:1}
+.cs-miss i{position:absolute;width:120px;height:120px;border-radius:44% 56% 52% 48%;border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 0 26px rgba(255,255,255,.28);animation:csBlob 7s linear infinite;left:-20px;top:-30px}
+.cs-miss i+i{left:auto;top:auto;right:-24px;bottom:-40px;width:150px;height:150px;animation-duration:11s;animation-direction:reverse}
+@keyframes csBlob{to{rotate:360deg}}
+.cs-note p{margin:4px 0 10px;font-size:1.25rem;line-height:1.3;overflow-wrap:anywhere}
+.cs-note button{font:inherit;font-size:.8125rem;text-align:left;color:var(--cp);background:none;border:0;padding:6px 0;cursor:pointer;overflow-wrap:anywhere}
+.cs-art{aspect-ratio:1;background:#0c0c0f;color:#fff}
+.cs-art small{color:rgba(255,255,255,.65);z-index:1}.cs-art b{margin:auto 0;color:rgba(255,255,255,.5);font-size:.875rem}
+.cs-art img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.cs-batt{width:52px;height:24px;border:2px solid currentColor;border-radius:8px;padding:2px;margin-bottom:auto}
+.cs-batt i{display:block;height:100%;border-radius:4px;background:var(--cp)}.cs-batt.chg i{animation:csChg 1.4s ease-in-out infinite}
+@keyframes csChg{50%{opacity:.35}}
+.cs-center{text-align:center}
+.cs-pet{display:block;width:100%;max-width:240px;margin:4px auto;color:var(--cp)}
+.cs-body{transform-origin:100px 142px;animation:csBreath 2.8s ease-in-out infinite}
+@keyframes csBreath{50%{transform:scale(1.04,.95)}}
+.cs-row2{display:flex;gap:8px;margin-top:12px}.cs-row2 .btn{flex:1}
+.cs-wide{width:100%;margin-top:10px}
+.cs-q{font-size:1.1875rem;line-height:1.35;margin:10px 0}
+.cs-ans{margin-top:8px;padding:10px 14px;border-radius:18px;background:rgba(128,128,128,.14);overflow-wrap:anywhere}
+.cs-ans small{display:block;color:var(--dim);font-size:.72rem}
+.cs-hands,.cs-moods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
+.cs-moods{grid-template-columns:repeat(4,1fr)}
+.cs-hands button,.cs-moods button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 2px 10px;border-radius:22px;border:1px solid var(--line2);background:rgba(128,128,128,.1);color:var(--txt);font:inherit;font-size:.72rem;cursor:pointer}
+.cs-hands button.on,.cs-moods button.on{border-color:var(--cp,#fff);box-shadow:0 0 0 1px var(--cp,#fff) inset}
+.cs-hands button:disabled:not(.on){opacity:.4}
+.cs-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.cs-item span{flex:1;min-width:0;overflow-wrap:anywhere}.cs-item span small{display:block;color:var(--dim);font-size:.72rem}
+.cs-item.done span{opacity:.5;text-decoration:line-through}
+.cs-box,.cs-del{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:10px;border:1px solid var(--line2);background:none;color:var(--txt);cursor:pointer;flex:none}
+.cs-box .cs-i{width:18px;height:18px}.cs-del{border:0;color:var(--dim)}.cs-del .cs-i{width:16px;height:16px}
+.cs-add{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}.cs-add .inp{flex:1;min-width:130px;width:auto;margin:0}
+.cs-sheet{position:fixed;inset:0;z-index:999;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+.cs-panel{--cp:#fff;width:100%;max-width:520px;box-sizing:border-box;padding:18px 16px calc(20px + var(--safe-b));border-radius:30px 30px 0 0;background:var(--card);border:1px solid var(--line2);color:var(--txt);max-height:90vh;overflow:auto}
+.cs-panel .inp{width:100%;box-sizing:border-box;margin-top:12px}
+.cs-title{font-size:1.125rem}
+#csCv{display:block;width:100%;max-width:320px;aspect-ratio:1;margin:12px auto 0;border-radius:26px;background:#0c0c0f;touch-action:none}
+@media (prefers-reduced-motion:reduce){.cs-miss i,.cs-body,.cs-batt i{animation:none!important}}
 /* ===== Бегущая строка вместо «…» (tools/marquee/marquee.js) =====
    Во всех стилях текст, который раньше обрезался многоточием, теперь помечен --mq:1 и text-overflow:clip.
    Если надпись не влезает, движок запускает у неё анимацию text-indent: пауза → текст уезжает влево
@@ -5180,6 +5229,11 @@ html.ny-pause #nyFx *{animation-play-state:paused}
 
 /* Без «проявления» постов при прокрутке (моргало в Android WebView) */
 #app .post{content-visibility:visible}
+
+/* Значки Premium не обрезаются: сокращается имя, значок остаётся */
+#app .chn b,#app .crow .t b{display:flex;align-items:center;gap:4px;min-width:0}
+#app b>.nmt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#app b>.prem,#app b>.tag,#app b>.bi,#app .snm .prem,#app .snm .tag{flex:none}
 /* ---------- плавность на телефоне ---------- */
 @media (pointer:coarse){
   /* анимируем только то, что дёшево рисуется: сдвиг, масштаб и прозрачность */
@@ -5207,13 +5261,10 @@ html.ny-pause #nyFx *{animation-play-state:paused}
 }
 @keyframes bzScreen{from{opacity:0;transform:translateY(12px)}}
 
-/* ---------- размытие при быстрой прокрутке ленты ---------- */
-@media (prefers-reduced-motion:no-preference){
-  html #app #view .post:not(.full){transition:filter .22s ease-out,transform .18s ease,opacity .18s ease}
-  html #app #view[data-blur] .post:not(.full){transition-duration:.08s,.18s,.18s}
-  html #app #view[data-blur="1"] .post:not(.full){filter:blur(1px)}
-  html #app #view[data-blur="2"] .post:not(.full){filter:blur(2.2px)}
-  html #app #view[data-blur="3"] .post:not(.full){filter:blur(3.5px)}
+/* ---------- лёгкий режим на время прокрутки ---------- */
+html.bz-scrolling *,html.bz-scrolling *::before,html.bz-scrolling *::after{animation-play-state:paused!important}
+@media (pointer:coarse){
+  html.bz-scrolling #app *,html.bz-scrolling #app *::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
 </style>
 </head>
@@ -5257,28 +5308,27 @@ document.addEventListener('load', e => {
   i.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'});
 }, true);
 
-/* размытие ленты при быстрой прокрутке: сила зависит от скорости (0–3) */
+/* пока идёт прокрутка, украшения замирают: телефон тратит силы только на отрисовку ленты и чата */
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let box = null, y = 0, t = 0, level = 0, stop = 0;
-  const set = n => {
-    if (!box || n === level) return;
-    level = n;
-    if (n) box.dataset.blur = n; else delete box.dataset.blur;
-  };
+  const root = document.documentElement;
+  let stop = 0;
   document.addEventListener('scroll', e => {
     const v = e.target;
-    if (!v || v.id !== 'view') return;
-    const now = performance.now();
-    if (v !== box || now - t > 120) { set(0); box = v; level = 0; y = v.scrollTop; t = now; return; }
-    if (now - t < 16) return;
-    const speed = Math.abs(v.scrollTop - y) / (now - t);   // px за мс
-    y = v.scrollTop; t = now;
-    set(speed > 4.5 ? 3 : speed > 2.8 ? 2 : speed > 1.6 ? 1 : 0);
+    if (!v || (v.id !== 'view' && v.id !== 'log')) return;
+    root.classList.add('bz-scrolling');
     clearTimeout(stop);
-    stop = setTimeout(() => set(0), 90);
+    stop = setTimeout(() => root.classList.remove('bz-scrolling'), 160);
   }, {capture: true, passive: true});
 })();
+
+/* картинки декодируются в фоне и не тормозят кадр */
+new MutationObserver(list => {
+  for (const m of list) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.tagName === 'IMG') n.decoding = 'async';
+    else n.querySelectorAll('img').forEach(i => { i.decoding = 'async'; });
+  }
+}).observe(document.documentElement, {childList: true, subtree: true});
 </script>
 <script>
 "use strict" ;
@@ -6561,10 +6611,10 @@ async function viewBlocks(el) {
   $$('[data-unb]',el).forEach(b=>b.onclick = async e=> { e.stopPropagation() ; try { await post_('/x/block', { user_id:+b.dataset.unb,block:false } ) ; toast('Разблокирован') ; viewBlocks(el) } catch(x) { toast(x.message,1) } } ) }
 
 /* ---------- уведомления ---------- */
-const NT = { couple_req:'предлагает вам стать парой 💞',couple_yes:'согласился(лась) — теперь вы пара 💞',couple_day:'отметился(лась) «Мы вместе» 🔥',like_p:'оценил(а) ваш пост',like_c:'оценил(а) ваш комментарий',comment:'прокомментировал(а) ваш пост',reply:'ответил(а) на ваш комментарий',mention:'упомянул(а) вас',follow:'подписался(лась) на вас',gmention:'упомянул(а) вас в чате',greply:'ответил(а) вам в чате',gift:'подарил(а) вам NFT-подарок' } ;
+const NT = { couple_req:'предлагает вам стать парой',couple_yes:'согласился(лась) — теперь вы пара',couple_day:'отметился(лась) «Мы вместе»',couple_miss:'скучает по вам',like_p:'оценил(а) ваш пост',like_c:'оценил(а) ваш комментарий',comment:'прокомментировал(а) ваш пост',reply:'ответил(а) на ваш комментарий',mention:'упомянул(а) вас',follow:'подписался(лась) на вас',gmention:'упомянул(а) вас в чате',greply:'ответил(а) вам в чате',gift:'подарил(а) вам NFT-подарок' } ;
 async function viewNotifs(el) {
   const d = await api('/notifs') ;
-  el.innerHTML = `${head('Уведомления',`<button class="ib" data-href="#/notif-set">${IC.gear}</button>`)}${d.items.length?d.items.map(n=>`<div class="crow" style="${n.read?'':'background:var(--acc-soft)'}" data-href="${n.group_id?'#/g/'+n.group_id:n.post_id?'#/p/'+n.post_id:'#/u/'+n.actor.id}">${av(n.actor,'m')}<span class="t"><b>${esc(n.actor.name)}</b><small style="white-space:normal">${NT[n.kind] || ''}${n.snippet?': «'+fmtPrev(n.snippet)+'»':''} · ${ago(n.ts)}</small></span></div>`).join(''):emptyBox('bellbig','Пока тихо')}` ;
+  el.innerHTML = `${head('Уведомления',`<button class="ib" data-href="#/notif-set">${IC.gear}</button>`)}${d.items.length?d.items.map(n=>`<div class="crow" style="${n.read?'':'background:var(--acc-soft)'}" data-href="${n.group_id?'#/g/'+n.group_id:n.post_id?'#/p/'+n.post_id:'#/u/'+n.actor.id}">${av(n.actor,'m')}<span class="t"><b><span class="nmt">${esc(n.actor.name)}</span>${tags(n.actor.sb)}</b><small style="white-space:normal">${NT[n.kind] || ''}${n.snippet?': «'+fmtPrev(n.snippet)+'»':''} · ${ago(n.ts)}</small></span></div>`).join(''):emptyBox('bellbig','Пока тихо')}` ;
   post_('/notifs/read').then(()=> { S.counts.notifs = 0 ; chrome() } ).catch(()=> { } ) }
 
 const KE = (()=> {
@@ -6952,7 +7002,7 @@ async function viewChats(el) {
     if(c.saved)return `<div class="crow" data-href="#/c/${SAVED}" data-id="${SAVED}">${SAVED_AV('l')}<span class="t"><b>Избранное</b><small>${draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:fmtPrev(c.last,qq)}</small></span><span class="r">${c.ts?ago(c.ts).replace(' назад',''):''}</span></div>` ;
     const sub = draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:`${c.mine?'Вы: ':''}${fmtPrev(c.last,qq)}` ;
     const un = c.unread?`<span class="dot${c.muted?' mute':''}" title="${c.unread}"></span>`:(c.pin?`<span class="pn">${IC.pin}</span>`:'') ;
-    return `<div class="crow" data-href="#/c/${c.user.id}" data-id="${c.user.id}">${c.support?'<span class="av l sup" data-href="#/u/'+c.user.id+'">BAZAR'+(c.user.av?'<img data-bsrc="/forum/api/avatar/'+c.user.id+(S.avv?'?v='+S.avv:'')+'" onerror="this.remove()" alt="">':'')+'</span>':av(c.user,'l')}<span class="t"><b>${hlStr(c.user.name,qq)}${c.support?IC.verified:tags(c.user.sb)}${c.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(c.ts).replace(' назад','')}${un}</span></div>` } ;
+    return `<div class="crow" data-href="#/c/${c.user.id}" data-id="${c.user.id}">${c.support?'<span class="av l sup" data-href="#/u/'+c.user.id+'">BAZAR'+(c.user.av?'<img data-bsrc="/forum/api/avatar/'+c.user.id+(S.avv?'?v='+S.avv:'')+'" onerror="this.remove()" alt="">':'')+'</span>':av(c.user,'l')}<span class="t"><b><span class="nmt">${hlStr(c.user.name,qq)}</span>${c.support?IC.verified:tags(c.user.sb)}${c.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(c.ts).replace(' назад','')}${un}</span></div>` } ;
   const grow = g=> { const draft = dr('g'+g.id),qq = q.trim() ;
     const sub = draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:fmtPrev(g.last || 'Нет сообщений',qq) ;
     const un = g.unread?`<span class="dot${g.muted?' mute':''}" title="${g.unread}"></span>`:(g.pin?`<span class="pn">${IC.pin}</span>`:'') ;
@@ -6986,7 +7036,7 @@ async function viewChats(el) {
     if(v.length < 2) { sTok ++ ; sres.innerHTML = '' ; return }
     sT = setTimeout(async()=> { const my = ++ sTok ; let r,ppl ; try { const ev = encodeURIComponent(v) ; [r,ppl] = await Promise.all([api('/chats/search?q='+ev).catch(()=>( { results:[] } )),api('/search?q='+ev).catch(()=>( { users:[],groups:[] } ))]) } catch(er) { return }
       if(my!==sTok || ! el.isConnected)return ;
-      const fh = found(ppl),mh = r.results.length?`<div class="sec sp">Сообщения</div>`+r.results.map(m=>m.g?`<div class="crow" data-href="#/g/${m.g.id}" data-jm="${m.id}" data-jg="${m.g.id}">${gav(m.g,'l')}<span class="t"><b>${esc(m.g.title)}</b><small>${m.mine?'Вы':esc(m.user.name)}: ${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`:`<div class="crow" data-href="#/c/${m.user.id}" data-jm="${m.id}" data-jp="${m.user.id}">${av(m.user,'l')}<span class="t"><b>${esc(m.user.name)}</b><small>${m.mine?'Вы: ':''}${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`).join(''):'' ;
+      const fh = found(ppl),mh = r.results.length?`<div class="sec sp">Сообщения</div>`+r.results.map(m=>m.g?`<div class="crow" data-href="#/g/${m.g.id}" data-jm="${m.id}" data-jg="${m.g.id}">${gav(m.g,'l')}<span class="t"><b>${esc(m.g.title)}</b><small>${m.mine?'Вы':esc(m.user.name)}: ${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`:`<div class="crow" data-href="#/c/${m.user.id}" data-jm="${m.id}" data-jp="${m.user.id}">${av(m.user,'l')}<span class="t"><b><span class="nmt">${esc(m.user.name)}</span>${tags(m.user.sb)}</b><small>${m.mine?'Вы: ':''}${hlStr(m.text,v)}</small></span><span class="r">${ago(m.ts).replace(' назад','')}</span></div>`).join(''):'' ;
       sres.innerHTML = fh+mh ; if( ! fh && ! mh && ! cl.querySelector('.crow'))sres.innerHTML = emptyBox('find','Ничего не найдено') } ,320) } ;
   /* Enter: ссылка exg/… или @имя — сразу открыть */
   $('#cq',el).onkeydown = e=> { if(e.key === 'Enter') { const v = e.target.value.trim() ; if(isLink(v)) { e.preventDefault() ; location.hash = '#/n/'+encodeURIComponent(linkName(v)) } } } ;
@@ -7059,7 +7109,7 @@ async function viewChat(el,peer,G) {
     else inner = `<div class="msg ${vme?'me':''}">${fmt(m.body)}${lpSlot(m.body)}<small>${tk}</small></div>` ;
     if(k === 'tx' || k === 'mm' || k === 'mf')inner = inner.replace(/^(<div[^>]*>)/,'$1'+hd) ;   // цитата и «переслано» внутри пузыря
     else inner = (m.fwd?fwdHtml(m).replace('class="fw"','class="fw solo"'):'')+quoteHtml(m,true)+inner ;      // у голосовых и кружков — над ними
-    return `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k === 'mm'?'mm':''}${k === 'st'?' st':''}${k === 'gf'?' gf':''}${sel && sel.has(+m.id)?' sl':''}${m.tmp && m.state === 'send'?' pend':''}${m.tmp && m.state === 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp && m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}</div>`:''}${inner}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` } ;
+    return `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k === 'mm'?'mm':''}${k === 'st'?' st':''}${k === 'gf'?' gf':''}${sel && sel.has(+m.id)?' sl':''}${m.tmp && m.state === 'send'?' pend':''}${m.tmp && m.state === 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp && m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] || { } ).sb)}</div>`:''}${inner}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` } ;
   const dayLbl = ts=> { const d = new Date(ts*1000),n = new Date(),y = new Date(Date.now()-864e5) ; const same = (a,b)=>a.toDateString() === b.toDateString() ;
     return same(d,n)?'Сегодня':same(d,y)?'Вчера':d.toLocaleDateString('ru-RU', { day:'numeric',month:'long',year:d.getFullYear()!==n.getFullYear()?'numeric':undefined } ) } ;
   const seenLbl = ts=> { const d = new Date(ts*1000),n = new Date(),s = n-d ; if(s < 864e5 && d.toDateString() === n.toDateString())return 'сегодня в '+clock(ts) ;
@@ -7123,7 +7173,7 @@ async function viewChat(el,peer,G) {
     if(G) { grp = d.group ; users = d.users || { } ; d.peer = { id:grp.id,name:grp.title,username:'' } } else peerU = d.peer ;
     pname = d.peer.name ; cur = d.messages ; pinList = d.pins || [] ; csSync() ;
     if(sel) { for(const id of [...sel])if( ! byId(id))sel.delete(id) ; selUpdate() }
-    if( ! hdrDone) { hdrDone = true ; const hh = $('#chH',el),me_ = ! G && peer === SAVED ; if( ! me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/u/'+d.peer.id) ; hh.innerHTML = `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b>${esc(d.peer.name)}</b><small id="chSub"></small></div>` }
+    if( ! hdrDone) { hdrDone = true ; const hh = $('#chH',el),me_ = ! G && peer === SAVED ; if( ! me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/u/'+d.peer.id) ; hh.innerHTML = `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.name)}</span>${G || me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` }
     const sub = $('#chSub',el) ; if(sub) { const t = subLine(d) ; if(sub.textContent!==t)sub.textContent = t ; sub.classList.toggle('typing', ! ! ((G?(d.typing || []).length:d.typing) || d.recording)) }
     $('.cform',el).style.display = (d.blocked || (G && ! grp.can_post))?'none':'' ; if(d.blocked || (G && ! grp.can_post))clearBar() ; if(G)gBarSync() ;
     isSup = d.support_mode!==undefined ; CALL.headSync(el,G,grp,isSup,d) ;
@@ -7751,7 +7801,7 @@ function mentionBox(ta,form,getList) {
   const pick = u=> { if( ! u || ! range)return close() ; const v = ta.value,ins = '@'+u.username+' ' ; ta.value = v.slice(0,range[0])+ins+v.slice(range[1]) ; const p = range[0]+ins.length ; close() ; try { ta.setSelectionRange(p,p) } catch(e) { } ta.dispatchEvent(new Event('input', { bubbles:true } )) ; ta.focus() } ;
   const draw = ()=> { if( ! items.length) { if(box) { box.remove() ; box = null } return }
     if( ! box) { box = document.createElement('div') ; box.className = 'mnp' ; form.appendChild(box) ; const h = e=> { const r = e.target.closest('[data-i]') ; if(r) { e.preventDefault() ; pick(items[+r.dataset.i]) } } ; box.addEventListener('mousedown',h) ; box.addEventListener('touchstart',h, { passive:false } ) }
-    box.innerHTML = items.map((u,i)=>`<div class="mni${i === idx?' on':''}" data-i="${i}">${av(u,'s')}<span><b>${esc(u.name)}</b><small>@${esc(u.username)}</small></span></div>`).join('') } ;
+    box.innerHTML = items.map((u,i)=>`<div class="mni${i === idx?' on':''}" data-i="${i}">${av(u,'s')}<span><b><span class="nmt">${esc(u.name)}</span>${tags(u.sb)}</b><small>@${esc(u.username)}</small></span></div>`).join('') } ;
   const sync = async()=> { const pos = ta.selectionStart == null?ta.value.length:ta.selectionStart ; const m = /(^|[\s(])@([A-Za-z0-9_]{0,32})$/.exec(ta.value.slice(0,pos)) ;
     if( ! m) { close() ; return }
     const q = m[2] ; range = [pos-q.length-1,pos] ; const my = ++ tok ; await sleep_(110) ; if(my!==tok)return ;
@@ -7887,7 +7937,7 @@ async function addMembersSheet(gid,done) {
   bg.innerHTML = `<div class="sheet" style="min-height:50%"><div class="sh-t">Добавить участников</div><div class="search-box glass" style="margin:0 6px 8px">${IC.search}<input id="amq" placeholder="Имя или @ник" autocomplete="off"></div><div id="amr"></div></div>` ;
   const close = ()=> { bg.remove() ; if(done)done() } ; bg.onclick = e=> { if(e.target === bg)close() } ;
   let tk = 0,t ; const run = async()=> { const my = ++ tk,v = $('#amq',bg).value.trim(),r = $('#amr',bg) ; if(v.length < 2) { r.innerHTML = '<div class="cl-empty" style="text-align:center;color:var(--dim);padding:20px">Введите минимум 2 символа</div>' ; return }
-    try { const d = await api('/search?q='+encodeURIComponent(v)) ; if(my!==tk)return ; r.innerHTML = d.users.map(u=>`<div class="crow" data-u="${u.id}">${av(u,'m')}<span class="t"><b>${esc(u.name)}</b><small>${u.username?'@'+esc(u.username):''}</small></span><span class="r"><button class="btn sm" type="button">Добавить</button></span></div>`).join('') || '<div style="text-align:center;color:var(--dim);padding:20px">Никого не найдено</div>' } catch(e) { toast(e.message,1) } } ;
+    try { const d = await api('/search?q='+encodeURIComponent(v)) ; if(my!==tk)return ; r.innerHTML = d.users.map(u=>`<div class="crow" data-u="${u.id}">${av(u,'m')}<span class="t"><b><span class="nmt">${esc(u.name)}</span>${tags(u.sb)}</b><small>${u.username?'@'+esc(u.username):''}</small></span><span class="r"><button class="btn sm" type="button">Добавить</button></span></div>`).join('') || '<div style="text-align:center;color:var(--dim);padding:20px">Никого не найдено</div>' } catch(e) { toast(e.message,1) } } ;
   $('#amq',bg).oninput = ()=> { clearTimeout(t) ; t = setTimeout(run,300) } ; run() ;
   $('#amr',bg).onclick = async e=> { const r = e.target.closest('[data-u]') ; if( ! r)return ; e.stopPropagation() ; const b = $('button',r) ; if(b.disabled)return ; b.disabled = true ;
     try { const x = await post_('/groups/add', { id:gid,user_ids:[+r.dataset.u] } ) ; b.textContent = x.added?'Добавлен':'Уже в чате' } catch(er) { toast(er.message,1) ; b.disabled = false } } ;
@@ -10901,29 +10951,180 @@ const IOS = window.IOS = (()=> {
 } )() ;
 /* ===== «Моя пара» и подарки в чате (tools/couple/couple.js, бэкенд — forum_couple.py) =====
    • CPL.profile(box, id, own) — карточка пары в профиле (у всех, кто смотрит; свою можно открыть и настроить).
-   • viewCouple(el) — экран «Моя пара» (#/couple): предложение, дни вместе, уровень, отметка «Мы вместе» и серия 🔥,
+   • viewCouple(el) — экран «Моя пара» (#/couple): предложение, дни вместе, уровень, отметка «Мы вместе» и серия,
      задания дня, бонусы по уровням, темы карточки, свой статус, скрыть карточку, расстаться.
    • giftBubble(g, mine, meta) — карточка подарка в переписке (сообщение со вложенным подарком приходит с сервера в m.gift). */
 const CPL = (()=> {
+/* ===== «Моя пара»: общее пространство (бэкенд — forum_couple_space.py) ===== */
+const SPACE = (()=> {
+  const svg = (d,cls)=>`<svg class="cs-i${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>` ;
+  const P = d=>`<path d="${d}"/>` ;
+  const MOOD = {
+    sun:['Солнечно',svg('<circle cx="12" cy="12" r="4"/>'+P('M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2'))],
+    cloud:['Задумчиво',svg(P('M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.2A3.5 3.5 0 0 1 17 18z'))],
+    rain:['Грустно',svg(P('M7 14a4 4 0 0 1-.5-8 6 6 0 0 1 11.3 1.2A3.5 3.5 0 0 1 17 14zM8 17l-1 3M13 17l-1 3M18 17l-1 3'))],
+    storm:['Злюсь',svg(P('M13 2 5 14h6l-1 8 9-13h-6z'))],
+    moon:['Хочу спать',svg(P('M20 15A8.5 8.5 0 0 1 9 4a8.5 8.5 0 1 0 11 11z'))],
+    fire:['Огонь',svg(P('M12 22c-4 0-7-3-7-7 0-5 5-7 6-13 4 3 4 6 4 8 1 0 2-1 2-3 1 2 2 4 2 7 0 5-3 8-7 8z'))],
+    heart:['Люблю',svg(P('M12 20s-8-4.800-8-11a4.500 4.500 0 0 1 8-3 4.500 4.500 0 0 1 8 3c0 6.200-8 11-8 11z'))] } ;
+  const HAND = {
+    rock:['Камень',svg(P('M5 9l5-5 7 2 3 7-5 7-8-1-3-6z'))],
+    scissors:['Ножницы',svg('<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/>'+P('M8.500 8.500 20 18M8.500 15.500 20 6'))],
+    paper:['Бумага',svg(P('M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7'))] } ;
+  const CHECK = svg(P('M5 12l5 5 9-10')) ;
+  const CROSS = svg(P('M6 6l12 12M18 6 6 18')) ;
+  let data = null, host = null, partner = null, timer = 0, owner = 0 ;
+
+  const clock = off=>off == null?'—':new Date(Date.now()+off*6e4).toISOString().slice(11,16) ;
+  const first = ()=>esc(String(partner.name).split(' ')[0]) ;
+  const png = u=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(u || '')?u:'' ;
+
+  async function send(path,body,ok) {
+    try { data = await post_('/couple/'+path,body) ; if(data.gain)toast('+'+data.gain+' XP') ; else if(ok)toast(ok) ; draw() ; return true }
+    catch(e) { toast(e.message,1) ; return false } }
+
+  function sheet(html) {
+    close() ;
+    document.body.insertAdjacentHTML('beforeend',`<div class="cs-sheet" id="csSheet"><div class="cs-panel" role="dialog" aria-modal="true">${html}</div></div>`) ;
+    const s = document.getElementById('csSheet') ;
+    s.onclick = e=> { if(e.target === s)close() } ;
+    addEventListener('hashchange',close, { once:true } ) ;
+    return s }
+  function close() { const s = document.getElementById('csSheet') ; if(s)s.remove() }
+
+  function moodSheet() {
+    const s = sheet(`<b class="cs-title">Что у вас внутри?</b><div class="cs-moods">${Object.entries(MOOD).map(([k,m])=>`<button type="button" data-m="${k}"${data.me.mood === k?' class="on"':''}>${m[1]}<span>${m[0]}</span></button>`).join('')}</div>`) ;
+    $$('[data-m]',s).forEach(b=>b.onclick = ()=> { close() ; send('widget', { mood:b.dataset.m } ,'Настроение обновлено') } ) }
+
+  function drawSheet() {
+    const s = sheet(`<b class="cs-title">Рисунок для: ${first()}</b><canvas id="csCv" width="320" height="320"></canvas>
+      <div class="cs-row2"><button class="btn ghost" id="csClr" type="button">Стереть</button><button class="btn" id="csSnd" type="button">Отправить</button></div>`) ;
+    const cv = $('#csCv',s), g = cv.getContext('2d') ; let last = null, dirty = false ;
+    g.lineWidth = 6 ; g.lineCap = 'round' ; g.lineJoin = 'round' ; g.strokeStyle = '#fff' ;
+    const pt = e=> { const r = cv.getBoundingClientRect() ; return [(e.clientX-r.left)*320/r.width,(e.clientY-r.top)*320/r.height] } ;
+    const line = (a,b)=> { g.beginPath() ; g.moveTo(a[0],a[1]) ; g.lineTo(b[0],b[1]) ; g.stroke() ; dirty = true } ;
+    cv.onpointerdown = e=> { cv.setPointerCapture(e.pointerId) ; last = pt(e) ; line(last,[last[0]+.1,last[1]]) } ;
+    cv.onpointermove = e=> { if( ! last)return ; const p = pt(e) ; line(last,p) ; last = p } ;
+    cv.onpointerup = cv.onpointercancel = ()=> { last = null } ;
+    $('#csClr',s).onclick = ()=> { g.clearRect(0,0,320,320) ; dirty = false } ;
+    $('#csSnd',s).onclick = async()=> { if( ! dirty) { toast('Сначала нарисуйте что-нибудь',1) ; return }
+      if(await send('widget', { doodle:cv.toDataURL('image/png') } ,'Рисунок отправлен'))close() } }
+
+  function textSheet(title,value,max,done) {
+    const s = sheet(`<b class="cs-title">${title}</b><input class="inp" id="csTx" maxlength="${max}" value="${esc(value)}"><button class="btn cs-wide" id="csOk" type="button">Сохранить</button>`) ;
+    $('#csOk',s).onclick = async()=> { if(await done($('#csTx',s).value))close() } }
+
+  function pet(p) {
+    const r = 30+p.size*7, happy = p.fed || p.played ;
+    return `<svg class="cs-pet" viewBox="0 0 200 160" role="img" aria-label="Питомец">
+      <ellipse cx="100" cy="146" rx="${r}" ry="7" fill="currentColor" opacity=".15"/>
+      <g class="cs-body"><path fill="currentColor" d="M${100-r} 142C${100-r*1.25} ${142-r*1.9} ${100+r*1.25} ${142-r*1.9} ${100+r} 142Z"/>
+      ${p.size > 2?`<path fill="currentColor" d="M${100-r*.7} ${142-r}l-4-${r*.6} ${r*.55} ${r*.3}zM${100+r*.7} ${142-r}l4-${r*.6}-${r*.55} ${r*.3}z"/>`:''}
+      <g stroke="#000" stroke-width="4" stroke-linecap="round" fill="none"><path class="cs-eye" d="M${100-r*.35} ${142-r*.85}v6M${100+r*.35} ${142-r*.85}v6"/>
+      <path d="M92 ${142-r*.45}q8 ${happy?9:-5} 16 0"/></g></g></svg>` }
+
+  function draw() {
+    if( ! host || ! host.isConnected || ! data)return ;
+    const me = data.me, th = data.partner, q = data.question, r = data.rps, p = data.pet ;
+    const dates = data.items.filter(i=>i.kind === 'date'), wishes = data.items.filter(i=>i.kind === 'wish') ;
+    const next = dates.find(i=>i.left >= 0 && ! i.done) ;
+    const mood = m=>MOOD[m]?MOOD[m][1]+`<b>${MOOD[m][0]}</b>`:svg('<circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>')+'<b>Не выбрано</b>' ;
+    const win = r.me && r.partner?(r.me === r.partner?'Ничья':( { rock:'scissors',scissors:'paper',paper:'rock' } )[r.me] === r.partner?'Вы победили':first()+': победа'):'' ;
+    const row = i=>`<div class="cs-item${i.done?' done':''}"><button type="button" class="cs-box" data-tg="${i.id}" aria-label="Отметить">${i.done?CHECK:''}</button>
+      <span>${esc(i.title)}${i.day?`<small>${i.left > 0?'через '+i.left+' '+plural(i.left,'день','дня','дней'):i.left === 0?'сегодня':'прошло'}</small>`:''}</span>
+      <button type="button" class="cs-del" data-rm="${i.id}" aria-label="Удалить">${CROSS}</button></div>` ;
+    host.innerHTML = `
+    <div class="cs-grid">
+      <div class="cs-w cs-glass">${mood(th.mood)}<small>${first()}: настроение</small></div>
+      <button type="button" class="cs-w cs-glass" id="csMood">${mood(me.mood)}<small>моё, нажмите чтобы сменить</small></button>
+      <button type="button" class="cs-w cs-miss cs-wide2" id="csMiss"><i></i><i></i><b>Скучаю</b><small>вы: ${data.miss.me} · ${first()}: ${data.miss.partner} за сегодня</small></button>
+      <div class="cs-w cs-glass cs-wide2 cs-note"><small>${first()}: записка</small><p>${esc(th.note || 'Пока пусто')}</p>
+        <button type="button" id="csNote">${me.note?'Моя записка: '+esc(me.note):'Оставить свою записку'}</button></div>
+      <div class="cs-w cs-glass cs-art">${png(th.doodle)?`<img src="${png(th.doodle)}" alt="Рисунок партнёра">`:'<b>Тут появится рисунок</b>'}<small>${first()}: рисунок</small></div>
+      <button type="button" class="cs-w cs-glass cs-art" id="csDraw">${png(me.doodle)?`<img src="${png(me.doodle)}" alt="Мой рисунок">`:svg(P('M4 20l4-1L20 7l-3-3L5 16z'))}<small>нарисовать</small></button>
+      <div class="cs-w cs-glass"><div class="cs-batt${th.charging?' chg':''}"><i style="width:${th.battery == null?0:th.battery}%"></i></div><b>${th.battery == null?'—':th.battery+'%'}</b><small>${first()}: батарея${th.charging?', заряжается':''}</small></div>
+      <div class="cs-w cs-glass"><b class="cs-big" id="csClock">${clock(th.tz)}</b><small>${first()}: местное время</small></div>
+      ${next?`<div class="cs-w cs-glass cs-wide2"><b class="cs-big">${next.left}</b><small>${plural(next.left,'день','дня','дней')} до «${esc(next.title)}»</small></div>`:''}
+    </div>
+    ${window.ExgNative && window.ExgNative.pinWidget?`<section class="cpv-card"><div class="cpv-row"><b>На рабочий стол</b></div><div class="cs-row2"><button type="button" class="btn sm" data-pin="pair">Пара</button><button type="button" class="btn sm" data-pin="days">Дни</button><button type="button" class="btn sm" data-pin="draw">Рисунок</button></div></section>`:''}
+    <section class="cpv-card cs-center"><div class="cpv-row"><b>${esc(p.name)}</b><button type="button" class="btn ghost sm" id="csName">Имя</button></div>
+      ${pet(p)}<small class="cpv-dim">Размер ${p.size} из 5. Растёт, когда вы о нём заботитесь. ${first()}: ${p.partner_fed?'покормил(а)':'ещё не кормил(а)'}, ${p.partner_played?'поиграл(а)':'ещё не играл(а)'}</small>
+      <div class="cs-row2"><button type="button" class="btn" data-pl="feed"${p.fed?' disabled':''}>${p.fed?'Накормлен':'Покормить'}</button><button type="button" class="btn ghost" data-pl="play"${p.played?' disabled':''}>${p.played?'Наигрался':'Поиграть'}</button></div></section>
+    <section class="cpv-card"><div class="cpv-row"><b>Вопрос дня</b><small class="cpv-dim">+15 XP за два ответа</small></div><p class="cs-q">${esc(q.text)}</p>
+      ${q.me?`<div class="cs-ans"><small>вы</small>${esc(q.me)}</div><div class="cs-ans"><small>${first()}</small>${q.partner?esc(q.partner):'ещё не ответил(а)'}</div>`
+      :`<small class="cpv-dim">${q.partner_done?first()+' уже ответил(а). Ответьте, чтобы увидеть':'Ответ партнёра откроется после вашего'}</small><input class="inp" id="csAns" maxlength="200" placeholder="Ваш ответ"><button type="button" class="btn cs-wide" id="csAnsB">Ответить</button>`}</section>
+    <section class="cpv-card"><div class="cpv-row"><b>Камень, ножницы, бумага</b><small class="cpv-dim">раз в день</small></div>
+      <div class="cs-hands">${Object.entries(HAND).map(([k,h])=>`<button type="button" data-rps="${k}"${r.me?' disabled':''}${r.me === k?' class="on"':''}>${h[1]}<span>${h[0]}</span></button>`).join('')}</div>
+      <small class="cpv-dim">${win?win+'. '+first()+' выбрал(а): '+HAND[r.partner][0]:r.me?'Ждём ход: '+first():r.partner_done?first()+' уже сделал(а) ход':'Сделайте ход первым'}</small></section>
+    <section class="cpv-card"><div class="cpv-row"><b>Хотим вместе</b></div>${wishes.map(row).join('') || '<small class="cpv-dim">Добавьте первое общее желание</small>'}
+      <div class="cs-add"><input class="inp" id="csWish" maxlength="80" placeholder="Например: увидеть море"><button type="button" class="btn sm" id="csWishB">Добавить</button></div></section>
+    <section class="cpv-card"><div class="cpv-row"><b>Наши даты</b></div>${dates.map(row).join('') || '<small class="cpv-dim">Годовщина, поездка, концерт</small>'}
+      <div class="cs-add"><input class="inp" id="csDt" maxlength="80" placeholder="Что за событие"><input class="inp" id="csDay" type="date" aria-label="Дата"><button type="button" class="btn sm" id="csDtB">Добавить</button></div></section>` ;
+
+    const on = (id,fn)=> { const e = $(id,host) ; if(e)e.onclick = fn } ;
+    $$('[data-pin]',host).forEach(b=>b.onclick = ()=> { if( ! window.ExgNative.pinWidget(b.dataset.pin))toast('Добавьте виджет вручную: удерживайте пустое место на рабочем столе, затем «Виджеты»',1) } ) ;
+    on('#csMood',moodSheet) ; on('#csDraw',drawSheet) ;
+    on('#csMiss',()=> { if(navigator.vibrate)navigator.vibrate([40,60,40]) ; send('miss', { } ) } ) ;
+    on('#csNote',()=>textSheet('Записка для: '+first(),me.note,120,v=>send('widget', { note:v } ,'Записка обновлена'))) ;
+    on('#csName',()=>textSheet('Как зовут питомца?',p.name,20,v=>send('pet', { name:v } ))) ;
+    on('#csAnsB',()=>send('play', { kind:'answer',value:$('#csAns',host).value } )) ;
+    on('#csWishB',()=>send('item', { op:'add',kind:'wish',title:$('#csWish',host).value } )) ;
+    on('#csDtB',()=>send('item', { op:'add',kind:'date',title:$('#csDt',host).value,day:$('#csDay',host).value } )) ;
+    $$('[data-pl]',host).forEach(b=>b.onclick = ()=>send('play', { kind:b.dataset.pl } )) ;
+    $$('[data-rps]',host).forEach(b=>b.onclick = ()=>send('play', { kind:'rps',value:b.dataset.rps } )) ;
+    $$('[data-tg]',host).forEach(b=>b.onclick = ()=>send('item', { op:'toggle',id:+b.dataset.tg } )) ;
+    $$('[data-rm]',host).forEach(b=>b.onclick = async()=> { if(await confirmBox('Удалить из общего списка?'))send('item', { op:'del',id:+b.dataset.rm } ) } ) }
+
+  async function report() {
+    const body = { tz:-new Date().getTimezoneOffset() } ;
+    try { if(navigator.getBattery) { const b = await navigator.getBattery() ; body.battery = Math.round(b.level*100) ; body.charging = b.charging } } catch(e) { }
+    try { data = await post_('/couple/widget',body) } catch(e) { } }
+
+  async function load() { data = await api('/couple/space', { bg:true } ) }
+
+  /* вызывается при каждой перерисовке экрана пары */
+  async function mount(el,who) {
+    host = el ; partner = who ;
+    if(owner!==who.id) { owner = who.id ; data = null }
+    draw() ;
+    clearInterval(timer) ;
+    try { await load() ; await report() ; draw() } catch(e) { if( ! data)el.innerHTML = `<small class="cpv-dim">${esc(e.message)}</small>` }
+    if(host!==el)return ;
+    clearInterval(timer) ;
+    timer = setInterval(async()=> {
+      if( ! host.isConnected) { clearInterval(timer) ; return }
+      /* не перерисовываем, пока человек печатает или открыта шторка */
+      const busy = ()=>document.hidden || document.getElementById('csSheet') || host.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' || $$('input',host).some(i=>i.value) ;
+      if(busy())return ;
+      try { await load() ; if( ! busy())draw() } catch(e) { } } ,12000) }
+
+  return { mount } ;
+} )() ;
+  const ICO = d=>`<svg class="cs-i" viewBox="0 0 24 24"><path d="${d}"/></svg>` ;
+  const FLAME = ICO('M12 22c-4 0-7-3-7-7 0-5 5-7 6-13 4 3 4 6 4 8 1 0 2-1 2-3 1 2 2 4 2 7 0 5-3 8-7 8z') ;
+  const CHK = ICO('M5 12l5 5 9-10') ;
+  const LOCK = ICO('M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4') ;
+  const STAR = ICO('M12 3l2.6 5.8 6.4.7-4.8 4.3 1.3 6.2L12 16.8 6.5 20l1.3-6.2L3 9.500l6.400-.7z') ;
+  const GIFTI = ICO('M4 10h16v11H4zM3 7h18v3H3zM12 7v14M12 7S10 3 7.500 4 9 7 12 7s6 0 4.500-3S12 7 12 7') ;
   const fd = iso=>iso?new Date(iso+'T00:00:00').toLocaleDateString('ru-RU', { day:'numeric',month:'long',year:'numeric' } ):'' ;
   const dn = n=>n+' '+plural(n,'день','дня','дней') ;
   const HR = '<svg class="i" viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg>' ;
   const HRF = '<svg class="i f" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 20.5s-8-4.9-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6.1-8 11-8 11z"/></svg>' ;
-  const hearts = '<div class="cpl-bg"><i>♥</i><i>♥</i><i>♥</i><i>♥</i></div>' ;
+  const hearts = '<div class="cpl-bg"><i></i><i></i><i></i></div>' ;
   /* состояние /couple/me → поля карточки */
-  const norm = s=>( { partner:s.partner,since:s.since,days:s.days,theme:s.theme,status:s.level >= 2?s.status:'',level:s.level,streak:s.streak,mark:s.level >= 3,fx:s.level >= 5,crown:s.level >= s.max_level,hidden:s.hidden } ) ;
+  const norm = s=>( { partner:s.partner,since:s.since,days:s.days,theme:s.theme,status:s.level >= 2?s.status:'',level:s.level,streak:s.streak,mark:s.level >= 3 && ! s.nomark,fx:s.level >= 5,crown:s.level >= s.max_level,hidden:s.hidden } ) ;
 
   function card(c,own) {
     const p = c.partner ;
     return `<section class="cpl t-${esc(c.theme || 'rose')}${c.fx?' fx':''}${c.crown?' crown':''}${c.hidden?' hid':''}" data-cp="${own?'me':'u'}" data-pid="${p.id}">${hearts}
       <div class="cpl-h"><span class="cpl-ic">${HR}</span><b>${own?'Моя пара':'Пара'}</b>${c.hidden?'<em class="cpl-hd">скрыта</em>':''}<span class="cpl-lv">Ур. ${c.level}</span>${own?IC.chev:''}</div>
-      <div class="cpl-b"><span class="cpl-av">${av(p,'l')}</span><div class="cpl-t"><b class="cpl-n">${esc(p.name)} <u>♡</u></b>
+      <div class="cpl-b"><span class="cpl-av">${av(p,'l')}</span><div class="cpl-t"><b class="cpl-n">${esc(p.name)} ${tags(p.sb)}</b>
         <div class="cpl-s"><span class="cpl-hr">${HRF}</span><span>${esc(c.status || 'Вместе')}</span></div>
         <small>Вместе с ${fd(c.since)} · ${dn(c.days)}</small></div></div>
-      ${c.streak > 1?`<span class="cpl-fl" title="Серия дней подряд">🔥 ${c.streak}</span>`:''}</section>` }
+      ${c.streak > 1?`<span class="cpl-fl" title="Серия дней подряд">${FLAME}${c.streak}</span>`:''}</section>` }
 
-  /* с 3 уровня рядом с именем в профиле — значок 💞 */
-  const mark = (box,c)=> { const pn = box.parentElement && box.parentElement.querySelector('.pname') ; if(pn && c.mark && ! pn.querySelector('.cpl-mk'))pn.insertAdjacentHTML('beforeend',' <span class="cpl-mk">💞</span>') } ;
+  /* с 3 уровня рядом с именем в профиле — значок сердечка */
+  const mark = (box,c)=> { const pn = box.parentElement && box.parentElement.querySelector('.pname') ; if(pn && c.mark && ! pn.querySelector('.cpl-mk'))pn.insertAdjacentHTML('beforeend',' <span class="cpl-mk">'+HRF+'</span>') } ;
   async function profile(box,id,own) {
     box.innerHTML = '' ;
     try {
@@ -10933,14 +11134,14 @@ const CPL = (()=> {
         else if(s.state === 'pending_in') {
           box.innerHTML = `<section class="cpl cpl-ask t-rose">${hearts}<div class="cpl-h"><span class="cpl-ic">${HR}</span><b>Предложение</b></div>
             <div class="cpl-b"><span class="cpl-av">${av(s.partner,'l')}</span><div class="cpl-t"><b class="cpl-n">${esc(s.partner.name)}</b><small>предлагает вам стать парой${s.since?' · вместе с '+fd(s.since):''}</small></div></div>
-            <div class="cpl-btns"><button class="btn" data-ans="1" type="button">Согласиться 💞</button><button class="btn ghost" data-ans="0" type="button">Отказать</button></div></section>` ;
-          $$('[data-ans]',box).forEach(b=>b.onclick = async()=> { b.disabled = true ; try { await post_('/couple/respond', { accept:b.dataset.ans === '1' } ) ; toast(b.dataset.ans === '1'?'Теперь вы пара 💞':'Предложение отклонено') ; profile(box,id,own) } catch(e) { toast(e.message,1) ; b.disabled = false } } ) }
+            <div class="cpl-btns"><button class="btn" data-ans="1" type="button">Согласиться</button><button class="btn ghost" data-ans="0" type="button">Отказать</button></div></section>` ;
+          $$('[data-ans]',box).forEach(b=>b.onclick = async()=> { b.disabled = true ; try { await post_('/couple/respond', { accept:b.dataset.ans === '1' } ) ; toast(b.dataset.ans === '1'?'Теперь вы пара':'Предложение отклонено') ; profile(box,id,own) } catch(e) { toast(e.message,1) ; b.disabled = false } } ) }
         else if(s.state === 'pending_out') {
           box.innerHTML = `<section class="cpl cpl-ask t-rose" data-href="#/couple">${hearts}<div class="cpl-h"><span class="cpl-ic">${HR}</span><b>Моя пара</b>${IC.chev}</div>
             <div class="cpl-b"><span class="cpl-av">${av(s.partner,'l')}</span><div class="cpl-t"><b class="cpl-n">${esc(s.partner.name)}</b><small>ждём ответа на ваше предложение…</small></div></div></section>` }
         else {
           box.innerHTML = `<section class="cpl cpl-empty t-rose" data-href="#/couple">${hearts}<div class="cpl-h"><span class="cpl-ic">${HR}</span><b>Моя пара</b>${IC.chev}</div>
-            <div class="cpl-b"><div class="cpl-t"><b class="cpl-n">Укажите свою половинку</b><small>Общий уровень, серия 🔥, задания, темы и подарки — вдвоём интереснее</small></div></div>
+            <div class="cpl-b"><div class="cpl-t"><b class="cpl-n">Укажите свою половинку</b><small>Общий уровень, серия, задания, темы и подарки — вдвоём интереснее</small></div></div>
             <div class="cpl-btns"><button class="btn" type="button">Указать пару</button></div></section>` }
       } else {
         const r = await api('/couple/user?id='+id) ;
@@ -10957,8 +11158,8 @@ const CPL = (()=> {
     try { s = await api('/couple/me') } catch(e) { box.innerHTML = emptyBox('find',e.message) ; return }
     let sbusy = false ;
     const act = async(fn,okMsg)=> { if(sbusy)return ; sbusy = true ; try { const old = s.level || 0,r = await fn() ; s = r ;
-        if(r.gain)toast('+'+r.gain+' XP'+(r.streak_bonus?' · бонус за серию 🔥':'')) ; else if(okMsg)toast(okMsg) ;
-        if(r.level > old && old) { const b = (r.bonuses || []).find(x=>x.lvl === r.level) ; toast('Новый уровень пары: '+r.level+(b?' · '+b.i+' '+b.t:'')+' 🎉') }
+        if(r.gain)toast('+'+r.gain+' XP'+(r.streak_bonus?' · бонус за серию':'')) ; else if(okMsg)toast(okMsg) ;
+        if(r.level > old && old) { const b = (r.bonuses || []).find(x=>x.lvl === r.level) ; toast('Новый уровень пары: '+r.level+(b?' · '+b.t:'')) }
         draw() } catch(e) { toast(e.message,1) } sbusy = false } ;
 
     const meAv = ()=>av(S.me,'xl') ;
@@ -10971,40 +11172,42 @@ const CPL = (()=> {
     const lvl = ()=> { const max = s.lvl_need == null,pc = max?100:Math.min(100,Math.round(s.lvl_cur/s.lvl_need*100)) ;
       return `<section class="cpv-card"><div class="cpv-row"><b>Уровень пары</b><span class="cpv-lv">${s.level}<small>/${s.max_level}</small></span></div>
         <div class="cpv-bar"><i style="width:${pc}%"></i></div>
-        <small class="cpv-dim">${max?'Максимальный уровень — вы великолепны 👑':`${s.lvl_cur} из ${s.lvl_need} XP до ${s.level+1} уровня`}</small></section>` } ;
+        <small class="cpv-dim">${max?'Максимальный уровень — вы великолепны':`${s.lvl_cur} из ${s.lvl_need} XP до ${s.level+1} уровня`}</small></section>` } ;
 
-    const day = ()=>`<section class="cpv-card cpv-day"><div class="cpv-row"><div><b>Мы вместе</b><small class="cpv-dim">Нажмите каждый день — серия 🔥 растёт, когда отметились оба</small></div>
-      <div class="cpv-fire"><span>🔥</span><b>${s.streak}</b></div></div>
-      <div class="cpv-ck"><span class="${s.checked.me?'on':''}">${s.checked.me?'✓':'○'} Вы</span><span class="${s.checked.partner?'on':''}">${s.checked.partner?'✓':'○'} ${esc(String(s.partner.name).split(' ')[0])}</span><span class="cpv-best">рекорд: ${s.best}</span></div>
-      <button class="btn cpv-btn" id="cpCk" type="button"${s.checked.me?' disabled':''}>${s.checked.me?'Вы уже отметились сегодня':'🔥 Мы вместе  · +'+s.xp_checkin+' XP'}</button></section>` ;
+    const day = ()=>`<section class="cpv-card cpv-day"><div class="cpv-row"><div><b>Мы вместе</b><small class="cpv-dim">Нажмите каждый день — серия растёт, когда отметились оба</small></div>
+      <div class="cpv-fire">${FLAME}<b>${s.streak}</b></div></div>
+      <div class="cpv-ck"><span class="${s.checked.me?'on':''}">${s.checked.me?CHK:''} Вы</span><span class="${s.checked.partner?'on':''}">${s.checked.partner?CHK:''} ${esc(String(s.partner.name).split(' ')[0])}</span><span class="cpv-best">рекорд: ${s.best}</span></div>
+      <button class="btn cpv-btn" id="cpCk" type="button"${s.checked.me?' disabled':''}>${s.checked.me?'Вы уже отметились сегодня':'Мы вместе · +'+s.xp_checkin+' XP'}</button></section>` ;
 
     const quests = ()=>`<section class="cpv-card"><div class="cpv-row"><b>Задания дня</b><small class="cpv-dim">обновляются в полночь по МСК</small></div>
-      ${s.quests.map(q=>`<div class="cpv-q${q.done?' done':''}${q.claimed?' got':''}"><span class="cpv-qi">${q.claimed?'✓':q.done?'🎁':'·'}</span><div class="t"><b>${esc(q.t)}</b><small>${esc(q.d)}</small></div>
+      ${s.quests.map(q=>`<div class="cpv-q${q.done?' done':''}${q.claimed?' got':''}"><span class="cpv-qi">${q.claimed?CHK:q.done?GIFTI:''}</span><div class="t"><b>${esc(q.t)}</b><small>${esc(q.d)}</small></div>
         ${q.claimed?'<em>получено</em>':q.done?`<button class="btn sm" data-q="${q.k}" type="button">+${q.xp} XP</button>`:`<em>+${q.xp} XP</em>`}</div>`).join('')}
-      <div class="cpv-hint"><button class="btn ghost sm" id="cpMsg" type="button">${sm('dm',17)}Написать</button><button class="btn ghost sm" id="cpGift" type="button">🎁 Подарить</button></div></section>` ;
+      <div class="cpv-hint"><button class="btn ghost sm" id="cpMsg" type="button">${sm('dm',17)}Написать</button><button class="btn ghost sm" id="cpGift" type="button">${GIFTI}Подарить</button></div></section>` ;
 
     const miles = ()=> { const m = s.milestones ; return `<section class="cpv-card"><div class="cpv-row"><b>Памятные даты</b></div>
-      <div class="cpv-ms">${m.done.length?m.done.map(x=>`<span>🎉 ${esc(x.t)}</span>`).join(''):'<span class="dim">Первая — через неделю</span>'}</div>
-      ${m.next?`<small class="cpv-dim">Ближайшая: «${esc(m.next.t)}» — через ${dn(m.next.left)}</small>`:'<small class="cpv-dim">Вы прошли все памятные даты — вы легенда 👑</small>'}</section>` } ;
+      <div class="cpv-ms">${m.done.length?m.done.map(x=>`<span>${esc(x.t)}</span>`).join(''):'<span class="dim">Первая — через неделю</span>'}</div>
+      ${m.next?`<small class="cpv-dim">Ближайшая: «${esc(m.next.t)}» — через ${dn(m.next.left)}</small>`:'<small class="cpv-dim">Вы прошли все памятные даты — вы легенда</small>'}</section>` } ;
 
     const bonus = ()=>`<section class="cpv-card"><div class="cpv-row"><b>Бонусы уровней</b></div>
-      ${s.bonuses.map(b=>`<div class="cpv-b${b.on?' on':''}"><span class="cpv-bi">${b.on?b.i:'🔒'}</span><div class="t"><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div><em>Ур. ${b.lvl}</em></div>`).join('')}</section>` ;
+      ${s.bonuses.map(b=>`<div class="cpv-b${b.on?' on':''}"><span class="cpv-bi">${b.on?STAR:LOCK}</span><div class="t"><b>${esc(b.t)}</b><small>${esc(b.d)}</small></div><em>Ур. ${b.lvl}</em></div>`).join('')}</section>` ;
 
     const look = ()=>`<section class="cpv-card"><div class="cpv-row"><b>Оформление</b></div>
       <div class="cpv-th">${s.themes.map(t=>`<button type="button" class="t-${t.k}${s.theme === t.k?' on':''}${t.on?'':' lock'}" data-th="${t.k}" aria-label="${esc(t.t)}"><i></i><span>${esc(t.t)}</span>${t.on?'':`<small>Ур. ${t.lvl}</small>`}</button>`).join('')}</div>
       <label class="cpv-lbl">Статус под именем ${s.level >= 2?'':'<small>(с 2 уровня)</small>'}</label>
       <div class="cpv-st"><input class="inp" id="cpSt" maxlength="${s.status_max}" placeholder="Например: Вместе навсегда" value="${esc(s.status || '')}"${s.level >= 2?'':' disabled'}><button class="btn sm" id="cpStB" type="button"${s.level >= 2?'':' disabled'}>Сохранить</button></div>
-      <label class="cpv-sw"><span>Скрыть карточку в профиле<small>Её будете видеть только вы двое</small></span><input type="checkbox" id="cpHid"${s.hidden?' checked':''}></label></section>` ;
+      <label class="cpv-sw"><span>Скрыть карточку в профиле<small>Её будете видеть только вы двое</small></span><input type="checkbox" id="cpHid"${s.hidden?' checked':''}></label><label class="cpv-sw"><span>Сердечко у моего ника<small>Виден в профиле с 3 уровня пары. Можно отказаться</small></span><input type="checkbox" id="cpMk"${s.nomark?'':' checked'}></label></section>` ;
 
     const bye = ()=>`<button class="btn ghost cpv-bye" id="cpBye" type="button">Расстаться</button>` ;
 
     const draw = ()=> {
       if(s.state === 'active') {
-        box.innerHTML = hero()+lvl()+day()+quests()+miles()+bonus()+look()+bye() ;
+        box.innerHTML = hero()+`<div id="cpSpace" class="t-${esc(s.theme)}"></div>`+lvl()+day()+quests()+miles()+bonus()+look()+bye() ;
+        SPACE.mount($('#cpSpace',box),s.partner) ;
         $('#cpCk',box).onclick = ()=>act(()=>post_('/couple/checkin', { } )) ;
         $$('[data-q]',box).forEach(b=>b.onclick = ()=>act(()=>post_('/couple/claim', { quest:b.dataset.q } ))) ;
         $$('[data-th]',box).forEach(b=>b.onclick = ()=> { if(b.classList.contains('lock')) { toast('Тема откроется на '+(s.themes.find(t=>t.k === b.dataset.th) || { } ).lvl+' уровне',1) ; return } act(()=>post_('/couple/settings', { theme:b.dataset.th } ),'Тема изменена') } ) ;
         const sb = $('#cpStB',box) ; if(sb)sb.onclick = ()=>act(()=>post_('/couple/settings', { status:$('#cpSt',box).value } ),'Статус сохранён') ;
+        $('#cpMk',box).onchange = e=>act(()=>post_('/couple/settings', { nomark:! e.target.checked } ),e.target.checked?'Значок включён':'Значок убран') ;
         $('#cpHid',box).onchange = e=>act(()=>post_('/couple/settings', { hidden:e.target.checked } ),e.target.checked?'Карточка скрыта':'Карточка видна всем') ;
         $('#cpMsg',box).onclick = ()=> { location.hash = '#/c/'+s.partner.id } ;
         $('#cpGift',box).onclick = ()=>GIFT.pick(s.partner) ;
@@ -11017,21 +11220,21 @@ const CPL = (()=> {
       else if(s.state === 'pending_in') {
         box.innerHTML = `<section class="cpv-hero t-rose">${hearts}<div class="cpv-pair"><span>${meAv()}</span><i class="cpv-heart">${HRF}</i><span>${av(s.partner,'xl')}</span></div>
           <div class="cpv-names"><b>${esc(s.partner.name)}</b></div><div class="cpv-since">предлагает вам стать парой${s.since?' · вместе с '+fd(s.since):''}</div></section>
-          <div class="cpl-btns"><button class="btn" id="cpYes" type="button">Согласиться 💞</button><button class="btn ghost" id="cpNo" type="button">Отказать</button></div>` ;
-        $('#cpYes',box).onclick = ()=>act(()=>post_('/couple/respond', { accept:true } ),'Теперь вы пара 💞') ;
+          <div class="cpl-btns"><button class="btn" id="cpYes" type="button">Согласиться</button><button class="btn ghost" id="cpNo" type="button">Отказать</button></div>` ;
+        $('#cpYes',box).onclick = ()=>act(()=>post_('/couple/respond', { accept:true } ),'Теперь вы пара') ;
         $('#cpNo',box).onclick = ()=>act(()=>post_('/couple/respond', { accept:false } ),'Предложение отклонено') }
       else {
         box.innerHTML = `<section class="cpv-hero t-rose">${hearts}<div class="cpv-pair"><span>${meAv()}</span><i class="cpv-heart wait">${HR}</i><span class="cpv-q2">?</span></div>
           <div class="cpv-names"><b>Найдите свою пару</b></div><div class="cpv-since">Станьте парой — и откройте бонусы вдвоём</div></section>
           <section class="cpv-card"><div class="cpv-row"><b>Что вас ждёт</b></div>
-          ${[['📈','Общий уровень пары','растёт от отметок, заданий и подарков'],['🔥','Серия «Мы вместе»','бонусы за 7, 30 и 100 дней подряд'],['🎨','Темы и статус карточки','золото, океан, ночь и летающие сердечки'],['🎁','Подарки друг другу','они появляются прямо в чате']].map(x=>`<div class="cpv-b on"><span class="cpv-bi">${x[0]}</span><div class="t"><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join('')}</section>
+          ${[[STAR,'Общий уровень пары','растёт от отметок, заданий и подарков'],[FLAME,'Серия «Мы вместе»','бонусы за 7, 30 и 100 дней подряд'],[STAR,'Темы и статус карточки','золото, океан, ночь и летающие сердечки'],[GIFTI,'Подарки друг другу','они появляются прямо в чате']].map(x=>`<div class="cpv-b on"><span class="cpv-bi">${x[0]}</span><div class="t"><b>${x[1]}</b><small>${x[2]}</small></div></div>`).join('')}</section>
           <section class="cpv-card"><div class="cpv-row"><b>Предложить пару</b></div>
           <input class="inp" id="cpWho" placeholder="@ник или exg/имя" autocapitalize="off" autocomplete="off">
           <label class="cpv-lbl">Мы вместе с <small>(необязательно)</small></label><input class="inp" id="cpSince" type="date" max="${new Date().toISOString().slice(0,10)}">
-          <button class="btn cpv-btn" id="cpGo" type="button">Отправить предложение 💌</button></section>` ;
+          <button class="btn cpv-btn" id="cpGo" type="button">Отправить предложение</button></section>` ;
         $('#cpGo',box).onclick = async()=> { const v = $('#cpWho',box).value.trim() ; if( ! v) { toast('Введите ник',1) ; return } const b = $('#cpGo',box) ; b.disabled = true ;
           try { const r = await api('/resolve?name='+encodeURIComponent(v.replace(/^@/,''))) ; if(r.kind!=='user')throw new Error('Это не пользователь') ;
-            s = await post_('/couple/propose', { to:r.id,since:$('#cpSince',box).value || '' } ) ; toast('Предложение отправлено 💌') ; draw() } catch(e) { toast(e.message,1) ; b.disabled = false } } } } ;
+            s = await post_('/couple/propose', { to:r.id,since:$('#cpSince',box).value || '' } ) ; toast('Предложение отправлено') ; draw() } catch(e) { toast(e.message,1) ; b.disabled = false } } } } ;
     draw() }
 
   return { profile,view,norm }
@@ -12768,7 +12971,7 @@ function alertUser(title,body,href) {
   if(document.hidden && ls.get('fcm')!=='1') { if(ls.get('sys') === '1' && window.ExgNative && window.ExgNative.has('notif')) { try { window.ExgNative.notify(title,body,href || '') } catch(e) { } }
     else if(ls.get('sys') === '1' && 'Notification' in window && Notification.permission === 'granted')try { const n = new Notification(title, { body,tag:'kf-'+(href || '') } ) ; n.onclick = ()=> { try { window.focus() } catch(e) { } if(href)location.hash = href ; n.close() } } catch(e) { } }
   else nBanner(title,body,href) }
-const NTXT = { couple_req:'предлагает вам стать парой 💞',couple_yes:'согласился(лась) — теперь вы пара 💞',couple_day:'отметился(лась) «Мы вместе» 🔥',like_p:'оценил(а) ваш пост',like_c:'оценил(а) ваш комментарий',comment:'прокомментировал(а) ваш пост',reply:'ответил(а) на ваш комментарий',mention:'упомянул(а) вас',follow:'подписался(лась) на вас',gmention:'упомянул(а) вас в чате',greply:'ответил(а) вам в чате',gift:'подарил(а) вам NFT-подарок' } ;
+const NTXT = { couple_req:'предлагает вам стать парой',couple_yes:'согласился(лась) — теперь вы пара',couple_day:'отметился(лась) «Мы вместе»',couple_miss:'скучает по вам',like_p:'оценил(а) ваш пост',like_c:'оценил(а) ваш комментарий',comment:'прокомментировал(а) ваш пост',reply:'ответил(а) на ваш комментарий',mention:'упомянул(а) вас',follow:'подписался(лась) на вас',gmention:'упомянул(а) вас в чате',greply:'ответил(а) вам в чате',gift:'подарил(а) вам NFT-подарок' } ;
 async function ping() { try {
   const key = 'nafter'+(S.me?S.me.id:''),a = ls.get(key),prev = S.counts.msgs || 0,first = ! S.pinged ;
   const r = await api('/ping'+(a!==null?'?after='+a:'')) ; S.counts = r ; S.pinged = true ; chrome() ; if(r.msgs!==prev)lpaneRefresh() ;
@@ -13078,7 +13281,7 @@ const CALL = (()=> {
     document.body.appendChild(bg) ;
     const sel = new Set(),list = $('.kc-pl',bg),go = $('#kpGo',bg),q = $('.kc-q',bg) ; let base = [],tk = 0,sT = 0 ;
     const row = u=> { const inn = ! C || C.parts[u.id] || C.inv[u.id] || u.id === S.me.id ;
-      return `<div class="crow kc-r${inn?' dis':''}" data-u="${u.id}">${kav(u,'m')}<span class="t"><b>${esc(u.name)}</b><small>${inn?'уже в звонке':(u.username?'@'+esc(u.username):'')}</small></span><i class="kc-ck${sel.has(u.id)?' on':''}">${KI.check}</i></div>` } ;
+      return `<div class="crow kc-r${inn?' dis':''}" data-u="${u.id}">${kav(u,'m')}<span class="t"><b><span class="nmt">${esc(u.name)}</span>${tags(u.sb)}</b><small>${inn?'уже в звонке':(u.username?'@'+esc(u.username):'')}</small></span><i class="kc-ck${sel.has(u.id)?' on':''}">${KI.check}</i></div>` } ;
     const draw = (arr,title)=> { list.innerHTML = arr.length?(title?`<div class="sec sp">${esc(title)}</div>`:'')+arr.map(row).join(''):'<div class="empty" style="padding:24px">Никого не найдено</div>' } ;
     const upd = ()=> { go.disabled = ! sel.size ; go.textContent = sel.size?'Позвать ('+sel.size+')':'Позвать' } ;
     list.onclick = ev=> { const r = ev.target.closest('.kc-r') ; if( ! r || r.classList.contains('dis'))return ; const id = +r.dataset.u ; sel.has(id)?sel.delete(id):sel.add(id) ; $('.kc-ck',r).classList.toggle('on',sel.has(id)) ; upd() } ;

@@ -8,9 +8,9 @@ BAZAR — «Моя пара»: можно указать вторую полов
   • Один человек — одна пара. Предложение уходит в уведомления и в чат; человек соглашается или отказывается.
     Можно указать, с какой даты вы вместе («Мы вместе с…») — счётчик дней идёт от неё.
   • Уровень пары растёт от опыта (XP): ежедневная отметка «Мы вместе» (у каждого своя, +10), серия дней подряд
-    (огонёк 🔥, бонусы за 7 / 30 / 100 дней) и ежедневные задания (написать друг другу, подарить подарок, отметиться вдвоём).
+    (бонусы за 7 / 30 / 100 дней) и ежедневные задания (написать друг другу, подарить подарок, отметиться вдвоём).
     Выполнение заданий проверяет сервер — по реальным сообщениям и подаркам.
-  • Бонусы по уровням: темы карточки, свой статус, значок 💞 у ника, летающие сердечки, двойной XP за отметку, корона 👑.
+  • Бонусы по уровням: темы карточки, свой статус, сердечко у ника, летающие сердечки, двойной XP за отметку, корона.
   • В профиле у обоих появляется красивая карточка пары. Её можно скрыть (останется только у вас двоих).
 
   GET  /forum/api/couple/me           — моя пара: состояние, уровень, серия, задания, бонусы, темы
@@ -37,6 +37,9 @@ TZ = "Europe/Moscow"
 STATUS_MAX = 40
 XP_CHECKIN = 10
 XP_BOTH = 10
+# служебные записи в чате (в задание «Напишите друг другу» не считаются)
+NOTE_PROPOSE = "Предлагает быть парой — ответьте в профиле"
+NOTE_ACCEPT = "Теперь мы пара!"
 
 DDL = """
 CREATE TABLE IF NOT EXISTS forum_couples(
@@ -46,6 +49,7 @@ CREATE TABLE IF NOT EXISTS forum_couples(
     last_day DATE, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), accepted_at TIMESTAMPTZ);
 CREATE TABLE IF NOT EXISTS forum_couple_members(
     user_id BIGINT PRIMARY KEY, couple_id INT NOT NULL REFERENCES forum_couples(id) ON DELETE CASCADE);
+ALTER TABLE forum_couple_members ADD COLUMN IF NOT EXISTS nomark BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE INDEX IF NOT EXISTS forum_couple_members_idx ON forum_couple_members(couple_id);
 CREATE TABLE IF NOT EXISTS forum_couple_checkin(
     couple_id INT NOT NULL REFERENCES forum_couples(id) ON DELETE CASCADE, user_id BIGINT NOT NULL, day DATE NOT NULL,
@@ -64,15 +68,15 @@ TH = {t[0]: t for t in THEMES}
 
 # что открывается на уровне: (уровень, значок, название, описание)
 BONUSES = [
-    (1, "💞", "Карточка пары", "Красивая карточка в профиле у вас обоих"),
-    (2, "🎨", "Сирень и свой статус", "Новая тема карточки и подпись под именем"),
-    (3, "✨", "Значок 💞 у ника", "Рядом с именем в профиле появляется сердечко"),
-    (4, "🌕", "Золотая тема", "Тёплая золотая карточка"),
-    (5, "🎈", "Летающие сердечки", "На карточке плывут анимированные сердечки"),
-    (6, "🌊", "Океан", "Прохладная морская тема"),
-    (7, "⚡", "Двойной XP", "Отметка «Мы вместе» даёт вдвое больше опыта"),
-    (8, "🌌", "Ночная тема", "Звёздное небо на карточке"),
-    (10, "👑", "Корона пары", "Золотая корона над карточкой — высший уровень"),
+    (1, "", "Карточка пары", "Красивая карточка в профиле у вас обоих"),
+    (2, "", "Сирень и свой статус", "Новая тема карточки и подпись под именем"),
+    (3, "", "Сердечко у ника", "Рядом с именем в профиле появляется сердечко"),
+    (4, "", "Золотая тема", "Тёплая золотая карточка"),
+    (5, "", "Летающие сердечки", "На карточке плывут анимированные сердечки"),
+    (6, "", "Океан", "Прохладная морская тема"),
+    (7, "", "Двойной XP", "Отметка «Мы вместе» даёт вдвое больше опыта"),
+    (8, "", "Ночная тема", "Звёздное небо на карточке"),
+    (10, "", "Корона пары", "Золотая корона над карточкой — высший уровень"),
 ]
 
 # памятные даты: сколько дней вместе → подпись
@@ -173,13 +177,18 @@ async def _quests(c, today):
     n_msg = await P().fetchval(
         f"""SELECT count(DISTINCT sender_id) FROM direct_messages
             WHERE ((sender_id=$1 AND recipient_id=$2) OR (sender_id=$2 AND recipient_id=$1))
-              AND (created_at AT TIME ZONE '{TZ}')::date=$3 AND left(coalesce(body,''),1) NOT IN ('📞','📹','🎁','💞')""", a, b, today)
+              AND (created_at AT TIME ZONE '{TZ}')::date=$3 AND left(coalesce(body,''),1) NOT IN ('📞','📹','🎁','💞') AND coalesce(body,'') NOT IN ($4,$5)""", a, b, today, NOTE_PROPOSE, NOTE_ACCEPT)
     n_gift = await P().fetchval(
         f"""SELECT count(*) FROM forum_gift_log WHERE ((from_id=$1 AND to_id=$2) OR (from_id=$2 AND to_id=$1))
             AND (at AT TIME ZONE '{TZ}')::date=$3""", a, b, today)
     got = {r["quest"] for r in await P().fetch("SELECT quest FROM forum_couple_quest WHERE couple_id=$1 AND day=$2", c["id"], today)}
     done = {"both": a in cks and b in cks, "msg": n_msg >= 2, "gift": n_gift > 0}
     return [{"k": k, "t": t, "d": d, "xp": xp, "done": done[k], "claimed": k in got} for k, t, d, xp in QUESTS], cks
+
+
+async def _nomark(uid):
+    """Человек отказался от значка у своего ника."""
+    return bool(await P().fetchval("SELECT nomark FROM forum_couple_members WHERE user_id=$1", uid))
 
 
 async def _full(uid):
@@ -197,9 +206,10 @@ async def _full(uid):
     lv, cur, need = level_span(c["xp"])
     days = max(0, (today - c["since"]).days) + 1 if c["since"] else 1
     quests, cks = await _quests(c, today)
+    nomark = await _nomark(uid)
     st = _streak_now(c, today)
     return {"state": "active", "id": c["id"], "partner": partner, "since": c["since"].isoformat(), "days": days,
-            "theme": c["theme"], "status": c["status_text"], "hidden": c["hidden"], "xp": c["xp"], "level": lv, "lvl_cur": cur, "lvl_need": need,
+            "theme": c["theme"], "status": c["status_text"], "hidden": c["hidden"], "nomark": nomark, "xp": c["xp"], "level": lv, "lvl_cur": cur, "lvl_need": need,
             "max_level": len(LEVELS), "streak": st, "best": c["best_streak"],
             "checked": {"me": uid in cks, "partner": pid in cks}, "quests": quests, "bonuses": bonuses_for(lv), "themes": themes_for(lv),
             "milestones": milestones_for(days), "xp_checkin": XP_CHECKIN * (2 if lv >= 7 else 1), "status_max": STATUS_MAX}
@@ -218,11 +228,11 @@ async def public_card(uid, viewer):
     um = await F.users_map([pid])
     return {"partner": um.get(pid) or F.ghost(pid), "since": c["since"].isoformat(), "days": max(0, (today - c["since"]).days) + 1,
             "theme": c["theme"] if TH.get(c["theme"], ("", "", 99))[2] <= lv else "rose", "status": c["status_text"] if lv >= 2 else "",
-            "level": lv, "streak": _streak_now(c, today), "mark": lv >= 3, "fx": lv >= 5, "crown": lv >= len(LEVELS), "hidden": c["hidden"]}
+            "level": lv, "streak": _streak_now(c, today), "mark": lv >= 3 and not await _nomark(uid), "fx": lv >= 5, "crown": lv >= len(LEVELS), "hidden": c["hidden"]}
 
 
 async def _chat_note(frm, to, body):
-    """Короткая запись в личный чат («💞 …»): видна обоим."""
+    """Короткая запись в личный чат : видна обоим."""
     try:
         await P().execute("INSERT INTO direct_messages(sender_id,recipient_id,body) VALUES($1,$2,$3)", frm, to, body)
         F.push_dm_all(frm, to, None, body, None, None)
@@ -267,7 +277,7 @@ async def a_propose(request):
             cid = await c.fetchval("INSERT INTO forum_couples(a_id,b_id,proposer,since) VALUES($1,$2,$3,$4) RETURNING id", a, b, me, since)
             await c.execute("INSERT INTO forum_couple_members(user_id,couple_id) VALUES($1,$2),($3,$2)", me, cid, to)
     await F.notify(to, "couple_req", me)
-    await _chat_note(me, to, "💞 Предлагает быть парой — ответьте в профиле")
+    await _chat_note(me, to, NOTE_PROPOSE)
     return J(await _full(me))
 
 
@@ -288,7 +298,7 @@ async def a_respond(request):
                 await c.execute("DELETE FROM forum_couples WHERE id=$1", row["id"])
     if d.get("accept"):
         await F.notify(pid, "couple_yes", me)
-        await _chat_note(me, pid, "💞 Согласен(на) — теперь мы пара!")
+        await _chat_note(me, pid, NOTE_ACCEPT)
     return J(await _full(me))
 
 
@@ -387,6 +397,8 @@ async def a_settings(request):
     if "hidden" in d:
         args.append(bool(d["hidden"]))
         sets.append(f"hidden=${len(args)}")
+    if "nomark" in d:
+        await P().execute("UPDATE forum_couple_members SET nomark=$2 WHERE user_id=$1", me, bool(d["nomark"]))
     if sets:
         await P().execute(f"UPDATE forum_couples SET {', '.join(sets)} WHERE id=$1", *args)
     return J(await _full(me))

@@ -35,25 +35,24 @@ document.addEventListener('load', e => {
   i.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'});
 }, true);
 
-/* размытие ленты при быстрой прокрутке: сила зависит от скорости (0–3) */
+/* пока идёт прокрутка, украшения замирают: телефон тратит силы только на отрисовку ленты и чата */
 (() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let box = null, y = 0, t = 0, level = 0, stop = 0;
-  const set = n => {
-    if (!box || n === level) return;
-    level = n;
-    if (n) box.dataset.blur = n; else delete box.dataset.blur;
-  };
+  const root = document.documentElement;
+  let stop = 0;
   document.addEventListener('scroll', e => {
     const v = e.target;
-    if (!v || v.id !== 'view') return;
-    const now = performance.now();
-    if (v !== box || now - t > 120) { set(0); box = v; level = 0; y = v.scrollTop; t = now; return; }
-    if (now - t < 16) return;
-    const speed = Math.abs(v.scrollTop - y) / (now - t);   // px за мс
-    y = v.scrollTop; t = now;
-    set(speed > 4.5 ? 3 : speed > 2.8 ? 2 : speed > 1.6 ? 1 : 0);
+    if (!v || (v.id !== 'view' && v.id !== 'log')) return;
+    root.classList.add('bz-scrolling');
     clearTimeout(stop);
-    stop = setTimeout(() => set(0), 90);
+    stop = setTimeout(() => root.classList.remove('bz-scrolling'), 160);
   }, {capture: true, passive: true});
 })();
+
+/* картинки декодируются в фоне и не тормозят кадр */
+new MutationObserver(list => {
+  for (const m of list) for (const n of m.addedNodes) {
+    if (n.nodeType !== 1) continue;
+    if (n.tagName === 'IMG') n.decoding = 'async';
+    else n.querySelectorAll('img').forEach(i => { i.decoding = 'async'; });
+  }
+}).observe(document.documentElement, {childList: true, subtree: true});
