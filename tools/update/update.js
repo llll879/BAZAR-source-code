@@ -56,11 +56,11 @@
         i.value = value || ''; s.box.appendChild(i); return i;
       }
       var v = field('Номер сборки', c.version), u = field('Ссылка на APK', c.url), t = field('Что добавлено / исправлено', c.notes, 'textarea');
-      var msg = el('div', 'margin-top:8px');
+      var msg = el('div', 'margin-top:8px', c.problem);
       var armed = false;
       var b = button(s.box, 'Подтвердить обновление', true, function () {
         if (!armed) { armed = true; b.textContent = 'Нажмите ещё раз: увидят все'; return; }
-        api('/publish', { version: v.value, url: u.value, notes: t.value })
+        api('/publish', { version: v.value, url: u.value, notes: t.value, covered: c.notes })
           .then(function () { msg.textContent = 'Опубликовано ✓'; b.disabled = true; })
           .catch(function (e) { msg.textContent = e.message; armed = false; });
       });
