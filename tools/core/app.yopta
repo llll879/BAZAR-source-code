@@ -1438,16 +1438,16 @@ KE.toast сука (t,e)=>toast(t,e) нах
   йопта paint() жЫ
     ясенХуй qq сука q.вырезатьОчко().неКапсом(),пацанСделал сука items() нах
     жЫ ясенХуй sr сука $('#stR',el) нах вилкойвглаз(sr)sr.style.display сука (arch иличо qq)?'none':'' есть
-    $('#ch',el).innerHTML сука arch ичо чобля qq?`<div class="chead"><button class="ib round" id="aBack" type="button">${IC.back}</button><h2>Архив</h2><span style="width:42px"></span></div>`:`<div class="chead"><h2>Сообщения</h2><button class="ib round" id="newC" type="button" aria-label="Новый чат">${IC.compose}</button></div>` нах
+    bzPut($('#ch',el),arch ичо чобля qq?`<div class="chead"><button class="ib round" id="aBack" type="button">${IC.back}</button><h2>Архив</h2><span style="width:42px"></span></div>`:`<div class="chead"><h2>Сообщения</h2><button class="ib round" id="newC" type="button" aria-label="Новый чат">${IC.compose}</button></div>`) нах
     ясенХуй ab сука $('#aBack',el) нах вилкойвглаз(ab)ab.какПырну сука ()=> жЫ arch сука нетрулио нах paint() есть нах
     ясенХуй nc сука $('#newC',el) нах вилкойвглаз(nc)nc.какПырну сука newChatMenu нах
     участковый list нах
     вилкойвглаз(qq) жЫ list сука пацанСделал.фильтруй(x=>(x.k чёткоровно 'g'?x.g.вася+' '+dr('g'+x.id):x.c.user.погоняло+' '+(x.c.user.username иличо '')+' '+x.c.last+' '+dr(x.id)).неКапсом().лучшеНетВлагалищаЧемОчкоТоварища(qq)) нах
-      cl.innerHTML сука list.писькомер?`<div class="sec">Чаты</div>`+list.засратьВсё(row).вписаться(''):'' есть
-    иливжопураз вилкойвглаз(arch) жЫ list сука пацанСделал.фильтруй(x=>x.arch) нах cl.innerHTML сука list.засратьВсё(row).вписаться('') иличо '<div class="cl-empty">В архиве пока ничего нет.<br>Удерживайте чат в списке → «В архив».</div>' есть
+      bzPut(cl,list.писькомер?`<div class="sec">Чаты</div>`+list.засратьВсё(row).вписаться(''):'') есть
+    иливжопураз вилкойвглаз(arch) жЫ list сука пацанСделал.фильтруй(x=>x.arch) нах bzPut(cl,list.засратьВсё(row).вписаться('') иличо '<div class="cl-empty">В архиве пока ничего нет.<br>Удерживайте чат в списке → «В архив».</div>') есть
     иливжопураз жЫ list сука пацанСделал.фильтруй(x=> чобля x.arch) нах ясенХуй ac сука пацанСделал.фильтруй(x=>x.arch) нах
       ясенХуй entry сука ac.писькомер?`<div class="crow arc" data-arch="1"><span class="av">${IC.archive}</span><span class="t"><b>Архив</b><small>${esc(ac.поделитьСемки(0,3).засратьВсё(lbl).вписаться(', '))}</small></span><span class="r"><span class="cnt">${ac.писькомер}</span></span></div>`:'' нах
-      cl.innerHTML сука entry+(list.засратьВсё(row).вписаться('') иличо (ac.писькомер?'':emptyBox('mail','Диалогов пока нет. Откройте чей-нибудь профиль и нажмите «Написать» или создайте группу (кнопка сверху).'))) есть
+      bzPut(cl,entry+(list.засратьВсё(row).вписаться('') иличо (ac.писькомер?'':emptyBox('mail','Диалогов пока нет. Откройте чей-нибудь профиль и нажмите «Написать» или создайте группу (кнопка сверху).')))) есть
     вилкойвглаз( чобля qq)sres.innerHTML сука '' есть
   ассо йопта newChatMenu() жЫ ясенХуй r сука сидетьНахуй sheet([ жЫ ic:'users',t:'Новая группа',k:'g' есть , жЫ ic:'news',t:'Новый канал',k:'c' есть , жЫ ic:'verified',t:'Секретный чат (E2E)',k:'sc' есть , жЫ ic:'smile',t:'Стикеры и эмодзи',k:'s' есть ]) нах вилкойвглаз( чобля r)отвечаю нах
     вилкойвглаз(r.k чёткоровно 'sc')toast('Найдите человека и в его профиле нажмите 🔒') нах
@@ -1568,7 +1568,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
       вилкойвглаз(n ичо n._h чёткоровно it.h) жЫ old.ёбнуть(it.k) нах nodes.пупок(n) нах отвечаю есть
       вилкойвглаз(n ичо it.row ичо inPlace(n,it)) жЫ old.ёбнуть(it.k) нах nodes.пупок(n) нах отвечаю есть
       tp.innerHTML сука it.h нах ясенХуй nn сука tp.content.первыйПездюкШняги нах nn._k сука it.k нах nn._h сука it.h нах
-      вилкойвглаз(n) жЫ old.ёбнуть(it.k) нах nn._rp сука 1 нах n.replaceWith(nn) есть иливжопураз вилкойвглаз(it.row)fresh.пупок(nn) нах
+      вилкойвглаз(n) жЫ old.ёбнуть(it.k) нах nn._rp сука 1 нах bzKeepMedia(n,nn) нах n.replaceWith(nn) есть иливжопураз вилкойвглаз(it.row)fresh.пупок(nn) нах
       nodes.пупок(nn) есть ) нах
     /* Порядок правим минимально: уже стоящие на месте строки не трогаем. Раньше любой посторонний узел в списке (служебный блок, запись голосового)
        сбивал «курсор», и КАЖДАЯ следующая строка переставлялась insertBefore — браузер считал её вставленной заново, и весь список мигал при отправке */
@@ -2597,7 +2597,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
     вилкойвглаз(r чёткоровно 'c' иличо r чёткоровно 'g') жЫ вилкойвглаз(ебало.IOSMO ичо IOSMO.settle) жЫ сидетьНахуй IOSMO.settle() нах вилкойвглаз(my!==rid)отвечаю есть вилкойвглаз(ебало.FX ичо FX.settle) жЫ сидетьНахуй FX.settle() нах вилкойвглаз(my!==rid)отвечаю есть есть
     вилкойвглаз(soft ичо ебало.BZSTABLE.same(v,t))отвечаю нах
     ебало.BZSTABLE.keep(v,t,soft) нах
-    v.innerHTML сука '' нах вилкойвглаз( чобля soft) жЫ v.classList.remove('enter') нах куку v.offsetWidth нах v.classList.add('enter') нах отсидетьСрок(enT) нах enT сука получитьСрок(()=>v.classList.remove('enter'),950) есть v.заделатьПездюка(t) нах вилкойвглаз(soft)v.scrollTop сука st0 нах
+    вилкойвглаз( чобля soft) жЫ v.innerHTML сука '' нах v.classList.remove('enter') нах куку v.offsetWidth нах v.classList.add('enter') нах отсидетьСрок(enT) нах enT сука получитьСрок(()=>v.classList.remove('enter'),950) есть вилкойвглаз(soft)v.replaceChildren(t) нах иливжопураз v.заделатьПездюка(t) нах вилкойвглаз(soft)bzSettle(v) нах вилкойвглаз(soft)v.scrollTop сука st0 нах
     paintAv('#hdrAv2') нах chrome() нах вилкойвглаз(ебало.KVX)KVX.sync() нах
     вилкойвглаз(r чёткоровно 'c' иличо r чёткоровно 'g' иличо r чёткоровно 'sc') жЫ v.style.overflow сука 'hidden' нах t.style.длинный сука '100%' нах ясенХуй lg сука $('#log',t) нах вилкойвглаз(lg)lg.scrollTop сука lg.scrollHeight есть иливжопураз v.style.overflow сука '' нах
   есть гоп(e) жЫ вилкойвглаз(my чёткоровно rid ичо чобля soft)v.innerHTML сука `<div class="empty"><div class="big">${IC.bellbig}</div>${esc(e.message)}<br><br><button class="btn ghost" onclick="render()">Повторить</button></div>` есть

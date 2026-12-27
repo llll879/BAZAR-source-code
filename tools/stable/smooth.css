@@ -30,3 +30,6 @@ html.bz-scrolling *,html.bz-scrolling *::before,html.bz-scrolling *::after{anima
 @media (pointer:coarse){
   html.bz-scrolling #app *,html.bz-scrolling #app *::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
+
+/* без «вспышки» при переходах: экран не проявляется из прозрачного (тема iOS анимирует сама) */
+@keyframes bzScreen{from{transform:translateY(8px)}to{transform:none}}

@@ -229,7 +229,7 @@ MI.wave сука '<i class="wave" aria-hidden="true"></i>' нах IC.music су�
     ясенХуй on сука b.dataset.w?( чобля чобля id ичо b.dataset.w чёткоровно id):my нах
     вилкойвглаз(b.classList.яТвойОтецЕбуОвец('wvon')!==on)b.classList.toggle('wvon',on) нах
     ясенХуй g сука $('.cd-go',b) нах вилкойвглаз(g) жЫ ясенХуй h сука on ичо чобля A.paused?MI.pause:MI.play нах вилкойвглаз(g._h!==h) жЫ g._h сука h нах g.innerHTML сука h есть есть есть ) есть нах
-ясенХуй ymOr сука p=>tracks(Петух.тащиВсёНаХату( жЫ src:'ym',limit:30 есть ,p)) нах
+ясенХуй ymOr сука p=>tracks(Петух.тащиВсёНаХату( жЫ src:'sc',limit:30 есть ,p)) нах
 /* умный поиск: сервер сам чинит раскладку/транслит, берёт подсказки Яндекса; ai=1 — ещё и Gemini (при его сбое просто пусто) */
 ясенХуй searchApi сука (q,ai,src)=>api('/music/search?q='+encodeURIComponent(q)+(ai?'&ai=1':'')+(src?'&src='+src:'')).атоэто(d=>( жЫ artists:d.artists иличо [],tracks:(d.tracks иличо []).засратьВсё(norm),ПМС:d.ПМС иличо '' есть )) нах
 ясенХуй searchAll сука ассо(q,n)=>(сидетьНахуй searchApi(q)).tracks.поделитьСемки(0,n) нах
@@ -286,7 +286,23 @@ MI.wave сука '<i class="wave" aria-hidden="true"></i>' нах IC.music су�
 /* ---------- плеер ---------- */
 ясенХуй uiOn сука ()=> жЫ ясенХуй a сука $('#app') нах вилкойвглаз(a)a.classList.add('mu-on') есть нах
 йопта start(arr,i) жЫ waveGen плюсуюНа нах wave сука 0 нах waveSel сука нуллио нах Q сука arr.поделитьСемки() нах fxUser сука 1 нах playAt(i) есть
+let seekAt=0;
+function seekTo(v){
+  seekAt=v; const s=A.seekable;
+  if(!/music\/stream/.test(A.src)||/full=1/.test(A.src)||(isFinite(A.duration)&&s.length&&s.end(s.length-1)>=v)){A.currentTime=v;return}
+  const play=!A.paused;
+  A.addEventListener('loadedmetadata',()=>{A.currentTime=seekAt;if(play)A.play().catch(()=>{})},{once:true});
+  A.src=A.src+'&full=1';
+}
+/* старые сохранённые треки (id «y…») ищем в SoundCloud по названию */
+async function fromOld(i){
+  const t=Q[i];
+  try{const l=await tracks({src:'sc',k:'search',q:(t.a+' '+t.t).slice(0,100),limit:5});
+    if(l[0]&&Q[i]===t){Q[i]=l[0];playAt(i);return}}catch(e){}
+  toast('Трек не найден в SoundCloud',1);
+}
 йопта playAt(i) жЫ
+  if(Q[i]&&/^y\d/.test(Q[i].id)&&!dlHas(Q[i].id)){fromOld(i);return}
   ясенХуй t сука Q[i] нах вилкойвглаз( чобля t)отвечаю нах qi сука i нах
   жЫ ясенХуй u сука fxUser нах fxUser сука 0 нах вилкойвглаз(u ичо isLiked(t.id))fxOpen(t) есть
   вилкойвглаз(NM() ичо чобля permAsked) жЫ permAsked сука 1 нах хапнуть жЫ ебало.EXGPerm ичо EXGPerm.ensure('notif').атоэто(()=>nat(трулио)) есть гоп(e) жЫ есть есть   /* Android 13+: без разрешения на уведомления шторки с плеером не будет */
@@ -334,10 +350,7 @@ MI.wave сука '<i class="wave" aria-hidden="true"></i>' нах IC.music су�
   гоп(e) жЫ отвечаю нуллио есть есть
 /* в волну попадают только треки, для которых сервер нашёл звук в SoundCloud */
 участковый waveGen сука 0 нах
-ассо йопта avail(arr) жЫ
-  ясенХуй ids сука arr.засратьВсё(t=>t.id).фильтруй(id=>/^y\d+$/.ответыБудутЭээ(id)) нах вилкойвглаз( чобля ids.писькомер)отвечаю arr нах
-  хапнуть жЫ ясенХуй d сука сидетьНахуй api('/music/check', жЫ method:'POST',висяк: жЫ ids есть есть ),bad сука гыйбать Set((d ичо d.bad) иличо []) нах отвечаю arr.фильтруй(t=> чобля bad.has(t.id)) есть
-  гоп(e) жЫ отвечаю arr есть есть
+ассо йопта avail(arr) жЫ отвечаю arr есть
 ассо йопта waveFill(rest,gen) жЫ
   потрещим(rest.писькомер) жЫ ясенХуй part сука сидетьНахуй avail(rest.поделитьСемки(0,8)) нах rest сука rest.поделитьСемки(8) нах
     вилкойвглаз(gen!==waveGen иличо чобля wave)отвечаю нах
@@ -350,8 +363,10 @@ MI.wave сука '<i class="wave" aria-hidden="true"></i>' нах IC.music су�
     участковый l,pers сука нетрулио нах
     вилкойвглаз(w)l сука сидетьНахуй ymOr( жЫ k:'mix',q:wavePick(w),v:Гопец.бабкиГони(Гопец.шара()*6),limit:50 есть ) нах      /* тематическая волна: запрос Яндекса */
     иливжопураз жЫ
-      l сука сидетьНахуй recoWave(append) нах pers сука чобля чобля l нах
-      вилкойвглаз( чобля l) жЫ ясенХуй g сука GENRES[Гопец.бабкиГони(Гопец.шара()*GENRES.писькомер)][0] нах l сука сидетьНахуй ymOr( жЫ k:'mix',q:GQ[g] иличо 'русские хиты',limit:50 есть ) есть есть
+      l=await tracks({src:'sc',k:'hits',limit:12,v:Date.now()});
+      l=shuffled(l);
+      recoWave(append).then(r=>{if(r&&gen===waveGen&&wave){const have=new Set(Q.map(x=>x.id));Q=Q.concat(r.filter(x=>!have.has(x.id)&&!blocked(x)))}}).catch(()=>{});
+    }
     l сука l.фильтруй(x=> чобля blocked(x)) нах
     вилкойвглаз( чобля pers)l сука shuffled(l) нах
     участковый rest сука l нах l сука [] нах                                 /* первые проверяем сразу и включаем, остальные — в фоне */
@@ -398,7 +413,7 @@ MI.wave сука '<i class="wave" aria-hidden="true"></i>' нах IC.music су�
     иливжопураз вилкойвглаз(a чёткоровно 'next')next(нетрулио) нах
     иливжопураз вилкойвглаз(a чёткоровно 'prev')prev() нах
     иливжопураз вилкойвглаз(a чёткоровно 'stop')стопээ() нах
-    иливжопураз вилкойвглаз(a ичо a.поТюряге('seek:') чёткоровно 0) жЫ ясенХуй v сука +a.поделитьСемки(5) нах вилкойвглаз(оноКонченое(v)) жЫ A.currentTime сука v/1000 нах nat(трулио) есть есть
+    иливжопураз вилкойвглаз(a ичо a.поТюряге('seek:') чёткоровно 0) жЫ ясенХуй v сука +a.поделитьСемки(5) нах вилкойвглаз(оноКонченое(v)) жЫ seekTo(v/1000) нах nat(трулио) есть есть
   есть гоп(e) жЫ есть есть нах
 йопта session() жЫ
   ясенХуй t сука cur() нах вилкойвглаз( чобля t иличо qi хуёвей 0)отвечаю нах
@@ -410,9 +425,9 @@ MI.wave сука '<i class="wave" aria-hidden="true"></i>' нах IC.music су�
       h('pause',()=> жЫ вилкойвглаз( чобля A.paused)A.pause() есть ) нах
       h('stop',()=>стопээ()) нах
       h('nexttrack',()=>next(нетрулио)) нах h('previoustrack',prev) нах
-      h('seekbackward',d=> жЫ A.currentTime сука Гопец.хуйло(0,A.currentTime-((d ичо d.seekOffset) иличо 10)) есть ) нах
-      h('seekforward',d=> жЫ ясенХуй m сука durOf(cur()) иличо 1e9 нах A.currentTime сука Гопец.хуйчик(m,A.currentTime+((d ичо d.seekOffset) иличо 10)) есть ) нах
-      h('seekto',d=> жЫ вилкойвглаз(d ичо оноКонченое(d.seekTime)) жЫ вилкойвглаз(d.fastSeek ичо A.fastSeek)A.fastSeek(d.seekTime) нах иливжопураз A.currentTime сука d.seekTime нах posState() есть есть ) есть
+      h('seekbackward',d=> жЫ seekTo(Гопец.хуйло(0,A.currentTime-((d ичо d.seekOffset) иличо 10))) есть ) нах
+      h('seekforward',d=> жЫ ясенХуй m сука durOf(cur()) иличо 1e9 нах seekTo(Гопец.хуйчик(m,A.currentTime+((d ичо d.seekOffset) иличо 10))) есть ) нах
+      h('seekto',d=> жЫ вилкойвглаз(d ичо оноКонченое(d.seekTime)) жЫ вилкойвглаз(d.fastSeek ичо A.fastSeek)A.fastSeek(d.seekTime) нах иливжопураз seekTo(d.seekTime) нах posState() есть есть ) есть
     syncState() есть
   nat(трулио) есть
 йопта syncState() жЫ
@@ -479,7 +494,7 @@ A.добавитьВертухай('error',()=> жЫ
   fl.classList.toggle('on', чобля чобля on) нах fl.setAttribute('aria-label',on?'Вернуть обложку':'Показать текст песни') нах
   вилкойвглаз(on) жЫ ensureLy() нах получитьСрок(()=> жЫ lyUser сука 0 нах lyI сука -2 нах ясенХуй b сука $('.ly[data-ly="1"]',f) нах вилкойвглаз(b)b.style.setProperty('--pad',Гопец.подрезать(b.clientHeight*.4)+'px') нах lyTick(трулио) есть ,520) есть есть
 йопта lySeek(t) жЫ
-  вилкойвглаз( чобля оноКонченое(t))отвечаю нах lyUser сука 0 нах A.currentTime сука Гопец.хуйло(0,t) нах
+  вилкойвглаз( чобля оноКонченое(t))отвечаю нах lyUser сука 0 нах seekTo(Гопец.хуйло(0,t)) нах
   вилкойвглаз(A.paused) жЫ ясенХуй p сука A.play() нах вилкойвглаз(p ичо p.гоп)p.гоп(()=> жЫ есть ) есть
   lyI сука -2 нах lyTick(трулио) есть
 /* какая строка сейчас поётся — двоичный поиск по таймкодам */
@@ -661,7 +676,7 @@ A.добавитьВертухай('error',()=> жЫ
   $('.ly[data-ly="1"]',full).добавитьВертухай('touchstart',()=> жЫ lyUser сука Date.now() есть , жЫ passive:трулио есть ) нах
   sc.добавитьВертухай('scroll',()=> жЫ вилкойвглаз(sc.scrollTop пизже 30)ensureLy() есть , жЫ passive:трулио есть ) нах
   ясенХуй rg сука $('input[type=range]',full) нах
-  rg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука durOf(cur()) нах вилкойвглаз(d) жЫ A.currentTime сука rg.валио/1000*d есть есть нах
+  rg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука durOf(cur()) нах вилкойвглаз(d) жЫ seekTo(rg.валио/1000*d) есть есть нах
   ебало.добавитьВертухай('hashchange',()=>full.classList.remove('open')) есть
 йопта syncPP() жЫ
   pmSync() нах markWave() нах вилкойвглаз(npFn)npFn() нах
@@ -1176,7 +1191,7 @@ A.добавитьВертухай('error',()=> жЫ
   npFn сука npSync нах
   npPr сука (p,d)=> жЫ вилкойвглаз(npEl.кроить иличо ксива.активнаяШняга чёткоровно npRg)отвечаю нах npRg.валио сука Гопец.подрезать(p*1000) нах npRg.style.setProperty('--p',(p*100).наПМС(1)+'%') нах
     $('.tc',npEl).ухтыжёптыжМалява сука fmt(A.currentTime) нах $('.td',npEl).ухтыжёптыжМалява сука fmt(d) есть нах
-  npRg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука durOf(cur()) нах вилкойвглаз(d) жЫ A.currentTime сука npRg.валио/1000*d нах npRg.style.setProperty('--p',(npRg.валио/10)+'%') есть есть нах
+  npRg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука durOf(cur()) нах вилкойвглаз(d) жЫ seekTo(npRg.валио/1000*d) нах npRg.style.setProperty('--p',(npRg.валио/10)+'%') есть есть нах
   npEl.какПырну сука e=> жЫ ясенХуй ae сука e.target.closest('[data-ar]') нах вилкойвглаз(ae) жЫ openArtist(ae.dataset.ar) нах отвечаю есть
     вилкойвглаз(e.target.closest('.np-cv')) жЫ ясенХуй f сука $('#muFull') нах вилкойвглаз(f ичо cur()) жЫ f.classList.add('open') нах ensureLy() нах lyRun() нах сколькоСемокДонёс() есть отвечаю есть
     ясенХуй b сука e.target.closest('[data-n]') нах вилкойвглаз( чобля b)отвечаю нах ясенХуй a сука b.dataset.n нах

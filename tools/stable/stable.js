@@ -12,6 +12,7 @@ window.BZSTABLE = {
   keep(v, t, soft) {
     v._raw = location.hash + t.innerHTML;
     if (!soft) return;
+    bzKeepMedia(v, t);
     const ready = new Map();
     v.querySelectorAll('img[data-bsrc]').forEach(i => {
       if (!i.complete || !i.naturalWidth) return;
@@ -26,12 +27,16 @@ window.BZSTABLE = {
   }
 };
 
+const bzSeen = new Set();
 /* картинки проявляются плавно, а не выскакивают (загруженные повторно не мигают: событие load не срабатывает) */
 document.addEventListener('load', e => {
   const i = e.target;
   if (i.tagName !== 'IMG' || i.dataset.faded || !i.animate || i.src.startsWith('data:image/gif')) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   i.dataset.faded = '1';
+  const k = i.dataset.bsrc || i.getAttribute('src');
+  if (bzSeen.has(k)) return;          // эту картинку уже показывали — без повторного «проявления»
+  bzSeen.add(k);
   i.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'});
 }, true);
 
@@ -56,3 +61,27 @@ new MutationObserver(list => {
     else n.querySelectorAll('img').forEach(i => { i.decoding = 'async'; });
   }
 }).observe(document.documentElement, {childList: true, subtree: true});
+
+/* чаты без морганий: уже загруженные картинки и видео переносим в новую разметку */
+window.bzKeepMedia = (from, to) => {
+  const key = e => e.tagName + '|' + e.className + '|' + (e.dataset.bsrc || e.getAttribute('src') || '');
+  const old = new Map();
+  from.querySelectorAll('img,video').forEach(e => { if (!e.dataset.bsrc && !e.getAttribute('src')) return; const k = key(e); if (!old.has(k)) old.set(k, []); old.get(k).push(e); });
+  to.querySelectorAll('img,video').forEach(e => { const o = (old.get(key(e)) || []).shift(); if (o) e.replaceWith(o); });
+};
+window.bzPut = (box, html) => {
+  if (box._bz === html && box.firstChild) return;   // ничего не изменилось — не перерисовываем
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  bzKeepMedia(box, t.content);
+  box.replaceChildren(t.content);
+  box._bz = html;
+};
+
+/* после тихого обновления экрана анимации появления не проигрываются заново */
+window.bzSettle = box => {
+  if (!box.getAnimations) return;
+  box.getAnimations({subtree: true}).forEach(a => {
+    if (a.effect && a.effect.getComputedTiming().iterations !== Infinity) { try { a.finish(); } catch (e) {} }
+  });
+};

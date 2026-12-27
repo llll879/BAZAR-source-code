@@ -5287,6 +5287,9 @@ html.bz-scrolling *,html.bz-scrolling *::before,html.bz-scrolling *::after{anima
 @media (pointer:coarse){
   html.bz-scrolling #app *,html.bz-scrolling #app *::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 }
+
+/* без «вспышки» при переходах: экран не проявляется из прозрачного (тема iOS анимирует сама) */
+@keyframes bzScreen{from{transform:translateY(8px)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -5306,6 +5309,7 @@ window.BZSTABLE = {
   keep(v, t, soft) {
     v._raw = location.hash + t.innerHTML;
     if (!soft) return;
+    bzKeepMedia(v, t);
     const ready = new Map();
     v.querySelectorAll('img[data-bsrc]').forEach(i => {
       if (!i.complete || !i.naturalWidth) return;
@@ -5320,12 +5324,16 @@ window.BZSTABLE = {
   }
 };
 
+const bzSeen = new Set();
 /* картинки проявляются плавно, а не выскакивают (загруженные повторно не мигают: событие load не срабатывает) */
 document.addEventListener('load', e => {
   const i = e.target;
   if (i.tagName !== 'IMG' || i.dataset.faded || !i.animate || i.src.startsWith('data:image/gif')) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   i.dataset.faded = '1';
+  const k = i.dataset.bsrc || i.getAttribute('src');
+  if (bzSeen.has(k)) return;          // эту картинку уже показывали — без повторного «проявления»
+  bzSeen.add(k);
   i.animate([{opacity: 0}, {opacity: 1}], {duration: 350, easing: 'ease-out'});
 }, true);
 
@@ -5350,6 +5358,30 @@ new MutationObserver(list => {
     else n.querySelectorAll('img').forEach(i => { i.decoding = 'async'; });
   }
 }).observe(document.documentElement, {childList: true, subtree: true});
+
+/* чаты без морганий: уже загруженные картинки и видео переносим в новую разметку */
+window.bzKeepMedia = (from, to) => {
+  const key = e => e.tagName + '|' + e.className + '|' + (e.dataset.bsrc || e.getAttribute('src') || '');
+  const old = new Map();
+  from.querySelectorAll('img,video').forEach(e => { if (!e.dataset.bsrc && !e.getAttribute('src')) return; const k = key(e); if (!old.has(k)) old.set(k, []); old.get(k).push(e); });
+  to.querySelectorAll('img,video').forEach(e => { const o = (old.get(key(e)) || []).shift(); if (o) e.replaceWith(o); });
+};
+window.bzPut = (box, html) => {
+  if (box._bz === html && box.firstChild) return;   // ничего не изменилось — не перерисовываем
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  bzKeepMedia(box, t.content);
+  box.replaceChildren(t.content);
+  box._bz = html;
+};
+
+/* после тихого обновления экрана анимации появления не проигрываются заново */
+window.bzSettle = box => {
+  if (!box.getAnimations) return;
+  box.getAnimations({subtree: true}).forEach(a => {
+    if (a.effect && a.effect.getComputedTiming().iterations !== Infinity) { try { a.finish(); } catch (e) {} }
+  });
+};
 </script>
 <script>
 "use strict" ;
@@ -7069,16 +7101,16 @@ async function viewChats(el) {
   function paint() {
     const qq = q.trim().toLowerCase(),all = items() ;
     { const sr = $('#stR',el) ; if(sr)sr.style.display = (arch || qq)?'none':'' }
-    $('#ch',el).innerHTML = arch && ! qq?`<div class="chead"><button class="ib round" id="aBack" type="button">${IC.back}</button><h2>Архив</h2><span style="width:42px"></span></div>`:`<div class="chead"><h2>Сообщения</h2><button class="ib round" id="newC" type="button" aria-label="Новый чат">${IC.compose}</button></div>` ;
+    bzPut($('#ch',el),arch && ! qq?`<div class="chead"><button class="ib round" id="aBack" type="button">${IC.back}</button><h2>Архив</h2><span style="width:42px"></span></div>`:`<div class="chead"><h2>Сообщения</h2><button class="ib round" id="newC" type="button" aria-label="Новый чат">${IC.compose}</button></div>`) ;
     const ab = $('#aBack',el) ; if(ab)ab.onclick = ()=> { arch = false ; paint() } ;
     const nc = $('#newC',el) ; if(nc)nc.onclick = newChatMenu ;
     let list ;
     if(qq) { list = all.filter(x=>(x.k === 'g'?x.g.title+' '+dr('g'+x.id):x.c.user.name+' '+(x.c.user.username || '')+' '+x.c.last+' '+dr(x.id)).toLowerCase().includes(qq)) ;
-      cl.innerHTML = list.length?`<div class="sec">Чаты</div>`+list.map(row).join(''):'' }
-    else if(arch) { list = all.filter(x=>x.arch) ; cl.innerHTML = list.map(row).join('') || '<div class="cl-empty">В архиве пока ничего нет.<br>Удерживайте чат в списке → «В архив».</div>' }
+      bzPut(cl,list.length?`<div class="sec">Чаты</div>`+list.map(row).join(''):'') }
+    else if(arch) { list = all.filter(x=>x.arch) ; bzPut(cl,list.map(row).join('') || '<div class="cl-empty">В архиве пока ничего нет.<br>Удерживайте чат в списке → «В архив».</div>') }
     else { list = all.filter(x=> ! x.arch) ; const ac = all.filter(x=>x.arch) ;
       const entry = ac.length?`<div class="crow arc" data-arch="1"><span class="av">${IC.archive}</span><span class="t"><b>Архив</b><small>${esc(ac.slice(0,3).map(lbl).join(', '))}</small></span><span class="r"><span class="cnt">${ac.length}</span></span></div>`:'' ;
-      cl.innerHTML = entry+(list.map(row).join('') || (ac.length?'':emptyBox('mail','Диалогов пока нет. Откройте чей-нибудь профиль и нажмите «Написать» или создайте группу (кнопка сверху).'))) }
+      bzPut(cl,entry+(list.map(row).join('') || (ac.length?'':emptyBox('mail','Диалогов пока нет. Откройте чей-нибудь профиль и нажмите «Написать» или создайте группу (кнопка сверху).')))) }
     if( ! qq)sres.innerHTML = '' }
   async function newChatMenu() { const r = await sheet([ { ic:'users',t:'Новая группа',k:'g' } , { ic:'news',t:'Новый канал',k:'c' } , { ic:'verified',t:'Секретный чат (E2E)',k:'sc' } , { ic:'smile',t:'Стикеры и эмодзи',k:'s' } ]) ; if( ! r)return ;
     if(r.k === 'sc')toast('Найдите человека и в его профиле нажмите 🔒') ;
@@ -7199,7 +7231,7 @@ async function viewChat(el,peer,G) {
       if(n && n._h === it.h) { old.delete(it.k) ; nodes.push(n) ; return }
       if(n && it.row && inPlace(n,it)) { old.delete(it.k) ; nodes.push(n) ; return }
       tp.innerHTML = it.h ; const nn = tp.content.firstElementChild ; nn._k = it.k ; nn._h = it.h ;
-      if(n) { old.delete(it.k) ; nn._rp = 1 ; n.replaceWith(nn) } else if(it.row)fresh.push(nn) ;
+      if(n) { old.delete(it.k) ; nn._rp = 1 ; bzKeepMedia(n,nn) ; n.replaceWith(nn) } else if(it.row)fresh.push(nn) ;
       nodes.push(nn) } ) ;
     /* Порядок правим минимально: уже стоящие на месте строки не трогаем. Раньше любой посторонний узел в списке (служебный блок, запись голосового)
        сбивал «курсор», и КАЖДАЯ следующая строка переставлялась insertBefore — браузер считал её вставленной заново, и весь список мигал при отправке */
@@ -8577,7 +8609,7 @@ const markWave = ()=> { const id = wave && waveSel?waveSel.id:'',my = ! ! (wave 
     const on = b.dataset.w?( ! ! id && b.dataset.w === id):my ;
     if(b.classList.contains('wvon')!==on)b.classList.toggle('wvon',on) ;
     const g = $('.cd-go',b) ; if(g) { const h = on && ! A.paused?MI.pause:MI.play ; if(g._h!==h) { g._h = h ; g.innerHTML = h } } } ) } ;
-const ymOr = p=>tracks(Object.assign( { src:'ym',limit:30 } ,p)) ;
+const ymOr = p=>tracks(Object.assign( { src:'sc',limit:30 } ,p)) ;
 /* умный поиск: сервер сам чинит раскладку/транслит, берёт подсказки Яндекса; ai=1 — ещё и Gemini (при его сбое просто пусто) */
 const searchApi = (q,ai,src)=>api('/music/search?q='+encodeURIComponent(q)+(ai?'&ai=1':'')+(src?'&src='+src:'')).then(d=>( { artists:d.artists || [],tracks:(d.tracks || []).map(norm),fixed:d.fixed || '' } )) ;
 const searchAll = async(q,n)=>(await searchApi(q)).tracks.slice(0,n) ;
@@ -8634,7 +8666,23 @@ const skel = n=>'<div class="mu-skel"></div>'.repeat(n || 6) ;
 /* ---------- плеер ---------- */
 const uiOn = ()=> { const a = $('#app') ; if(a)a.classList.add('mu-on') } ;
 function start(arr,i) { waveGen ++ ; wave = 0 ; waveSel = null ; Q = arr.slice() ; fxUser = 1 ; playAt(i) }
+let seekAt=0;
+function seekTo(v){
+  seekAt=v; const s=A.seekable;
+  if(!/music\/stream/.test(A.src)||/full=1/.test(A.src)||(isFinite(A.duration)&&s.length&&s.end(s.length-1)>=v)){A.currentTime=v;return}
+  const play=!A.paused;
+  A.addEventListener('loadedmetadata',()=>{A.currentTime=seekAt;if(play)A.play().catch(()=>{})},{once:true});
+  A.src=A.src+'&full=1';
+}
+/* старые сохранённые треки (id «y…») ищем в SoundCloud по названию */
+async function fromOld(i){
+  const t=Q[i];
+  try{const l=await tracks({src:'sc',k:'search',q:(t.a+' '+t.t).slice(0,100),limit:5});
+    if(l[0]&&Q[i]===t){Q[i]=l[0];playAt(i);return}}catch(e){}
+  toast('Трек не найден в SoundCloud',1);
+}
 function playAt(i) {
+  if(Q[i]&&/^y\d/.test(Q[i].id)&&!dlHas(Q[i].id)){fromOld(i);return}
   const t = Q[i] ; if( ! t)return ; qi = i ;
   { const u = fxUser ; fxUser = 0 ; if(u && isLiked(t.id))fxOpen(t) }
   if(NM() && ! permAsked) { permAsked = 1 ; try { window.EXGPerm && EXGPerm.ensure('notif').then(()=>nat(true)) } catch(e) { } }   /* Android 13+: без разрешения на уведомления шторки с плеером не будет */
@@ -8682,10 +8730,7 @@ async function recoWave(append) {
   catch(e) { return null } }
 /* в волну попадают только треки, для которых сервер нашёл звук в SoundCloud */
 let waveGen = 0 ;
-async function avail(arr) {
-  const ids = arr.map(t=>t.id).filter(id=>/^y\d+$/.test(id)) ; if( ! ids.length)return arr ;
-  try { const d = await api('/music/check', { method:'POST',body: { ids } } ),bad = new Set((d && d.bad) || []) ; return arr.filter(t=> ! bad.has(t.id)) }
-  catch(e) { return arr } }
+async function avail(arr) { return arr }
 async function waveFill(rest,gen) {
   while(rest.length) { const part = await avail(rest.slice(0,8)) ; rest = rest.slice(8) ;
     if(gen!==waveGen || ! wave)return ;
@@ -8698,8 +8743,10 @@ async function loadWave(append,w) {
     let l,pers = false ;
     if(w)l = await ymOr( { k:'mix',q:wavePick(w),v:Math.floor(Math.random()*6),limit:50 } ) ;      /* тематическая волна: запрос Яндекса */
     else {
-      l = await recoWave(append) ; pers = ! ! l ;
-      if( ! l) { const g = GENRES[Math.floor(Math.random()*GENRES.length)][0] ; l = await ymOr( { k:'mix',q:GQ[g] || 'русские хиты',limit:50 } ) } }
+      l=await tracks({src:'sc',k:'hits',limit:12,v:Date.now()});
+      l=shuffled(l);
+      recoWave(append).then(r=>{if(r&&gen===waveGen&&wave){const have=new Set(Q.map(x=>x.id));Q=Q.concat(r.filter(x=>!have.has(x.id)&&!blocked(x)))}}).catch(()=>{});
+    }
     l = l.filter(x=> ! blocked(x)) ;
     if( ! pers)l = shuffled(l) ;
     let rest = l ; l = [] ;                                 /* первые проверяем сразу и включаем, остальные — в фоне */
@@ -8746,7 +8793,7 @@ window.__exgMedia = function(a) {
     else if(a === 'next')next(false) ;
     else if(a === 'prev')prev() ;
     else if(a === 'stop')stop() ;
-    else if(a && a.indexOf('seek:') === 0) { const v = +a.slice(5) ; if(isFinite(v)) { A.currentTime = v/1000 ; nat(true) } }
+    else if(a && a.indexOf('seek:') === 0) { const v = +a.slice(5) ; if(isFinite(v)) { seekTo(v/1000) ; nat(true) } }
   } catch(e) { } } ;
 function session() {
   const t = cur() ; if( ! t || qi < 0)return ;
@@ -8758,9 +8805,9 @@ function session() {
       h('pause',()=> { if( ! A.paused)A.pause() } ) ;
       h('stop',()=>stop()) ;
       h('nexttrack',()=>next(false)) ; h('previoustrack',prev) ;
-      h('seekbackward',d=> { A.currentTime = Math.max(0,A.currentTime-((d && d.seekOffset) || 10)) } ) ;
-      h('seekforward',d=> { const m = durOf(cur()) || 1e9 ; A.currentTime = Math.min(m,A.currentTime+((d && d.seekOffset) || 10)) } ) ;
-      h('seekto',d=> { if(d && isFinite(d.seekTime)) { if(d.fastSeek && A.fastSeek)A.fastSeek(d.seekTime) ; else A.currentTime = d.seekTime ; posState() } } ) }
+      h('seekbackward',d=> { seekTo(Math.max(0,A.currentTime-((d && d.seekOffset) || 10))) } ) ;
+      h('seekforward',d=> { const m = durOf(cur()) || 1e9 ; seekTo(Math.min(m,A.currentTime+((d && d.seekOffset) || 10))) } ) ;
+      h('seekto',d=> { if(d && isFinite(d.seekTime)) { if(d.fastSeek && A.fastSeek)A.fastSeek(d.seekTime) ; else seekTo(d.seekTime) ; posState() } } ) }
     syncState() }
   nat(true) }
 function syncState() {
@@ -8827,7 +8874,7 @@ function flipTo(on) {
   fl.classList.toggle('on', ! ! on) ; fl.setAttribute('aria-label',on?'Вернуть обложку':'Показать текст песни') ;
   if(on) { ensureLy() ; setTimeout(()=> { lyUser = 0 ; lyI = -2 ; const b = $('.ly[data-ly="1"]',f) ; if(b)b.style.setProperty('--pad',Math.round(b.clientHeight*.4)+'px') ; lyTick(true) } ,520) } }
 function lySeek(t) {
-  if( ! isFinite(t))return ; lyUser = 0 ; A.currentTime = Math.max(0,t) ;
+  if( ! isFinite(t))return ; lyUser = 0 ; seekTo(Math.max(0,t)) ;
   if(A.paused) { const p = A.play() ; if(p && p.catch)p.catch(()=> { } ) }
   lyI = -2 ; lyTick(true) }
 /* какая строка сейчас поётся — двоичный поиск по таймкодам */
@@ -9009,7 +9056,7 @@ function bindUi(app) {
   $('.ly[data-ly="1"]',full).addEventListener('touchstart',()=> { lyUser = Date.now() } , { passive:true } ) ;
   sc.addEventListener('scroll',()=> { if(sc.scrollTop > 30)ensureLy() } , { passive:true } ) ;
   const rg = $('input[type=range]',full) ;
-  rg.oninput = ()=> { const d = durOf(cur()) ; if(d) { A.currentTime = rg.value/1000*d } } ;
+  rg.oninput = ()=> { const d = durOf(cur()) ; if(d) { seekTo(rg.value/1000*d) } } ;
   window.addEventListener('hashchange',()=>full.classList.remove('open')) }
 function syncPP() {
   pmSync() ; markWave() ; if(npFn)npFn() ;
@@ -9524,7 +9571,7 @@ function view(el) {
   npFn = npSync ;
   npPr = (p,d)=> { if(npEl.hidden || document.activeElement === npRg)return ; npRg.value = Math.round(p*1000) ; npRg.style.setProperty('--p',(p*100).toFixed(1)+'%') ;
     $('.tc',npEl).textContent = fmt(A.currentTime) ; $('.td',npEl).textContent = fmt(d) } ;
-  npRg.oninput = ()=> { const d = durOf(cur()) ; if(d) { A.currentTime = npRg.value/1000*d ; npRg.style.setProperty('--p',(npRg.value/10)+'%') } } ;
+  npRg.oninput = ()=> { const d = durOf(cur()) ; if(d) { seekTo(npRg.value/1000*d) ; npRg.style.setProperty('--p',(npRg.value/10)+'%') } } ;
   npEl.onclick = e=> { const ae = e.target.closest('[data-ar]') ; if(ae) { openArtist(ae.dataset.ar) ; return }
     if(e.target.closest('.np-cv')) { const f = $('#muFull') ; if(f && cur()) { f.classList.add('open') ; ensureLy() ; lyRun() ; progress() } return }
     const b = e.target.closest('[data-n]') ; if( ! b)return ; const a = b.dataset.n ;
@@ -13537,7 +13584,7 @@ async function render() {
     if(r === 'c' || r === 'g') { if(window.IOSMO && IOSMO.settle) { await IOSMO.settle() ; if(my!==rid)return } if(window.FX && FX.settle) { await FX.settle() ; if(my!==rid)return } }
     if(soft && window.BZSTABLE.same(v,t))return ;
     window.BZSTABLE.keep(v,t,soft) ;
-    v.innerHTML = '' ; if( ! soft) { v.classList.remove('enter') ; void v.offsetWidth ; v.classList.add('enter') ; clearTimeout(enT) ; enT = setTimeout(()=>v.classList.remove('enter'),950) } v.appendChild(t) ; if(soft)v.scrollTop = st0 ;
+    if( ! soft) { v.innerHTML = '' ; v.classList.remove('enter') ; void v.offsetWidth ; v.classList.add('enter') ; clearTimeout(enT) ; enT = setTimeout(()=>v.classList.remove('enter'),950) } if(soft)v.replaceChildren(t) ; else v.appendChild(t) ; if(soft)bzSettle(v) ; if(soft)v.scrollTop = st0 ;
     paintAv('#hdrAv2') ; chrome() ; if(window.KVX)KVX.sync() ;
     if(r === 'c' || r === 'g' || r === 'sc') { v.style.overflow = 'hidden' ; t.style.height = '100%' ; const lg = $('#log',t) ; if(lg)lg.scrollTop = lg.scrollHeight } else v.style.overflow = '' ;
   } catch(e) { if(my === rid && ! soft)v.innerHTML = `<div class="empty"><div class="big">${IC.bellbig}</div>${esc(e.message)}<br><br><button class="btn ghost" onclick="render()">Повторить</button></div>` }

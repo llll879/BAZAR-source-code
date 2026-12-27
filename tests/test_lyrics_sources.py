@@ -10,8 +10,7 @@ import unittest
 SRC = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "forum.py"), encoding="utf-8").read()
 ns = {"re": re, "difflib": difflib, "_html": _html}
 exec(SRC[SRC.index("_RU2EN = dict"):SRC.index("def _variants(q):")], ns)
-exec(SRC[SRC.index("def _match(name"):SRC.index("def _ym_art(")], ns)
-exec(SRC[SRC.index("def _title_like("):SRC.index("async def _ym_resolve_pick")], ns)
+exec(SRC[SRC.index("def _match(name"):SRC.index("# --- Gemini")], ns)
 exec(SRC[SRC.index("def _plain_clean("):SRC.index("async def _lrclib")], ns)
 exec(SRC[SRC.index("def _first_artist("):SRC.index("async def _ly_get")], ns)
 
