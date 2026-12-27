@@ -273,6 +273,28 @@ textarea.inp{resize:none;min-height:130px;height:auto}
 .pname{font-family:var(--serif);font-size:min(2.125rem,10.46vw);font-weight:600;margin:16px 0 0;display:flex;align-items:center;gap:10px;line-height:1.1;flex-wrap:wrap}
 .pname svg{width:26px;height:26px;color:var(--gold)}
 .puser{color:#b4b4b4;margin-top:2px;font-size:1rem}
+.av.bot,.av.bot img{border-radius:30%!important}
+.bot-tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;background:var(--acc-soft);color:var(--acc);font-size:.6875rem;font-weight:600;vertical-align:2px}
+.bot-intro{margin:auto;max-width:300px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;border:1px solid var(--line);border-radius:20px;background:var(--glass)}
+.bot-intro p{margin:0;color:var(--dim);overflow-wrap:anywhere}
+.bot-start{position:sticky;bottom:0;z-index:7;padding:10px 12px calc(10px + var(--safe-b));background:var(--bg)}
+.bot-start .btn{width:100%;min-height:52px}
+.cform .bot-menu{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--acc-soft);color:var(--acc);font:700 1.25rem monospace;cursor:pointer}
+.bot-page{padding:calc(10px + var(--safe-t)) 16px 32px;display:flex;flex-direction:column;gap:12px}
+.bot-top{display:flex;justify-content:space-between}
+.bot-cover img,.bot-cover video{width:100%;height:140px;object-fit:cover;border-radius:20px;display:block}
+.bot-head{display:flex;align-items:center;gap:14px}
+.bot-head h2{margin:0;font-size:1.375rem;overflow-wrap:anywhere}
+.bot-head small{color:var(--dim)}
+.bot-acts{display:flex;flex-wrap:wrap;gap:8px}
+.bot-acts .btn{flex:1}
+.bot-card{border:1px solid var(--line);border-radius:18px;background:var(--glass);padding:14px 16px;overflow-wrap:anywhere}
+.bot-card p{margin:4px 0 0}
+.bot-cmds{padding:4px 16px}
+.bot-cmds button{display:flex;gap:12px;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bot-cmds button:last-child{border-bottom:0}
+.bot-cmds b{color:var(--acc)}
+.bot-cmds span{color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .pstat{display:flex;align-items:center;gap:8px;color:#a8a8a8;font-size:0.8438rem;margin-top:8px}
 .pstat i{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .pbio{margin:10px 0 0;color:#d7d3e8}
@@ -6050,7 +6072,7 @@ const BADGE = {
  a:'<svg class="bi adm" viewBox="0 0 24 24" aria-label="Админ"><title>Админ</title><path d="M12 2.7 20 5.9v5.5c0 5-3.3 8.5-8 10.1-4.7-1.6-8-5.1-8-10.1V5.9z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M12 7.3c.5 2.6 1.6 3.7 4.3 4.2-2.7.5-3.8 1.6-4.3 4.3-.5-2.7-1.6-3.8-4.3-4.3 2.7-.5 3.8-1.6 4.3-4.2z" fill="currentColor"/></svg>'
 } ;
 function tags(sb) { let e = '' ; sb = (sb || '').replace(/\{(\d+)\}/,(m,id)=> { e = id ; return'' } ) ; return sb.split('').map(c=>c === 'p' && e?`<span class="prem cust" title="BAZAR Premium"><img data-bsrc="/forum/api/stickers/img/${e}" alt="✦"></span>`:BADGE[c] || ( { b:'<span class="tag bad">BAD REP</span>',s:'<span class="tag bad">SCAM</span>' } [c] || '')).join('') }
-function av(u,cls = '') { const l = esc((u.name || '?').trim().charAt(0).toUpperCase()) ; return `<span class="av ${cls}" data-href="#/u/${u.id}">${l}${u.av?`<img data-bsrc="/forum/api/avatar/${u.id}${S.avv?'?v='+S.avv:''}" onerror="this.remove()" alt="">`:''}</span>` }
+function av(u,cls = '') { const l = esc((u.name || '?').trim().charAt(0).toUpperCase()) ; return `<span class="av ${cls}${isBot(u.id)?' bot':''}" data-href="#/u/${u.id}">${l}${u.av?`<img data-bsrc="/forum/api/avatar/${u.id}${S.avv?'?v='+S.avv:''}" onerror="this.remove()" alt="">`:''}</span>` }
 /* ---------- офлайн: кэш ответов (IndexedDB) и состояние связи ----------
    Пока сеть есть, каждый успешный GET копируется в кэш. Без сети экраны открываются из кэша (данные «как были»),
    сверху горит «Соединение…», а как только сервер снова отвечает — экран обновляется. Отправка чего-либо без сети невозможна. */
@@ -6697,6 +6719,7 @@ function devList(kind){
   more.onclick = load; load() }
 
 async function viewUser(el,id) {
+  if(isBot(id)) return viewBot(el,+id) ;
   const [d,x] = await Promise.all([api('/user?id='+id),api('/x/profile?id='+id).catch(()=>null)]) ;
   const u = d.user,own = d.me ;
   const biz = ! ! x && x.biz!==false ;   // бизнес-аккаунт (через Telegram): рейтинг, отзывы, сделки, проекты, VETRIXBASE; у обычного их нет
@@ -7251,7 +7274,7 @@ async function viewChats(el) {
     if(c.saved)return `<div class="crow" data-href="#/c/${SAVED}" data-id="${SAVED}">${SAVED_AV('l')}<span class="t"><b>Избранное</b><small>${draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:fmtPrev(c.last,qq)}</small></span><span class="r">${c.ts?ago(c.ts).replace(' назад',''):''}</span></div>` ;
     const sub = draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:`${c.mine?'Вы: ':''}${fmtPrev(c.last,qq)}` ;
     const un = c.unread?`<span class="dot${c.muted?' mute':''}" title="${c.unread}">${c.unread>99?'99+':c.unread}</span>`:(c.pin?`<span class="pn">${IC.pin}</span>`:'') ;
-    return `<div class="crow" data-href="#/c/${c.user.id}" data-id="${c.user.id}">${c.support?'<span class="av l sup" data-href="#/u/'+c.user.id+'">BAZAR'+(c.user.av?'<img data-bsrc="/forum/api/avatar/'+c.user.id+(S.avv?'?v='+S.avv:'')+'" onerror="this.remove()" alt="">':'')+'</span>':av(c.user,'l')}<span class="t"><b><span class="nmt">${hlStr(c.user.name,qq)}</span>${c.support?IC.verified:tags(c.user.sb)}${c.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(c.ts).replace(' назад','')}${un}</span></div>` } ;
+    return `<div class="crow" data-href="#/c/${c.user.id}" data-id="${c.user.id}">${c.support?'<span class="av l sup" data-href="#/u/'+c.user.id+'">BAZAR'+(c.user.av?'<img data-bsrc="/forum/api/avatar/'+c.user.id+(S.avv?'?v='+S.avv:'')+'" onerror="this.remove()" alt="">':'')+'</span>':av(c.user,'l')}<span class="t"><b><span class="nmt">${hlStr(c.user.name,qq)}</span>${c.support?IC.verified:tags(c.user.sb)+(isBot(c.user.id)?botTag():'')}${c.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(c.ts).replace(' назад','')}${un}</span></div>` } ;
   const grow = g=> { const draft = dr('g'+g.id),qq = q.trim() ;
     const sub = draft?`<span class="dr">Черновик:</span> ${hlStr(draft.slice(0,100),qq)}`:fmtPrev(g.last || 'Нет сообщений',qq) ;
     const un = g.unread?`<span class="dot${g.muted?' mute':''}" title="${g.unread}"></span>`:(g.pin?`<span class="pn">${IC.pin}</span>`:'') ;
@@ -7358,7 +7381,7 @@ async function viewChat(el,peer,G) {
     else inner = `<div class="msg ${vme?'me':''}">${fmt(m.body)}${lpSlot(m.body)}<small>${tk}</small></div>` ;
     if(k === 'tx' || k === 'mm' || k === 'mf')inner = inner.replace(/^(<div[^>]*>)/,'$1'+hd) ;   // цитата и «переслано» внутри пузыря
     else inner = (m.fwd?fwdHtml(m).replace('class="fw"','class="fw solo"'):'')+quoteHtml(m,true)+inner ;      // у голосовых и кружков — над ними
-    return `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k === 'mm'?'mm':''}${k === 'st'?' st':''}${k === 'gf'?' gf':''}${sel && sel.has(+m.id)?' sl':''}${m.tmp && m.state === 'send'?' pend':''}${m.tmp && m.state === 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp && m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] || { } ).sb)}</div>`:''}${inner}${m.kb?`<div class="ikb">${m.kb.map(w=>`<div>${w.map(b=>b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.text)} ↗</a>`:`<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('')}</div>`).join('')}</div>`:''}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` } ;
+    return `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k === 'mm'?'mm':''}${k === 'st'?' st':''}${k === 'gf'?' gf':''}${sel && sel.has(+m.id)?' sl':''}${m.tmp && m.state === 'send'?' pend':''}${m.tmp && m.state === 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp && m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] || { } ).sb)}${isBot(m.uid)?botTag():''}</div>`:''}${inner}${m.kb?`<div class="ikb">${m.kb.map(w=>`<div>${w.map(b=>b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.text)} ↗</a>`:`<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('')}</div>`).join('')}</div>`:''}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` } ;
   const dayLbl = ts=> { const d = new Date(ts*1000),n = new Date(),y = new Date(Date.now()-864e5) ; const same = (a,b)=>a.toDateString() === b.toDateString() ;
     return same(d,n)?'Сегодня':same(d,y)?'Вчера':d.toLocaleDateString('ru-RU', { day:'numeric',month:'long',year:d.getFullYear()!==n.getFullYear()?'numeric':undefined } ) } ;
   const seenLbl = ts=> { const d = new Date(ts*1000),n = new Date(),s = n-d ; if(s < 864e5 && d.toDateString() === n.toDateString())return 'сегодня в '+clock(ts) ;
@@ -7416,20 +7439,20 @@ async function viewChat(el,peer,G) {
     if( ! pinList.length) { pinBar.hidden = true ; return }
     if(pinIdx >= pinList.length)pinIdx = 0 ; const p = pinList[pinIdx] ;
     pinBar.hidden = false ; $('b',pinBar).textContent = 'Закреплённое сообщение'+(pinList.length > 1?' #'+(pinList.length-pinIdx):'') ; $('span',pinBar).innerHTML = fmtPrev(p.text) }
-  const subLine = d=>G?gSub(d):peer === SAVED?'заметки и файлы':d.recording === 'video'?'записывает видеосообщение…':d.recording?'записывает голосовое…':d.typing?'печатает…':
+  const subLine = d=>G?gSub(d):peer === SAVED?'заметки и файлы':d.recording === 'video'?'записывает видеосообщение…':d.recording?'записывает голосовое…':d.typing?'печатает…':isBot(peer)?'бот':
     d.support_mode!==undefined?(d.peer.username?'@'+d.peer.username:''):d.online?'в сети':d.seen?'был(а) '+seenLbl(d.seen):d.seen_hidden?'был(а) недавно':(d.peer.username?'@'+d.peer.username:'был(а) недавно') ;
   const apply = (d,force)=> { CHATC.set(ck,d) ;
     if(G) { grp = d.group ; users = d.users || { } ; d.peer = { id:grp.id,name:grp.title,username:'' } } else peerU = d.peer ;
     pname = d.peer.name ; cur = d.messages ; pinList = d.pins || [] ; csSync() ;
     if(sel) { for(const id of [...sel])if( ! byId(id))sel.delete(id) ; selUpdate() }
-    if( ! hdrDone) { hdrDone = true ; const hh = $('#chH',el),me_ = ! G && peer === SAVED ; if( ! me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/ci/'+d.peer.id) ; hh.innerHTML = `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.name)}</span>${G || me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` ; if(!G){const ha=hh.querySelector('.av[data-href]');if(ha)ha.removeAttribute('data-href')} }
+    if( ! hdrDone) { hdrDone = true ; const hh = $('#chH',el),me_ = ! G && peer === SAVED ; if( ! me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:(isBot(d.peer.id)?'#/u/':'#/ci/')+d.peer.id) ; hh.innerHTML = `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.name)}</span>${G || me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` ; if(!G){const ha=hh.querySelector('.av[data-href]');if(ha)ha.removeAttribute('data-href')} }
     const sub = $('#chSub',el) ; if(sub) { const t = subLine(d) ; if(sub.textContent!==t)sub.textContent = t ; sub.classList.toggle('typing', ! ! ((G?(d.typing || []).length:d.typing) || d.recording)) }
     $('.cform',el).style.display = (d.blocked || (G && ! grp.can_post))?'none':'' ; if(d.blocked || (G && ! grp.can_post))clearBar() ; if(G)gBarSync() ;
     isSup = d.support_mode!==undefined ; CALL.headSync(el,G,grp,isSup,d) ;
     if(d.support_mode!==undefined) { const bar = $('#supBar',el) ; if(sup!==d.support_mode) { sup = d.support_mode ; bar.hidden = false ; bar.innerHTML = sup === 'ai'?'<span>Отвечает ИИ. Нужен человек?</span><button class="btn sm" id="opB">Позвать оператора</button>':sup === 'waiting'?'<span>Оператор вызван — ответит здесь</span><button class="btn ghost sm" id="opC">Отменить</button>':'<span>С вами на связи оператор</span><button class="btn ghost sm" id="opC">Вернуться к ИИ</button>' ;
       const o = $('#opB',bar) ; if(o)o.onclick = async()=> { o.disabled = true ; try { await post_('/support/operator') ; draw() } catch(e) { toast(e.message,1) ; o.disabled = false } } ;
       const c = $('#opC',bar) ; if(c)c.onclick = async()=> { if(sup === 'operator' && ! await confirmBox('Завершить разговор с оператором и продолжить с ИИ?'))return ; try { await post_('/support/cancel') ; draw(true) } catch(e) { toast(e.message,1) } } } }
-    drawPins() ; renderLog(d.messages,force) } ;
+    drawPins() ; renderLog(d.messages,force) ; if(!G) botSync(el,d,()=>draw(true)) } ;
   const draw = force=> { const my = ++ dq ; return api(X.list(lim)).then(d=> { if(my < dApplied)return ; dApplied = my ; apply(d,force) } ) } ;   // устаревший ответ не затирает более свежий
   const cached = ! S.jump?CHATC.get(ck):null ;
   if(cached) { apply(cached,true) ; draw().catch(()=> { } ) } else await draw(true) ;     // есть кэш — чат показывается сразу, обновление идёт фоном
@@ -8193,7 +8216,7 @@ async function addMembersSheet(gid,done) {
   document.body.appendChild(bg) }
 async function viewGroupInfo(el,id) {
   let i = await api('/groups/info?id='+id),mm = await api('/groups/members?id='+id),members = mm.members,edit = false ;
-  const mrow = x=>`<div class="crow" data-mem="${x.user.id}" data-role="${x.role}">${av(x.user,'m')}<span class="t"><b>${esc(x.user.name)}${tags(x.user.sb)}</b><small>${x.user.username?'@'+esc(x.user.username):''}</small></span><span class="r">${x.role === 'owner'?'Владелец':x.role === 'admin'?'Админ':''}</span></div>` ;
+  const mrow = x=>`<div class="crow" data-mem="${x.user.id}" data-role="${x.role}">${av(x.user,'m')}<span class="t"><b>${esc(x.user.name)}${tags(x.user.sb)}</b><small>${isBot(x.user.id)?'бот':x.user.username?'@'+esc(x.user.username):''}</small></span><span class="r">${x.role === 'owner'?'Владелец':x.role === 'admin'?'Админ':''}</span></div>` ;
   const reload = async()=> { i = await api('/groups/info?id='+id) ; mm = await api('/groups/members?id='+id) ; members = mm.members ; paint() } ;
   const gLink = ()=>i.username || (i.invite?'+'+i.invite:'') ;
   function paint() {
@@ -10574,9 +10597,11 @@ async function viewBots(el) { const draw = d => { const docs = (BASE || location
     el.innerHTML = `${head('Мои боты')}<div style="padding:0 16px 24px;display:flex;flex-direction:column;gap:10px">
       <input class="inp" id="btT" maxlength="64" placeholder="Название бота"><input class="inp" id="btU" maxlength="32" autocapitalize="off" placeholder="Юзернейм латиницей, например shop_bot"><button class="btn" id="btNew">Создать бота</button>
       ${d.bots.map(b=>`<div class="sec">${esc(b.title)} · @${esc(b.username)} · пользователей: ${b.users}</div>
+        <div style="display:flex;align-items:center;gap:12px">${av({ id:b.id, name:b.title, av:b.av },'l')}<div class="pr-pick" style="padding:0"><button class="btn sm ghost" data-ph="avatar" data-id="${b.id}">Сменить аватар</button>${b.av ? `<button class="btn sm ghost" data-ph="avatar" data-rm="1" data-id="${b.id}">Убрать аватар</button>` : ''}<button class="btn sm ghost" data-ph="banner" data-id="${b.id}">Сменить обложку</button>${b.bn ? `<button class="btn sm ghost" data-ph="banner" data-rm="1" data-id="${b.id}">Убрать обложку</button>` : ''}</div></div>
+        <input class="inp" data-pn="${b.id}" maxlength="64" placeholder="Название бота" value="${esc(b.title)}"><input class="inp" data-pu="${b.id}" maxlength="32" autocapitalize="off" placeholder="Юзернейм, заканчивается на bot" value="${esc(b.username)}"><textarea class="inp" rows="3" data-pa="${b.id}" maxlength="500" placeholder="Описание в профиле бота">${esc(b.about)}</textarea><button class="btn sm" data-a="profile" data-id="${b.id}">Сохранить профиль</button>
         <textarea class="inp" rows="5" data-cmd="${b.id}" placeholder="/start Привет!&#10;/price Прайс: 300 ₽">${esc(b.commands)}</textarea>
         <small style="color:var(--dim)">Одна команда на строку: /команда ответ. Перенос строки в ответе — \\n</small>
-        <div class="pr-pick" style="padding:0"><button class="btn sm" data-a="save" data-id="${b.id}">Сохранить</button><button class="btn sm ghost" data-href="#/c/${b.id}">Открыть чат</button><button class="btn sm ghost" data-a="copy" data-id="${b.id}">Скопировать токен</button><button class="btn sm ghost" data-a="revoke" data-id="${b.id}">Новый токен</button><button class="btn sm ghost" data-a="delete" data-id="${b.id}">Удалить</button></div>
+        <div class="pr-pick" style="padding:0"><button class="btn sm" data-a="save" data-id="${b.id}">Сохранить команды</button><button class="btn sm ghost" data-href="#/c/${b.id}">Открыть чат</button><button class="btn sm ghost" data-a="copy" data-id="${b.id}">Скопировать токен</button><button class="btn sm ghost" data-a="revoke" data-id="${b.id}">Новый токен</button><button class="btn sm ghost" data-a="delete" data-id="${b.id}">Удалить</button></div>
         <input class="inp" data-at="${b.id}" maxlength="30" placeholder="Текст кнопки мини-аппа" value="${esc(b.app_title)}"><textarea class="inp" rows="4" data-as="${b.id}" spellcheck="false" placeholder="Ссылка https://… или HTML-код приложения. Пусто — без мини-аппа">${esc(b.app_src)}</textarea><button class="btn sm" data-a="app" data-id="${b.id}">Сохранить мини-апп</button>`).join('')}
       <div class="sec">Доступ бота к моему аккаунту</div><small id="acInfo" style="color:var(--dim)"></small><input class="inp" id="acU" autocapitalize="off" placeholder="Юзернейм бота"><label><input type="checkbox" id="acR"> Разрешить отвечать от моего имени</label><button class="btn" id="acOn" type="button">Подключить</button><button class="btn ghost" id="acOff" type="button">Отключить бота</button><div class="sec">Для разработчиков</div><a class="btn" href="${docs}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Документация Bot API</a><button class="btn ghost" id="btDocs" type="button">Скопировать ссылку для ИИ</button><small style="color:var(--dim);overflow-wrap:anywhere">${esc(docs)}</small></div>` ;
     const send = async body => { try { draw(await post_('/bots',body)) ; toast('Готово') } catch(x) { toast(x.message,1) } } ;
@@ -10590,10 +10615,73 @@ async function viewBots(el) { const draw = d => { const docs = (BASE || location
     $('#btNew',el).onclick = ()=> send({ title:$('#btT',el).value, username:$('#btU',el).value }) ;
     el.querySelectorAll('[data-a]').forEach(btn => btn.onclick = async()=> { const id = +btn.dataset.id, a = btn.dataset.a, bot = d.bots.find(x=>x.id === id) ;
       if(a === 'copy') { try { await navigator.clipboard.writeText(bot.token) ; toast('Токен скопирован') } catch(x) { toast(bot.token) } return }
+      if(a === 'profile') return send({ id, title:$(`[data-pn="${id}"]`,el).value, username:$(`[data-pu="${id}"]`,el).value, about:$(`[data-pa="${id}"]`,el).value }) ;
       if(a === 'app') return send({ id, app_title:$(`[data-at="${id}"]`,el).value, app_src:$(`[data-as="${id}"]`,el).value }) ;
       if(a === 'save') return send({ id, commands:$(`[data-cmd="${id}"]`,el).value }) ;
-      if(await confirmBox(a === 'delete' ? 'Удалить бота навсегда?' : 'Выпустить новый токен? Старый перестанет работать.')) send({ id, [a]:true }) }) } ;
+      if(await confirmBox(a === 'delete' ? 'Удалить бота навсегда?' : 'Выпустить новый токен? Старый перестанет работать.')) send({ id, [a]:true }) }) ;
+  // аватар и обложка; поля, которые ещё не сохранены, при перерисовке не теряем
+    el.querySelectorAll('[data-ph]').forEach(btn => btn.onclick = async()=> { const id = btn.dataset.id, kind = btn.dataset.ph ;
+      const upload = async file => { const fd = new FormData() ; fd.append('id',id) ; fd.append('kind',kind) ;
+        if(!file) fd.append('remove','1') ;
+        try { if(file) { const video = file.type.startsWith('video/') ; fd.append('file', video ? file : await compress(file), video ? 'banner.mp4' : 'i.jpg') }
+          await api('/bots/photo',{ method:'POST', form:fd }) ; S.avv = Date.now() ; const fields = '[data-pn],[data-pu],[data-pa],[data-cmd],[data-at],[data-as]' ;
+          const typed = [...el.querySelectorAll(fields)].map(x=>x.value) ; draw(await api('/bots')) ;
+          el.querySelectorAll(fields).forEach((x,i)=> x.value = typed[i]) ; toast('Готово') } catch(x) { toast(x.message,1) } } ;
+      if(btn.dataset.rm) return upload(null) ;
+      if(kind === 'banner') pickFiles('image/*,video/mp4,video/webm', fs => upload(fs[0])) ; else pickImg(fs => upload(fs[0]),'image/*') }) } ;
   draw(await api('/bots')) }
+
+/* ---------- как выглядят боты: чат и профиль ---------- */
+function isBot(id) { return +id >= 7000000000000000 }
+function botTag() { return '<span class="bot-tag">бот</span>' }
+async function botSay(id, text) { try { await post_('/messages',{ peer:id, text }) ; return true } catch(x) { toast(x.message,1) ; return false } }
+
+/* вызывается после каждой отрисовки лички с ботом: «Старт», карточка «Что умеет», меню команд */
+function botSync(el, d, reload) {
+  const info = d.bot, form = $('.cform',el), log = $('#log',el) ; if(!info || !form || !log) return ;
+  const id = d.peer.id, fresh = !d.messages.length, need = !d.blocked && (fresh || !info.started) ;
+  if(fresh && !log.querySelector('.bot-intro')) log.innerHTML = `<div class="bot-intro">${av(d.peer,'l')}<b>Что умеет этот бот?</b><p>${info.about ? fmt(info.about) : 'Нажмите «Старт», чтобы начать.'}</p></div>` ;
+  let bar = form.parentElement.querySelector('.bot-start') ;
+  if(!need) bar?.remove() ;
+  else { form.style.display = 'none' ;
+    if(!bar) { bar = document.createElement('div') ; bar.className = 'bot-start' ; bar.innerHTML = '<button type="button" class="btn">Старт</button>' ; form.after(bar) ;
+      const b = bar.firstChild ; b.onclick = async()=> { b.disabled = true ; if(await botSay(id,'/start')) reload() ; b.disabled = false } } }
+  if(info.commands.length && !form.querySelector('.bot-menu')) { const m = document.createElement('button') ; m.type = 'button' ; m.className = 'bot-menu' ; m.textContent = '/' ; m.setAttribute('aria-label','Команды бота') ;
+    form.prepend(m) ; m.onclick = async()=> { const c = await sheet(info.commands.map((x,i)=>({ t:esc(x.c + (x.t ? ' — ' + x.t : '')), k:i })),'Команды') ; if(c && await botSay(id,info.commands[c.k].c)) reload() } } }
+
+async function botAddToGroup(id) {
+  const d = await api('/chats'), mine = (d.groups || []).filter(g => g.role === 'owner' || g.role === 'admin') ;
+  if(!mine.length) return toast('Сначала создайте группу или канал, где вы админ') ;
+  const c = await sheet(mine.map((g,i)=>({ t:esc(g.title), k:i })),'Куда добавить бота?') ; if(!c) return ;
+  const r = await post_('/groups/add',{ id:mine[c.k].id, user_ids:[id] }) ; toast(r.added ? 'Бот добавлен' : 'Бот уже в этом чате') }
+
+async function viewBot(el, id) {
+  const [d, info, x] = await Promise.all([api('/user?id=' + id), api('/bots/info?id=' + id), api('/x/profile?id=' + id).catch(()=>null)]) ;
+  const u = d.user, b = info.bot, blocked = x && x.blocked_by_me ;
+  el.classList.remove('pr-user') ;
+  const back = `<div class="bot-top"><button class="ib round" onclick="history.back()" aria-label="Назад">${IC.back}</button>${b ? `<button class="ib round" id="bMore" type="button" aria-label="Ещё">${IC.more}</button>` : ''}</div>` ;
+  if(!b) { el.innerHTML = `<div class="bot-page">${back}<div class="empty">Этот бот удалён</div></div>` ; return }
+  el.innerHTML = `<div class="bot-page">${back}
+    ${u.bn ? `<div class="bot-cover">${u.bnv ? `<video data-bsrc="/forum/api/banner/${id}?v=${S.avv || 0}" autoplay muted loop playsinline></video>` : `<img data-bsrc="/forum/api/banner/${id}?v=${S.avv || 0}" alt="">`}</div>` : ''}
+    <div class="bot-head">${av(u,'xl')}<div><h2>${esc(u.name)}${tags(u.sb)}</h2><small>бот · пользователей: ${b.users}</small></div></div>
+    <button class="btn" id="bGo" type="button">${b.started ? 'Открыть чат' : 'Запустить бота'}</button>
+    <div class="bot-acts">${b.app ? '<button class="btn ghost" id="bApp" type="button"></button>' : ''}<button class="btn ghost" id="bAdd" type="button">Добавить в чат</button>${u.username ? '<button class="btn ghost" id="bLink" type="button">Ссылка</button>' : ''}${b.mine ? '<button class="btn ghost" data-href="#/bots">Настроить</button>' : ''}</div>
+    ${blocked ? '<div class="blk-note">Вы заблокировали этого бота</div>' : ''}
+    <div class="bot-card">${u.username ? `<b>@${esc(u.username)}</b>` : ''}<p>${b.about ? fmt(b.about) : 'У бота пока нет описания.'}</p></div>
+    ${b.commands.length ? `<div class="sec">Команды</div><div class="bot-card bot-cmds">${b.commands.map((c,i)=>`<button type="button" data-cmd="${i}"><b>${esc(c.c)}</b><span>${esc(c.t)}</span></button>`).join('')}</div>` : ''}</div>` ;
+  const open = ()=> { location.hash = '#/c/' + id } ;
+  $('#bGo',el).onclick = async()=> { if(b.started || await botSay(id,'/start')) open() } ;
+  el.querySelectorAll('[data-cmd]').forEach(c => c.onclick = async()=> { if(await botSay(id,b.commands[+c.dataset.cmd].c)) open() }) ;
+  if(b.app) { const a = $('#bApp',el) ; a.textContent = b.app ; a.onclick = async()=> { const app = await api('/bots/app?id=' + id) ; if(app.src) maOpen(id,app) } }
+  $('#bAdd',el).onclick = ()=> botAddToGroup(id).catch(x => toast(x.message,1)) ;
+  if(u.username) $('#bLink',el).onclick = ()=> copyLink(u.username) ;
+  $('#bMore',el).onclick = async()=> { const rows = [] ;
+    if(b.started) rows.push({ t:'Остановить бота', fn:()=> botSay(id,'/stop') }) ;
+    rows.push({ t:'Пожаловаться', fn:()=> reportSheet('Жалоба на бота ' + u.name, USER_CATS, async(cat,txt,blobs)=> { const fd = new FormData() ; fd.append('user_id',id) ; if(cat) fd.append('category',cat) ;
+        fd.append('reason',(cat ? cat + (txt ? ': ' : '') : '') + txt || 'Жалоба на бота') ; blobs.forEach((p,i)=>fd.append('photo',p,'proof'+i+'.jpg')) ; await api('/x/report_user',{ method:'POST', form:fd }) },true) }) ;
+    rows.push({ t:blocked ? 'Разблокировать' : 'Заблокировать', bad:!blocked, fn:async()=> { await post_('/x/block',{ user_id:id, block:!blocked }) } }) ;
+    const c = await sheet(rows.map((r,i)=>({ t:r.t, bad:r.bad, k:i }))) ; if(!c) return ;
+    try { await rows[c.k].fn() ; if(rows[c.k].t !== 'Пожаловаться') await viewBot(el,id) } catch(x) { toast(x.message,1) } } }
 
 /* ---------- мини-приложения ботов ---------- */
 let maClose = null ;
@@ -13810,7 +13898,7 @@ const CALL = (()=> {
     const again = n=> { if(draw() === false && n < 20 && st.gb && st.gb.gid === gid)setTimeout(()=>again(n+1),250) } ;
     api('/calls/active?group='+gid).then(r=> { st.g[gid] = r.call? { call:r.call.id,n:r.call.n,video:r.call.video,users:r.call.users } :null ; again(0) } ).catch(()=> { } ) }
   function headSync(el,G,grp,isSup,d) {
-    const off = isSup || ( ! G && d.peer && d.peer.id === SAVED) || ! ! d.blocked || (G && ( ! grp || ! grp.member || grp.kind === 'channel')) ;
+    const off = isSup || ( ! G && d.peer && d.peer.id === SAVED) || ! ! d.blocked || (!G && d.peer && isBot(d.peer.id)) || (G && ( ! grp || ! grp.member || grp.kind === 'channel')) ;
     ['#cBtn','#cvBtn'].forEach(s=> { const b = $(s,el) ; if(b)b.hidden = ! ! off } ) }
 
   return { ensure,start,joinCall,bindGroup,headSync,active:()=>C }

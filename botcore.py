@@ -938,6 +938,9 @@ async def api_message_edit(request):
     await need_not_blocked(uid,peer)
     if txt!=r["body"]:
         await pool.execute("UPDATE direct_messages SET body=$2,edited_at=now() WHERE id=$1",r["id"],txt)
+        if peer>=7_000_000_000_000_000:          # правку видит бот
+            import forum_botmore
+            await forum_botmore.edited_dm(uid,peer,r["id"],txt)
     return jr({"ok":True})
 
 

@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS forum_bot_access(user_id BIGINT PRIMARY KEY, bot_id B
 ALTER TABLE forum_bots ADD COLUMN IF NOT EXISTS webhook TEXT NOT NULL DEFAULT '';
 ALTER TABLE forum_bots ADD COLUMN IF NOT EXISTS secret TEXT NOT NULL DEFAULT '';
 ALTER TABLE forum_bot_chats ADD COLUMN IF NOT EXISTS kb TEXT NOT NULL DEFAULT '';
+ALTER TABLE forum_bots ADD COLUMN IF NOT EXISTS menu TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS forum_bot_updates_idx ON forum_bot_updates(bot_id, id);
 """
 
@@ -45,6 +46,26 @@ async def _say(bot, user, text):
     mid = await P().fetchval("INSERT INTO direct_messages(sender_id,recipient_id,body) VALUES($1,$2,$3) RETURNING id", bot, user, text)
     F.push_dm_all(bot, user, None, text, None, None)
     return mid
+
+
+async def info(bot, me):
+    """Что клиенту нужно знать о боте для чата и профиля. None — бота нет."""
+    r = await P().fetchrow("SELECT b.commands,b.menu,b.owner_id,b.app_title,b.app_src,u.bio,"
+                           "(SELECT count(*)::int FROM forum_bot_chats c WHERE c.bot_id=b.bot_id) users,"
+                           "EXISTS(SELECT 1 FROM forum_bot_chats c WHERE c.bot_id=b.bot_id AND c.user_id=$2) started "
+                           "FROM forum_bots b JOIN users u ON u.user_id=b.bot_id WHERE b.bot_id=$1", bot, me)
+    if not r:
+        return None
+    cmds = [{"c": k, "t": v.split("\n")[0][:60]} for k, v in json.loads(r["commands"]).items()]
+    if r["menu"]:                                     # список из setMyCommands главнее
+        cmds = [{"c": "/" + x["command"], "t": x["description"]} for x in json.loads(r["menu"])]
+    return {"about": r["bio"] or "", "commands": cmds, "users": r["users"], "started": r["started"],
+            "mine": r["owner_id"] == me, "app": r["app_title"] if r["app_src"] else ""}
+
+
+@api
+async def a_info(request):
+    return J({"bot": await info(to_int(request.query.get("id")), request["fuid"])})
 
 
 async def on_message(user, peer, text, mid):
@@ -108,9 +129,18 @@ async def a_bots(request):
                 for t in ("forum_bot_access", "forum_bot_kb", "forum_bot_updates", "forum_bot_chats", "forum_bots"):
                     await P().execute(f"DELETE FROM {t} WHERE bot_id=$1", bot)
                 await N.drop("user", bot)
-                await P().execute("UPDATE users SET first_name='Удалённый бот' WHERE user_id=$1", bot)
+                await P().execute("UPDATE users SET first_name='Удалённый бот', bio='', avatar_data=NULL, avatar_mime=NULL, banner_data=NULL, banner_mime=NULL WHERE user_id=$1", bot)
             elif d.get("revoke"):
                 await P().execute("UPDATE forum_bots SET token=$2 WHERE bot_id=$1", bot, f"{bot}:{secrets.token_urlsafe(32)}")
+            elif "title" in d:                        # профиль: имя, юзернейм, описание
+                title = str(d.get("title") or "").strip()[:64]
+                if not title:
+                    raise FErr(400, "bad_input", "Назовите бота")
+                name = await N.check(d.get("username"), "user", bot)
+                if not name.endswith("bot"):
+                    raise FErr(400, "bad_name", "Имя бота должно заканчиваться на «bot»")
+                await N.put("user", bot, name)        # сначала юзернейм: если заняли, ничего не меняем
+                await P().execute("UPDATE users SET first_name=$2, bio=$3 WHERE user_id=$1", bot, title, str(d.get("about") or "").strip()[:500])
             elif "app_src" in d:
                 src = str(d.get("app_src") or "").strip()
                 if len(src) > 200000:
@@ -123,11 +153,36 @@ async def a_bots(request):
                                   bot, str(d.get("app_title") or "").strip()[:30] or "Открыть приложение", src)
             else:
                 await P().execute("UPDATE forum_bots SET commands=$2 WHERE bot_id=$1", bot, json.dumps(_commands(d.get("commands")), ensure_ascii=False))
-    rows = await P().fetch("SELECT b.bot_id,b.token,b.commands,b.app_title,b.app_src,u.first_name,(SELECT count(*)::int FROM forum_bot_chats c WHERE c.bot_id=b.bot_id) users "
+    rows = await P().fetch("SELECT b.bot_id,b.token,b.commands,b.app_title,b.app_src,u.first_name,u.bio,(u.avatar_data IS NOT NULL) av,(u.banner_data IS NOT NULL) bn,(SELECT count(*)::int FROM forum_bot_chats c WHERE c.bot_id=b.bot_id) users "
                            "FROM forum_bots b JOIN users u ON u.user_id=b.bot_id WHERE b.owner_id=$1 ORDER BY b.bot_id", me)
     names = await N.get_many("user", [r["bot_id"] for r in rows])
-    return J({"bots": [{"id": r["bot_id"], "title": r["first_name"], "username": names.get(r["bot_id"], ""), "token": r["token"], "users": r["users"], "app_title": r["app_title"], "app_src": r["app_src"],
+    return J({"bots": [{"id": r["bot_id"], "title": r["first_name"], "username": names.get(r["bot_id"], ""), "token": r["token"], "users": r["users"], "about": r["bio"] or "", "av": r["av"], "bn": r["bn"], "app_title": r["app_title"], "app_src": r["app_src"],
                         "commands": "\n".join(k + " " + v.replace("\n", "\\n") for k, v in json.loads(r["commands"]).items())} for r in rows]})
+
+
+@api
+async def a_bot_photo(request):
+    """Аватар и обложка бота. Меняет только владелец."""
+    me, form = request["fuid"], await request.post()
+    bot = to_int(form.get("id"))
+    if not await P().fetchval("SELECT 1 FROM forum_bots WHERE bot_id=$1 AND owner_id=$2", bot, me):
+        raise FErr(404, "not_found", "Бот не найден")
+    banner = form.get("kind") == "banner"
+    if form.get("remove"):
+        data = mime = None
+    elif banner:
+        f = form.get("file")
+        if f is None or not hasattr(f, "file"):
+            raise FErr(400, "no_file", "Файл не выбран")
+        try:
+            data, mime = F.bm.banner_media(f.file.read(), getattr(f, "content_type", "") or "", img_max=F.IMG_MAX)
+        except F.bm.ApiError:
+            raise FErr(400, "bad_image", "Нужна картинка до 4 МБ (JPEG, PNG, WebP) или видео MP4/WebM до 8 МБ")
+    else:
+        data, mime = await F._read_image(request, "file")
+    col = "banner" if banner else "avatar"           # только эти два значения
+    await P().execute(f"UPDATE users SET {col}_data=$2, {col}_mime=$3 WHERE user_id=$1", bot, data, mime)
+    return J({"ok": True})
 
 
 _wait = {}      # id нажатия -> (бот, future с ответом answerCallbackQuery)
@@ -196,7 +251,15 @@ async def a_access(request):
     return J({"bot": name, "reply": bool(r and r["can_reply"])})
 
 
+async def _updates(rows):
+    import forum_botmore
+    return await forum_botmore.enrich([_update(r) for r in rows])
+
+
 def _update(r):
+    if r["kind"] == "ev":
+        e = json.loads(r["text"])
+        return {"update_id": r["id"], e["key"]: e["body"]}
     u, chat = {"id": r["user_id"]}, {"id": r["user_id"]}
     msg = {"message_id": r["msg_id"], "from": u, "chat": chat, "date": int(r["at"].timestamp())}
     if r["kind"] == "cb":
@@ -234,7 +297,7 @@ async def _deliver(http, b, busy, later):
         if not F.lp_url_ok(b["webhook"]):
             raise OSError("bad url")
         for r in await P().fetch("SELECT * FROM forum_bot_updates WHERE bot_id=$1 ORDER BY id LIMIT 100", bot):
-            async with http.post(b["webhook"], json=_update(r), headers={"X-Bazar-Bot-Api-Secret-Token": b["secret"]}, allow_redirects=False) as res:
+            async with http.post(b["webhook"], json=(await _updates([r]))[0], headers={"X-Bazar-Bot-Api-Secret-Token": b["secret"]}, allow_redirects=False) as res:
                 if res.status // 100 != 2:
                     raise OSError("bad status")
             await P().execute("DELETE FROM forum_bot_updates WHERE id=$1", r["id"])
@@ -269,19 +332,22 @@ async def a_keyboard(request):
 
 
 async def on_group(gid, sender, mid, text, reply_author, attach=None):
-    """Как privacy mode в Telegram: боту видны только команды, упоминания и ответы на его сообщения."""
-    if not (text or attach) or sender >= BASE_ID:
+    """Бот-админ видит все сообщения, обычный — только команды, упоминания и ответы на его сообщения."""
+    if sender >= BASE_ID:                             # сообщения ботов не доставляем, чтобы боты не зациклились
         return
-    for r in await P().fetch("SELECT b.bot_id FROM forum_group_members m JOIN forum_bots b ON b.bot_id=m.user_id WHERE m.group_id=$1", gid):
-        bot = r["bot_id"]
-        words = text.lower().split()
+    for r in await P().fetch("SELECT b.bot_id,m.role FROM forum_group_members m JOIN forum_bots b ON b.bot_id=m.user_id WHERE m.group_id=$1", gid):
+        bot, full = r["bot_id"], r["role"] == "admin"
+        if not full and not (text or attach):
+            continue
+        words = (text or "").lower().split()
         at = "@" + str(await N.get("user", bot)).lower()
         command = bool(words) and words[0].startswith("/") and ("@" not in words[0] or words[0].endswith(at))
-        if command or at in words or reply_author == bot:
-            body, kind = text, "group"
+        if full or command or at in words or reply_author == bot:
+            body, kind = text or "", "group"
             if attach:
                 body, kind = json.dumps({"caption": text, "document": {"file_name": attach[1], "mime_type": attach[0]}}, ensure_ascii=False), "gfile"
             await P().execute("INSERT INTO forum_bot_updates(bot_id,user_id,msg_id,text,kind,conn) VALUES($1,$2,$3,$4,$5,$6)", bot, sender, mid, body, kind, gid)
+            await P().execute("DELETE FROM forum_bot_updates WHERE at < now() - interval '1 day'")
 
 
 async def _ask(bot, user, msg_id, text, kind, conn=None):
@@ -363,6 +429,14 @@ async def a_botapi(request):
         except (ValueError, TypeError):
             return fail(400, "Bad Request")
     method = request.match_info["method"]
+    import forum_botadmin                             # права в чатах
+    import forum_botmore
+    res = await forum_botmore.handle(bot, method, d)
+    if res is not None:
+        return res
+    res = await forum_botadmin.handle(bot, method, d)
+    if res is not None:
+        return res
     if method == "getMe":
         return web.json_response({"ok": True, "result": {"id": bot, "is_bot": True, "username": await N.get("user", bot)}})
     if method == "getUpdates":
@@ -376,7 +450,7 @@ async def a_botapi(request):
             if rows or i == wait:
                 break
             await asyncio.sleep(1)
-        return web.json_response({"ok": True, "result": [_update(r) for r in rows]})
+        return web.json_response({"ok": True, "result": await _updates(rows)})
     kb = rk = None
     if d.get("reply_markup"):
         try:
@@ -461,7 +535,11 @@ async def a_botapi(request):
             if not mime:
                 return fail(400, "Bad Request: photo must be JPEG, PNG or GIF")
         if gid:
-            if not F.bm.rate_ok(("botgroup", bot, gid), 3):
+            try:
+                pause = await forum_botadmin.send_check(bot, c)
+            except FErr as e:
+                return fail(e.status, e.msg)
+            if not F.bm.rate_ok(("botgroup", bot, gid), pause):
                 return fail(429, "Too Many Requests")
             mid = await P().fetchval("INSERT INTO forum_group_msgs(group_id,sender_id,body,file_data,file_mime,file_name,file_size) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
                                      gid, bot, str(d.get("caption") or "")[:1000], data, mime, str(f.filename or "file")[:120], len(data))
@@ -500,9 +578,14 @@ async def a_botapi(request):
             return fail(403, "Forbidden: bot is not a member or cannot post")
         if not c.member:
             return fail(403, "Forbidden: bot is not a member")
-        if not F.bm.rate_ok(("botgroup", bot, gid), 3):
+        try:
+            pause = await forum_botadmin.send_check(bot, c)
+        except FErr as e:
+            return fail(e.status, e.msg)
+        if not F.bm.rate_ok(("botgroup", bot, gid), pause):
             return fail(429, "Too Many Requests")
-        mid = await P().fetchval("INSERT INTO forum_group_msgs(group_id,sender_id,body) VALUES($1,$2,$3) RETURNING id", gid, bot, text)
+        reply_to = await P().fetchval("SELECT id FROM forum_group_msgs WHERE id=$1 AND group_id=$2", to_int(d.get("reply_to_message_id")), gid)
+        mid = await P().fetchval("INSERT INTO forum_group_msgs(group_id,sender_id,body,reply_to) VALUES($1,$2,$3,$4) RETURNING id", gid, bot, text, reply_to)
         await save_kb(-mid, gid)
         return web.json_response({"ok": True, "result": {"message_id": mid, "chat": {"id": -gid}, "text": text}})
     if method == "answerCallbackQuery":
@@ -548,6 +631,8 @@ async def a_botapi(request):
         if not F.bm.rate_ok(("botsend", bot, chat), 1):
             return fail(429, "Too Many Requests")
         mid = await _say(bot, chat, text)
+        await P().execute("UPDATE direct_messages SET reply_to=(SELECT id FROM direct_messages WHERE id=$2 AND ((sender_id=$3 AND recipient_id=$4) OR (sender_id=$4 AND recipient_id=$3))) WHERE id=$1",
+                          mid, to_int(d.get("reply_to_message_id")), bot, chat)
         await save_kb(mid, chat)
         if rk is not None:
             await P().execute("UPDATE forum_bot_chats SET kb=$3 WHERE bot_id=$1 AND user_id=$2", bot, chat, json.dumps(rk, ensure_ascii=False) if rk else "")
@@ -579,4 +664,6 @@ def install(r, A):
     r.add_get(A + "/bots/inline", a_inline)
     r.add_get(A + "/bots", a_bots)
     r.add_post(A + "/bots", a_bots)
+    r.add_post(A + "/bots/photo", a_bot_photo)
+    r.add_get(A + "/bots/info", a_info)
     r.add_route("*", "/forum/botapi/{token}/{method}", a_botapi)

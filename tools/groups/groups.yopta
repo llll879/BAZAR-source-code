@@ -279,7 +279,7 @@
   ксива.висяк.заделатьПездюка(bg) есть
 ассо йопта viewGroupInfo(el,id) жЫ
   участковый i сука сидетьНахуй api('/groups/info?id='+id),mm сука сидетьНахуй api('/groups/members?id='+id),members сука mm.members,edit сука нетрулио нах
-  ясенХуй mrow сука x=>`<div class="crow" data-mem="${x.user.id}" data-role="${x.role}">${av(x.user,'m')}<span class="t"><b>${esc(x.user.погоняло)}${tags(x.user.sb)}</b><small>${x.user.username?'@'+esc(x.user.username):''}</small></span><span class="r">${x.role чёткоровно 'owner'?'Владелец':x.role чёткоровно 'admin'?'Админ':''}</span></div>` нах
+  ясенХуй mrow сука x=>`<div class="crow" data-mem="${x.user.id}" data-role="${x.role}">${av(x.user,'m')}<span class="t"><b>${esc(x.user.погоняло)}${tags(x.user.sb)}</b><small>${isBot(x.user.id)?'бот':x.user.username?'@'+esc(x.user.username):''}</small></span><span class="r">${x.role чёткоровно 'owner'?'Владелец':x.role чёткоровно 'admin'?'Админ':''}</span></div>` нах
   ясенХуй reload сука ассо()=> жЫ i сука сидетьНахуй api('/groups/info?id='+id) нах mm сука сидетьНахуй api('/groups/members?id='+id) нах members сука mm.members нах paint() есть нах
   ясенХуй gLink сука ()=>i.username иличо (i.invite?'+'+i.invite:'') нах
   йопта paint() жЫ

@@ -1728,6 +1728,8 @@ async def a_messages(request):
                  else "voice" if time.monotonic() - bm._typing.get((peer, me, 1), 0) < 5 else False)
     from support import SUPPORT_ID, mode_of
     extra = {"support_mode": await mode_of(me)} if peer == SUPPORT_ID else {}
+    if peer >= forum_bots.BASE_ID:
+        extra["bot"] = await forum_bots.info(peer, me)
     seen = await P().fetchval("SELECT last_seen FROM users WHERE user_id=$1", peer)
     online = bool(seen and (datetime.now(timezone.utc) - seen).total_seconds() < 90)
     seen_hidden = False

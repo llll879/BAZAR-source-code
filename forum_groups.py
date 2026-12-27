@@ -365,6 +365,8 @@ async def a_gjoin(request):
         raise FErr(400, "limit", "Вы состоите в слишком многих чатах")
     await P().execute(
         "INSERT INTO forum_group_members(group_id,user_id,last_read) VALUES($1,$2,COALESCE((SELECT max(id) FROM forum_group_msgs WHERE group_id=$1),0)) ON CONFLICT DO NOTHING", gid, me)
+    import forum_botmore
+    await forum_botmore.member_event(gid, me, me, True)
     return J({"ok": True, "id": gid})
 
 
@@ -374,9 +376,12 @@ async def a_gleave(request):
     gid = to_int((await jbody(request)).get("id"))
     c = await ctx(me, gid, "member")
     await P().execute("DELETE FROM forum_group_members WHERE group_id=$1 AND user_id=$2", gid, me)
+    import forum_botmore
+    await forum_botmore.member_event(gid, me, me, False)
     if c.owner:      # владелец ушёл: передаём права старейшему админу, потом старейшему участнику; если никого — чат удаляется
         nxt = await P().fetchval(
-            "SELECT user_id FROM forum_group_members WHERE group_id=$1 ORDER BY (role='admin') DESC, joined_at LIMIT 1", gid)
+            "SELECT m.user_id FROM forum_group_members m WHERE m.group_id=$1 AND NOT EXISTS(SELECT 1 FROM forum_bots b WHERE b.bot_id=m.user_id) "
+            "ORDER BY (m.role='admin') DESC, m.joined_at LIMIT 1", gid)
         if nxt:
             await P().execute("UPDATE forum_group_members SET role='owner' WHERE group_id=$1 AND user_id=$2", gid, nxt)
             await P().execute("UPDATE forum_groups SET owner_id=$2 WHERE id=$1", gid, nxt)
@@ -581,6 +586,8 @@ async def a_gadd(request):
             "INSERT INTO forum_group_members(group_id,user_id,last_read) VALUES($1,$2,COALESCE((SELECT max(id) FROM forum_group_msgs WHERE group_id=$1),0)) ON CONFLICT DO NOTHING", gid, uid)
         if str(r).endswith("1"):
             added += 1
+            import forum_botmore
+            await forum_botmore.member_event(gid, me, uid, True)
     return J({"ok": True, "added": added})
 
 
@@ -596,6 +603,8 @@ async def a_gkick(request):
     if t == "admin" and not (c.owner or c.role is None):
         raise FErr(403, "forbidden", "Админов удаляет только владелец")
     await P().execute("DELETE FROM forum_group_members WHERE group_id=$1 AND user_id=$2", gid, uid)
+    import forum_botmore
+    await forum_botmore.member_event(gid, me, uid, False)
     return J({"ok": True})
 
 
@@ -942,6 +951,8 @@ async def a_gpoll_create(request):
                 mid, q, json.dumps(opts, ensure_ascii=False), bool(d.get("anonymous")), bool(d.get("multiple")), bool(d.get("close24")))
     await P().execute("UPDATE forum_group_members SET last_read=GREATEST(last_read,$3) WHERE group_id=$1 AND user_id=$2", gid, me, mid)
     _gtyping.pop((gid, me), None)
+    import forum_bots
+    await forum_bots.on_group(gid, me, mid, body, reply_author)
     asyncio.create_task(_safe(_notify_mentions(gid, me, mid, q, reply_author)))
     import forum_fcm
     if forum_fcm.enabled():
@@ -976,6 +987,8 @@ async def a_gpoll_vote(request):
             await con.execute("DELETE FROM forum_poll_votes WHERE msg_id=$1 AND user_id=$2", mid, me)
             for o in pick:
                 await con.execute("INSERT INTO forum_poll_votes(msg_id,user_id,opt) VALUES($1,$2,$3) ON CONFLICT DO NOTHING", mid, me, o)
+    import forum_botmore
+    await forum_botmore.poll_answer(me, mid, pick)
     return J({"ok": True, "poll": (await polls_for(me, [mid])).get(mid)})
 
 
@@ -1010,6 +1023,8 @@ async def a_gmsg_edit(request):
         raise FErr(400, "empty", "Сообщение не может быть пустым")
     check_text(text)
     await P().execute("UPDATE forum_group_msgs SET body=$2,edited_at=now() WHERE id=$1", r["id"], text)
+    import forum_botmore
+    await forum_botmore.edited_group(gid, me, r["id"], text)
     reply_author = await P().fetchval("SELECT sender_id FROM forum_group_msgs WHERE id=$1", r["reply_to"]) if r["reply_to"] else None
     # уведомляем только тех, кого в прошлой версии не упоминали
     old = {x["user_id"] for x in await P().fetch("SELECT user_id FROM forum_group_mentions WHERE msg_id=$1", r["id"])}
@@ -1095,6 +1110,14 @@ async def a_gtyping(request):
     return J({"ok": True})
 
 
+async def _bot_sees(gid, sender, mid):
+    """Пересланное сообщение тоже показываем ботам чата."""
+    import forum_bots
+    r = await P().fetchrow("SELECT body,file_mime,file_name FROM forum_group_msgs WHERE id=$1", mid) if mid else None
+    if r:
+        await forum_bots.on_group(gid, sender, mid, r["body"], None, (r["file_mime"], r["file_name"]) if r["file_mime"] else None)
+
+
 @api
 async def a_gmsg_forward(request):
     """Переслать сообщения ИЗ группы: в личный чат (to_kind=user) или в другую группу (to_kind=group)."""
@@ -1113,9 +1136,10 @@ async def a_gmsg_forward(request):
         if await forum_extra.guard(me, await ctx(me, to, "post")):
             ok_ids = ok_ids[:1]
         for i in ok_ids:
-            await P().execute(
+            mid = await P().fetchval(
                 """INSERT INTO forum_group_msgs(group_id,sender_id,body,file_data,file_mime,file_name,file_size,voice_dur,voice_wave,fwd_from,sticker_id)
-                   SELECT $1,$2,body,file_data,file_mime,file_name,file_size,voice_dur,voice_wave,COALESCE(fwd_from,sender_id),sticker_id FROM forum_group_msgs WHERE id=$3""", to, me, i)
+                   SELECT $1,$2,body,file_data,file_mime,file_name,file_size,voice_dur,voice_wave,COALESCE(fwd_from,sender_id),sticker_id FROM forum_group_msgs WHERE id=$3 RETURNING id""", to, me, i)
+            await _bot_sees(to, me, mid)
     else:
         if to == me or not await P().fetchval("SELECT 1 FROM users WHERE user_id=$1", to):
             raise FErr(404, "not_found", "Пользователь не найден")
@@ -1147,10 +1171,11 @@ async def a_gforward_in(request):
            AND NOT EXISTS(SELECT 1 FROM dm_hidden h WHERE h.user_id=$1 AND h.msg_id=direct_messages.id) ORDER BY id""", me, ids)
     rows = rows[:1] if slow else rows
     for r in rows:
-        await P().execute(
+        mid = await P().fetchval(
             """INSERT INTO forum_group_msgs(group_id,sender_id,body,file_data,file_mime,file_name,file_size,voice_dur,voice_wave,fwd_from,sticker_id)
                SELECT $1,$2,body,file_data,file_mime,file_name,file_size,voice_dur,voice_wave,COALESCE(fwd_from,sender_id),
-                 (SELECT sticker_id FROM forum_msg_stickers WHERE msg_id=direct_messages.id) FROM direct_messages WHERE id=$3""", to, me, r["id"])
+                 (SELECT sticker_id FROM forum_msg_stickers WHERE msg_id=direct_messages.id) FROM direct_messages WHERE id=$3 RETURNING id""", to, me, r["id"])
+        await _bot_sees(to, me, mid)
     return J({"ok": True, "count": len(rows)})
 
 

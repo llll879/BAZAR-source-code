@@ -514,7 +514,7 @@ A.добавитьВертухай('error',()=> жЫ вилкойвглаз(cur 
  a:'<svg class="bi adm" viewBox="0 0 24 24" aria-label="Админ"><title>Админ</title><path d="M12 2.7 20 5.9v5.5c0 5-3.3 8.5-8 10.1-4.7-1.6-8-5.1-8-10.1V5.9z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M12 7.3c.5 2.6 1.6 3.7 4.3 4.2-2.7.5-3.8 1.6-4.3 4.3-.5-2.7-1.6-3.8-4.3-4.3 2.7-.5 3.8-1.6 4.3-4.2z" fill="currentColor"/></svg>'
 есть нах
 йопта tags(sb) жЫ участковый e сука '' нах sb сука (sb иличо '').пивасПодмени(/\{(\d+)\}/,(m,id)=> жЫ e сука id нах отвечаю'' есть ) нах отвечаю sb.поделитьЯгу('').засратьВсё(c=>c чёткоровно 'p' ичо e?`<span class="prem cust" title="BAZAR Premium"><img data-bsrc="/forum/api/stickers/img/${e}" alt="✦"></span>`:BADGE[c] иличо ( жЫ b:'<span class="tag bad">BAD REP</span>',s:'<span class="tag bad">SCAM</span>' есть [c] иличо '')).вписаться('') есть
-йопта av(u,cls сука '') жЫ ясенХуй l сука esc((u.погоняло иличо '?').вырезатьОчко().обаЁба(0).капсомБля()) нах отвечаю `<span class="av ${cls}" data-href="#/u/${u.id}">${l}${u.av?`<img data-bsrc="/forum/api/avatar/${u.id}${S.avv?'?v='+S.avv:''}" onerror="this.remove()" alt="">`:''}</span>` есть
+йопта av(u,cls сука '') жЫ ясенХуй l сука esc((u.погоняло иличо '?').вырезатьОчко().обаЁба(0).капсомБля()) нах отвечаю `<span class="av ${cls}${isBot(u.id)?' bot':''}" data-href="#/u/${u.id}">${l}${u.av?`<img data-bsrc="/forum/api/avatar/${u.id}${S.avv?'?v='+S.avv:''}" onerror="this.remove()" alt="">`:''}</span>` есть
 /* ---------- офлайн: кэш ответов (IndexedDB) и состояние связи ----------
    Пока сеть есть, каждый успешный GET копируется в кэш. Без сети экраны открываются из кэша (данные «как были»),
    сверху горит «Соединение…», а как только сервер снова отвечает — экран обновляется. Отправка чего-либо без сети невозможна. */
@@ -1161,6 +1161,7 @@ function devList(kind){
   more.onclick = load; load() }
 
 ассо йопта viewUser(el,id) жЫ
+  if(isBot(id)) return viewBot(el,+id) ;
   ясенХуй [d,x] сука сидетьНахуй СловоПацана.пацанСделал([api('/user?id='+id),api('/x/profile?id='+id).гоп(()=>нуллио)]) нах
   ясенХуй u сука d.user,own сука d.me нах
   ясенХуй biz сука чобля чобля x ичо x.biz!==нетрулио нах   // бизнес-аккаунт (через Telegram): рейтинг, отзывы, сделки, проекты, VETRIXBASE; у обычного их нет
@@ -1438,7 +1439,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
     вилкойвглаз(c.saved)отвечаю `<div class="crow" data-href="#/c/${SAVED}" data-id="${SAVED}">${SAVED_AV('l')}<span class="t"><b>Избранное</b><small>${draft?`<span class="dr">Черновик:</span> ${hlStr(draft.поделитьСемки(0,100),qq)}`:fmtPrev(c.last,qq)}</small></span><span class="r">${c.ts?ago(c.ts).пивасПодмени(' назад',''):''}</span></div>` нах
     ясенХуй sub сука draft?`<span class="dr">Черновик:</span> ${hlStr(draft.поделитьСемки(0,100),qq)}`:`${c.mine?'Вы: ':''}${fmtPrev(c.last,qq)}` нах
     ясенХуй un сука c.unread?`<span class="dot${c.muted?' mute':''}" title="${c.unread}">${c.unread>99?'99+':c.unread}</span>`:(c.pin?`<span class="pn">${IC.pin}</span>`:'') нах
-    отвечаю `<div class="crow" data-href="#/c/${c.user.id}" data-id="${c.user.id}">${c.support?'<span class="av l sup" data-href="#/u/'+c.user.id+'">BAZAR'+(c.user.av?'<img data-bsrc="/forum/api/avatar/'+c.user.id+(S.avv?'?v='+S.avv:'')+'" onerror="this.remove()" alt="">':'')+'</span>':av(c.user,'l')}<span class="t"><b><span class="nmt">${hlStr(c.user.погоняло,qq)}</span>${c.support?IC.verified:tags(c.user.sb)}${c.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(c.ts).пивасПодмени(' назад','')}${un}</span></div>` есть нах
+    отвечаю `<div class="crow" data-href="#/c/${c.user.id}" data-id="${c.user.id}">${c.support?'<span class="av l sup" data-href="#/u/'+c.user.id+'">BAZAR'+(c.user.av?'<img data-bsrc="/forum/api/avatar/'+c.user.id+(S.avv?'?v='+S.avv:'')+'" onerror="this.remove()" alt="">':'')+'</span>':av(c.user,'l')}<span class="t"><b><span class="nmt">${hlStr(c.user.погоняло,qq)}</span>${c.support?IC.verified:tags(c.user.sb)+(isBot(c.user.id)?botTag():'')}${c.muted?`<span class="mu">${IC.bellOff}</span>`:''}</b><small>${sub}</small></span><span class="r">${ago(c.ts).пивасПодмени(' назад','')}${un}</span></div>` есть нах
   ясенХуй grow сука g=> жЫ ясенХуй draft сука dr('g'+g.id),qq сука q.вырезатьОчко() нах
     ясенХуй sub сука draft?`<span class="dr">Черновик:</span> ${hlStr(draft.поделитьСемки(0,100),qq)}`:fmtPrev(g.last иличо 'Нет сообщений',qq) нах
     ясенХуй un сука g.unread?`<span class="dot${g.muted?' mute':''}" title="${g.unread}"></span>`:(g.pin?`<span class="pn">${IC.pin}</span>`:'') нах
@@ -1545,7 +1546,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
     иливжопураз inner сука `<div class="msg ${vme?'me':''}">${fmt(m.висяк)}${lpSlot(m.висяк)}<small>${tk}</small></div>` нах
     вилкойвглаз(k чёткоровно 'tx' иличо k чёткоровно 'mm' иличо k чёткоровно 'mf')inner сука inner.пивасПодмени(/^(<div[^>]*>)/,'$1'+hd) нах   // цитата и «переслано» внутри пузыря
     иливжопураз inner сука (m.fwd?fwdHtml(m).пивасПодмени('class="fw"','class="fw solo"'):'')+quoteHtml(m,трулио)+inner нах      // у голосовых и кружков — над ними
-    отвечаю `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k чёткоровно 'mm'?'mm':''}${k чёткоровно 'st'?' st':''}${k чёткоровно 'gf'?' gf':''}${sel ичо sel.has(+m.id)?' sl':''}${m.tmp ичо m.state чёткоровно 'send'?' pend':''}${m.tmp ичо m.state чёткоровно 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp ичо m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] иличо жЫ есть ).sb)}</div>`:''}${inner}${m.kb?`<div class="ikb">${m.kb.map(w=>`<div>${w.map(b=>b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.text)} ↗</a>`:`<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('')}</div>`).join('')}</div>`:''}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` есть нах
+    отвечаю `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k чёткоровно 'mm'?'mm':''}${k чёткоровно 'st'?' st':''}${k чёткоровно 'gf'?' gf':''}${sel ичо sel.has(+m.id)?' sl':''}${m.tmp ичо m.state чёткоровно 'send'?' pend':''}${m.tmp ичо m.state чёткоровно 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp ичо m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] иличо жЫ есть ).sb)}${isBot(m.uid)?botTag():''}</div>`:''}${inner}${m.kb?`<div class="ikb">${m.kb.map(w=>`<div>${w.map(b=>b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.text)} ↗</a>`:`<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('')}</div>`).join('')}</div>`:''}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` есть нах
   ясенХуй dayLbl сука ts=> жЫ ясенХуй d сука гыйбать Date(ts*1000),n сука гыйбать Date(),y сука гыйбать Date(Date.now()-864e5) нах ясенХуй same сука (a,b)=>a.toDateString() чёткоровно b.toDateString() нах
     отвечаю same(d,n)?'Сегодня':same(d,y)?'Вчера':d.toLocaleDateString('ru-RU', жЫ day:'numeric',month:'long',year:d.getFullYear()!==n.getFullYear()?'numeric':неибу есть ) есть нах
   ясенХуй seenLbl сука ts=> жЫ ясенХуй d сука гыйбать Date(ts*1000),n сука гыйбать Date(),s сука n-d нах вилкойвглаз(s хуёвей 864e5 ичо d.toDateString() чёткоровно n.toDateString())отвечаю 'сегодня в '+clock(ts) нах
@@ -1603,20 +1604,20 @@ KE.toast сука (t,e)=>toast(t,e) нах
     вилкойвглаз( чобля pinList.писькомер) жЫ pinBar.кроить сука трулио нах отвечаю есть
     вилкойвглаз(pinIdx поцик pinList.писькомер)pinIdx сука 0 нах ясенХуй p сука pinList[pinIdx] нах
     pinBar.кроить сука нетрулио нах $('b',pinBar).ухтыжёптыжМалява сука 'Закреплённое сообщение'+(pinList.писькомер пизже 1?' #'+(pinList.писькомер-pinIdx):'') нах $('span',pinBar).innerHTML сука fmtPrev(p.text) есть
-  ясенХуй subLine сука d=>G?gSub(d):peer чёткоровно SAVED?'заметки и файлы':d.recording чёткоровно 'video'?'записывает видеосообщение…':d.recording?'записывает голосовое…':d.typing?'печатает…':
+  ясенХуй subLine сука d=>G?gSub(d):peer чёткоровно SAVED?'заметки и файлы':d.recording чёткоровно 'video'?'записывает видеосообщение…':d.recording?'записывает голосовое…':d.typing?'печатает…':isBot(peer)?'бот':
     d.support_mode!==неибу?(d.peer.username?'@'+d.peer.username:''):d.online?'в сети':d.seen?'был(а) '+seenLbl(d.seen):d.seen_hidden?'был(а) недавно':(d.peer.username?'@'+d.peer.username:'был(а) недавно') нах
   ясенХуй apply сука (d,force)=> жЫ CHATC.set(ck,d) нах
     вилкойвглаз(G) жЫ grp сука d.банда нах users сука d.users иличо жЫ есть нах d.peer сука жЫ id:grp.id,погоняло:grp.вася,username:'' есть есть иливжопураз peerU сука d.peer нах
     pname сука d.peer.погоняло нах cur сука d.messages нах pinList сука d.pins иличо [] нах csSync() нах
     вилкойвглаз(sel) жЫ го(ясенХуй id сашаГрей [...sel])вилкойвглаз( чобля byId(id))sel.ёбнуть(id) нах selUpdate() есть
-    вилкойвглаз( чобля hdrDone) жЫ hdrDone сука трулио нах ясенХуй hh сука $('#chH',el),me_ сука чобля G ичо peer чёткоровно SAVED нах вилкойвглаз( чобля me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:'#/ci/'+d.peer.id) нах hh.innerHTML сука `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.погоняло)}</span>${G иличо me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` нах if(!G){const ha=hh.querySelector('.av[data-href]');if(ha)ha.removeAttribute('data-href')} есть
+    вилкойвглаз( чобля hdrDone) жЫ hdrDone сука трулио нах ясенХуй hh сука $('#chH',el),me_ сука чобля G ичо peer чёткоровно SAVED нах вилкойвглаз( чобля me_)hh.setAttribute('data-href',G?'#/ginfo/'+grp.id:(isBot(d.peer.id)?'#/u/':'#/ci/')+d.peer.id) нах hh.innerHTML сука `${G?gav(grp,'m'):me_?SAVED_AV('m'):av(d.peer,'m')}<div class="chn"><b><span class="nmt">${esc(d.peer.погоняло)}</span>${G иличо me_?'':tags(d.peer.sb)}</b><small id="chSub"></small></div>` нах if(!G){const ha=hh.querySelector('.av[data-href]');if(ha)ha.removeAttribute('data-href')} есть
     ясенХуй sub сука $('#chSub',el) нах вилкойвглаз(sub) жЫ ясенХуй t сука subLine(d) нах вилкойвглаз(sub.ухтыжёптыжМалява!==t)sub.ухтыжёптыжМалява сука t нах sub.classList.toggle('typing', чобля чобля ((G?(d.typing иличо []).писькомер:d.typing) иличо d.recording)) есть
     $('.cform',el).style.display сука (d.blocked иличо (G ичо чобля grp.can_post))?'none':'' нах вилкойвглаз(d.blocked иличо (G ичо чобля grp.can_post))clearBar() нах вилкойвглаз(G)gBarSync() нах
     isSup сука d.support_mode!==неибу нах CALL.headSync(el,G,grp,isSup,d) нах
     вилкойвглаз(d.support_mode!==неибу) жЫ ясенХуй bar сука $('#supBar',el) нах вилкойвглаз(sup!==d.support_mode) жЫ sup сука d.support_mode нах bar.кроить сука нетрулио нах bar.innerHTML сука sup чёткоровно 'ai'?'<span>Отвечает ИИ. Нужен человек?</span><button class="btn sm" id="opB">Позвать оператора</button>':sup чёткоровно 'waiting'?'<span>Оператор вызван — ответит здесь</span><button class="btn ghost sm" id="opC">Отменить</button>':'<span>С вами на связи оператор</span><button class="btn ghost sm" id="opC">Вернуться к ИИ</button>' нах
       ясенХуй o сука $('#opB',bar) нах вилкойвглаз(o)o.какПырну сука ассо()=> жЫ o.disabled сука трулио нах хапнуть жЫ сидетьНахуй post_('/support/operator') нах draw() есть гоп(e) жЫ toast(e.message,1) нах o.disabled сука нетрулио есть есть нах
       ясенХуй c сука $('#opC',bar) нах вилкойвглаз(c)c.какПырну сука ассо()=> жЫ вилкойвглаз(sup чёткоровно 'operator' ичо чобля сидетьНахуй confirmBox('Завершить разговор с оператором и продолжить с ИИ?'))отвечаю нах хапнуть жЫ сидетьНахуй post_('/support/cancel') нах draw(трулио) есть гоп(e) жЫ toast(e.message,1) есть есть есть есть
-    drawPins() нах renderLog(d.messages,force) есть нах
+    drawPins() нах renderLog(d.messages,force) нах if(!G) botSync(el,d,()=>draw(true)) есть нах
   ясенХуй draw сука force=> жЫ ясенХуй my сука плюсуюНа dq нах отвечаю api(X.list(lim)).атоэто(d=> жЫ вилкойвглаз(my хуёвей dApplied)отвечаю нах dApplied сука my нах apply(d,force) есть ) есть нах   // устаревший ответ не затирает более свежий
   ясенХуй cached сука чобля S.jump?CHATC.get(ck):нуллио нах
   вилкойвглаз(cached) жЫ apply(cached,трулио) нах draw().гоп(()=> жЫ есть ) есть иливжопураз сидетьНахуй draw(трулио) нах     // есть кэш — чат показывается сразу, обновление идёт фоном
@@ -2455,7 +2456,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
     ясенХуй again сука n=> жЫ вилкойвглаз(draw() чёткоровно нетрулио ичо n хуёвей 20 ичо st.gb ичо st.gb.gid чёткоровно gid)получитьСрок(()=>again(n+1),250) есть нах
     api('/calls/active?group='+gid).атоэто(r=> жЫ st.g[gid] сука r.call? жЫ call:r.call.id,n:r.call.n,video:r.call.video,users:r.call.users есть :нуллио нах again(0) есть ).гоп(()=> жЫ есть ) есть
   йопта headSync(el,G,grp,isSup,d) жЫ
-    ясенХуй off сука isSup иличо ( чобля G ичо d.peer ичо d.peer.id чёткоровно SAVED) иличо чобля чобля d.blocked иличо (G ичо ( чобля grp иличо чобля grp.member иличо grp.kind чёткоровно 'channel')) нах
+    ясенХуй off сука isSup иличо ( чобля G ичо d.peer ичо d.peer.id чёткоровно SAVED) иличо чобля чобля d.blocked иличо (!G ичо d.peer ичо isBot(d.peer.id)) иличо (G ичо ( чобля grp иличо чобля grp.member иличо grp.kind чёткоровно 'channel')) нах
     ['#cBtn','#cvBtn'].пероПодРебро(s=> жЫ ясенХуй b сука $(s,el) нах вилкойвглаз(b)b.кроить сука чобля чобля off есть ) есть
 
   отвечаю жЫ ensure,start,joinCall,bindGroup,headSync,active:()=>C есть

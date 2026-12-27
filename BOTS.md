@@ -23,10 +23,10 @@ result: {"id":7000000000000001,"is_bot":true,"username":"shop_bot"}
 ### getUpdates
 Параметры: offset, timeout (long polling, 0–25 секунд). До 100 событий за раз.
 offset = последний update_id + 1: всё с меньшим номером удаляется. Без offset события придут повторно.
-Неполученные события хранятся около суток. Вебхуков нет.
+Неполученные события хранятся около суток. 
 result:
 [{"update_id":1,"message":{"message_id":10,"from":{"id":123},"chat":{"id":123},"date":1798300000,"text":"привет"}}]
-В from и chat только id (имени нет).
+В from есть id, first_name, username.
 Данные из мини-приложения: вместо text поле "web_app_data":{"data":"..."}, message_id = -1.
 
 ### sendMessage
@@ -74,9 +74,39 @@ setWebhook (url, secret_token) и deleteWebhook. url только https с пу�
 
 ### Группы и каналы
 Админ добавляет бота в участники как обычного пользователя; в канале боту нужны права админа. chat_id группы или канала отрицательный.
-Боту приходят только команды (/cmd или /cmd@имя_bot), упоминания @имя_bot и ответы на его сообщения: message с "chat":{"id":-5,"type":"group"}.
-Отправка: sendMessage с отрицательным chat_id, можно с инлайн-кнопками, не чаще раза в 3 секунды на чат. editMessageText, editMessageReplyMarkup, deleteMessage, sendPhoto и sendDocument работают так же, как в личных чатах (только свои сообщения). Добавить бота: «Добавить участников» → найдите по юзернейму.
+Обычному боту (не админу) приходят только команды (/cmd или /cmd@имя_bot), упоминания @имя_bot и ответы на его сообщения: message с "chat":{"id":-5,"type":"group"}.
+Отправка: sendMessage с отрицательным chat_id, можно с инлайн-кнопками, не чаще раза в 3 секунды на чат. editMessageText, editMessageReplyMarkup, deleteMessage, sendPhoto и sendDocument работают так же, как в личных чатах (обычный бот — только со своими сообщениями). Добавить бота: «Добавить участников» → найдите по юзернейму.
 Файл с упоминанием бота или в ответ на его сообщение приходит с полями document и caption. Для getFile в группе передайте chat_id и message_id.
+
+### Права бота-админа
+Владелец чата открывает список участников, нажимает на бота → «Сделать админом». После этого бот:
+- получает ВСЕ сообщения людей (включая пересланные и опросы; у стикеров и голосовых text пустой), а не только команды;
+- пишет не чаще раза в 0,3 секунды (обычный бот — раз в 3 секунды), мут и медленный режим на него не действуют;
+- может всё из списка ниже. Нельзя только тронуть владельца и изменить чужой текст. Чаты боту во владение не переходят.
+
+Все методы принимают отрицательный chat_id.
+Сообщения (админ): deleteMessage (любое), pinChatMessage, unpinChatMessage (message_id), unpinAllChatMessages, stopPoll (message_id), getChatHistory (limit до 100, before_message_id), getFile (любой файл).
+Участники (админ): addChatMember, kickChatMember (user_id; в публичный чат можно вернуться), restrictChatMember (user_id, minutes; 0 снимает мут), promoteChatMember (user_id, is_admin true/false).
+Чат (админ): setChatTitle (title), setChatDescription (description), setChatPhoto (photo, multipart), deleteChatPhoto, setChatPublic (is_public), setChatUsername (username), exportChatInviteLink, setChatSlowModeDelay (seconds: 0, 10, 30, 60, 300, 900, 3600), deleteChat (удаляет чат со всей перепиской НАВСЕГДА).
+Доступно любому боту-участнику: getChat, getChatMember (user_id), getChatMembers (offset, по 200), getChatMemberCount, getChatAdministrators, setMessageReaction (message_id, emoji; пусто — снять), sendChatAction, sendPoll (question, options, is_anonymous, allows_multiple_answers), sendSticker (sticker_id), leaveChat.
+sendMessage в группу принимает reply_to_message_id.
+
+В личном чате с ботом deleteMessage, pinChatMessage, unpinChatMessage и setMessageReaction работают с сообщениями обеих сторон.
+
+### Ещё методы (личные чаты и группы)
+sendAudio, sendVideo, sendAnimation (multipart, поле audio / video / animation, caption, до 10 МБ), sendVoice (voice: ogg, webm, mp4, mp3; duration в секундах), sendVideoNote (video_note: mp4, webm; duration), sendSticker (sticker_id), sendDice, sendLocation (latitude, longitude; придёт ссылкой на карту), sendContact (phone_number, first_name).
+forwardMessage и copyMessage (chat_id, from_chat_id, message_id). Из группы чужое сообщение перешлёт только бот-админ.
+editMessageCaption, sendChatAction, getWebhookInfo, setMyName (name), setMyDescription (description).
+setMyCommands (commands: [{"command":"help","description":"Помощь"}]), getMyCommands, deleteMyCommands: список для меню и профиля.
+parse_mode: "HTML" или обычный текст с разметкой **жирный**, *курсив*, __подчёркнутый__, ~~зачёркнутый~~, ||спойлер||, `моно`, [текст](https://…).
+reply_to_message_id работает во всех методах отправки текста и медиа.
+
+### Новые события и поля
+В from и user теперь есть first_name, username, is_bot; у личного чата type="private"; у ответа есть reply_to_message.
+message.new_chat_members и message.left_chat_member, edited_message (в группе: боту-админу или при упоминании), poll_answer (неанонимные опросы бота; poll_id равен message_id).
+
+### Чего нет по сравнению с Telegram
+Платежи и Stars, игры, Telegram Passport, темы форумов, альбомы (sendMediaGroup), file_id (файлы отправляются заново), фото и другие типы результатов в inline-режиме.
 
 ### Inline-режим
 Пользователь пишет в любом чате «@имя_bot запрос». Боту приходит {"update_id":4,"inline_query":{"id":"4","from":{"id":123},"query":"запрос"}}.

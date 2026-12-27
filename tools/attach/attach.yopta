@@ -175,9 +175,11 @@ async function viewBots(el) { const draw = d => { const docs = (BASE || location
     el.innerHTML = `${залупка('Мои боты')}<div style="padding:0 16px 24px;display:flex;flex-direction:column;gap:10px">
       <input class="inp" id="btT" maxlength="64" placeholder="Название бота"><input class="inp" id="btU" maxlength="32" autocapitalize="off" placeholder="Юзернейм латиницей, например shop_bot"><button class="btn" id="btNew">Создать бота</button>
       ${d.bots.map(b=>`<div class="sec">${esc(b.title)} · @${esc(b.username)} · пользователей: ${b.users}</div>
+        <div style="display:flex;align-items:center;gap:12px">${av({ id:b.id, name:b.title, av:b.av },'l')}<div class="pr-pick" style="padding:0"><button class="btn sm ghost" data-ph="avatar" data-id="${b.id}">Сменить аватар</button>${b.av ? `<button class="btn sm ghost" data-ph="avatar" data-rm="1" data-id="${b.id}">Убрать аватар</button>` : ''}<button class="btn sm ghost" data-ph="banner" data-id="${b.id}">Сменить обложку</button>${b.bn ? `<button class="btn sm ghost" data-ph="banner" data-rm="1" data-id="${b.id}">Убрать обложку</button>` : ''}</div></div>
+        <input class="inp" data-pn="${b.id}" maxlength="64" placeholder="Название бота" value="${esc(b.title)}"><input class="inp" data-pu="${b.id}" maxlength="32" autocapitalize="off" placeholder="Юзернейм, заканчивается на bot" value="${esc(b.username)}"><textarea class="inp" rows="3" data-pa="${b.id}" maxlength="500" placeholder="Описание в профиле бота">${esc(b.about)}</textarea><button class="btn sm" data-a="profile" data-id="${b.id}">Сохранить профиль</button>
         <textarea class="inp" rows="5" data-cmd="${b.id}" placeholder="/start Привет!&#10;/price Прайс: 300 ₽">${esc(b.commands)}</textarea>
         <small style="color:var(--dim)">Одна команда на строку: /команда ответ. Перенос строки в ответе — \\n</small>
-        <div class="pr-pick" style="padding:0"><button class="btn sm" data-a="save" data-id="${b.id}">Сохранить</button><button class="btn sm ghost" data-href="#/c/${b.id}">Открыть чат</button><button class="btn sm ghost" data-a="copy" data-id="${b.id}">Скопировать токен</button><button class="btn sm ghost" data-a="revoke" data-id="${b.id}">Новый токен</button><button class="btn sm ghost" data-a="delete" data-id="${b.id}">Удалить</button></div>
+        <div class="pr-pick" style="padding:0"><button class="btn sm" data-a="save" data-id="${b.id}">Сохранить команды</button><button class="btn sm ghost" data-href="#/c/${b.id}">Открыть чат</button><button class="btn sm ghost" data-a="copy" data-id="${b.id}">Скопировать токен</button><button class="btn sm ghost" data-a="revoke" data-id="${b.id}">Новый токен</button><button class="btn sm ghost" data-a="delete" data-id="${b.id}">Удалить</button></div>
         <input class="inp" data-at="${b.id}" maxlength="30" placeholder="Текст кнопки мини-аппа" value="${esc(b.app_title)}"><textarea class="inp" rows="4" data-as="${b.id}" spellcheck="false" placeholder="Ссылка https://… или HTML-код приложения. Пусто — без мини-аппа">${esc(b.app_src)}</textarea><button class="btn sm" data-a="app" data-id="${b.id}">Сохранить мини-апп</button>`).join('')}
       <div class="sec">Доступ бота к моему аккаунту</div><small id="acInfo" style="color:var(--dim)"></small><input class="inp" id="acU" autocapitalize="off" placeholder="Юзернейм бота"><label><input type="checkbox" id="acR"> Разрешить отвечать от моего имени</label><button class="btn" id="acOn" type="button">Подключить</button><button class="btn ghost" id="acOff" type="button">Отключить бота</button><div class="sec">Для разработчиков</div><a class="btn" href="${docs}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Документация Bot API</a><button class="btn ghost" id="btDocs" type="button">Скопировать ссылку для ИИ</button><small style="color:var(--dim);overflow-wrap:anywhere">${esc(docs)}</small></div>` ;
     const send = async body => { try { draw(await post_('/bots',body)) ; toast('Готово') } catch(x) { toast(x.message,1) } } ;
@@ -191,10 +193,73 @@ async function viewBots(el) { const draw = d => { const docs = (BASE || location
     $('#btNew',el).onclick = ()=> send({ title:$('#btT',el).value, username:$('#btU',el).value }) ;
     el.querySelectorAll('[data-a]').forEach(btn => btn.onclick = async()=> { const id = +btn.dataset.id, a = btn.dataset.a, bot = d.bots.find(x=>x.id === id) ;
       if(a === 'copy') { try { await navigator.clipboard.writeText(bot.token) ; toast('Токен скопирован') } catch(x) { toast(bot.token) } return }
+      if(a === 'profile') return send({ id, title:$(`[data-pn="${id}"]`,el).value, username:$(`[data-pu="${id}"]`,el).value, about:$(`[data-pa="${id}"]`,el).value }) ;
       if(a === 'app') return send({ id, app_title:$(`[data-at="${id}"]`,el).value, app_src:$(`[data-as="${id}"]`,el).value }) ;
       if(a === 'save') return send({ id, commands:$(`[data-cmd="${id}"]`,el).value }) ;
-      if(await confirmBox(a === 'delete' ? 'Удалить бота навсегда?' : 'Выпустить новый токен? Старый перестанет работать.')) send({ id, [a]:true }) }) } ;
+      if(await confirmBox(a === 'delete' ? 'Удалить бота навсегда?' : 'Выпустить новый токен? Старый перестанет работать.')) send({ id, [a]:true }) }) ;
+  // аватар и обложка; поля, которые ещё не сохранены, при перерисовке не теряем
+    el.querySelectorAll('[data-ph]').forEach(btn => btn.onclick = async()=> { const id = btn.dataset.id, kind = btn.dataset.ph ;
+      const upload = async file => { const fd = new FormData() ; fd.append('id',id) ; fd.append('kind',kind) ;
+        if(!file) fd.append('remove','1') ;
+        try { if(file) { const video = file.type.startsWith('video/') ; fd.append('file', video ? file : await compress(file), video ? 'banner.mp4' : 'i.jpg') }
+          await api('/bots/photo',{ method:'POST', form:fd }) ; S.avv = Date.now() ; const fields = '[data-pn],[data-pu],[data-pa],[data-cmd],[data-at],[data-as]' ;
+          const typed = [...el.querySelectorAll(fields)].map(x=>x.value) ; draw(await api('/bots')) ;
+          el.querySelectorAll(fields).forEach((x,i)=> x.value = typed[i]) ; toast('Готово') } catch(x) { toast(x.message,1) } } ;
+      if(btn.dataset.rm) return upload(null) ;
+      if(kind === 'banner') pickFiles('image/*,video/mp4,video/webm', fs => upload(fs[0])) ; else pickImg(fs => upload(fs[0]),'image/*') }) } ;
   draw(await api('/bots')) }
+
+/* ---------- как выглядят боты: чат и профиль ---------- */
+function isBot(id) { return +id >= 7000000000000000 }
+function botTag() { return '<span class="bot-tag">бот</span>' }
+async function botSay(id, text) { try { await post_('/messages',{ peer:id, text }) ; return true } catch(x) { toast(x.message,1) ; return false } }
+
+/* вызывается после каждой отрисовки лички с ботом: «Старт», карточка «Что умеет», меню команд */
+function botSync(el, d, reload) {
+  const info = d.bot, form = $('.cform',el), log = $('#log',el) ; if(!info || !form || !log) return ;
+  const id = d.peer.id, fresh = !d.messages.length, need = !d.blocked && (fresh || !info.started) ;
+  if(fresh && !log.querySelector('.bot-intro')) log.innerHTML = `<div class="bot-intro">${av(d.peer,'l')}<b>Что умеет этот бот?</b><p>${info.about ? fmt(info.about) : 'Нажмите «Старт», чтобы начать.'}</p></div>` ;
+  let bar = form.parentElement.querySelector('.bot-start') ;
+  if(!need) bar?.remove() ;
+  else { form.style.display = 'none' ;
+    if(!bar) { bar = document.createElement('div') ; bar.className = 'bot-start' ; bar.innerHTML = '<button type="button" class="btn">Старт</button>' ; form.after(bar) ;
+      const b = bar.firstChild ; b.onclick = async()=> { b.disabled = true ; if(await botSay(id,'/start')) reload() ; b.disabled = false } } }
+  if(info.commands.length && !form.querySelector('.bot-menu')) { const m = document.createElement('button') ; m.type = 'button' ; m.className = 'bot-menu' ; m.textContent = '/' ; m.setAttribute('aria-label','Команды бота') ;
+    form.prepend(m) ; m.onclick = async()=> { const c = await sheet(info.commands.map((x,i)=>({ t:esc(x.c + (x.t ? ' — ' + x.t : '')), k:i })),'Команды') ; if(c && await botSay(id,info.commands[c.k].c)) reload() } } }
+
+async function botAddToGroup(id) {
+  const d = await api('/chats'), mine = (d.groups || []).filter(g => g.role === 'owner' || g.role === 'admin') ;
+  if(!mine.length) return toast('Сначала создайте группу или канал, где вы админ') ;
+  const c = await sheet(mine.map((g,i)=>({ t:esc(g.title), k:i })),'Куда добавить бота?') ; if(!c) return ;
+  const r = await post_('/groups/add',{ id:mine[c.k].id, user_ids:[id] }) ; toast(r.added ? 'Бот добавлен' : 'Бот уже в этом чате') }
+
+async function viewBot(el, id) {
+  const [d, info, x] = await Promise.all([api('/user?id=' + id), api('/bots/info?id=' + id), api('/x/profile?id=' + id).catch(()=>null)]) ;
+  const u = d.user, b = info.bot, blocked = x && x.blocked_by_me ;
+  el.classList.remove('pr-user') ;
+  const back = `<div class="bot-top"><button class="ib round" onclick="history.back()" aria-label="Назад">${IC.back}</button>${b ? `<button class="ib round" id="bMore" type="button" aria-label="Ещё">${IC.more}</button>` : ''}</div>` ;
+  if(!b) { el.innerHTML = `<div class="bot-page">${back}<div class="empty">Этот бот удалён</div></div>` ; return }
+  el.innerHTML = `<div class="bot-page">${back}
+    ${u.bn ? `<div class="bot-cover">${u.bnv ? `<video data-bsrc="/forum/api/banner/${id}?v=${S.avv || 0}" autoplay muted loop playsinline></video>` : `<img data-bsrc="/forum/api/banner/${id}?v=${S.avv || 0}" alt="">`}</div>` : ''}
+    <div class="bot-head">${av(u,'xl')}<div><h2>${esc(u.name)}${tags(u.sb)}</h2><small>бот · пользователей: ${b.users}</small></div></div>
+    <button class="btn" id="bGo" type="button">${b.started ? 'Открыть чат' : 'Запустить бота'}</button>
+    <div class="bot-acts">${b.app ? '<button class="btn ghost" id="bApp" type="button"></button>' : ''}<button class="btn ghost" id="bAdd" type="button">Добавить в чат</button>${u.username ? '<button class="btn ghost" id="bLink" type="button">Ссылка</button>' : ''}${b.mine ? '<button class="btn ghost" data-href="#/bots">Настроить</button>' : ''}</div>
+    ${blocked ? '<div class="blk-note">Вы заблокировали этого бота</div>' : ''}
+    <div class="bot-card">${u.username ? `<b>@${esc(u.username)}</b>` : ''}<p>${b.about ? fmt(b.about) : 'У бота пока нет описания.'}</p></div>
+    ${b.commands.length ? `<div class="sec">Команды</div><div class="bot-card bot-cmds">${b.commands.map((c,i)=>`<button type="button" data-cmd="${i}"><b>${esc(c.c)}</b><span>${esc(c.t)}</span></button>`).join('')}</div>` : ''}</div>` ;
+  const open = ()=> { location.hash = '#/c/' + id } ;
+  $('#bGo',el).onclick = async()=> { if(b.started || await botSay(id,'/start')) open() } ;
+  el.querySelectorAll('[data-cmd]').forEach(c => c.onclick = async()=> { if(await botSay(id,b.commands[+c.dataset.cmd].c)) open() }) ;
+  if(b.app) { const a = $('#bApp',el) ; a.textContent = b.app ; a.onclick = async()=> { const app = await api('/bots/app?id=' + id) ; if(app.src) maOpen(id,app) } }
+  $('#bAdd',el).onclick = ()=> botAddToGroup(id).catch(x => toast(x.message,1)) ;
+  if(u.username) $('#bLink',el).onclick = ()=> copyLink(u.username) ;
+  $('#bMore',el).onclick = async()=> { const rows = [] ;
+    if(b.started) rows.push({ t:'Остановить бота', fn:()=> botSay(id,'/stop') }) ;
+    rows.push({ t:'Пожаловаться', fn:()=> reportSheet('Жалоба на бота ' + u.name, USER_CATS, async(cat,txt,blobs)=> { const fd = new FormData() ; fd.append('user_id',id) ; if(cat) fd.append('category',cat) ;
+        fd.append('reason',(cat ? cat + (txt ? ': ' : '') : '') + txt || 'Жалоба на бота') ; blobs.forEach((p,i)=>fd.append('photo',p,'proof'+i+'.jpg')) ; await api('/x/report_user',{ method:'POST', form:fd }) },true) }) ;
+    rows.push({ t:blocked ? 'Разблокировать' : 'Заблокировать', bad:!blocked, fn:async()=> { await post_('/x/block',{ user_id:id, block:!blocked }) } }) ;
+    const c = await sheet(rows.map((r,i)=>({ t:r.t, bad:r.bad, k:i }))) ; if(!c) return ;
+    try { await rows[c.k].fn() ; if(rows[c.k].t !== 'Пожаловаться') await viewBot(el,id) } catch(x) { toast(x.message,1) } } }
 
 /* ---------- мини-приложения ботов ---------- */
 let maClose = null ;
