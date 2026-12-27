@@ -169,7 +169,9 @@ async def a_story_view(request):
     if r["user_id"] != me:
         if not await can_see(me, r["user_id"]):
             raise FErr(403, "forbidden", "История недоступна")
-        await P().execute("INSERT INTO forum_story_views(story_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING", sid, me)
+        import forum_prem
+        if not (await forum_prem.flags_of(me))["story_anon"]:
+            await P().execute("INSERT INTO forum_story_views(story_id,user_id) VALUES($1,$2) ON CONFLICT DO NOTHING", sid, me)
     return J({"ok": True})
 
 

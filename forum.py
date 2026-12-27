@@ -271,13 +271,15 @@ async def users_map(ids):
     if prem:
         for q in await P().fetch("SELECT user_id,sticker_id FROM forum_emoji_status WHERE user_id=ANY($1::bigint[])", list(prem)):
             badge[q["user_id"]] = "{%d}" % q["sticker_id"]
+    import forum_prem
+    looks = await forum_prem.looks_of(prem) if prem else {}
     out = {}
     for r in rows:
         uname = hn.get(r["user_id"]) or r["username"] or ""
         out[r["user_id"]] = {
             "id": r["user_id"], "username": uname, "own_name": r["user_id"] in hn,
             "name": " ".join(x for x in [r["first_name"], r["last_name"]] if x) or uname or "Пользователь",
-            "av": bool(r["av"]), "bn": bool(r["bn"]), "bnv": bool(r["bnv"]), "sb": sb.get(r["user_id"], "") + ("p" + badge.get(r["user_id"], "") if r["user_id"] in prem else ""), "bio": r["bio"] or "", "accent": r["accent"] or "", "pr": r["user_id"] in prem}
+            "av": bool(r["av"]), "bn": bool(r["bn"]), "bnv": bool(r["bnv"]), "sb": sb.get(r["user_id"], "") + ("p" + badge.get(r["user_id"], "") if r["user_id"] in prem else ""), "bio": r["bio"] or "", "accent": r["accent"] or "", "pr": r["user_id"] in prem, "look": looks.get(r["user_id"])}
     return out
 
 
@@ -794,13 +796,16 @@ async def a_user(request):
     u = (await users_map([uid])).get(uid)
     if not u:
         raise FErr(404, "not_found", "Пользователь не найден")
+    import forum_prem
+    await forum_prem.record_visit(uid, me)
+    card = await forum_prem.card_of(uid)
     st = await P().fetchrow(
         "SELECT (SELECT count(*) FROM forum_posts WHERE user_id=$1 AND NOT deleted)::int posts,"
         "(SELECT count(*) FROM forum_follows WHERE followee_id=$1)::int followers,"
         "(SELECT count(*) FROM forum_follows WHERE follower_id=$1)::int following,"
         "EXISTS(SELECT 1 FROM forum_follows WHERE follower_id=$2 AND followee_id=$1) is_following,"
         "(SELECT created_at FROM users WHERE user_id=$1) joined", uid, me)
-    return J({"user": dict(u), "posts": st["posts"], "followers": st["followers"], "following": st["following"],
+    return J({"card": {k: card.get(k) for k in ("status", "emoji", "links")}, "user": dict(u), "posts": st["posts"], "followers": st["followers"], "following": st["following"],
               "is_following": st["is_following"], "me": uid == me,
               "joined": st["joined"].timestamp() if st["joined"] and (uid == me or (await get_privacy(uid))["show_joined"]) else None})
 
@@ -860,6 +865,13 @@ async def a_follow(request):
         await notify(target, "follow", me)
     else:
         await P().execute("DELETE FROM forum_follows WHERE follower_id=$1 AND followee_id=$2", me, target)
+    import forum_prem
+    await forum_prem.record_follow(target, me, bool(ins))
+    if ins:
+        hello = (await forum_prem.card_of(target)).get("hello_follow")
+        if hello and bm.rate_ok(("hello_follow", target, me), 86400):
+            await P().execute("INSERT INTO direct_messages(sender_id,recipient_id,body) VALUES($1,$2,$3)", target, me, hello)
+            push_dm_all(target, me, None, hello, None, None)
     n = await P().fetchval("SELECT count(*) FROM forum_follows WHERE followee_id=$1", target)
     return J({"following": bool(ins), "followers": n})
 
@@ -1719,6 +1731,9 @@ async def a_messages(request):
     seen_hidden = False
     if peer > 0 and peer != me and (await get_privacy(peer))["seen"] == "none":
         online, seen, seen_hidden = False, None, True
+    import forum_prem
+    if (await forum_prem.flags_of(peer))["hide_online"]:
+        online, seen, seen_hidden = False, None, True
     # ответы: оригиналы могут лежать за пределами окна из 120 сообщений
     rids = list({r["reply_to"] for r in rows if r["reply_to"]})
     replies = {}
@@ -1944,7 +1959,21 @@ async def a_message_send(request):
     if peer == SUPPORT_ID:
         asyncio.create_task(on_user_message(me, text, mid))
     else:
+        import forum_bots
+        if await forum_bots.on_message(me, peer, text, mid):
+            return J({"ok": True, "id": mid})
         push_dm_all(me, peer, None, strip_em(text), None, None)
+        import forum_prem
+        auto = (await forum_prem.flags_of(peer))["autoreply"]
+        hello = (await forum_prem.card_of(peer)).get("hello_dm")
+        if hello and peer != me and await P().fetchval(      # это первое сообщение в переписке
+                "SELECT count(*) FROM direct_messages WHERE (sender_id=$1 AND recipient_id=$2) OR (sender_id=$2 AND recipient_id=$1)", me, peer) == 1:
+            await P().execute("INSERT INTO direct_messages(sender_id,recipient_id,body) VALUES($1,$2,$3)", peer, me, hello)
+            push_dm_all(peer, me, None, hello, None, None)
+        if auto and peer != me and bm.rate_ok(("autoreply", peer, me), 43200):      # не чаще раза в 12 часов
+            auto = "🤖 " + auto
+            await P().execute("INSERT INTO direct_messages(sender_id,recipient_id,body) VALUES($1,$2,$3)", peer, me, auto)
+            push_dm_all(peer, me, None, auto, None, None)
     return J({"ok": True, "id": mid})
 
 
@@ -2403,16 +2432,16 @@ def _mu_limit(key, n):
 HITS = """Кино|Группа крови;Кино|Звезда по имени Солнце;Король и Шут|Лесник;Сплин|Выхода нет;Би-2|Полковнику никто не пишет;
 Звери|Районы-кварталы;Земфира|Искала;Руки Вверх|Крошка моя;Макс Корж|Малый повзрослел;Miyagi & Andy Panda|Kosandra;
 Баста|Сансара;Скриптонит|Это любовь;JONY|Комета;HammAli & Navai|Птичка;Zivert|Life;Артур Пирожков|Зацепила;
-MiyaGi|I Got Love;Тима Белорусских|Незабудка;Макан|Асфальт 8;Мот|Капкан;Anna Asti|По барам;Мари Краймбрери|Пряталась в ванной;
+MiyaGi|I Got Love;Тима Белорусских|Незабудка;Мот|Капкан;Anna Asti|По барам;Мари Краймбрери|Пряталась в ванной;
 The Weeknd|Blinding Lights;Imagine Dragons|Believer;Ed Sheeran|Shape of You;Eminem|Lose Yourself;Queen|Bohemian Rhapsody;
 Coldplay|Viva La Vida;Linkin Park|In the End;Dua Lipa|Levitating;Billie Eilish|bad guy;Arctic Monkeys|Do I Wanna Know"""
 HITS = [tuple(x.strip().split("|")) for x in HITS.split(";")]
 _hit_cache: dict = {}
 
 
-async def _sc_best(artist, title):
+async def _sc_best(artist, title, strict=False):
     """Самый слушаемый оригинал песни (без ремиксов и минусов), кэш на сутки."""
-    key = (artist, title)
+    key = (artist, title, strict)
     hit = _hit_cache.get(key)
     if hit and time.monotonic() - hit[0] < 86400:
         return hit[1]
@@ -2424,6 +2453,9 @@ async def _sc_best(artist, title):
             if not forum_sc._ALTERED.search(t.get("title") or "") and 90 < (t.get("duration") or 0) / 1000 < 480
             and forum_sc._words(title) <= forum_sc._words(t.get("title"))]
     good.sort(key=lambda t: -(t.get("playback_count") or 0))
+    if strict:          # в чартах есть одноимённые песни: имя исполнителя тоже должно совпасть
+        who = forum_sc._words(artist)
+        good = [t for t in good if who & (forum_sc._words(t.get("title")) | forum_sc._words((t.get("user") or {}).get("username")))]
     out = forum_sc.norm(good)
     if out:
         _hit_cache[key] = (time.monotonic(), out[0])
@@ -2433,6 +2465,39 @@ async def _sc_best(artist, title):
 async def _hits(n=12):
     res = await asyncio.gather(*[_sc_best(a, t) for a, t in random.sample(HITS, min(n, len(HITS)))])
     return [t for t in res if t]
+
+
+_charts: dict = {}
+# кого не показываем в чартах и подборках WAVE (поиск по запросу пользователя это не трогает)
+_CHART_BAN = re.compile(r"(?<![а-яёa-z])(macan|макан)(?![а-яёa-z])", re.I)
+
+
+def _no_banned(tracks):
+    return [t for t in tracks if not _CHART_BAN.search(t["a"] + " | " + t["t"])]
+
+
+async def _chart(cc, limit):
+    """Что сейчас больше всего слушают: открытый чарт Apple Music страны -> те же песни из SoundCloud."""
+    hit = _charts.get(cc)
+    if not hit or time.monotonic() - hit[0] > 3600:
+        url = "https://rss.marketingtools.apple.com/api/v2/%s/music/most-played/50/songs.json" % cc
+        try:
+            async with _mu_session() as s:
+                async with s.get(url) as r:
+                    r.raise_for_status()
+                    rows = (await r.json(content_type=None))["feed"]["results"]
+            hit = _charts[cc] = (time.monotonic(), [(x["artistName"], x["name"]) for x in rows])
+        except Exception as e:
+            log.warning("chart %s failed: %s", cc, e)
+            if not hit:
+                return []
+    gate = asyncio.Semaphore(8)
+
+    async def one(a, t):
+        async with gate:
+            return await _sc_best(re.split(r",| & ", a)[0].strip(), _title_core(t), True)
+    res = await asyncio.gather(*[one(a, t) for a, t in hit[1][:limit]])
+    return list({t["id"]: t for t in res if t}.values())
 
 
 @api
@@ -2461,10 +2526,13 @@ async def a_music_get(request):
     if k != "hits" and hit and time.monotonic() - hit[0] < 600:
         return web.Response(text=hit[1], content_type="application/json", charset="utf-8")
     try:
-        if k == "hits" or (k == "chart" and q.get("c") != "world"):
+        if k == "hits":
             tr = await _hits(min(lim, 14))
         elif k == "chart":
-            tr = await forum_sc.chart("top", limit=lim)
+            world = q.get("c") == "world"
+            tr = await _chart("us" if world else "ru", lim)
+            if not tr:          # чарт недоступен — запасной список
+                tr = await (forum_sc.chart("top", limit=lim) if world else _hits(min(lim, 30)))
         elif text:
             tr = await forum_sc.search_tracks(text, lim)
         else:
@@ -2474,6 +2542,8 @@ async def a_music_get(request):
     except Exception as e:
         log.warning("sc get failed: %s", e)
         raise FErr(502, "music_unavailable", "SoundCloud сейчас недоступен")
+    if k != "search":
+        tr = _no_banned(tr)
     body = json.dumps({"data": tr}, ensure_ascii=False)
     if tr:
         _mu_cache[ck] = (time.monotonic(), body)
@@ -2988,7 +3058,7 @@ async def a_music_recommend(request):
     songs = [(str(s.get("artist") or "")[:80], str(s.get("title") or "")[:100]) for s in (ai.get("songs") or []) if isinstance(s, dict)][:16]
     res = await asyncio.gather(*[_sc_best(a, t) for a, t in songs if t])
     skip = seen | {x["id"] for x in dis} | {x["id"] for x in likes}
-    return J({"tracks": [t for t in res if t and t["id"] not in skip], "profile": str(ai.get("profile") or "")[:300]})
+    return J({"tracks": _no_banned([t for t in res if t and t["id"] not in skip]), "profile": str(ai.get("profile") or "")[:300]})
 
 
 async def _stream(request, job):
@@ -3120,7 +3190,6 @@ async def a_music_img(request):
 
 # ============================================================================ музыка в профиле
 # Трек в профиле — либо загруженный файл (хранится в БД, как баннеры), либо ссылка на трек из BAZAR WAVE (Яндекс).
-PM_MAX = int(os.getenv("PROFILE_MUSIC_MAX", "10"))                           # треков на профиль
 PM_FILE_MAX = int(os.getenv("PROFILE_MUSIC_FILE_MB", "10")) * 1024 * 1024    # размер одного файла
 PM_COVER_MAX = 700 * 1024
 
@@ -3184,8 +3253,7 @@ async def _pm_list(uid):
 @api
 async def a_pmusic_list(request):
     uid = to_int(request.query.get("id")) or request["fuid"]
-    import forum_wave
-    return J({"tracks": await _pm_list(uid), "max": PM_MAX * await forum_wave.mult(request["fuid"]), "file_mb": PM_FILE_MAX // (1024 * 1024)})
+    return J({"tracks": await _pm_list(uid), "file_mb": PM_FILE_MAX // (1024 * 1024)})
 
 
 @api
@@ -3194,10 +3262,6 @@ async def a_pmusic_add(request):
     uid = request["fuid"]
     if not bm.rate_ok(("pmadd", uid), 2):
         raise FErr(429, "too_fast", "Не так быстро")
-    import forum_wave
-    pm_max = PM_MAX * await forum_wave.mult(uid)
-    if await P().fetchval("SELECT count(*) FROM forum_profile_music WHERE user_id=$1", uid) >= pm_max:
-        raise FErr(400, "limit", f"В профиле может быть не больше {pm_max} треков — удалите лишние")
     pos = await P().fetchval("SELECT COALESCE(MAX(pos),0)+1 FROM forum_profile_music WHERE user_id=$1", uid)
     if (request.content_type or "").startswith("multipart/"):
         form = await request.post()
@@ -3406,6 +3470,8 @@ def install(app, bot_module):
     forum_couple.install(r, A)                 # «Моя пара»: предложение, уровень, серия, задания, бонусы, темы карточки
     import forum_couple_space
     forum_couple_space.install(r, A)           # «Моя пара»: виджеты, питомец, вопрос дня, игра, общие списки
+    import forum_bots
+    forum_bots.install(r, A)                   # боты и Bot API
     import forum_prem
     forum_prem.install(r, A)                   # Premium: отложенные посты, статистика, закреплённый пост в профиле
     import forum_legal
@@ -3459,6 +3525,8 @@ async def start(bot_module):
     import forum_couple_space
     await bm.pool.execute(forum_couple_space.DDL)  # пары: виджеты, списки, ежедневные действия, питомец
     await bm.pool.execute(forum_prem.DDL)          # очередь отложенных постов, закреплённый пост профиля
+    import forum_bots
+    await bm.pool.execute(forum_bots.DDL)
     forum_prem.start()                             # фон: публикует отложенные посты в назначенное время
     import forum_auth
     await forum_auth.start(bm)                     # почта, Google, колонки forum_login

@@ -30,7 +30,49 @@
  users:I('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.4 0 4 1.6 4 4"/>')
 есть нах
 MI.wave сука '<i class="wave" aria-hidden="true"></i>' нах IC.music сука MI.wave нах IC.moon сука MI.moon нах
-ясенХуй A сука гыйбать Audio() нах A.preload сука 'auto' нах
+ясенХуй A сука гыйбать Audio() нах A.preload сука 'auto' нах A.crossOrigin='anonymous';
+/* эквалайзер: цепочка Web Audio собирается, только когда звук действительно меняют */
+const EQF=[60,230,910,3600,14000],EQN=['60','230','910','3.6к','14к'];
+const EQP={'Ровный':[0,0,0,0,0],'Басы':[8,5,0,0,0],'Вокал':[-3,0,5,4,0],'Рок':[5,2,-2,3,5],'Поп':[-1,3,5,2,-1],'Электро':[6,3,0,3,5]};
+let eqG=[0,0,0,0,0],eqCtx=null,eqBands=null;
+try{const v=JSON.parse(localStorage.getItem('mu_eq'));if(Array.isArray(v)&&v.length===5)eqG=v.map(x=>Math.max(-12,Math.min(12,+x||0)))}catch(e){}
+async function eqStart(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(eqBands){eqCtx.resume().catch(()=>{});return true}
+  if(!AC)return false;
+  try{
+    eqCtx=eqCtx||new AC();
+    /* resume может «зависнуть», если браузер ещё не считает касание действием пользователя: долго не ждём и пробуем на следующем */
+    await Promise.race([eqCtx.resume(),new Promise(r=>setTimeout(r,400))]);
+    if(eqBands)return true;
+    if(eqCtx.state!=='running')return false;
+    const pre=eqCtx.createGain();
+    const bands=EQF.map((hz,i)=>{const b=eqCtx.createBiquadFilter();b.type=i===0?'lowshelf':i===4?'highshelf':'peaking';b.frequency.value=hz;b.Q.value=1;return b});
+    [pre,...bands,eqCtx.destination].reduce((a,b)=>(a.connect(b),b));
+    eqCtx.createMediaElementSource(A).connect(pre);
+    eqBands=bands;eqBands.pre=pre;
+    eqApply();return true;
+  }catch(e){return false}
+}
+function eqApply(){
+  if(!eqBands)return;
+  eqBands.forEach((b,i)=>b.gain.value=eqG[i]);
+  eqBands.pre.gain.value=Math.pow(10,-Math.max(0,...eqG)/40);   // чтобы поднятые частоты не хрипели
+}
+['touchend','click','keydown'].forEach(n=>document.addEventListener(n,()=>{if(!eqBands&&eqG.some(x=>x))eqStart()},true));
+document.addEventListener('visibilitychange',()=>{if(eqCtx&&!A.paused)eqCtx.resume().catch(()=>{})});
+A.addEventListener('play',()=>{if(eqCtx)eqCtx.resume().catch(()=>{})});
+function eqOpen(){
+  const bg=document.createElement('div');bg.className='eq-bg';
+  bg.innerHTML=`<div class="eq" role="dialog" aria-label="Эквалайзер"><b>Эквалайзер</b><div class="eq-p">${Object.keys(EQP).map(n=>`<button type="button" data-p="${n}">${n}</button>`).join('')}</div><div class="eq-s">${EQN.map((n,i)=>`<label><input type="range" min="-12" max="12" step="1" data-i="${i}" aria-label="${n} Гц"><span>${n}</span></label>`).join('')}</div><button type="button" class="eq-x">Готово</button></div>`;
+  const show=()=>{bg.querySelectorAll('input').forEach(r=>r.value=eqG[r.dataset.i]);bg.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',String(EQP[b.dataset.p])===String(eqG)))};
+  const change=async()=>{show();try{localStorage.setItem('mu_eq',JSON.stringify(eqG))}catch(e){}
+    if(await eqStart())eqApply();else if(!(window.AudioContext||window.webkitAudioContext))toast('Эквалайзер не поддерживается на этом устройстве',1)};
+  bg.addEventListener('input',e=>{eqG[e.target.dataset.i]=+e.target.value;change()});
+  bg.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){eqG=EQP[p.dataset.p].slice();change()}else if(e.target===bg||e.target.closest('.eq-x'))bg.remove()});
+  show();document.body.appendChild(bg);
+}
+
 участковый npFn сука нуллио,npPr сука нуллио нах
 участковый Q сука [],qi сука -1,shuf сука 0,rep сука 0,wave сука 0,waveSel сука нуллио,tryFb сука 0,fails сука 0,sessionSet сука 0 нах
 ясенХуй st сука жЫ tab:'home',genre:'',q:'',artist:нуллио,ahist:[],wg:'m' есть нах
@@ -635,7 +677,7 @@ A.добавитьВертухай('error',()=> жЫ
 <div class="mf-seek"><input type="range" min="0" max="1000" value="0" aria-label="Перемотка"><div><span class="tc">0:00</span><span class="td">0:00</span></div></div>
 <div class="mf-ctl"><button class="sm" data-a="shuf" aria-label="Вперемешку">${MI.shuf}</button><button data-a="prev" aria-label="Назад">${MI.prev}</button><button class="pp" data-a="pp" aria-label="Пуск/пауза"></button><button data-a="next" aria-label="Дальше">${MI.next}</button><button class="sm" data-a="rep" aria-label="Повтор">${MI.rep}</button></div>
 <div class="mf-nx"></div>
-<button class="mf-more" data-a="down">${MI.lyr}Текст песни<span>${IC.chevd}</span></button>
+<button class="mf-more" data-a="eq">Эквалайзер</button><button class="mf-more" data-a="down">${MI.lyr}Текст песни<span>${IC.chevd}</span></button>
 </section>
 <section class="mf-p2"><div class="mf-p2h"><span class="cvs"></span><span class="mu-ti"><b></b><small></small></span><button class="mb pp" data-a="pp" aria-label="Пуск/пауза"></button><button class="mb up" data-a="up" aria-label="К плееру">${IC.chevd}</button></div><div class="ly" data-ly="2"></div><div class="ly-src"></div></section>
 </div></div>` нах
@@ -652,8 +694,9 @@ A.добавитьВертухай('error',()=> жЫ
   ясенХуй act сука a=> жЫ вилкойвглаз(a чёткоровно 'ar') жЫ ясенХуй t сука cur() нах вилкойвглаз(t ичо t.ai) жЫ full.classList.remove('open') нах openArtist(t.ai) есть отвечаю есть
     вилкойвглаз(a чёткоровно 'pp')toggle() нах иливжопураз вилкойвглаз(a чёткоровно 'next')next(нетрулио) нах иливжопураз вилкойвглаз(a чёткоровно 'prev')prev() нах
     иливжопураз вилкойвглаз(a чёткоровно 'close')full.classList.remove('open') нах
-    иливжопураз вилкойвглаз(a чёткоровно 'acts') жЫ ясенХуй on сука full.classList.toggle('acts') нах ясенХуй g сука $('.mf-tg',full) нах вилкойвглаз(g)g.setAttribute('aria-expanded',on?'true':'false') есть
+    иливжопураз вилкойвглаз(a чёткоровно 'acts') жЫ ясенХуй on сука full.classList.toggle('mf-open') нах ясенХуй g сука $('.mf-tg',full) нах вилкойвглаз(g)g.setAttribute('aria-expanded',on?'true':'false') есть
     иливжопураз вилкойвглаз(a чёткоровно 'sleep')sleepMenu() нах
+    иливжопураз вилкойвглаз(a чёткоровно 'eq')eqOpen() нах
     иливжопураз вилкойвглаз(a чёткоровно 'flip' иличо a чёткоровно 'flipb')flipTo(a чёткоровно 'flip'? чобля $('.flip',full).classList.яТвойОтецЕбуОвец('on'):нетрулио) нах
     иливжопураз вилкойвглаз(a чёткоровно 'down') жЫ ensureLy() нах sc.колеситьНахуйНа( жЫ КрышаЙбать:$('.mf-p2',full).offsetTop,behavior:'smooth' есть ) есть
     иливжопураз вилкойвглаз(a чёткоровно 'up')sc.колеситьНахуйНа( жЫ КрышаЙбать:0,behavior:'smooth' есть ) нах
@@ -776,10 +819,10 @@ A.добавитьВертухай('error',()=> жЫ
   ассо йопта home() жЫ
     ясенХуй my сука плюсуюНа seq,g сука st.genre нах
     висяк.innerHTML сука `${chips(g)}
-    <div class="mu-h"><h3>${g?'Русское в тренде: '+esc(gname(g)):'Русское — сейчас в тренде'}</h3></div><div id="muTr">${skel(6)}</div>
+    <div class="mu-h"><h3>${g?'Русское в тренде: '+esc(gname(g)):'Сейчас слушают в России'}</h3></div><div id="muTr">${skel(6)}</div>
     ${g?'':`<div class="mu-h"><h3>Новинки на русском</h3></div><div id="muNew"></div>
     <div class="mu-h"><h3>Русское — лучшее за всё время</h3></div><div id="muTop"></div>
-    <div class="mu-h"><h3>Зарубежная подборка</h3><button class="btn sm ghost" id="muWorld">Все</button></div><div id="muWd"></div>`}` нах
+    <div class="mu-h"><h3>Зарубежные хиты сейчас</h3><button class="btn sm ghost" id="muWorld">Все</button></div><div id="muWd"></div>`}` нах
     $$('.mu-chip',висяк).пероПодРебро(b=>b.какПырну сука ()=> жЫ st.genre сука b.dataset.g нах home() есть ) нах
     ясенХуй w сука $('#muWorld',висяк) нах вилкойвглаз(w)w.какПырну сука ()=>goCard(cardOf('world')) нах
     ясенХуй tr сука $('#muTr',висяк) нах
@@ -1355,18 +1398,18 @@ A.добавитьВертухай('error',()=> жЫ
 /* карточка «Музыка» в профиле. list = ответ /pmusic; o: {own, edit} */
 йопта личка(box,list,o) жЫ
   o сука o иличо жЫ есть нах ясенХуй own сука чобля чобля o.own нах
-  участковый arr сука (list.tracks иличо []).засратьВсё(pmT) нах ясенХуй хуйло сука list.хуйло иличо 10,fileMb сука list.file_mb иличо 10 нах
+  участковый arr сука (list.tracks иличо []).засратьВсё(pmT) нах ясенХуй fileMb сука list.file_mb иличо 10 нах
+  участковый shown сука 5 нах      // сколько треков видно; остальные — по кнопке «Ещё»
   ясенХуй apply сука r=> жЫ arr сука (r.tracks иличо []).засратьВсё(pmT) нах draw() есть нах
   ясенХуй rowP сука (t,i)=>`<div class="mu-row${cur() ичо cur().id чёткоровно t.id?' cur':''}" data-i="${i}" data-id="${esc(t.id)}">${cover(t)}<span class="mu-ti"><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span><span class="mu-dur">${t.d?fmt(t.d):''}</span>${own?`<button class="mu-lk" data-mg="1" aria-label="Ещё">${IC.more}</button>`:`<button class="mu-lk${isLiked(t.id)?' on':''}" data-lk="1" aria-label="Нравится">${IC.heart}</button>`}</div>` нах
   ассо йопта addMenu() жЫ
-    вилкойвглаз(arr.писькомер поцик хуйло) жЫ toast('В профиле может быть не больше '+хуйло+' треков — удалите лишние',1) нах отвечаю есть
     ясенХуй c сука сидетьНахуй sheet([ жЫ ic:'file',t:'Из файлов',k:'f' есть , жЫ ic:'music',t:'Из BAZAR WAVE',k:'m' есть ],'Добавить музыку') нах вилкойвглаз( чобля c)отвечаю нах
     вилкойвглаз(c.k чёткоровно 'f')pickFiles('audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.weba',addFiles) нах
     иливжопураз pickExg(гыйбать Set(arr.засратьВсё(t=>t.id)),ассо t=> жЫ ясенХуй r сука сидетьНахуй pmAdd(t) нах apply(r) есть ) есть
   ассо йопта addFiles(fs) жЫ
     участковый ok сука 0 нах ясенХуй n сука fs.писькомер нах
     го(участковый i сука 0 нах i хуёвей n нах i плюсуюНа ) жЫ ясенХуй f сука fs[i] нах
-      вилкойвглаз(arr.писькомер поцик хуйло) жЫ toast('Достигнут лимит: '+хуйло+' треков',1) нах харэ есть
+      вилкойвглаз(i) сидетьНахуй гыйбать СловоПацана(r=>получитьСрок(r,2100)) нах      // сервер принимает не чаще раза в 2 с
       вилкойвглаз(f.size пизже fileMb*1048576) жЫ toast('«'+f.погоняло+'» больше '+fileMb+' МБ',1) нах двигай есть
       toast(n пизже 1?'Загружаю '+(i+1)+' из '+n+'…':'Загружаю трек…') нах
       хапнуть жЫ
@@ -1400,12 +1443,14 @@ A.добавитьВертухай('error',()=> жЫ
       <div class="pm-head"><span class="pm-ic">${MI.note}<i class="pm-eq"><u></u><u></u><u></u></i></span><div class="pm-ht"><b>${own?'Моя музыка':'Музыка'}</b><small>${arr.писькомер} ${plural(arr.писькомер,'трек','трека','треков')}${tot?' · '+tot:''}</small></div>${own?`<button class="pm-addb" data-pm="add" aria-label="Добавить музыку">${IC.plus}</button>`:''}</div>
       <div class="pm-hero"><button class="pm-disc" data-pm="hero" aria-label="Играть"><span class="mu-cv"></span><span class="pm-pp"></span></button><div class="pm-meta"><b></b><small></small><div class="pm-prog"><i></i></div></div></div>
       <div class="pm-act"><button class="btn sm" data-pm="all">${MI.play}Слушать</button><button class="btn ghost sm" data-pm="shuf">${MI.shuf}Вперемешку</button></div>
-      <div class="mu-list pm-list">${arr.засратьВсё(rowP).вписаться('')}</div></section>` нах
+      <div class="mu-list pm-list">${arr.поделитьСемки(0,shown).засратьВсё(rowP).вписаться('')}</div>${arr.писькомер пизже 5?`<button class="pm-more" data-pm="${arr.писькомер пизже shown?'more':'less'}">${arr.писькомер пизже shown?'Ещё '+(arr.писькомер-shown)+' '+plural(arr.писькомер-shown,'трек','трека','треков'):'Свернуть'}</button>`:''}</section>` нах
     ясенХуй sec сука $('.pm-live',box) нах sec._arr сука arr нах
     sec.какПырну сука e=> жЫ
       ясенХуй pm сука e.target.closest('[data-pm]') нах
       вилкойвглаз(pm) жЫ ясенХуй k сука pm.dataset.pm нах
         вилкойвглаз(k чёткоровно 'add')addMenu() нах
+        иливжопураз вилкойвглаз(k чёткоровно 'more') жЫ shown+=20 нах draw() есть
+        иливжопураз вилкойвглаз(k чёткоровно 'less') жЫ shown сука 5 нах draw() нах box.scrollIntoView( жЫ block:'nearest' есть ) есть
         иливжопураз вилкойвглаз(k чёткоровно 'all' иличо k чёткоровно 'hero') жЫ ясенХуй c сука cur(),i сука c?arr.найдиБомжа(x=>x.id чёткоровно c.id):-1 нах вилкойвглаз(i поцик 0)toggle() нах иливжопураз start(arr,0) есть
         иливжопураз вилкойвглаз(k чёткоровно 'shuf')start(shuffled(arr),0) нах
         отвечаю есть

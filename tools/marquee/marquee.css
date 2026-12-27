@@ -22,18 +22,18 @@
 /* панель плеера раскрывается влево */
 .mf-info{position:relative;flex-wrap:nowrap}
 .mf-info .mu-ti{transition:opacity .25s,transform .35s var(--ease)}
-#muFull.acts .mf-info .mu-ti{opacity:0;transform:translateX(-24px);pointer-events:none}
+#muFull.mf-open .mf-info .mu-ti{opacity:0;transform:translateX(-24px);pointer-events:none}
 #muFull .mf-info .mf-acts{position:absolute;right:108px;top:50%;display:block;transform:translateY(-50%);z-index:2;border-radius:27px;background:rgba(255,255,255,.12);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;visibility:hidden;clip-path:inset(0 0 0 100% round 27px);
   transition:clip-path .42s cubic-bezier(.34,1.3,.5,1),opacity .2s .1s,visibility 0s .42s}
-#muFull.acts .mf-info .mf-acts{opacity:1;visibility:visible;clip-path:inset(0 0 0 0 round 27px);transition:clip-path .48s cubic-bezier(.34,1.3,.5,1),opacity .15s,visibility 0s}
+#muFull.mf-open .mf-info .mf-acts{opacity:1;visibility:visible;clip-path:inset(0 0 0 0 round 27px);transition:clip-path .48s cubic-bezier(.34,1.3,.5,1),opacity .15s,visibility 0s}
 #muFull .mf-acts>.in{overflow:visible;padding:2px 4px;gap:0}
 #muFull .mf-acts .mu-lk{width:46px;height:46px;transform:translateX(46px) rotate(90deg) scale(.3);opacity:0;transition:transform .2s,opacity .15s}
-#muFull.acts .mf-acts .mu-lk{transform:none;opacity:1;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s}
-#muFull.acts .mf-acts .mu-lk:nth-child(4){transition-delay:.02s}
-#muFull.acts .mf-acts .mu-lk:nth-child(3){transition-delay:.07s}
-#muFull.acts .mf-acts .mu-lk:nth-child(2){transition-delay:.12s}
-#muFull.acts .mf-acts .mu-lk:nth-child(1){transition-delay:.17s}
+#muFull.mf-open .mf-acts .mu-lk{transform:none;opacity:1;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+#muFull.mf-open .mf-acts .mu-lk:nth-child(4){transition-delay:.02s}
+#muFull.mf-open .mf-acts .mu-lk:nth-child(3){transition-delay:.07s}
+#muFull.mf-open .mf-acts .mu-lk:nth-child(2){transition-delay:.12s}
+#muFull.mf-open .mf-acts .mu-lk:nth-child(1){transition-delay:.17s}
 [data-theme=xp] #muFull .mf-info .mf-acts{background:#1f56d8}
 
 /* загрузка видео и обложек: мягкая заливка вместо кружка с треугольником */

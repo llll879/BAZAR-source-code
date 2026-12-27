@@ -234,6 +234,7 @@ body.mu-loading .mu-spin{display:block}
 .pm-act .btn svg{width:17px;height:17px}
 .pm-list{margin:4px -6px 0;padding:0}
 .pm-list .mu-row{padding:7px 6px}
+.pm-more{display:block;width:100%;min-height:44px;margin-top:4px;border:0;border-top:1px solid var(--line2);background:none;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}
 .pm-empty{display:flex;align-items:center;gap:12px;padding:14px;border-style:dashed}
 .pm-empty .btn{flex:none;gap:6px}
 .pm-empty .btn svg{width:17px;height:17px}
@@ -690,10 +691,19 @@ body.mu-playing #muLove .fx-rot{animation-play-state:running}
 .mf-info{flex-wrap:wrap;row-gap:0;gap:8px}
 .mf-info .mu-ti{flex:1 1 0;min-width:0}
 .mf-tg svg{transition:transform .3s var(--ease)}
-#muFull.acts .mf-tg svg{transform:rotate(180deg)}
-#muFull.acts .mf-tg{color:#fff}
+#muFull.mf-open .mf-tg svg{transform:rotate(180deg)}
+#muFull.mf-open .mf-tg{color:#fff}
 .mf-acts{flex:0 0 100%;display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .32s var(--ease),opacity .25s,visibility 0s .32s}
 .mf-acts>.in{min-height:0;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:0 4px}
-#muFull.acts .mf-acts{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .32s var(--ease),opacity .25s,visibility 0s}
+#muFull.mf-open .mf-acts{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .32s var(--ease),opacity .25s,visibility 0s}
 .mf-acts .mu-lk{width:54px;height:46px}
 [data-theme=xp] .mf-acts .mu-lk{width:44px}
+
+.eq-bg{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+.eq{width:100%;max-width:460px;box-sizing:border-box;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:#1c1c1f;color:#fff;text-align:center}
+.eq button{border:0;border-radius:16px;padding:8px 14px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:.8125rem}
+.eq-p{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+.eq .eq-p button.on{background:#fff;color:#000}
+.eq-s{display:flex;justify-content:space-around;margin-bottom:14px}
+.eq-s label{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.75rem;opacity:.85}
+.eq-s input{writing-mode:vertical-lr;direction:rtl;width:32px;height:150px;accent-color:#fff;touch-action:none}

@@ -804,7 +804,7 @@ async def api_profile(request):
         "projects": [project_json(x) for x in await pool.fetch(PROJECT_SELECT + " WHERE p.owner_id=$1 ORDER BY p.id", uid)],
         "sb": sb, "can_badge": me_id == OWNER_ID,
         "badge_flags": {"dev": bool(sb_row and sb_row["badge_dev"]), "adm": bool(sb_row and sb_row["badge_adm"]), "bad": bool(sb_row and sb_row["badge_badrep"]), "scam": bool(sb_row and sb_row["badge_scam"])} if me_id == OWNER_ID else None,
-        "online": uid == request["u"]["id"] or bool(row["last_seen"] and (datetime.now(timezone.utc) - row["last_seen"]).total_seconds() < 90),
+        "online": uid == request["u"]["id"] or (not (await __import__("forum_prem").flags_of(uid))["hide_online"] and bool(row["last_seen"] and (datetime.now(timezone.utc) - row["last_seen"]).total_seconds() < 90)),
         "is_me": uid == request["u"]["id"]})
 
 

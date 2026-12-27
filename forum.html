@@ -845,6 +845,7 @@ body.mu-loading .mu-spin{display:block}
 .pm-act .btn svg{width:17px;height:17px}
 .pm-list{margin:4px -6px 0;padding:0}
 .pm-list .mu-row{padding:7px 6px}
+.pm-more{display:block;width:100%;min-height:44px;margin-top:4px;border:0;border-top:1px solid var(--line2);background:none;color:var(--acc);font:inherit;font-weight:600;cursor:pointer}
 .pm-empty{display:flex;align-items:center;gap:12px;padding:14px;border-style:dashed}
 .pm-empty .btn{flex:none;gap:6px}
 .pm-empty .btn svg{width:17px;height:17px}
@@ -1301,13 +1302,22 @@ body.mu-playing #muLove .fx-rot{animation-play-state:running}
 .mf-info{flex-wrap:wrap;row-gap:0;gap:8px}
 .mf-info .mu-ti{flex:1 1 0;min-width:0}
 .mf-tg svg{transition:transform .3s var(--ease)}
-#muFull.acts .mf-tg svg{transform:rotate(180deg)}
-#muFull.acts .mf-tg{color:#fff}
+#muFull.mf-open .mf-tg svg{transform:rotate(180deg)}
+#muFull.mf-open .mf-tg{color:#fff}
 .mf-acts{flex:0 0 100%;display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .32s var(--ease),opacity .25s,visibility 0s .32s}
 .mf-acts>.in{min-height:0;overflow:hidden;display:flex;justify-content:space-between;align-items:center;padding:0 4px}
-#muFull.acts .mf-acts{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .32s var(--ease),opacity .25s,visibility 0s}
+#muFull.mf-open .mf-acts{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .32s var(--ease),opacity .25s,visibility 0s}
 .mf-acts .mu-lk{width:54px;height:46px}
 [data-theme=xp] .mf-acts .mu-lk{width:44px}
+
+.eq-bg{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+.eq{width:100%;max-width:460px;box-sizing:border-box;padding:18px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:#1c1c1f;color:#fff;text-align:center}
+.eq button{border:0;border-radius:16px;padding:8px 14px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:.8125rem}
+.eq-p{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0}
+.eq .eq-p button.on{background:#fff;color:#000}
+.eq-s{display:flex;justify-content:space-around;margin-bottom:14px}
+.eq-s label{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:.75rem;opacity:.85}
+.eq-s input{writing-mode:vertical-lr;direction:rtl;width:32px;height:150px;accent-color:#fff;touch-action:none}
 .supbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line);font-size:0.8125rem;color:var(--dim)}
 
 /* ---------- новый пост ---------- */
@@ -2352,6 +2362,45 @@ body.kbd-fix #app{padding-bottom:var(--kbd-pad,330px)}
 .prm-h h2{margin:6px 0 4px}
 .prm-h p{color:var(--dim);margin:0}
 .prm-n{color:var(--dim);padding:6px 20px;text-align:center}
+
+/* оформление профиля Premium */
+.pr-user{--n:#b8860b,#f5b700,#ff7a59,#f5b700,#b8860b;--f:#b8860b,#ffe27a,#f5b700,#b8860b}
+.pr-user[data-nick=rainbow]{--n:#ff3b6b,#ff9f1a,#22c55e,#3b82f6,#a855f7,#ff3b6b}
+.pr-user[data-nick=neon]{--n:#00c2ff,#d946ef,#00c2ff}
+.pr-user[data-nick=ice]{--n:#3b82f6,#8be9ff,#3b82f6}
+.pr-user[data-frame=rainbow]{--f:#ff3b6b,#ff9f1a,#22c55e,#3b82f6,#a855f7,#ff3b6b}
+.pr-user[data-frame=fire]{--f:#ff2d00,#ffb300,#ff2d00,#ffb300,#ff2d00}
+.pr-user[data-frame=neon]{--f:#00e5ff,transparent,#d946ef,transparent,#00e5ff}
+.pr-user .pname{background:linear-gradient(90deg,var(--n));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:prGold 4s linear infinite}
+.pr-user .pavrow .avw{position:relative}
+.pr-user .pavrow .avw::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--f));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:prSpin 3s linear infinite;pointer-events:none}
+.pr-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.pr-fx i{position:absolute;top:0;font-style:normal;color:#fff;text-shadow:0 0 8px currentColor;animation:prFall linear infinite}
+.pr-fx.stars i{color:#ffe27a}.pr-fx.hearts i{color:#ff4d79}.pr-fx.fire i{color:#ff8a00;animation-direction:reverse}
+.pr-pick{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px}
+@keyframes prGold{to{background-position:-200% 0}}
+@keyframes prSpin{to{transform:rotate(360deg)}}
+@keyframes prFall{from{transform:translateY(-20px);opacity:1}to{transform:translateY(200px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pr-user .pname,.pr-user .avw::before{animation:none}.pr-fx{display:none}}
+.bzp{position:relative;width:100%;height:100%;background:#000;color:#fff;outline:0}
+.gal-st .bzp video{position:absolute;inset:0;width:100%;height:100%;max-height:100%}
+.bzp svg{width:24px;height:24px}
+.bzp button{border:0;background:none;color:inherit;cursor:pointer;font:inherit;min-width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:10px}
+.bzp button:focus-visible,.bzp-seek:focus-visible{outline:2px solid #fff}
+.bzp .bzp-big{position:absolute;left:50%;top:50%;margin:-34px 0 0 -34px;width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.55);display:none}
+.bzp .bzp-big svg{width:34px;height:34px}
+.bzp.paused .bzp-big{display:grid}
+.bzp-bar{position:absolute;left:0;right:0;bottom:0;padding:18px 10px calc(6px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.8));transition:opacity .2s}
+.bzp.idle .bzp-bar{opacity:0;pointer-events:none}
+.bzp-row{display:flex;align-items:center;gap:4px}
+.bzp-t{font-size:13px;font-variant-numeric:tabular-nums;padding-left:4px;white-space:nowrap}
+.bzp-sp{flex:1}
+.bzp-seek{-webkit-appearance:none;appearance:none;display:block;width:100%;height:24px;margin:0;background:transparent;touch-action:none;cursor:pointer}
+.bzp-seek::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#fff var(--k,0%),rgba(255,255,255,.3) var(--k,0%))}
+.bzp-seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:#fff}
+.bzp-seek::-moz-range-track{height:4px;background:rgba(255,255,255,.3)}
+.bzp-seek::-moz-range-progress{height:4px;background:#fff}
+.bzp-seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
 /* ===== BAZAR · чёрный минимализм — версия для компьютера (от 1100px) =====
    Телефонная вёрстка выше не меняется. Здесь: меню слева, лента по центру, панель справа, чаты в два окна.
    Подключается в forum.src.html через inc:desktop/desktop.css — последним, чтобы перекрывать мобильные правила. */
@@ -4404,18 +4453,18 @@ button.cs-w{cursor:pointer}button.cs-w:active{transform:scale(.97)}
 /* панель плеера раскрывается влево */
 .mf-info{position:relative;flex-wrap:nowrap}
 .mf-info .mu-ti{transition:opacity .25s,transform .35s var(--ease)}
-#muFull.acts .mf-info .mu-ti{opacity:0;transform:translateX(-24px);pointer-events:none}
+#muFull.mf-open .mf-info .mu-ti{opacity:0;transform:translateX(-24px);pointer-events:none}
 #muFull .mf-info .mf-acts{position:absolute;right:108px;top:50%;display:block;transform:translateY(-50%);z-index:2;border-radius:27px;background:rgba(255,255,255,.12);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;visibility:hidden;clip-path:inset(0 0 0 100% round 27px);
   transition:clip-path .42s cubic-bezier(.34,1.3,.5,1),opacity .2s .1s,visibility 0s .42s}
-#muFull.acts .mf-info .mf-acts{opacity:1;visibility:visible;clip-path:inset(0 0 0 0 round 27px);transition:clip-path .48s cubic-bezier(.34,1.3,.5,1),opacity .15s,visibility 0s}
+#muFull.mf-open .mf-info .mf-acts{opacity:1;visibility:visible;clip-path:inset(0 0 0 0 round 27px);transition:clip-path .48s cubic-bezier(.34,1.3,.5,1),opacity .15s,visibility 0s}
 #muFull .mf-acts>.in{overflow:visible;padding:2px 4px;gap:0}
 #muFull .mf-acts .mu-lk{width:46px;height:46px;transform:translateX(46px) rotate(90deg) scale(.3);opacity:0;transition:transform .2s,opacity .15s}
-#muFull.acts .mf-acts .mu-lk{transform:none;opacity:1;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s}
-#muFull.acts .mf-acts .mu-lk:nth-child(4){transition-delay:.02s}
-#muFull.acts .mf-acts .mu-lk:nth-child(3){transition-delay:.07s}
-#muFull.acts .mf-acts .mu-lk:nth-child(2){transition-delay:.12s}
-#muFull.acts .mf-acts .mu-lk:nth-child(1){transition-delay:.17s}
+#muFull.mf-open .mf-acts .mu-lk{transform:none;opacity:1;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .25s}
+#muFull.mf-open .mf-acts .mu-lk:nth-child(4){transition-delay:.02s}
+#muFull.mf-open .mf-acts .mu-lk:nth-child(3){transition-delay:.07s}
+#muFull.mf-open .mf-acts .mu-lk:nth-child(2){transition-delay:.12s}
+#muFull.mf-open .mf-acts .mu-lk:nth-child(1){transition-delay:.17s}
 [data-theme=xp] #muFull .mf-info .mf-acts{background:#1f56d8}
 
 /* загрузка видео и обложек: мягкая заливка вместо кружка с треугольником */
@@ -5290,6 +5339,16 @@ html.bz-scrolling *,html.bz-scrolling *::before,html.bz-scrolling *::after{anima
 
 /* без «вспышки» при переходах: экран не проявляется из прозрачного (тема iOS анимирует сама) */
 @keyframes bzScreen{from{transform:translateY(8px)}to{transform:none}}
+
+/* отправка и приём: пузырь мягко поднимается от поля ввода. Двигаются только сдвиг и масштаб, без прозрачности, поэтому пустого кадра нет */
+@keyframes bzSend{from{transform:translate3d(0,16px,0) scale(.94)}60%{transform:translate3d(0,-2px,0) scale(1.008)}to{transform:none}}
+@keyframes bzRecv{from{transform:translate3d(0,10px,0) scale(.97)}to{transform:none}}
+html #app .mrow.in,html[data-theme] #app .mrow.in{animation:bzRecv .24s cubic-bezier(.22,1,.36,1) backwards!important;transform-origin:0 100%}
+html #app .mrow.me.in,html[data-theme] #app .mrow.me.in{animation:bzSend .34s cubic-bezier(.22,1,.36,1) backwards!important;transform-origin:100% 100%}
+/* прокрутка вниз при отправке не должна ставить эту анимацию на паузу */
+html.bz-scrolling #app .mrow.in,html.bz-scrolling[data-theme] #app .mrow.in{animation-play-state:running!important}
+html[data-theme] #app .mrow.tg-pop{animation:none!important}
+@media (prefers-reduced-motion:reduce){html #app .mrow.in,html[data-theme] #app .mrow.in,html #app .mrow.me.in,html[data-theme] #app .mrow.me.in{animation:none!important}}
 </style>
 </head>
 <body>
@@ -5382,6 +5441,73 @@ window.bzSettle = box => {
     if (a.effect && a.effect.getComputedTiming().iterations !== Infinity) { try { a.finish(); } catch (e) {} }
   });
 };
+</script>
+<script>
+/* Свой видеоплеер просмотрщика: звук включён сразу, выключается кнопкой */
+window.BZPlayer=(function(){
+  const svg=p=>'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">'+p+'</svg>';
+  const I={
+    play:svg('<path d="M8 5v14l11-7z"/>'),
+    pause:svg('<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'),
+    on:svg('<path d="M4 9v6h4l5 5V4L8 9zM16 8.5a4.5 4.5 0 010 7v-2.2a2.5 2.5 0 000-2.6z"/>'),
+    off:svg('<path d="M4 9v6h4l5 5V4L8 9z"/><path d="M15.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" fill="none"/>'),
+    full:svg('<path d="M5 5h5v2H7v3H5zM14 5h5v5h-2V7h-3zM5 14h2v3h3v2H5zM17 14h2v5h-5v-2h3z"/>')
+  };
+  const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=n=>String(n).padStart(2,'0');return (h?h+':'+z(m):m)+':'+z(s%60)};
+  return function(src,onError){
+    const box=document.createElement('div');box.className='bzp';box.tabIndex=0;
+    box.innerHTML='<video data-bzp playsinline webkit-playsinline preload="auto"></video>'+
+      '<button type="button" class="bzp-big" aria-label="Воспроизвести">'+I.play+'</button>'+
+      '<div class="bzp-bar"><input type="range" class="bzp-seek" min="0" max="1000" value="0" aria-label="Перемотка">'+
+      '<div class="bzp-row"><button type="button" class="bzp-pp" aria-label="Пауза">'+I.pause+'</button>'+
+      '<button type="button" class="bzp-mu" aria-label="Выключить звук">'+I.on+'</button>'+
+      '<span class="bzp-t">0:00 / 0:00</span><span class="bzp-sp"></span>'+
+      '<button type="button" class="bzp-rate" aria-label="Скорость">1×</button>'+
+      '<button type="button" class="bzp-fs" aria-label="На весь экран">'+I.full+'</button></div></div>';
+    const q=s=>box.querySelector(s),v=q('video'),big=q('.bzp-big'),bar=q('.bzp-bar'),seek=q('.bzp-seek'),
+      pp=q('.bzp-pp'),mu=q('.bzp-mu'),time=q('.bzp-t'),rate=q('.bzp-rate');
+    let timer=0,drag=false;
+    const show=()=>{box.classList.remove('idle');clearTimeout(timer);
+      timer=setTimeout(()=>{if(!v.paused&&!drag)box.classList.add('idle')},2800)};
+    const play=()=>{const p=v.play();
+      /* если браузер не дал автозапуск — НЕ глушим, а ждём нажатия на большую кнопку */
+      if(p&&p.catch)p.catch(()=>sync())};
+    const toggle=()=>{v.paused?play():v.pause();show()};
+    const paint=()=>{const d=isFinite(v.duration)?v.duration:0,k=d?v.currentTime/d:0;
+      if(!drag)seek.value=Math.round(k*1000);
+      seek.style.setProperty('--k',(seek.value/10)+'%');
+      time.textContent=fmt(drag?seek.value/1000*d:v.currentTime)+' / '+fmt(d)};
+    const sync=()=>{const off=v.muted||!v.volume;
+      mu.innerHTML=off?I.off:I.on;mu.setAttribute('aria-label',off?'Включить звук':'Выключить звук');
+      pp.innerHTML=v.paused?I.play:I.pause;pp.setAttribute('aria-label',v.paused?'Воспроизвести':'Пауза');
+      box.classList.toggle('paused',v.paused);show();paint()};
+    ['play','pause','ended','volumechange'].forEach(e=>v.addEventListener(e,sync));
+    ['timeupdate','loadedmetadata','durationchange'].forEach(e=>v.addEventListener(e,paint));
+    v.addEventListener('error',()=>{if(v.getAttribute('src')&&onError)onError()});
+    big.onclick=toggle;pp.onclick=toggle;
+    v.onclick=()=>{if(box.classList.contains('idle'))show();else toggle()};
+    mu.onclick=()=>{const off=v.muted||!v.volume;v.muted=!off;if(off&&!v.volume)v.volume=1;show()};
+    rate.onclick=()=>{const L=[1,1.5,2,0.5],r=L[(L.indexOf(v.playbackRate)+1)%L.length];v.playbackRate=r;rate.textContent=r+'×';show()};
+    seek.addEventListener('input',()=>{drag=true;if(v.duration)v.currentTime=seek.value/1000*v.duration;paint();show()});
+    seek.addEventListener('change',()=>{drag=false;show()});
+    q('.bzp-fs').onclick=()=>{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else if(box.requestFullscreen)box.requestFullscreen().catch(()=>{});
+      else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()};
+    /* перемотка пальцем не должна листать галерею */
+    [bar,big].forEach(el=>['pointerdown','pointerup'].forEach(e=>el.addEventListener(e,x=>x.stopPropagation())));
+    box.addEventListener('pointermove',show);
+    box.addEventListener('keydown',e=>{const k=e.key;
+      if(k===' '&&e.target.tagName!=='BUTTON')toggle();
+      else if(k==='m'||k==='ь')mu.onclick();
+      else if(k==='ArrowLeft'){v.currentTime=Math.max(0,v.currentTime-5);show()}
+      else if(k==='ArrowRight'){v.currentTime=Math.min(v.duration||0,v.currentTime+5);show()}
+      else return;
+      e.preventDefault();e.stopPropagation()});
+    v.muted=false;v.volume=1;v.src=src;sync();play();
+    return box;
+  };
+})();
 </script>
 <script>
 "use strict" ;
@@ -6336,7 +6462,7 @@ function lpFill(log) {
     p.then(d=> { const near = log.scrollHeight-log.scrollTop-log.clientHeight < 160 ; if(put(d) && near)log.scrollTop = log.scrollHeight } ) } ) }
 
 /* ---------- создание / редактирование ---------- */
-(function() { const kick = v=> { v.muted = true ; const p = v.play && v.play() ; if(p && p.catch)p.catch(()=> { } ) } ; new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=> { if(n.nodeType!==1)return ; if(n.tagName === 'VIDEO')kick(n) ; else if(n.querySelectorAll)n.querySelectorAll('video[autoplay]').forEach(kick) } ))).observe(document.documentElement, { childList:true,subtree:true } ) } )() ;
+(function() { const kick = v=> { v.muted = true ; const p = v.play && v.play() ; if(p && p.catch)p.catch(()=> { } ) } ; new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=> { if(n.nodeType!==1)return ; if(n.tagName === 'VIDEO' && ! n.hasAttribute('data-bzp'))kick(n) ; else if(n.querySelectorAll)n.querySelectorAll('video[autoplay]').forEach(kick) } ))).observe(document.documentElement, { childList:true,subtree:true } ) } )() ;
 function compress(file) { return new Promise(res=> { if(file.type === 'image/gif' || file.size < 350000) { res(file) ; return } const im = new Image(),u = URL.createObjectURL(file) ; im.onload = ()=> { const k = Math.min(1,1600/Math.max(im.width,im.height)),c = document.createElement('canvas') ; c.width = Math.round(im.width*k) ; c.height = Math.round(im.height*k) ; c.getContext('2d').drawImage(im,0,0,c.width,c.height) ; const al = /^image\/(png|webp)$/i.test(file.type) ; c.toBlob(b=> { URL.revokeObjectURL(u) ; res(b?new File([b],al?'p.webp':'p.jpg', { type:b.type || 'image/jpeg' } ):file) } ,al?'image/webp':'image/jpeg',al?.88:.82) } ; im.onerror = ()=>res(file) ; im.src = u } ) }
 const EMOS = ['😀','😂','😍','🥰','😎','🤔','😢','😡','👍','👎','🔥','❤️','✨','🎉','🙏','👀'] ;
 async function viewCompose(el,boardId,editId) {
@@ -6554,6 +6680,8 @@ async function viewUser(el,id) {
   const pui = pth.find(v=>v.startsWith('ui:')) ; const pcl = pth.find(v=>v && ! v.startsWith('ui:')) ;
   if(pui){ if(el.isConnected){ applyTheme(pui.slice(3)) ; if(pcl)profileTheme(pcl,true) } }   // выбранное оформление видят все, и сам владелец
   else if( ! own && pcl)profileTheme(pcl) ;
+  el.classList.toggle('pr-user', !!u.pr) ;
+  const look = (u.pr && u.look) || {} ; el.dataset.frame = look.frame || 'gold' ; el.dataset.nick = look.nick || 'gold' ;
   const roles = [] ;
   if((u.sb || '').includes('d'))roles.push([BADGE.d,'Разработчик','Создатель форума']) ;
   if((u.sb || '').includes('a'))roles.push([BADGE.a,'Администратор','Модератор форума']) ;
@@ -6595,6 +6723,13 @@ async function viewUser(el,id) {
     $('#fb',el).onclick = async()=> { const fb = $('#fb',el),was = fb.textContent === 'Отписаться' ; fb.textContent = was?'Подписаться':'Отписаться' ; try { const r = await post_('/follow', { user_id:u.id } ) ; fb.textContent = r.following?'Отписаться':'Подписаться' ; $('#fc',el).textContent = num(r.followers) } catch(e) { fb.textContent = was?'Отписаться':'Подписаться' ; toast(e.message,1) } } }
   /* меню «⋯» */
   const badgeRows = ()=>x && x.can_badge?[['dev','Разработчик'],['adm','Админ'],['bad','Bad rep'],['scam','Scam']].map(([k,n])=> { const on = ! ! (x.badge_flags && x.badge_flags[k]) ; return { t:(on?'Снять значок «':'Выдать значок «')+n+'»',bad:on,fn:async()=> { await post_('/x/user_badge', { user_id:id,badge:k,on: ! on } ) ; toast('Готово') ; if(own)await refreshMe() ; render() } } } ):[] ;
+  if(!own) api('/premium/note?id='+u.id).then(n => { const h = el.querySelector('.puser') ; if(!h) return ; h.insertAdjacentHTML('afterend','<input class="inp" id="pNote" maxlength="500" placeholder="Заметка (видна только вам)">') ;
+    const i = $('#pNote',el) ; i.value = n.text ; i.onchange = () => post_('/premium/note',{ id:u.id, text:i.value }).then(()=>toast('Сохранено')).catch(x=>toast(x.message,1)) }).catch(()=>{}) ;
+  const card = d.card || {}, nameEl = el.querySelector('.puser') ;
+  if(nameEl) nameEl.insertAdjacentHTML('afterend', (card.status ? `<div class="pr-status">${esc(card.status)}</div>` : '') + ((card.links || []).length ? `<div class="pr-pick">${card.links.map(x=>`<a class="btn sm ghost" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.t)}</a>`).join('')}</div>` : '')) ;
+  if(card.emoji) bzBurst(card.emoji) ;
+  const fxc = { stars:'✦', snow:'❄', hearts:'♥', fire:'●' }[u.pr && u.look && u.look.fx] ; const cov = el.querySelector('.pcover') ;
+  if(fxc && cov) cov.insertAdjacentHTML('beforeend', `<div class="pr-fx ${u.look.fx}" aria-hidden="true">${Array.from({length:16},(_,n)=>`<i style="left:${(n*37)%100}%;animation-delay:-${(n*.53)%5}s;animation-duration:${3+n%4}s;font-size:${10+n%3*5}px">${fxc}</i>`).join('')}</div>`) ;
   $('#pMore',el).onclick = async()=> { const rows = [] ;
     if(own) { rows.push( { t:'Изменить профиль',fn:()=> { location.hash = '#/edit-profile' } } , { t:'Чёрный список',fn:()=> { location.hash = '#/blocks' } } , { t:'Настройки',fn:()=> { location.hash = '#/settings' } } ) }
     else { rows.push(
@@ -7059,7 +7194,7 @@ function openGal(log,startEl) {
   let tok = 0 ;
   const show = ()=> { const it = items[i],my = ++ tok ; st.innerHTML = '<i class="ke-spin gal-ld"></i>' ; nn.textContent = (i+1)+' / '+items.length ; bp.hidden = i === 0 ; bn.hidden = i === items.length-1 ;
     blobOf(it.u).then(u=> { if(my!==tok || ! g.isConnected)return ; st.innerHTML = '' ; let el ;
-      if(it.k === 'video') { el = document.createElement('video') ; el.controls = true ; el.autoplay = true ; el.playsInline = true ; el.setAttribute('playsinline','') ; el.src = u ; el.onerror = ()=>toast('Не удалось воспроизвести видео',1) }
+      if(it.k === 'video') { el = BZPlayer(u,()=>toast('Не удалось воспроизвести видео',1)) }
       else { el = document.createElement('img') ; el.src = u ; el.alt = '' ; el.draggable = false }
       st.appendChild(el) } ).catch(()=> { if(my === tok)st.innerHTML = '<span style="color:#fff;opacity:.7">Не удалось загрузить</span>' } ) } ;
   dl.onclick = ()=>saveBlob(items[i].u,items[i].n) ;
@@ -8410,7 +8545,49 @@ const MI = {
  users:I('<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14c2.4 0 4 1.6 4 4"/>')
 } ;
 MI.wave = '<i class="wave" aria-hidden="true"></i>' ; IC.music = MI.wave ; IC.moon = MI.moon ;
-const A = new Audio() ; A.preload = 'auto' ;
+const A = new Audio() ; A.preload = 'auto' ; A.crossOrigin='anonymous';
+/* эквалайзер: цепочка Web Audio собирается, только когда звук действительно меняют */
+const EQF=[60,230,910,3600,14000],EQN=['60','230','910','3.6к','14к'];
+const EQP={'Ровный':[0,0,0,0,0],'Басы':[8,5,0,0,0],'Вокал':[-3,0,5,4,0],'Рок':[5,2,-2,3,5],'Поп':[-1,3,5,2,-1],'Электро':[6,3,0,3,5]};
+let eqG=[0,0,0,0,0],eqCtx=null,eqBands=null;
+try{const v=JSON.parse(localStorage.getItem('mu_eq'));if(Array.isArray(v)&&v.length===5)eqG=v.map(x=>Math.max(-12,Math.min(12,+x||0)))}catch(e){}
+async function eqStart(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(eqBands){eqCtx.resume().catch(()=>{});return true}
+  if(!AC)return false;
+  try{
+    eqCtx=eqCtx||new AC();
+    /* resume может «зависнуть», если браузер ещё не считает касание действием пользователя: долго не ждём и пробуем на следующем */
+    await Promise.race([eqCtx.resume(),new Promise(r=>setTimeout(r,400))]);
+    if(eqBands)return true;
+    if(eqCtx.state!=='running')return false;
+    const pre=eqCtx.createGain();
+    const bands=EQF.map((hz,i)=>{const b=eqCtx.createBiquadFilter();b.type=i===0?'lowshelf':i===4?'highshelf':'peaking';b.frequency.value=hz;b.Q.value=1;return b});
+    [pre,...bands,eqCtx.destination].reduce((a,b)=>(a.connect(b),b));
+    eqCtx.createMediaElementSource(A).connect(pre);
+    eqBands=bands;eqBands.pre=pre;
+    eqApply();return true;
+  }catch(e){return false}
+}
+function eqApply(){
+  if(!eqBands)return;
+  eqBands.forEach((b,i)=>b.gain.value=eqG[i]);
+  eqBands.pre.gain.value=Math.pow(10,-Math.max(0,...eqG)/40);   // чтобы поднятые частоты не хрипели
+}
+['touchend','click','keydown'].forEach(n=>document.addEventListener(n,()=>{if(!eqBands&&eqG.some(x=>x))eqStart()},true));
+document.addEventListener('visibilitychange',()=>{if(eqCtx&&!A.paused)eqCtx.resume().catch(()=>{})});
+A.addEventListener('play',()=>{if(eqCtx)eqCtx.resume().catch(()=>{})});
+function eqOpen(){
+  const bg=document.createElement('div');bg.className='eq-bg';
+  bg.innerHTML=`<div class="eq" role="dialog" aria-label="Эквалайзер"><b>Эквалайзер</b><div class="eq-p">${Object.keys(EQP).map(n=>`<button type="button" data-p="${n}">${n}</button>`).join('')}</div><div class="eq-s">${EQN.map((n,i)=>`<label><input type="range" min="-12" max="12" step="1" data-i="${i}" aria-label="${n} Гц"><span>${n}</span></label>`).join('')}</div><button type="button" class="eq-x">Готово</button></div>`;
+  const show=()=>{bg.querySelectorAll('input').forEach(r=>r.value=eqG[r.dataset.i]);bg.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',String(EQP[b.dataset.p])===String(eqG)))};
+  const change=async()=>{show();try{localStorage.setItem('mu_eq',JSON.stringify(eqG))}catch(e){}
+    if(await eqStart())eqApply();else if(!(window.AudioContext||window.webkitAudioContext))toast('Эквалайзер не поддерживается на этом устройстве',1)};
+  bg.addEventListener('input',e=>{eqG[e.target.dataset.i]=+e.target.value;change()});
+  bg.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){eqG=EQP[p.dataset.p].slice();change()}else if(e.target===bg||e.target.closest('.eq-x'))bg.remove()});
+  show();document.body.appendChild(bg);
+}
+
 let npFn = null,npPr = null ;
 let Q = [],qi = -1,shuf = 0,rep = 0,wave = 0,waveSel = null,tryFb = 0,fails = 0,sessionSet = 0 ;
 const st = { tab:'home',genre:'',q:'',artist:null,ahist:[],wg:'m' } ;
@@ -9015,7 +9192,7 @@ const FULL = `<div id="muFull"><div class="bgc"></div><div class="mf-sc">
 <div class="mf-seek"><input type="range" min="0" max="1000" value="0" aria-label="Перемотка"><div><span class="tc">0:00</span><span class="td">0:00</span></div></div>
 <div class="mf-ctl"><button class="sm" data-a="shuf" aria-label="Вперемешку">${MI.shuf}</button><button data-a="prev" aria-label="Назад">${MI.prev}</button><button class="pp" data-a="pp" aria-label="Пуск/пауза"></button><button data-a="next" aria-label="Дальше">${MI.next}</button><button class="sm" data-a="rep" aria-label="Повтор">${MI.rep}</button></div>
 <div class="mf-nx"></div>
-<button class="mf-more" data-a="down">${MI.lyr}Текст песни<span>${IC.chevd}</span></button>
+<button class="mf-more" data-a="eq">Эквалайзер</button><button class="mf-more" data-a="down">${MI.lyr}Текст песни<span>${IC.chevd}</span></button>
 </section>
 <section class="mf-p2"><div class="mf-p2h"><span class="cvs"></span><span class="mu-ti"><b></b><small></small></span><button class="mb pp" data-a="pp" aria-label="Пуск/пауза"></button><button class="mb up" data-a="up" aria-label="К плееру">${IC.chevd}</button></div><div class="ly" data-ly="2"></div><div class="ly-src"></div></section>
 </div></div>` ;
@@ -9032,8 +9209,9 @@ function bindUi(app) {
   const act = a=> { if(a === 'ar') { const t = cur() ; if(t && t.ai) { full.classList.remove('open') ; openArtist(t.ai) } return }
     if(a === 'pp')toggle() ; else if(a === 'next')next(false) ; else if(a === 'prev')prev() ;
     else if(a === 'close')full.classList.remove('open') ;
-    else if(a === 'acts') { const on = full.classList.toggle('acts') ; const g = $('.mf-tg',full) ; if(g)g.setAttribute('aria-expanded',on?'true':'false') }
+    else if(a === 'acts') { const on = full.classList.toggle('mf-open') ; const g = $('.mf-tg',full) ; if(g)g.setAttribute('aria-expanded',on?'true':'false') }
     else if(a === 'sleep')sleepMenu() ;
+    else if(a === 'eq')eqOpen() ;
     else if(a === 'flip' || a === 'flipb')flipTo(a === 'flip'? ! $('.flip',full).classList.contains('on'):false) ;
     else if(a === 'down') { ensureLy() ; sc.scrollTo( { top:$('.mf-p2',full).offsetTop,behavior:'smooth' } ) }
     else if(a === 'up')sc.scrollTo( { top:0,behavior:'smooth' } ) ;
@@ -9156,10 +9334,10 @@ function view(el) {
   async function home() {
     const my = ++ seq,g = st.genre ;
     body.innerHTML = `${chips(g)}
-    <div class="mu-h"><h3>${g?'Русское в тренде: '+esc(gname(g)):'Русское — сейчас в тренде'}</h3></div><div id="muTr">${skel(6)}</div>
+    <div class="mu-h"><h3>${g?'Русское в тренде: '+esc(gname(g)):'Сейчас слушают в России'}</h3></div><div id="muTr">${skel(6)}</div>
     ${g?'':`<div class="mu-h"><h3>Новинки на русском</h3></div><div id="muNew"></div>
     <div class="mu-h"><h3>Русское — лучшее за всё время</h3></div><div id="muTop"></div>
-    <div class="mu-h"><h3>Зарубежная подборка</h3><button class="btn sm ghost" id="muWorld">Все</button></div><div id="muWd"></div>`}` ;
+    <div class="mu-h"><h3>Зарубежные хиты сейчас</h3><button class="btn sm ghost" id="muWorld">Все</button></div><div id="muWd"></div>`}` ;
     $$('.mu-chip',body).forEach(b=>b.onclick = ()=> { st.genre = b.dataset.g ; home() } ) ;
     const w = $('#muWorld',body) ; if(w)w.onclick = ()=>goCard(cardOf('world')) ;
     const tr = $('#muTr',body) ;
@@ -9735,18 +9913,18 @@ function pickExg(have,onAdd) {
 /* карточка «Музыка» в профиле. list = ответ /pmusic; o: {own, edit} */
 function profile(box,list,o) {
   o = o || { } ; const own = ! ! o.own ;
-  let arr = (list.tracks || []).map(pmT) ; const max = list.max || 10,fileMb = list.file_mb || 10 ;
+  let arr = (list.tracks || []).map(pmT) ; const fileMb = list.file_mb || 10 ;
+  let shown = 5 ;      // сколько треков видно; остальные — по кнопке «Ещё»
   const apply = r=> { arr = (r.tracks || []).map(pmT) ; draw() } ;
   const rowP = (t,i)=>`<div class="mu-row${cur() && cur().id === t.id?' cur':''}" data-i="${i}" data-id="${esc(t.id)}">${cover(t)}<span class="mu-ti"><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span><span class="mu-dur">${t.d?fmt(t.d):''}</span>${own?`<button class="mu-lk" data-mg="1" aria-label="Ещё">${IC.more}</button>`:`<button class="mu-lk${isLiked(t.id)?' on':''}" data-lk="1" aria-label="Нравится">${IC.heart}</button>`}</div>` ;
   async function addMenu() {
-    if(arr.length >= max) { toast('В профиле может быть не больше '+max+' треков — удалите лишние',1) ; return }
     const c = await sheet([ { ic:'file',t:'Из файлов',k:'f' } , { ic:'music',t:'Из BAZAR WAVE',k:'m' } ],'Добавить музыку') ; if( ! c)return ;
     if(c.k === 'f')pickFiles('audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.weba',addFiles) ;
     else pickExg(new Set(arr.map(t=>t.id)),async t=> { const r = await pmAdd(t) ; apply(r) } ) }
   async function addFiles(fs) {
     let ok = 0 ; const n = fs.length ;
     for(let i = 0 ; i < n ; i ++ ) { const f = fs[i] ;
-      if(arr.length >= max) { toast('Достигнут лимит: '+max+' треков',1) ; break }
+      if(i) await new Promise(r=>setTimeout(r,2100)) ;      // сервер принимает не чаще раза в 2 с
       if(f.size > fileMb*1048576) { toast('«'+f.name+'» больше '+fileMb+' МБ',1) ; continue }
       toast(n > 1?'Загружаю '+(i+1)+' из '+n+'…':'Загружаю трек…') ;
       try {
@@ -9780,12 +9958,14 @@ function profile(box,list,o) {
       <div class="pm-head"><span class="pm-ic">${MI.note}<i class="pm-eq"><u></u><u></u><u></u></i></span><div class="pm-ht"><b>${own?'Моя музыка':'Музыка'}</b><small>${arr.length} ${plural(arr.length,'трек','трека','треков')}${tot?' · '+tot:''}</small></div>${own?`<button class="pm-addb" data-pm="add" aria-label="Добавить музыку">${IC.plus}</button>`:''}</div>
       <div class="pm-hero"><button class="pm-disc" data-pm="hero" aria-label="Играть"><span class="mu-cv"></span><span class="pm-pp"></span></button><div class="pm-meta"><b></b><small></small><div class="pm-prog"><i></i></div></div></div>
       <div class="pm-act"><button class="btn sm" data-pm="all">${MI.play}Слушать</button><button class="btn ghost sm" data-pm="shuf">${MI.shuf}Вперемешку</button></div>
-      <div class="mu-list pm-list">${arr.map(rowP).join('')}</div></section>` ;
+      <div class="mu-list pm-list">${arr.slice(0,shown).map(rowP).join('')}</div>${arr.length > 5?`<button class="pm-more" data-pm="${arr.length > shown?'more':'less'}">${arr.length > shown?'Ещё '+(arr.length-shown)+' '+plural(arr.length-shown,'трек','трека','треков'):'Свернуть'}</button>`:''}</section>` ;
     const sec = $('.pm-live',box) ; sec._arr = arr ;
     sec.onclick = e=> {
       const pm = e.target.closest('[data-pm]') ;
       if(pm) { const k = pm.dataset.pm ;
         if(k === 'add')addMenu() ;
+        else if(k === 'more') { shown+=20 ; draw() }
+        else if(k === 'less') { shown = 5 ; draw() ; box.scrollIntoView( { block:'nearest' } ) }
         else if(k === 'all' || k === 'hero') { const c = cur(),i = c?arr.findIndex(x=>x.id === c.id):-1 ; if(i >= 0)toggle() ; else start(arr,0) }
         else if(k === 'shuf')start(shuffled(arr),0) ;
         return }
@@ -10219,10 +10399,26 @@ async function viewPremium(el) {
   const d = await api('/premium') ;
   const until = d.until?new Date(d.until*1000).toLocaleDateString('ru-RU'):'' ;
   el.innerHTML = `${head('BAZAR Premium')}<div class="prm"><div class="prm-h"><span class="prem big">✦</span><h2>BAZAR Premium</h2><p>${d.active?'Активен до <b>'+until+'</b>':'Видео до 60 МБ, отложенные посты, статистика и многое другое'}</p></div>
+  <div id="pmSoc"></div>
   ${d.active?'<div id="pmSc"></div><div id="pmSt"></div><div class="sec">Что входит</div>':''}
   <div class="prm-l">${d.perks.map(x=>`<div class="grow glass"><span class="t"><b>${esc(x.t)}${x.soon?' <small style="color:var(--dim)">· скоро</small>':''}</b><small>${esc(x.d)}</small></span></div>`).join('')}</div>
-  ${d.active?'':`<p class="prm-n">Premium выдаёт команда проекта. Напишите разработчику — подключим вам или вашему сообществу.</p>`}
+  ${d.active?'':`<p class="prm-n">300 ₽ в месяц. Напишите разработчику — подключим вам или вашему сообществу.</p>`}
   ${S.me.staff?`<div class="sec">Для админов</div><div style="padding:0 16px"><input class="inp" id="pgU" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@никнейм в BAZAR"><input class="inp" id="pgD" inputmode="numeric" placeholder="Дней" value="30" style="margin-top:8px"><button class="btn" id="pgGo" style="width:100%;margin-top:10px">Выдать</button><button class="btn ghost" id="pgNo" type="button" style="width:100%;margin-top:8px">Забрать Premium</button></div>`:''}</div>` ;
+  const soc = async()=> { const box = $('#pmSoc',el) ; if(!box) return ; try { const s = await api('/premium/social') ;
+    const row = u => `<div class="grow glass" data-href="#/u/${u.id}">${av(u,'m')}<span class="t"><b>${esc(u.name)}</b>${u.n?`<small>Реакций: ${u.n}</small>`:''}</span></div>` ;
+    box.innerHTML = [['guests','Гости профиля'],['unfollowed','Отписались'],['fans','Топ фанатов']].map(([k,t])=>`<div class="sec">${t}: ${s[k].count}</div>${s.active?(s[k].list.map(row).join('')||'<p class="prm-n">Пока никого</p>'):(s[k].count?'<p class="prm-n">Кто это, видно с Premium</p>':'')}`).join('')
+      + (s.active?`<button class="btn ghost" id="pmHide" type="button" style="width:calc(100% - 32px);margin:12px 16px">Невидимка: ${s.stealth?'включена':'выключена'}</button>`:'') ;
+    const h = $('#pmHide',box) ; if(h) h.onclick = async()=> { try { await post_('/premium/stealth',{ on:!s.stealth }) ; soc() } catch(e) { toast(e.message,1) } }
+  } catch(e) { box.innerHTML = '' } }
+  soc()
+  pxSave({ on:!!d.active })
+  if(d.active) pxPanel(el).catch(x=>toast(x.message,1))
+  if(d.active) { const pick = async()=> { const me = (await api('/user')).user, cur = me.look || { frame:'gold', nick:'gold', fx:'none' } ;
+    const names = { frame:['Рамка',{gold:'Золото',rainbow:'Радуга',fire:'Огонь',neon:'Неон'}], nick:['Имя',{gold:'Золото',rainbow:'Радуга',neon:'Неон',ice:'Лёд'}], fx:['Обложка',{none:'Без эффекта',stars:'Звёзды',snow:'Снег',hearts:'Сердца',fire:'Огоньки'}] } ;
+    let box = $('#pmLook',el) ; if(!box) { $('#pmSoc',el).insertAdjacentHTML('beforebegin','<div id="pmLook"></div>') ; box = $('#pmLook',el) }
+    box.innerHTML = Object.entries(names).map(([k,[t,o]])=>`<div class="sec">${t}</div><div class="pr-pick">${Object.entries(o).map(([v,l])=>`<button type="button" class="btn sm${cur[k]===v?'':' ghost'}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`).join('') + `<p class="prm-n" data-href="#/u/${me.id}">Посмотреть в профиле</p>` ;
+    box.onclick = async e => { const b = e.target.closest('[data-k]') ; if(!b) return ; try { await post_('/premium/look', { ...cur, [b.dataset.k]:b.dataset.v }) ; await pick() } catch(x) { toast(x.message,1) } } }
+    pick().catch(()=>{}) }
   const grant = async(days)=> { const nick = $('#pgU',el).value.trim() ; if(!nick) { toast('Введите никнейм',1) ; return }
     try { const r = await post_('/premium/grant', { nick,days } ),u = r.user || {},who = u.username?'@'+u.username:(u.name || nick) ;
       toast(r.active?'Premium у '+who+' до '+new Date(r.until*1000).toLocaleDateString('ru-RU'):'Premium у '+who+' убран') } catch(e) { toast(e.message,1) } } ;
@@ -10245,6 +10441,108 @@ async function viewPremium(el) {
     $('#pmSt',el).innerHTML = `<div class="sec">Статистика</div><div class="pst">${cell(t.views,'просмотров')}${cell(t.likes,'лайков')}${cell(t.comments,'комментариев')}${cell(t.saves,'в закладках')}${cell(t.followers,'подписчиков')}${cell(t.posts,'постов')}</div>
     ${bars(st.likes,'Лайки')}${bars(st.comments,'Комментарии')}${bars(st.followers,'Новые подписчики')}
     ${st.top.length?`<div class="sec">Лучшие посты</div>`+st.top.map(x=>`<a class="ptpost" href="#/p/${x.id}"><span class="t"><b>${esc(x.title)}</b><small>${num(x.views)} просм. · ${num(x.likes)} лайк. · ${num(x.comments)} ком.</small></span></a>`).join(''):''}` } catch(e) { const b = $('#pmSt',el) ; if(b)b.innerHTML = '' } }
+
+/* ---------- настройки Premium: на устройстве (bz_px) и на сервере (/premium/flags) ---------- */
+const pxLoad = ()=> { try { return JSON.parse(localStorage.getItem('bz_px')) || {} } catch(e) { return {} } } ;
+const pxSave = patch => { const p = { ...pxLoad(), ...patch } ; try { localStorage.setItem('bz_px',JSON.stringify(p)) } catch(e) {} pxApply() ; return p } ;
+const pxApply = ()=> { const p = pxLoad(), on = !!p.on ;
+  let st = document.getElementById('bzPx') ; if(!st) { st = document.createElement('style') ; st.id = 'bzPx' ; document.head.appendChild(st) }
+  const font = { serif:'Georgia,serif', mono:'ui-monospace,monospace', round:'ui-rounded,"Comic Sans MS",cursive' }[p.font] ;
+  st.textContent = !on ? '' : (p.accent ? `:root,[data-theme]{--acc:${p.accent}!important}` : '')
+    + (font ? `body,button,input,textarea{font-family:${font}!important}` : '')
+    + ((p.oled || (p.night && (new Date().getHours() >= 22 || new Date().getHours() < 7))) ? ':root,[data-theme=dark]{--bg:#000!important}body{background:#000!important}' : '')
+    + (p.focus ? '[data-act="like"] span{display:none}' : '')
+    + (p.blur ? '.msg.mm{filter:blur(7px);transition:filter .15s}.msg.mm:hover,.msg.mm:active{filter:none}' : '') } ;
+const pxLock = ()=> { const p = pxLoad() ; if(!p.on || !p.pin || document.getElementById('bzLock')) return ;
+  const o = document.createElement('div') ; o.id = 'bzLock' ; o.style.cssText = 'position:fixed;inset:0;z-index:999;background:#000;display:grid;place-content:center;gap:12px;text-align:center;color:#fff' ;
+  o.innerHTML = '<b>Введите пин-код</b><input class="inp" type="password" inputmode="numeric" maxlength="8">' ;
+  o.querySelector('input').oninput = e => { if(e.target.value === p.pin) o.remove() } ; document.body.appendChild(o) } ;
+let pxAway = 0 ;
+document.addEventListener('visibilitychange',()=> { if(document.hidden) pxAway = Date.now() ; else if(Date.now() - pxAway > 30000) pxLock() }) ;
+/* быстрые ответы: «/1», «/2», «/3» в любом поле сообщения */
+document.addEventListener('input',e => { const p = pxLoad(), t = e.target ; if(!p.on || t.tagName !== 'TEXTAREA') return ;
+  const m = /^\/([123])$/.exec(t.value), text = m && p['q'+m[1]] ; if(text) { t.value = text ; t.dispatchEvent(new Event('input',{ bubbles:true })) } }) ;
+const pxPanel = async el => { const f = await api('/premium/flags') ; let box = document.getElementById('pmPx') ;
+  if(!box) { $('#pmSoc',el).insertAdjacentHTML('beforebegin','<div id="pmPx"></div>') ; box = $('#pmPx',el) }
+  const p = pxLoad(), esc2 = v => esc(v || '') ;
+  const sw = (k,t,v,srv) => `<button type="button" class="btn sm${v?'':' ghost'}" data-${srv?'srv':'loc'}="${k}">${t}: ${v?'вкл':'выкл'}</button>` ;
+  const inp = (id,t,v,extra='') => `<input class="inp" data-in="${id}" placeholder="${t}" value="${esc2(v)}" ${extra}>` ;
+  box.innerHTML = `<div class="sec">Приватность</div><div class="pr-pick">${sw('hide_online','Скрытый онлайн',f.hide_online,1)}${sw('story_anon','Анонимные истории',f.story_anon,1)}${sw('blur','Размытие чатов',p.blur)}</div>
+    <div class="sec">Оформление приложения</div><div class="pr-pick">${sw('oled','OLED',p.oled)}${[['','Обычный'],['serif','С засечками'],['mono','Моно'],['round','Округлый']].map(([v,t])=>`<button type="button" class="btn sm${(p.font||'')===v?'':' ghost'}" data-font="${v}">${t}</button>`).join('')}
+    <label class="btn sm ghost">Цвет <input type="color" data-in="accent" value="${p.accent || '#7c5cff'}"></label><button type="button" class="btn sm ghost" data-reset>Сбросить цвет</button></div>
+    <div class="sec">Автоответчик, быстрые ответы, пин</div><div class="pr-pick" style="flex-direction:column">${inp('autoreply','Текст автоответа (пусто — выключен)',f.autoreply,'maxlength="500"')}${[1,2,3].map(n=>inp('q'+n,'Ответ на /'+n,p['q'+n])).join('')}${inp('pin','Пин-код, цифры (пусто — без пина)',p.pin,'inputmode="numeric" maxlength="8"')}</div>` ;
+  const c = await api('/premium/card'), links = c.links || [] ;
+  box.insertAdjacentHTML('beforeend', `<div class="sec">Режимы</div><div class="pr-pick">${sw('focus','Фокус',p.focus)}${sw('night','Ночная тема',p.night)}${sw('tapfx','Эффекты',p.tapfx)}<button type="button" class="btn sm ghost" data-export>Скачать мои посты</button></div>
+    <div class="sec">Визитка и приветствия</div><div class="pr-pick" style="flex-direction:column">${[['status','Статус под именем',80],['emoji','Эмодзи для салюта',8],['hello_follow','Сообщение новому подписчику',500],['hello_dm','Приветствие в личке',500]].map(([k,t,n])=>`<input class="inp" data-card="${k}" placeholder="${t}" maxlength="${n}" value="${esc2(c[k])}">`).join('')}
+    ${[0,1,2,3,4].map(n=>`<input class="inp" data-link="${n}" placeholder="Кнопка ${n+1}: Название https://ссылка" value="${links[n] ? esc2(links[n].t+' '+links[n].url) : ''}">`).join('')}</div>`) ;
+  box.onclick = async e => { const b = e.target.closest('button') ; if(!b) return ;
+    if('export' in b.dataset) { try { const r = await api('/premium/export') ; saveBlob(URL.createObjectURL(new Blob([r.text],{ type:'text/plain;charset=utf-8' })),'bazar-posts.txt') } catch(x) { toast(x.message,1) } return }
+    try { if(b.dataset.srv) await post_('/premium/flags',{ [b.dataset.srv]:!f[b.dataset.srv] }) ;
+      else if(b.dataset.loc) pxSave({ [b.dataset.loc]:!p[b.dataset.loc] }) ; else if('font' in b.dataset) pxSave({ font:b.dataset.font }) ; else pxSave({ accent:'' }) ;
+      await pxPanel(el) } catch(x) { toast(x.message,1) } } ;
+  box.onchange = async e => { const k = e.target.dataset.in, v = e.target.value.trim() ;
+    if('card' in e.target.dataset || 'link' in e.target.dataset) { const body = 'card' in e.target.dataset ? { [e.target.dataset.card]:v }
+        : { links:[...box.querySelectorAll('[data-link]')].map(i=>{ const m = /^(.*?)\s*(https?:\/\/\S+)$/.exec(i.value.trim()) ; return m && { t:m[1], url:m[2] } }).filter(Boolean) } ;
+      try { await post_('/premium/card',body) ; toast('Сохранено') } catch(x) { toast(x.message,1) } return }
+    if(!k) return ;
+    try { if(k === 'autoreply') await post_('/premium/flags',{ autoreply:v }) ; else pxSave({ [k]: k === 'pin' ? v.replace(/\D/g,'') : v }) ; toast('Сохранено') } catch(x) { toast(x.message,1) } } } ;
+setTimeout(()=> { pxApply() ; pxLock() ; api('/premium').then(d=>pxSave({ on:!!d.active })).catch(()=>{}) },0) ;
+
+/* салют из эмодзи, эффекты сообщений, блокировка тремя пальцами */
+const bzBurst = ch => { if(matchMedia('(prefers-reduced-motion:reduce)').matches) return ;
+  for(let i = 0 ; i < 18 ; i++) { const s = document.createElement('span') ; s.textContent = ch ; s.style.cssText = 'position:fixed;left:50%;top:40%;z-index:998;font-size:26px;pointer-events:none' ; document.body.appendChild(s) ;
+    const a = s.animate([{ transform:'translate(0,0)',opacity:1 },{ transform:`translate(${(Math.random()-.5)*360}px,${(Math.random()-.4)*460}px) rotate(${Math.random()*360}deg)`,opacity:0 }],{ duration:1100,easing:'cubic-bezier(.2,.7,.4,1)' }) ; a.onfinish = ()=> s.remove() } } ;
+document.addEventListener('click',e => { const p = pxLoad(), m = p.on && p.tapfx && e.target.closest('.msg') ; const hit = m && m.textContent.match(/\p{Extended_Pictographic}/u) ; if(hit) bzBurst(hit[0]) }) ;
+document.addEventListener('touchstart',e => { if(e.touches.length === 3) pxLock() },{ passive:true }) ;
+setInterval(()=> { if(pxLoad().night) pxApply() },600000) ;
+
+/* ---------- мои боты ---------- */
+async function viewBots(el) { const draw = d => { if(!el.isConnected) return ;
+    el.innerHTML = `${head('Мои боты')}<div style="padding:0 16px 24px;display:flex;flex-direction:column;gap:10px">
+      <input class="inp" id="btT" maxlength="64" placeholder="Название бота"><input class="inp" id="btU" maxlength="32" autocapitalize="off" placeholder="Юзернейм латиницей, например shop_bot"><button class="btn" id="btNew">Создать бота</button>
+      ${d.bots.map(b=>`<div class="sec">${esc(b.title)} · @${esc(b.username)} · пользователей: ${b.users}</div>
+        <textarea class="inp" rows="5" data-cmd="${b.id}" placeholder="/start Привет!&#10;/price Прайс: 300 ₽">${esc(b.commands)}</textarea>
+        <small style="color:var(--dim)">Одна команда на строку: /команда ответ. Перенос строки в ответе — \\n</small>
+        <div class="pr-pick" style="padding:0"><button class="btn sm" data-a="save" data-id="${b.id}">Сохранить</button><button class="btn sm ghost" data-href="#/c/${b.id}">Открыть чат</button><button class="btn sm ghost" data-a="copy" data-id="${b.id}">Скопировать токен</button><button class="btn sm ghost" data-a="revoke" data-id="${b.id}">Новый токен</button><button class="btn sm ghost" data-a="delete" data-id="${b.id}">Удалить</button></div>
+        <input class="inp" data-at="${b.id}" maxlength="30" placeholder="Текст кнопки мини-аппа" value="${esc(b.app_title)}"><textarea class="inp" rows="4" data-as="${b.id}" spellcheck="false" placeholder="Ссылка https://… или HTML-код приложения. Пусто — без мини-аппа">${esc(b.app_src)}</textarea><button class="btn sm" data-a="app" data-id="${b.id}">Сохранить мини-апп</button>`).join('')}
+      <div class="sec">Для программистов</div><small style="color:var(--dim)">Мини-апп: подключите ${esc(location.origin)}/forum/webapp.js, дальше BAZAR.WebApp.initDataUnsafe.user, sendData(), close().</small><small style="color:var(--dim)">API: ${esc(location.origin)}/forum/botapi/ТОКЕН/getUpdates и /sendMessage (chat_id, text). Токен никому не показывайте.</small></div>` ;
+    const send = async body => { try { draw(await post_('/bots',body)) ; toast('Готово') } catch(x) { toast(x.message,1) } } ;
+    $('#btNew',el).onclick = ()=> send({ title:$('#btT',el).value, username:$('#btU',el).value }) ;
+    el.querySelectorAll('[data-a]').forEach(btn => btn.onclick = async()=> { const id = +btn.dataset.id, a = btn.dataset.a, bot = d.bots.find(x=>x.id === id) ;
+      if(a === 'copy') { try { await navigator.clipboard.writeText(bot.token) ; toast('Токен скопирован') } catch(x) { toast(bot.token) } return }
+      if(a === 'app') return send({ id, app_title:$(`[data-at="${id}"]`,el).value, app_src:$(`[data-as="${id}"]`,el).value }) ;
+      if(a === 'save') return send({ id, commands:$(`[data-cmd="${id}"]`,el).value }) ;
+      if(await confirmBox(a === 'delete' ? 'Удалить бота навсегда?' : 'Выпустить новый токен? Старый перестанет работать.')) send({ id, [a]:true }) }) } ;
+  draw(await api('/bots')) }
+
+/* ---------- мини-приложения ботов ---------- */
+let maClose = null ;
+async function maOpen(id, app) {
+  const ask = 'bz_ma_' + id ; let ok = false ; try { ok = !!localStorage.getItem(ask) } catch(e) {}
+  if(!ok) { if(!await confirmBox('Приложение бота увидит ваше имя и ID. Открыть?')) return ; try { localStorage.setItem(ask,'1') } catch(e) {} }
+  if(maClose) maClose() ;
+  const o = document.createElement('div') ; o.style.cssText = 'position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:var(--bg);padding-top:var(--safe-t)' ;
+  o.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><button class="btn sm ghost" type="button">Закрыть</button><b>${esc(app.title)}</b></div>` ;
+  const f = document.createElement('iframe') ; f.style.cssText = 'flex:1;width:100%;border:0;background:#fff' ; f.referrerPolicy = 'no-referrer' ;
+  if(app.src.startsWith('<')) { f.sandbox = 'allow-scripts allow-forms' ;       // без allow-same-origin: чужой код не видит ваш аккаунт
+    const sdk = await (await fetch(BASE + '/forum/api/bots/sdk')).text() ;
+    f.srcdoc = '<meta name="viewport" content="width=device-width,initial-scale=1"><script>' + sdk.replace(/\(null\);\s*$/,'') + '(' + JSON.stringify(app.init_data).replace(/</g,'\\u003c') + ')</scr' + 'ipt>' + app.src }
+  else { const u = new URL(app.src) ; if(u.origin === location.origin) return ; f.sandbox = 'allow-scripts allow-forms allow-same-origin allow-popups' ;
+    u.hash = 'tgWebAppData=' + encodeURIComponent(app.init_data) ; f.src = u.href }
+  const onMsg = async e => { if(e.source !== f.contentWindow || !e.data) return ;
+    if(e.data.bazar === 'close') maClose() ;
+    if(e.data.bazar === 'data') { try { await post_('/bots/app',{ id, data:e.data.data }) ; maClose() ; toast('Отправлено боту') } catch(x) { toast(x.message,1) } } } ;
+  maClose = ()=> { removeEventListener('message',onMsg) ; o.remove() ; maClose = null } ;
+  addEventListener('message',onMsg) ; o.querySelector('button').onclick = ()=> maClose() ; o.appendChild(f) ; document.body.appendChild(o) }
+/* кнопка запуска в чате с ботом */
+async function maButton() {
+  document.getElementById('maBtn')?.remove() ; if(maClose) maClose() ;
+  const m = /^#\/c\/(\d+)/.exec(location.hash) ; if(!m || +m[1] < 7000000000000000) return ;
+  const here = location.hash, id = +m[1], app = await api('/bots/app?id=' + id) ; if(!app.src || location.hash !== here) return ;
+  const b = document.createElement('button') ; b.id = 'maBtn' ; b.type = 'button' ; b.className = 'btn sm' ; b.textContent = app.title ;
+  b.style.cssText = 'position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:60' ; b.onclick = ()=> maOpen(id,app) ; document.body.appendChild(b) }
+addEventListener('hashchange',()=> maButton().catch(()=>{})) ;
+setTimeout(()=> maButton().catch(()=>{}),1500) ;
 /* ===== секретные чаты со сквозным шифрованием (tools/secret/secret.js) =====
    Всё шифрование — здесь, на устройстве. Сервер хранит только шифртекст (см. forum_secret.py).
    • ключи: своя пара ECDH P-256 на КАЖДЫЙ чат; приватный ключ в IndexedDB как non-extractable CryptoKey — его нельзя «достать» из JS;
@@ -12992,7 +13290,7 @@ function viewSettings(el) {
   ${IOS.panel(th)}
   ${window.FX?FX.panel():''}
   <label class="lbl">Акцентный цвет</label><div class="pal">${PAL.map(c=>`<i style="background:${c}" class="${c.toLowerCase() === ac.toLowerCase()?'on':''}" data-ac="${c}"></i>`).join('')}</div>
-  <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-href="#/edit-profile">${sm('pencil',19)}Редактировать профиль</button><button class="btn ghost" id="csAll">${CS.icon}Оформление чатов</button><button class="btn ghost" id="myBadge">${sm('smile',19)}Значок у имени ✦</button><button class="btn ghost" data-href="#/stickers">${sm('smile',19)}Стикеры и эмодзи</button><button class="btn ghost" data-href="#/gfind">${sm('users',19)}Группы и каналы</button><button class="btn ghost" data-href="#/premium">${sm('star',19)}BAZAR Premium</button><button class="btn ghost" data-href="#/privacy">${sm('ban',19)}Конфиденциальность</button><button class="btn ghost" data-href="#/blocks">${sm('ban',19)}Чёрный список</button><button class="btn ghost" data-href="#/c/-777">${sm('chat',19)}Поддержка</button><button class="btn ghost" data-href="#/security">${sm('ban',19)}Вход и безопасность</button><button class="btn ghost" data-href="#/legal">${sm('file',19)}Документы и политики</button><a class="btn ghost" href="https://github.com/llll879/BAZAR-source-code" target="_blank" rel="noopener" style="text-decoration:none"><svg class="i" viewBox="0 0 16 16" style="width:19px;height:19px"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Исходный код</a><button class="btn bad" id="out">Выйти из аккаунта</button></div>
+  <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-href="#/edit-profile">${sm('pencil',19)}Редактировать профиль</button><button class="btn ghost" data-href="#/bots">🤖 Мои боты</button><button class="btn ghost" id="csAll">${CS.icon}Оформление чатов</button><button class="btn ghost" id="myBadge">${sm('smile',19)}Значок у имени ✦</button><button class="btn ghost" data-href="#/stickers">${sm('smile',19)}Стикеры и эмодзи</button><button class="btn ghost" data-href="#/gfind">${sm('users',19)}Группы и каналы</button><button class="btn ghost" data-href="#/premium">${sm('star',19)}BAZAR Premium</button><button class="btn ghost" data-href="#/privacy">${sm('ban',19)}Конфиденциальность</button><button class="btn ghost" data-href="#/blocks">${sm('ban',19)}Чёрный список</button><button class="btn ghost" data-href="#/c/-777">${sm('chat',19)}Поддержка</button><button class="btn ghost" data-href="#/security">${sm('ban',19)}Вход и безопасность</button><button class="btn ghost" data-href="#/legal">${sm('file',19)}Документы и политики</button><a class="btn ghost" href="https://github.com/llll879/BAZAR-source-code" target="_blank" rel="noopener" style="text-decoration:none"><svg class="i" viewBox="0 0 16 16" style="width:19px;height:19px"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Исходный код</a><button class="btn bad" id="out">Выйти из аккаунта</button></div>
   <p style="color:var(--dim);font-size:0.75rem;margin-top:22px;line-height:1.7">${legalA('terms','Соглашение')} · ${legalA('privacy','Конфиденциальность')} · ${legalA('rules','Правила')} · ${legalA('','Все документы')}</p>
   <p style="color:var(--dim);font-size:0.75rem;margin-top:10px">${S.me.biz === false?'BAZAR · обычный аккаунт (логин и пароль).':'BAZAR · бизнес-аккаунт: аккаунты, профили и личные сообщения общие с ботом KMBP EXCHANGE.'}</p></div>` ;
   $$('[data-th]',el).forEach(b=>b.onclick = ()=> { ls.set('theme',b.dataset.th) ; applyTheme() ; viewSettings(el) } ) ;
@@ -13549,6 +13847,7 @@ async function render() {
     else if(r === 'wave')fn = ()=>WV.viewLink(t,a) ;
     else if(r === 'sc')fn = async()=> { await SEC.viewChat(t,+a) } ;
     else if(r === 'premium')fn = ()=>viewPremium(t) ;
+    else if(r === 'bots')fn = ()=>viewBots(t) ;
     else if(r === 'b')fn = ()=>viewBoard(t,a) ;
     else if(r === 'p' || r === 'post')fn = ()=>viewPost(t,a) ;
     else if(r === 'u')fn = ()=>viewUser(t,a) ;

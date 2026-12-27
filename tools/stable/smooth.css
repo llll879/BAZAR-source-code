@@ -33,3 +33,13 @@ html.bz-scrolling *,html.bz-scrolling *::before,html.bz-scrolling *::after{anima
 
 /* без «вспышки» при переходах: экран не проявляется из прозрачного (тема iOS анимирует сама) */
 @keyframes bzScreen{from{transform:translateY(8px)}to{transform:none}}
+
+/* отправка и приём: пузырь мягко поднимается от поля ввода. Двигаются только сдвиг и масштаб, без прозрачности, поэтому пустого кадра нет */
+@keyframes bzSend{from{transform:translate3d(0,16px,0) scale(.94)}60%{transform:translate3d(0,-2px,0) scale(1.008)}to{transform:none}}
+@keyframes bzRecv{from{transform:translate3d(0,10px,0) scale(.97)}to{transform:none}}
+html #app .mrow.in,html[data-theme] #app .mrow.in{animation:bzRecv .24s cubic-bezier(.22,1,.36,1) backwards!important;transform-origin:0 100%}
+html #app .mrow.me.in,html[data-theme] #app .mrow.me.in{animation:bzSend .34s cubic-bezier(.22,1,.36,1) backwards!important;transform-origin:100% 100%}
+/* прокрутка вниз при отправке не должна ставить эту анимацию на паузу */
+html.bz-scrolling #app .mrow.in,html.bz-scrolling[data-theme] #app .mrow.in{animation-play-state:running!important}
+html[data-theme] #app .mrow.tg-pop{animation:none!important}
+@media (prefers-reduced-motion:reduce){html #app .mrow.in,html[data-theme] #app .mrow.in,html #app .mrow.me.in,html[data-theme] #app .mrow.me.in{animation:none!important}}

@@ -17,6 +17,7 @@ BAZAR Premium — функции, которые меняют то, как че�
 from __future__ import annotations
 
 import asyncio
+import json
 import datetime as dt
 import logging
 
@@ -48,6 +49,17 @@ CREATE TABLE IF NOT EXISTS forum_sched_files(
 CREATE INDEX IF NOT EXISTS forum_sched_files_idx ON forum_sched_files(sched_id);
 CREATE TABLE IF NOT EXISTS forum_profile_pin(
     user_id BIGINT PRIMARY KEY, post_id INT NOT NULL REFERENCES forum_posts(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS forum_visits(
+    owner_id BIGINT NOT NULL, user_id BIGINT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(owner_id, user_id));
+CREATE TABLE IF NOT EXISTS forum_unfollows(
+    owner_id BIGINT NOT NULL, user_id BIGINT NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now(), PRIMARY KEY(owner_id, user_id));
+CREATE TABLE IF NOT EXISTS forum_stealth(user_id BIGINT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS forum_pflags(
+    user_id BIGINT PRIMARY KEY, hide_online BOOLEAN NOT NULL DEFAULT FALSE, story_anon BOOLEAN NOT NULL DEFAULT FALSE, autoreply TEXT NOT NULL DEFAULT '');
+ALTER TABLE forum_pflags ADD COLUMN IF NOT EXISTS card TEXT NOT NULL DEFAULT '{}';
+CREATE TABLE IF NOT EXISTS forum_notes(owner_id BIGINT NOT NULL, user_id BIGINT NOT NULL, text TEXT NOT NULL, PRIMARY KEY(owner_id, user_id));
+CREATE TABLE IF NOT EXISTS forum_look(
+    user_id BIGINT PRIMARY KEY, frame TEXT NOT NULL, nick TEXT NOT NULL, fx TEXT NOT NULL);
 """
 
 
@@ -247,7 +259,152 @@ async def pinned_of(pids):
     return {r["post_id"] for r in rows}
 
 
+# ============================================================================ гости, отписки, фанаты, невидимка
+async def record_visit(owner, visitor):
+    if owner == visitor:
+        return
+    if await P().fetchval("SELECT 1 FROM forum_stealth WHERE user_id=$1", visitor) and await W.is_premium(visitor):
+        return
+    await P().execute("INSERT INTO forum_visits(owner_id,user_id) VALUES($1,$2) ON CONFLICT(owner_id,user_id) DO UPDATE SET at=now()", owner, visitor)
+
+
+async def record_follow(owner, who, following):
+    if following:
+        await P().execute("DELETE FROM forum_unfollows WHERE owner_id=$1 AND user_id=$2", owner, who)
+    else:
+        await P().execute("INSERT INTO forum_unfollows(owner_id,user_id) VALUES($1,$2) ON CONFLICT(owner_id,user_id) DO UPDATE SET at=now()", owner, who)
+
+
+@api
+async def a_social(request):
+    """Без Premium отдаём только числа (чтобы было видно, что внутри), с Premium — списки людей."""
+    me = request["fuid"]
+    prem = await W.is_premium(me)
+    q = {
+        "guests": "SELECT user_id, 0 n FROM forum_visits WHERE owner_id=$1 AND at > now() - interval '30 days' ORDER BY at DESC LIMIT 50",
+        "unfollowed": "SELECT user_id, 0 n FROM forum_unfollows WHERE owner_id=$1 ORDER BY at DESC LIMIT 50",
+        "fans": "SELECT a.user_id, count(*)::int n FROM ("
+                "SELECT l.user_id FROM forum_likes l JOIN forum_posts p ON l.kind='p' AND p.id=l.target_id WHERE p.user_id=$1 AND NOT p.deleted "
+                "UNION ALL SELECT c.user_id FROM forum_comments c JOIN forum_posts p ON p.id=c.post_id WHERE p.user_id=$1 AND NOT p.deleted AND NOT c.deleted"
+                ") a WHERE a.user_id<>$1 GROUP BY a.user_id ORDER BY n DESC LIMIT 10",
+    }
+    out = {"active": prem, "stealth": bool(await P().fetchval("SELECT 1 FROM forum_stealth WHERE user_id=$1", me))}
+    for k, sql in q.items():
+        rows = await P().fetch(sql, me)
+        um = await F.users_map([r["user_id"] for r in rows]) if prem else {}
+        out[k] = {"count": len(rows), "list": [{**um[r["user_id"]], "n": r["n"]} for r in rows if r["user_id"] in um]}
+    return J(out)
+
+
+@api
+async def a_stealth(request):
+    me = request["fuid"]
+    on = bool((await jbody(request)).get("on"))
+    if on:
+        await need_premium(me, "Режим невидимки")
+        await P().execute("INSERT INTO forum_stealth(user_id) VALUES($1) ON CONFLICT DO NOTHING", me)
+    else:
+        await P().execute("DELETE FROM forum_stealth WHERE user_id=$1", me)
+    return J({"stealth": on})
+
+
+LOOKS = {"frame": ("gold", "rainbow", "fire", "neon"), "nick": ("gold", "rainbow", "neon", "ice"), "fx": ("none", "stars", "snow", "hearts", "fire")}
+
+
+async def looks_of(ids):
+    rows = await P().fetch("SELECT * FROM forum_look WHERE user_id=ANY($1::bigint[])", list(ids))
+    return {r["user_id"]: {k: r[k] for k in LOOKS} for r in rows}
+
+
+@api
+async def a_look(request):
+    me = request["fuid"]
+    await need_premium(me, "Оформление профиля")
+    d = await jbody(request)
+    v = {k: d.get(k) if d.get(k) in opts else opts[0] for k, opts in LOOKS.items()}
+    await P().execute("INSERT INTO forum_look(user_id,frame,nick,fx) VALUES($1,$2,$3,$4) "
+                      "ON CONFLICT(user_id) DO UPDATE SET frame=$2, nick=$3, fx=$4", me, v["frame"], v["nick"], v["fx"])
+    return J({"look": v})
+
+
+async def flags_of(uid):
+    """Настройки Premium, действуют только пока подписка активна."""
+    r = await P().fetchrow("SELECT hide_online,story_anon,autoreply FROM forum_pflags WHERE user_id=$1", uid)
+    if not r or not await W.is_premium(uid):
+        return {"hide_online": False, "story_anon": False, "autoreply": ""}
+    return dict(r)
+
+
+@api
+async def a_flags(request):
+    me = request["fuid"]
+    if request.method == "POST":
+        await need_premium(me)
+        v = {**await flags_of(me), **await jbody(request)}
+        await P().execute("INSERT INTO forum_pflags(user_id,hide_online,story_anon,autoreply) VALUES($1,$2,$3,$4) "
+                          "ON CONFLICT(user_id) DO UPDATE SET hide_online=$2, story_anon=$3, autoreply=$4",
+                          me, bool(v["hide_online"]), bool(v["story_anon"]), str(v["autoreply"] or "").strip()[:500])
+    return J(await flags_of(me))
+
+
+@api
+async def a_note(request):
+    me = request["fuid"]
+    await need_premium(me, "Заметки о людях")
+    if request.method == "POST":
+        d = await jbody(request)
+        await P().execute("INSERT INTO forum_notes(owner_id,user_id,text) VALUES($1,$2,$3) ON CONFLICT(owner_id,user_id) DO UPDATE SET text=$3",
+                          me, to_int(d.get("id")), str(d.get("text") or "")[:500])
+        return J({"ok": True})
+    return J({"text": await P().fetchval("SELECT text FROM forum_notes WHERE owner_id=$1 AND user_id=$2", me, to_int(request.query.get("id"))) or ""})
+
+
+# ============================================================================ визитка: статус, ссылки, салют, приветствия
+CARD = {"status": 80, "emoji": 8, "hello_follow": 500, "hello_dm": 500}
+
+
+async def card_of(uid):
+    raw = await P().fetchval("SELECT card FROM forum_pflags WHERE user_id=$1", uid)
+    if not raw or not await W.is_premium(uid):
+        return {}
+    return json.loads(raw)
+
+
+@api
+async def a_card(request):
+    me = request["fuid"]
+    if request.method == "POST":
+        await need_premium(me, "Визитка")
+        d = {**await card_of(me), **await jbody(request)}
+        v = {k: str(d.get(k) or "").strip()[:n] for k, n in CARD.items()}
+        links = []
+        for x in (d.get("links") or [])[:5]:
+            url = str(x.get("url") or "").strip()[:300]
+            if url.startswith(("https://", "http://")):
+                links.append({"t": str(x.get("t") or "").strip()[:30] or "Ссылка", "url": url})
+        v["links"] = links
+        await P().execute("INSERT INTO forum_pflags(user_id,card) VALUES($1,$2) ON CONFLICT(user_id) DO UPDATE SET card=$2", me, json.dumps(v, ensure_ascii=False))
+    return J(await card_of(me))
+
+
+@api
+async def a_export(request):
+    me = request["fuid"]
+    await need_premium(me, "Скачивание архива постов")
+    rows = await P().fetch("SELECT title,body,created_at FROM forum_posts WHERE user_id=$1 AND NOT deleted ORDER BY id", me)
+    return J({"text": "\n\n---\n\n".join(f"{r['created_at']:%d.%m.%Y %H:%M}\n{r['title'] or ''}\n{r['body'] or ''}" for r in rows)})
+
+
 def install(r, A):
+    r.add_get(A + "/premium/card", a_card)
+    r.add_post(A + "/premium/card", a_card)
+    r.add_get(A + "/premium/export", a_export)
+    for path, h in (("/premium/flags", a_flags), ("/premium/note", a_note)):
+        r.add_get(A + path, h)
+        r.add_post(A + path, h)
+    r.add_post(A + "/premium/look", a_look)
+    r.add_get(A + "/premium/social", a_social)
+    r.add_post(A + "/premium/stealth", a_stealth)
     r.add_get(A + "/premium/stats", a_stats)
     r.add_get(A + "/premium/scheduled", a_sched_list)
     r.add_post(A + "/premium/scheduled/cancel", a_sched_cancel)
