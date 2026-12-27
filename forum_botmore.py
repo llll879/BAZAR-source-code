@@ -204,7 +204,7 @@ async def member_event(gid, actor, uid, joined):
 
 
 async def edited_group(gid, sender, mid, text):
-    if sender >= B.BASE_ID:
+    if B.is_bot(sender):
         return
     for r in await P().fetch("SELECT b.bot_id,m.role FROM forum_group_members m JOIN forum_bots b ON b.bot_id=m.user_id WHERE m.group_id=$1", gid):
         at = "@" + str(await B.N.get("user", r["bot_id"])).lower()
@@ -238,7 +238,7 @@ async def enrich(updates):
         um = await F.users_map([p["id"] for p in people])
         for p in people:
             x = um.get(p["id"]) or {}
-            p.update(first_name=x.get("name", ""), username=x.get("username", ""), is_bot=p["id"] >= B.BASE_ID)
+            p.update(first_name=x.get("name", ""), username=x.get("username", ""), is_bot=B.is_bot(p["id"]))
         for u in updates:
             m = u.get("message")
             if not m or m["message_id"] <= 0:

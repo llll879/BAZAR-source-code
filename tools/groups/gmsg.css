@@ -1,0 +1,21 @@
+/* ===== Сообщения участников в группах: аватар, имя в пузыре, склеенные серии ===== */
+#app .chat-log .mrow[data-u]{padding-left:40px;max-width:calc(82% + 40px)}
+#app .chat-log .mrow.mm[data-u]{max-width:min(350px,calc(82% + 40px))}
+#app .chat-log .mrow.st[data-u]{max-width:min(250px,calc(70% + 40px))}
+#app .mrow[data-u]>.gmav{position:absolute;left:0;bottom:0;width:32px;height:32px;min-width:32px;font-size:14px;cursor:pointer}
+.mrow[data-u]:not(.g1){margin-top:-4px}
+[data-theme=tg] .mrow[data-u]:not(.g1),[data-theme=ios] .mrow[data-u]:not(.g1){margin-top:-1px}
+
+/* имя: внутри пузыря; цвет смешан с цветом текста, поэтому читается в любой теме */
+.mrow .snm{color:var(--nc)}
+.mrow .msg>.snm{display:block;align-self:stretch;margin:0 0 3px;font-size:.8125rem;font-weight:700;line-height:1.25;color:color-mix(in srgb,var(--nc) 65%,currentColor)}
+.mrow .msg.mm>.snm{margin:2px 8px 5px}
+
+/* серия: внутренние углы со стороны аватара почти прямые, хвостик только у последнего */
+.chat:not([data-cs]) .mrow[data-u]:not(.g1)>.msg{border-top-left-radius:6px}
+.chat:not([data-cs]) .mrow[data-u]:not(.gz)>.msg{border-bottom-left-radius:6px}
+.mrow[data-u]:not(.gz)>.msg::after{display:none!important}
+
+/* режим выделения: место и под галочку, и под аватар */
+#app .chat-log.selm .mrow[data-u]{padding-left:90px;max-width:calc(100% + 28px)}
+#app .chat-log.selm .mrow[data-u]>.gmav{left:50px}

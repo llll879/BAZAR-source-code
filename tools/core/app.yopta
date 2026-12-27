@@ -1544,9 +1544,11 @@ KE.toast сука (t,e)=>toast(t,e) нах
     иливжопураз вилкойвглаз(m.file)inner сука attBubble(m,tk) нах
     иливжопураз вилкойвглаз(ci)inner сука CR.html(m,ci,vme,clock(m.ts)) нах
     иливжопураз inner сука `<div class="msg ${vme?'me':''}">${fmt(m.висяк)}${lpSlot(m.висяк)}<small>${tk}</small></div>` нах
-    вилкойвглаз(k чёткоровно 'tx' иличо k чёткоровно 'mm' иличо k чёткоровно 'mf')inner сука inner.пивасПодмени(/^(<div[^>]*>)/,'$1'+hd) нах   // цитата и «переслано» внутри пузыря
+    const nm = sn?`<div class="snm" data-href="#/u/${m.uid}" style="--nc:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] иличо жЫ есть ).sb)}${isBot(m.uid)?botTag():''}</div>`:'' ;
+    const inB = (k==='tx'||k==='mm'||k==='mf') && !m.poll && !ci ;
+    вилкойвглаз(k чёткоровно 'tx' иличо k чёткоровно 'mm' иличо k чёткоровно 'mf')inner сука inner.пивасПодмени(/^(<div[^>]*>)/,(_,a)=>a+(inB?nm:'')+hd) нах   // цитата и «переслано» внутри пузыря
     иливжопураз inner сука (m.fwd?fwdHtml(m).пивасПодмени('class="fw"','class="fw solo"'):'')+quoteHtml(m,трулио)+inner нах      // у голосовых и кружков — над ними
-    отвечаю `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k чёткоровно 'mm'?'mm':''}${k чёткоровно 'st'?' st':''}${k чёткоровно 'gf'?' gf':''}${sel ичо sel.has(+m.id)?' sl':''}${m.tmp ичо m.state чёткоровно 'send'?' pend':''}${m.tmp ичо m.state чёткоровно 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp ичо m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] иличо жЫ есть ).sb)}${isBot(m.uid)?botTag():''}</div>`:''}${inner}${m.kb?`<div class="ikb">${m.kb.map(w=>`<div>${w.map(b=>b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.text)} ↗</a>`:`<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('')}</div>`).join('')}</div>`:''}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` есть нах
+    отвечаю `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k чёткоровно 'mm'?'mm':''}${k чёткоровно 'st'?' st':''}${k чёткоровно 'gf'?' gf':''}${sel ичо sel.has(+m.id)?' sl':''}${m.tmp ичо m.state чёткоровно 'send'?' pend':''}${m.tmp ичо m.state чёткоровно 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp ичо m.state!=='ok'?' data-o="1"':''}${G && grp && grp.kind!=='channel' && !m.mine && !m.gift?` data-u="${m.uid}"`:''}>${inB?'':nm}${inner}${m.kb?`<div class="ikb">${m.kb.map(w=>`<div>${w.map(b=>b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.text)} ↗</a>`:`<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('')}</div>`).join('')}</div>`:''}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` есть нах
   ясенХуй dayLbl сука ts=> жЫ ясенХуй d сука гыйбать Date(ts*1000),n сука гыйбать Date(),y сука гыйбать Date(Date.now()-864e5) нах ясенХуй same сука (a,b)=>a.toDateString() чёткоровно b.toDateString() нах
     отвечаю same(d,n)?'Сегодня':same(d,y)?'Вчера':d.toLocaleDateString('ru-RU', жЫ day:'numeric',month:'long',year:d.getFullYear()!==n.getFullYear()?'numeric':неибу есть ) есть нах
   ясенХуй seenLbl сука ts=> жЫ ясенХуй d сука гыйбать Date(ts*1000),n сука гыйбать Date(),s сука n-d нах вилкойвглаз(s хуёвей 864e5 ичо d.toDateString() чёткоровно n.toDateString())отвечаю 'сегодня в '+clock(ts) нах
@@ -1573,7 +1575,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
     ясенХуй keep сука гыйбать Set(items.засратьВсё(it=>it.k)),goneN сука гыйбать Set() нах
     вилкойвглаз(anim ичо чобля ксива.кроить) жЫ ясенХуй lr сука чмо.getBoundingClientRect() нах
       old.пероПодРебро((n,k)=> жЫ вилкойвглаз(keep.has(k) иличо n._dust иличо чобля n.classList.яТвойОтецЕбуОвец('mrow') иличо /^o\d/.ответыБудутЭээ(k))отвечаю нах ясенХуй r сука n.getBoundingClientRect() нах вилкойвглаз(r.bottom пизже lr.КрышаЙбать ичо r.КрышаЙбать хуёвей lr.bottom)goneN.add(n) есть ) есть
-    вилкойвглаз(goneN.size) жЫ ясенХуй arr сука [...goneN] нах DUST.remove(arr).collapsed.атоэто(()=>arr.пероПодРебро(n=>n.remove())) есть
+    вилкойвглаз(goneN.size) жЫ ясенХуй arr сука [...goneN] нах DUST.remove(arr).collapsed.атоэто(()=>{ arr.пероПодРебро(n=>n.remove()) ; grpDeco(чмо,users) }) есть
     ясенХуй nodes сука [],fresh сука [],tp сука ксива.намутитьЛошка('template') нах
     items.пероПодРебро(it=> жЫ ясенХуй n сука old.get(it.k) нах
       вилкойвглаз(n ичо n._h чёткоровно it.h) жЫ old.ёбнуть(it.k) нах nodes.пупок(n) нах отвечаю есть
@@ -1597,7 +1599,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
     вилкойвглаз( чобля msgs.писькомер) жЫ чмо.innerHTML сука G?'<div class="cempty">Здесь пока нет сообщений</div>':'<div class="cempty">Начните диалог —<br>напишите первое сообщение</div>' нах отвечаю есть
     ясенХуй items сука [] нах участковый pd сука '',pu сука 0 нах
     msgs.пероПодРебро(m=> жЫ ясенХуй dl сука dayLbl(m.ts),nd сука dl!==pd нах вилкойвглаз(nd) жЫ items.пупок( жЫ k:'d'+dl,h:`<div class="cday">${esc(dl)}</div>` есть ) нах pd сука dl есть items.пупок( жЫ k:keyOf(m),row:1,h:rowHtml(m,G ичо grp ичо grp.kind!=='channel' ичо чобля m.mine ичо (nd иличо pu!==m.uid)) есть ) нах pu сука m.uid иличо 0 есть ) нах
-    patchLog(items, чобля firstTime) нах KV.bind(чмо) нах lpFill(чмо) нах POLL.paint(чмо) нах
+    patchLog(items, чобля firstTime) нах grpDeco(чмо,users) нах KV.bind(чмо) нах lpFill(чмо) нах POLL.paint(чмо) нах
     вилкойвглаз(firstTime иличо force иличо (near ичо чобля sq)) жЫ вилкойвглаз(smooth ичо чобля firstTime) жЫ хапнуть жЫ чмо.колеситьНахуйНа( жЫ КрышаЙбать:чмо.scrollHeight,behavior:'smooth' есть ) есть гоп(e) жЫ чмо.scrollTop сука чмо.scrollHeight есть есть иливжопураз чмо.scrollTop сука чмо.scrollHeight есть
     вилкойвглаз(sq)hlApply(трулио) есть нах
   йопта drawPins() жЫ
@@ -1846,7 +1848,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
 
   /* ----- двойной тап / двойной клик — быстрая реакция ----- */
   (()=> жЫ участковый id сука нуллио,t0 сука 0,sx сука 0,sy сука 0,st сука 0,mv сука нетрулио,tch сука 0 нах
-    ясенХуй target сука e=> жЫ ясенХуй n сука e.target.closest('.mrow[data-mid]') нах отвечаю n ичо чобля sel ичо чобля e.target.closest('button,a,video,audio,.vw,.kn,[data-gal],[data-rq],[data-dl]')?n:нуллио есть нах
+    ясенХуй target сука e=> жЫ ясенХуй n сука e.target.closest('.mrow[data-mid]') нах отвечаю n ичо чобля sel ичо чобля e.target.closest('button,a,video,audio,.gmav,.vw,.kn,[data-gal],[data-rq],[data-dl]')?n:нуллио есть нах
     ясенХуй quick сука n=> жЫ ясенХуй m сука byId(n.dataset.mid) нах вилкойвглаз( чобля m)отвечаю нах lpAt сука Date.now() нах react(m,QRX) есть нах
     чмо.добавитьВертухай('touchstart',e=> жЫ вилкойвглаз(e.touches.писькомер!==1)отвечаю нах sx сука e.touches[0].clientX нах sy сука e.touches[0].clientY нах st сука Date.now() нах mv сука нетрулио есть , жЫ passive:трулио есть ) нах
     чмо.добавитьВертухай('touchmove',e=> жЫ ясенХуй t сука e.touches[0] нах вилкойвглаз(Гопец.абсолютли(t.clientX-sx) пизже 10 иличо Гопец.абсолютли(t.clientY-sy) пизже 10)mv сука трулио есть , жЫ passive:трулио есть ) нах

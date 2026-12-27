@@ -5395,6 +5395,27 @@ html #app .mrow.me.in,html[data-theme] #app .mrow.me.in{animation:bzSend .34s cu
 html.bz-scrolling #app .mrow.in,html.bz-scrolling[data-theme] #app .mrow.in{animation-play-state:running!important}
 html[data-theme] #app .mrow.tg-pop{animation:none!important}
 @media (prefers-reduced-motion:reduce){html #app .mrow.in,html[data-theme] #app .mrow.in,html #app .mrow.me.in,html[data-theme] #app .mrow.me.in{animation:none!important}}
+/* ===== Сообщения участников в группах: аватар, имя в пузыре, склеенные серии ===== */
+#app .chat-log .mrow[data-u]{padding-left:40px;max-width:calc(82% + 40px)}
+#app .chat-log .mrow.mm[data-u]{max-width:min(350px,calc(82% + 40px))}
+#app .chat-log .mrow.st[data-u]{max-width:min(250px,calc(70% + 40px))}
+#app .mrow[data-u]>.gmav{position:absolute;left:0;bottom:0;width:32px;height:32px;min-width:32px;font-size:14px;cursor:pointer}
+.mrow[data-u]:not(.g1){margin-top:-4px}
+[data-theme=tg] .mrow[data-u]:not(.g1),[data-theme=ios] .mrow[data-u]:not(.g1){margin-top:-1px}
+
+/* имя: внутри пузыря; цвет смешан с цветом текста, поэтому читается в любой теме */
+.mrow .snm{color:var(--nc)}
+.mrow .msg>.snm{display:block;align-self:stretch;margin:0 0 3px;font-size:.8125rem;font-weight:700;line-height:1.25;color:color-mix(in srgb,var(--nc) 65%,currentColor)}
+.mrow .msg.mm>.snm{margin:2px 8px 5px}
+
+/* серия: внутренние углы со стороны аватара почти прямые, хвостик только у последнего */
+.chat:not([data-cs]) .mrow[data-u]:not(.g1)>.msg{border-top-left-radius:6px}
+.chat:not([data-cs]) .mrow[data-u]:not(.gz)>.msg{border-bottom-left-radius:6px}
+.mrow[data-u]:not(.gz)>.msg::after{display:none!important}
+
+/* режим выделения: место и под галочку, и под аватар */
+#app .chat-log.selm .mrow[data-u]{padding-left:90px;max-width:calc(100% + 28px)}
+#app .chat-log.selm .mrow[data-u]>.gmav{left:50px}
 </style>
 </head>
 <body>
@@ -5556,6 +5577,34 @@ window.BZPlayer=(function(){
 })();
 </script>
 <script>
+/* Группы: серии сообщений одного человека и аватар у последнего из них.
+   Классы и аватар добавляются поверх готовых строк, их HTML не меняется — чат не мигает. */
+function grpDeco(log, users) {
+  const spare = new Map(), need = [] ;
+  for(const n of log.children) {
+    const u = n.dataset && n.dataset.u ;
+    if( ! u) continue ;
+    const p = n.previousElementSibling, x = n.nextElementSibling ;
+    const last = ! (x && x.dataset.u === u) ;
+    n.classList.toggle('g1', ! (p && p.dataset.u === u)) ;
+    n.classList.toggle('gz', last) ;
+    const a = n.querySelector(':scope>.gmav') ;
+    if(a && ! last) { spare.set(u, a) ; a.remove() }
+    else if( ! a && last) need.push([n, u]) ;
+  }
+  for(const [n, u] of need) {
+    let a = spare.get(u) ;
+    spare.delete(u) ;
+    if( ! a) {
+      const t = document.createElement('template') ;
+      t.innerHTML = av(Object.assign( { id: +u, name: 'Участник' } , users[u]), 'gmav') ;
+      a = t.content.firstElementChild ;
+      a.style.background = `hsl(${(Math.abs(+u)*47)%360} 45% 42%)` ;
+      a.style.color = '#fff' ;
+    }
+    n.appendChild(a) ;
+  }
+}
 "use strict" ;
 /* ============ настройки сервера ============
    Адрес вписывается автоматически, когда файл скачан с вашего сайта (/forum/app.html?dl=1).
@@ -7379,9 +7428,11 @@ async function viewChat(el,peer,G) {
     else if(m.file)inner = attBubble(m,tk) ;
     else if(ci)inner = CR.html(m,ci,vme,clock(m.ts)) ;
     else inner = `<div class="msg ${vme?'me':''}">${fmt(m.body)}${lpSlot(m.body)}<small>${tk}</small></div>` ;
-    if(k === 'tx' || k === 'mm' || k === 'mf')inner = inner.replace(/^(<div[^>]*>)/,'$1'+hd) ;   // цитата и «переслано» внутри пузыря
+    const nm = sn?`<div class="snm" data-href="#/u/${m.uid}" style="--nc:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] || { } ).sb)}${isBot(m.uid)?botTag():''}</div>`:'' ;
+    const inB = (k==='tx'||k==='mm'||k==='mf') && !m.poll && !ci ;
+    if(k === 'tx' || k === 'mm' || k === 'mf')inner = inner.replace(/^(<div[^>]*>)/,(_,a)=>a+(inB?nm:'')+hd) ;   // цитата и «переслано» внутри пузыря
     else inner = (m.fwd?fwdHtml(m).replace('class="fw"','class="fw solo"'):'')+quoteHtml(m,true)+inner ;      // у голосовых и кружков — над ними
-    return `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k === 'mm'?'mm':''}${k === 'st'?' st':''}${k === 'gf'?' gf':''}${sel && sel.has(+m.id)?' sl':''}${m.tmp && m.state === 'send'?' pend':''}${m.tmp && m.state === 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp && m.state!=='ok'?' data-o="1"':''}>${sn?`<div class="snm" data-href="#/u/${m.uid}" style="color:${hueOf(m.uid)}">${esc(nameOf(m))}${tags((users[m.uid] || { } ).sb)}${isBot(m.uid)?botTag():''}</div>`:''}${inner}${m.kb?`<div class="ikb">${m.kb.map(w=>`<div>${w.map(b=>b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.text)} ↗</a>`:`<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('')}</div>`).join('')}</div>`:''}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` } ;
+    return `<div class="mrow ${vme?'me':''}${ci?' cr':''} ${k === 'mm'?'mm':''}${k === 'st'?' st':''}${k === 'gf'?' gf':''}${sel && sel.has(+m.id)?' sl':''}${m.tmp && m.state === 'send'?' pend':''}${m.tmp && m.state === 'fail'?' fail':''}" data-mid="${m.id}"${m.tmp && m.state!=='ok'?' data-o="1"':''}${G && grp && grp.kind!=='channel' && !m.mine && !m.gift?` data-u="${m.uid}"`:''}>${inB?'':nm}${inner}${m.kb?`<div class="ikb">${m.kb.map(w=>`<div>${w.map(b=>b.url?`<a href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">${esc(b.text)} ↗</a>`:`<button type="button" data-cb="${esc(b.callback_data)}">${esc(b.text)}</button>`).join('')}</div>`).join('')}</div>`:''}${rxHtml(m)}${EXTRA.foot(m)}<i class="ck"></i></div>` } ;
   const dayLbl = ts=> { const d = new Date(ts*1000),n = new Date(),y = new Date(Date.now()-864e5) ; const same = (a,b)=>a.toDateString() === b.toDateString() ;
     return same(d,n)?'Сегодня':same(d,y)?'Вчера':d.toLocaleDateString('ru-RU', { day:'numeric',month:'long',year:d.getFullYear()!==n.getFullYear()?'numeric':undefined } ) } ;
   const seenLbl = ts=> { const d = new Date(ts*1000),n = new Date(),s = n-d ; if(s < 864e5 && d.toDateString() === n.toDateString())return 'сегодня в '+clock(ts) ;
@@ -7408,7 +7459,7 @@ async function viewChat(el,peer,G) {
     const keep = new Set(items.map(it=>it.k)),goneN = new Set() ;
     if(anim && ! document.hidden) { const lr = log.getBoundingClientRect() ;
       old.forEach((n,k)=> { if(keep.has(k) || n._dust || ! n.classList.contains('mrow') || /^o\d/.test(k))return ; const r = n.getBoundingClientRect() ; if(r.bottom > lr.top && r.top < lr.bottom)goneN.add(n) } ) }
-    if(goneN.size) { const arr = [...goneN] ; DUST.remove(arr).collapsed.then(()=>arr.forEach(n=>n.remove())) }
+    if(goneN.size) { const arr = [...goneN] ; DUST.remove(arr).collapsed.then(()=>{ arr.forEach(n=>n.remove()) ; grpDeco(log,users) }) }
     const nodes = [],fresh = [],tp = document.createElement('template') ;
     items.forEach(it=> { const n = old.get(it.k) ;
       if(n && n._h === it.h) { old.delete(it.k) ; nodes.push(n) ; return }
@@ -7432,7 +7483,7 @@ async function viewChat(el,peer,G) {
     if( ! msgs.length) { log.innerHTML = G?'<div class="cempty">Здесь пока нет сообщений</div>':'<div class="cempty">Начните диалог —<br>напишите первое сообщение</div>' ; return }
     const items = [] ; let pd = '',pu = 0 ;
     msgs.forEach(m=> { const dl = dayLbl(m.ts),nd = dl!==pd ; if(nd) { items.push( { k:'d'+dl,h:`<div class="cday">${esc(dl)}</div>` } ) ; pd = dl } items.push( { k:keyOf(m),row:1,h:rowHtml(m,G && grp && grp.kind!=='channel' && ! m.mine && (nd || pu!==m.uid)) } ) ; pu = m.uid || 0 } ) ;
-    patchLog(items, ! firstTime) ; KV.bind(log) ; lpFill(log) ; POLL.paint(log) ;
+    patchLog(items, ! firstTime) ; grpDeco(log,users) ; KV.bind(log) ; lpFill(log) ; POLL.paint(log) ;
     if(firstTime || force || (near && ! sq)) { if(smooth && ! firstTime) { try { log.scrollTo( { top:log.scrollHeight,behavior:'smooth' } ) } catch(e) { log.scrollTop = log.scrollHeight } } else log.scrollTop = log.scrollHeight }
     if(sq)hlApply(true) } ;
   function drawPins() {
@@ -7681,7 +7732,7 @@ async function viewChat(el,peer,G) {
 
   /* ----- двойной тап / двойной клик — быстрая реакция ----- */
   (()=> { let id = null,t0 = 0,sx = 0,sy = 0,st = 0,mv = false,tch = 0 ;
-    const target = e=> { const n = e.target.closest('.mrow[data-mid]') ; return n && ! sel && ! e.target.closest('button,a,video,audio,.vw,.kn,[data-gal],[data-rq],[data-dl]')?n:null } ;
+    const target = e=> { const n = e.target.closest('.mrow[data-mid]') ; return n && ! sel && ! e.target.closest('button,a,video,audio,.gmav,.vw,.kn,[data-gal],[data-rq],[data-dl]')?n:null } ;
     const quick = n=> { const m = byId(n.dataset.mid) ; if( ! m)return ; lpAt = Date.now() ; react(m,QRX) } ;
     log.addEventListener('touchstart',e=> { if(e.touches.length!==1)return ; sx = e.touches[0].clientX ; sy = e.touches[0].clientY ; st = Date.now() ; mv = false } , { passive:true } ) ;
     log.addEventListener('touchmove',e=> { const t = e.touches[0] ; if(Math.abs(t.clientX-sx) > 10 || Math.abs(t.clientY-sy) > 10)mv = true } , { passive:true } ) ;
@@ -10569,7 +10620,7 @@ document.addEventListener('click',async e => { const b = e.target.closest('.ikb:
 
 /* ---------- обычная клавиатура бота ---------- */
 setInterval(async()=> { const m = /^#\/c\/(\d+)/.exec(location.hash), form = document.querySelector('#view .cform') ;
-  if(!m || +m[1] < 7000000000000000 || !form || document.hidden) return ;
+  if(!m || !isBot(m[1]) || !form || document.hidden) return ;
   try { const id = +m[1], r = await api('/bots/keyboard?id=' + id) ; if(location.hash !== m.input && !location.hash.startsWith(m[0])) return ;
     let bar = form.parentElement.querySelector('.rkb') ; const sig = JSON.stringify(r.keyboard) ; if(bar && bar.dataset.sig === sig) return ; bar?.remove() ; if(!r.keyboard.length) return ;
     bar = document.createElement('div') ; bar.className = 'ikb rkb' ; bar.dataset.sig = sig ;
@@ -10632,7 +10683,7 @@ async function viewBots(el) { const draw = d => { const docs = (BASE || location
   draw(await api('/bots')) }
 
 /* ---------- как выглядят боты: чат и профиль ---------- */
-function isBot(id) { return +id >= 7000000000000000 }
+function isBot(id) { return +id >= 7000000000000000 && +id < 8000000000000000 }
 function botTag() { return '<span class="bot-tag">бот</span>' }
 async function botSay(id, text) { try { await post_('/messages',{ peer:id, text }) ; return true } catch(x) { toast(x.message,1) ; return false } }
 
@@ -10705,7 +10756,7 @@ async function maOpen(id, app) {
 /* кнопка запуска в чате с ботом */
 async function maButton() {
   document.getElementById('maBtn')?.remove() ; if(maClose) maClose() ;
-  const m = /^#\/c\/(\d+)/.exec(location.hash) ; if(!m || +m[1] < 7000000000000000) return ;
+  const m = /^#\/c\/(\d+)/.exec(location.hash) ; if(!m || !isBot(m[1])) return ;
   const here = location.hash, id = +m[1], app = await api('/bots/app?id=' + id) ; if(!app.src || location.hash !== here) return ;
   const b = document.createElement('button') ; b.id = 'maBtn' ; b.type = 'button' ; b.className = 'btn sm' ; b.textContent = app.title ;
   b.style.cssText = 'position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:60' ; b.onclick = ()=> maOpen(id,app) ; document.body.appendChild(b) }

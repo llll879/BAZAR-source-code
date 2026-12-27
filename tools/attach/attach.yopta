@@ -147,7 +147,7 @@ document.addEventListener('click',async e => { const b = e.target.closest('.ikb:
 
 /* ---------- обычная клавиатура бота ---------- */
 setInterval(async()=> { const m = /^#\/c\/(\d+)/.exec(location.hash), form = document.querySelector('#view .cform') ;
-  if(!m || +m[1] < 7000000000000000 || !form || document.hidden) return ;
+  if(!m || !isBot(m[1]) || !form || document.hidden) return ;
   try { const id = +m[1], r = await api('/bots/keyboard?id=' + id) ; if(location.hash !== m.input && !location.hash.startsWith(m[0])) return ;
     let bar = form.parentElement.querySelector('.rkb') ; const sig = JSON.stringify(r.keyboard) ; if(bar && bar.dataset.sig === sig) return ; bar?.remove() ; if(!r.keyboard.length) return ;
     bar = document.createElement('div') ; bar.className = 'ikb rkb' ; bar.dataset.sig = sig ;
@@ -210,7 +210,7 @@ async function viewBots(el) { const draw = d => { const docs = (BASE || location
   draw(await api('/bots')) }
 
 /* ---------- как выглядят боты: чат и профиль ---------- */
-function isBot(id) { return +id >= 7000000000000000 }
+function isBot(id) { return +id >= 7000000000000000 && +id < 8000000000000000 }
 function botTag() { return '<span class="bot-tag">бот</span>' }
 async function botSay(id, text) { try { await post_('/messages',{ peer:id, text }) ; return true } catch(x) { toast(x.message,1) ; return false } }
 
@@ -283,7 +283,7 @@ async function maOpen(id, app) {
 /* кнопка запуска в чате с ботом */
 async function maButton() {
   document.getElementById('maBtn')?.remove() ; if(maClose) maClose() ;
-  const m = /^#\/c\/(\d+)/.exec(location.hash) ; if(!m || +m[1] < 7000000000000000) return ;
+  const m = /^#\/c\/(\d+)/.exec(location.hash) ; if(!m || !isBot(m[1])) return ;
   const here = location.hash, id = +m[1], app = await api('/bots/app?id=' + id) ; if(!app.src || location.hash !== here) return ;
   const b = document.createElement('button') ; b.id = 'maBtn' ; b.type = 'button' ; b.className = 'btn sm' ; b.textContent = app.title ;
   b.style.cssText = 'position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:60' ; b.onclick = ()=> maOpen(id,app) ; document.body.appendChild(b) }

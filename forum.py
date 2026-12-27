@@ -1720,7 +1720,7 @@ async def a_messages(request):
             AND NOT EXISTS(SELECT 1 FROM dm_hidden h WHERE h.user_id=$1 AND h.msg_id=direct_messages.id)
             ORDER BY id DESC LIMIT $3) q ORDER BY id""", me, peer, min(max(to_int(request.query.get("limit"), 120), 20), 1000))
     import forum_bots
-    kbs = await forum_bots.keyboards([r["id"] for r in rows]) if peer >= forum_bots.BASE_ID else {}
+    kbs = await forum_bots.keyboards([r["id"] for r in rows]) if forum_bots.is_bot(peer) else {}
     um = await users_map([peer])
     by_me, by_peer = await bm.block_state(me, peer)
     typing = time.monotonic() - bm._typing.get((peer, me, 0), 0) < 5
@@ -1728,7 +1728,7 @@ async def a_messages(request):
                  else "voice" if time.monotonic() - bm._typing.get((peer, me, 1), 0) < 5 else False)
     from support import SUPPORT_ID, mode_of
     extra = {"support_mode": await mode_of(me)} if peer == SUPPORT_ID else {}
-    if peer >= forum_bots.BASE_ID:
+    if forum_bots.is_bot(peer):
         extra["bot"] = await forum_bots.info(peer, me)
     seen = await P().fetchval("SELECT last_seen FROM users WHERE user_id=$1", peer)
     online = bool(seen and (datetime.now(timezone.utc) - seen).total_seconds() < 90)
@@ -1955,7 +1955,7 @@ async def a_message_send(request):
                VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id""", me, peer, text, fdata, attach[0], attach[1], len(fdata), reply_to)
         push_dm_all(me, peer, None, text, attach[1], attach[0])
         import forum_bots
-        if peer >= forum_bots.BASE_ID:
+        if forum_bots.is_bot(peer):
             await forum_bots.on_file(me, peer, mid, text, attach[1], attach[0])
         return J({"ok": True, "id": mid})
     mid = await P().fetchval("INSERT INTO direct_messages(sender_id,recipient_id,body,reply_to) VALUES($1,$2,$3,$4) RETURNING id", me, peer, text, reply_to)

@@ -18,7 +18,13 @@ from forum import FErr, J, api, jbody, to_int
 
 P = F.P
 BASE_ID = 7_000_000_000_000_000      # id ботов: не пересекаются с Telegram и влезают в число JS
+END_ID = 8_000_000_000_000_000       # с него начинаются обычные аккаунты (forum.ACC_BASE): это люди
 MAX_BOTS = 20
+
+
+def is_bot(uid):
+    return BASE_ID <= int(uid or 0) < END_ID
+
 
 DDL = """
 CREATE SEQUENCE IF NOT EXISTS forum_bot_seq;
@@ -70,10 +76,10 @@ async def a_info(request):
 
 async def on_message(user, peer, text, mid):
     """Сообщение пользователя боту. True — получатель бот."""
-    if peer < BASE_ID:
+    if not is_bot(peer):
         # личное сообщение человеку, подключившему бота к своему аккаунту
         a = await P().fetchrow("SELECT bot_id FROM forum_bot_access WHERE user_id=$1", peer)
-        if a and user != peer and user < BASE_ID:
+        if a and user != peer and not is_bot(user):
             await P().execute("INSERT INTO forum_bot_updates(bot_id,user_id,msg_id,text,kind,conn) VALUES($1,$2,$3,$4,'biz',$5)", a["bot_id"], user, mid, text, peer)
         return False
     raw = await P().fetchval("SELECT commands FROM forum_bots WHERE bot_id=$1", peer)
@@ -333,7 +339,7 @@ async def a_keyboard(request):
 
 async def on_group(gid, sender, mid, text, reply_author, attach=None):
     """Бот-админ видит все сообщения, обычный — только команды, упоминания и ответы на его сообщения."""
-    if sender >= BASE_ID:                             # сообщения ботов не доставляем, чтобы боты не зациклились
+    if is_bot(sender):                             # сообщения ботов не доставляем, чтобы боты не зациклились
         return
     for r in await P().fetch("SELECT b.bot_id,m.role FROM forum_group_members m JOIN forum_bots b ON b.bot_id=m.user_id WHERE m.group_id=$1", gid):
         bot, full = r["bot_id"], r["role"] == "admin"
@@ -616,7 +622,7 @@ async def a_botapi(request):
             return fail(400, "Bad Request: text only")
         allowed = await P().fetchval("SELECT 1 FROM forum_bot_access WHERE user_id=$1 AND bot_id=$2 AND can_reply", owner, bot)
         recent = await P().fetchval("SELECT 1 FROM direct_messages WHERE sender_id=$1 AND recipient_id=$2 AND created_at > now() - interval '1 day' LIMIT 1", chat, owner)
-        if not allowed or not recent or chat >= BASE_ID or chat == owner or any(await F.bm.block_state(owner, chat)):
+        if not allowed or not recent or is_bot(chat) or chat == owner or any(await F.bm.block_state(owner, chat)):
             return fail(403, "Forbidden: no access to this chat")
         if not F.bm.rate_ok(("bizsend", owner, chat), 1):
             return fail(429, "Too Many Requests")
