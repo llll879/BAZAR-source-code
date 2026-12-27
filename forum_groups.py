@@ -734,6 +734,11 @@ async def a_gmessages(request):
     out = [one(r) for r in rows]
     import forum_extra
     await forum_extra.decorate(me, c, out)
+    import forum_bots
+    kbs = await forum_bots.keyboards([-x["id"] for x in out])
+    for x in out:
+        if -x["id"] in kbs:
+            x["kb"] = kbs[-x["id"]]
     return J({"group": {"id": gid, "kind": g["kind"], "title": g["title"], "descr": g["descr"], "av": bool(g["av"]), "members": n,
                         "member": c.member, "admin": c.admin, "can_post": c.can_post, "public": bool(g["is_public"]), "board": g["board_id"],
                         "muted": bool(c.m and c.m["muted"]),
@@ -886,6 +891,8 @@ async def a_gsend(request):
             gid, me, text, reply_to, sticker["id"] if sticker else None)
     await P().execute("UPDATE forum_group_members SET last_read=GREATEST(last_read,$3) WHERE group_id=$1 AND user_id=$2", gid, me, mid)
     _gtyping.pop((gid, me), None)
+    import forum_bots
+    await forum_bots.on_group(gid, me, mid, text, reply_author, attach)
     if not silent:
         asyncio.create_task(_safe(_notify_mentions(gid, me, mid, text, reply_author)))
     import forum_fcm

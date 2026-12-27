@@ -46,6 +46,7 @@
 .pr-user .pname{background:linear-gradient(90deg,var(--n));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:prGold 4s linear infinite}
 .pr-user .pavrow .avw{position:relative}
 .pr-user .pavrow .avw::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--f));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));animation:prSpin 3s linear infinite;pointer-events:none}
+.pr-user[data-frame=none] .pavrow .avw::before{display:none}
 .pr-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .pr-fx i{position:absolute;top:0;font-style:normal;color:#fff;text-shadow:0 0 8px currentColor;animation:prFall linear infinite}
 .pr-fx.stars i{color:#ffe27a}.pr-fx.hearts i{color:#ff4d79}.pr-fx.fire i{color:#ff8a00;animation-direction:reverse}

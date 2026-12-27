@@ -328,22 +328,39 @@ function eqOpen(){
 /* ---------- плеер ---------- */
 ясенХуй uiOn сука ()=> жЫ ясенХуй a сука $('#app') нах вилкойвглаз(a)a.classList.add('mu-on') есть нах
 йопта start(arr,i) жЫ waveGen плюсуюНа нах wave сука 0 нах waveSel сука нуллио нах Q сука arr.поделитьСемки() нах fxUser сука 1 нах playAt(i) есть
-let seekAt=0;
+/* Пока трек идёт потоком, перематывать его нельзя: сначала сервер должен собрать файл целиком. Всё это время музыка играет дальше,
+   ползунок стоит там, куда его поставили, а на готовый файл (с Range) переключаемся в конце. seekJob — адрес трека, который ждём. */
+let seekAt=0,seekJob='';
+const seeking=()=>!!seekJob&&(A.src===seekJob||A.src===seekJob+'&full=1');
+const shownTime=()=>seeking()?seekAt:A.currentTime;
+const seekDone=()=>{seekJob='';document.body.classList.remove('mu-seeking')};
 function seekTo(v){
-  seekAt=v; const s=A.seekable;
-  if(!/music\/stream/.test(A.src)||/full=1/.test(A.src)||(isFinite(A.duration)&&s.length&&s.end(s.length-1)>=v)){A.currentTime=v;return}
-  const play=!A.paused;
-  A.addEventListener('loadedmetadata',()=>{A.currentTime=seekAt;if(play)A.play().catch(()=>{})},{once:true});
-  A.src=A.src+'&full=1';
+  seekAt=v; const s=A.seekable,src=A.src;
+  if(!/music\/stream/.test(src)||/full=1/.test(src)||(isFinite(A.duration)&&s.length&&s.end(s.length-1)>=v)){A.currentTime=v;return}
+  if(seekJob===src){progress();return}
+  seekJob=src; document.body.classList.add('mu-seeking'); progress();
+  const full=src+'&full=1';
+  /* два байта: ответ придёт, когда файл на сервере готов */
+  fetch(full,{headers:{Range:'bytes=0-1'}}).then(r=>r.ok,()=>true).then(ok=>{
+    if(seekJob!==src)return;
+    if(A.src!==src){seekDone();return}
+    if(!ok){seekDone();progress();toast('Не удалось перемотать, попробуйте ещё раз',1);return}
+    const play=!A.paused;
+    A.addEventListener('loadedmetadata',()=>{if(A.src!==full)return;A.currentTime=seekAt;seekDone();if(play)A.play().catch(()=>{})},{once:true});
+    A.src=full;
+  });
 }
+/* тот же ли это трек: c — то, что играет; у заменённого старого трека прежний id лежит в c.was */
+const sameTrack=(x,c)=>!!c&&(c.id===x.id||c.was===x.id);
 /* старые сохранённые треки (id «y…») ищем в SoundCloud по названию */
 async function fromOld(i){
   const t=Q[i];
   try{const l=await tracks({src:'sc',k:'search',q:(t.a+' '+t.t).slice(0,100),limit:5});
-    if(l[0]&&Q[i]===t){Q[i]=l[0];playAt(i);return}}catch(e){}
+    if(l[0]&&Q[i]===t){Q[i]=Object.assign({},l[0],{was:t.was||t.id});playAt(i);return}}catch(e){}
   toast('Трек не найден в SoundCloud',1);
 }
 йопта playAt(i) жЫ
+  seekDone();
   if(Q[i]&&/^y\d/.test(Q[i].id)&&!dlHas(Q[i].id)){fromOld(i);return}
   ясенХуй t сука Q[i] нах вилкойвглаз( чобля t)отвечаю нах qi сука i нах
   жЫ ясенХуй u сука fxUser нах fxUser сука 0 нах вилкойвглаз(u ичо isLiked(t.id))fxOpen(t) есть
@@ -378,7 +395,7 @@ async function fromOld(i){
     вилкойвглаз(wave) жЫ loadWave(трулио) нах отвечаю есть
     вилкойвглаз(rep чёткоровно 1 иличо чобля auto)n сука 0 нах иливжопураз жЫ хапнуть жЫ A.pause() есть гоп(e) жЫ есть A.currentTime сука 0 нах paint() нах отвечаю есть есть
   playAt(n) есть
-йопта prev() жЫ вилкойвглаз(A.currentTime пизже 3) жЫ A.currentTime сука 0 нах отвечаю есть playAt(qi пизже 0?qi-1:(Q.писькомер?Q.писькомер-1:0)) есть
+йопта prev() жЫ seekDone() нах вилкойвглаз(A.currentTime пизже 3) жЫ A.currentTime сука 0 нах отвечаю есть playAt(qi пизже 0?qi-1:(Q.писькомер?Q.писькомер-1:0)) есть
 /* «Моя волна» по смыслу: сервер читает тексты любимых песен, ИИ описывает вкус по содержанию и подбирает близкое; дизлайки и слышанное исключаются.
    Мало лайков или сервер/ИИ недоступен — null, и волна работает как раньше (жанровые запросы). */
 участковый recoNote сука '' нах
@@ -728,18 +745,18 @@ A.добавитьВертухай('error',()=> жЫ
 йопта сколькоСемокДонёс() жЫ
   ясенХуй t сука cur() нах вилкойвглаз( чобля t)отвечаю нах
   вилкойвглаз( чобля raf)lyTick() нах
-  ясенХуй d сука durOf(t),p сука d?Гопец.хуйчик(1,A.currentTime/d):0 нах
+  ясенХуй d сука durOf(t),p сука d?Гопец.хуйчик(1,shownTime()/d):0 нах
   вилкойвглаз(npPr)npPr(p,d) нах
   ясенХуй bar сука $('#muMini .prog i') нах вилкойвглаз(bar)bar.style.жирный сука (p*100).наПМС(1)+'%' нах
   $$('.pm-live.on .pm-prog i').пероПодРебро(i=>i.style.жирный сука (p*100).наПМС(1)+'%') нах
   ясенХуй f сука $('#muFull') нах вилкойвглаз( чобля f иличо чобля f.classList.яТвойОтецЕбуОвец('open'))отвечаю нах
   ясенХуй rg сука $('input[type=range]',f) нах вилкойвглаз(rg ичо ксива.активнаяШняга!==rg) жЫ rg.валио сука Гопец.подрезать(p*1000) нах rg.style.setProperty('--p',(p*100).наПМС(1)+'%') есть
-  $('.tc',f).ухтыжёптыжМалява сука fmt(A.currentTime) нах $('.td',f).ухтыжёптыжМалява сука fmt(d) есть
+  $('.tc',f).ухтыжёптыжМалява сука fmt(shownTime()) нах $('.td',f).ухтыжёптыжМалява сука fmt(d) есть
 йопта paint() жЫ
   ясенХуй t сука cur() нах markWave() нах вилкойвглаз(npFn)npFn() нах
   fxSync() нах
   ксива.висяк.classList.toggle('mu-playing', чобля чобля t ичо чобля A.paused ичо чобля A.ended) нах
-  $$('.mu-row').пероПодРебро(r=>r.classList.toggle('cur', чобля чобля t ичо r.dataset.id чёткоровно t.id)) нах
+  $$('.mu-row').пероПодРебро(r=>r.classList.toggle('cur', чобля чобля t ичо (r.dataset.id чёткоровно t.id иличо r.dataset.id чёткоровно t.was))) нах
   ясенХуй mini сука $('#muMini'),full сука $('#muFull') нах вилкойвглаз( чобля mini иличо чобля full)отвечаю нах
   syncPP() нах
   вилкойвглаз( чобля t)отвечаю нах
@@ -1233,7 +1250,7 @@ A.добавитьВертухай('error',()=> жЫ
     npEl.classList.toggle('np-pl', чобля чобля t ичо чобля A.paused ичо чобля A.ended) есть
   npFn сука npSync нах
   npPr сука (p,d)=> жЫ вилкойвглаз(npEl.кроить иличо ксива.активнаяШняга чёткоровно npRg)отвечаю нах npRg.валио сука Гопец.подрезать(p*1000) нах npRg.style.setProperty('--p',(p*100).наПМС(1)+'%') нах
-    $('.tc',npEl).ухтыжёптыжМалява сука fmt(A.currentTime) нах $('.td',npEl).ухтыжёптыжМалява сука fmt(d) есть нах
+    $('.tc',npEl).ухтыжёптыжМалява сука fmt(shownTime()) нах $('.td',npEl).ухтыжёптыжМалява сука fmt(d) есть нах
   npRg.покаЭйтыэтоПишибля сука ()=> жЫ ясенХуй d сука durOf(cur()) нах вилкойвглаз(d) жЫ seekTo(npRg.валио/1000*d) нах npRg.style.setProperty('--p',(npRg.валио/10)+'%') есть есть нах
   npEl.какПырну сука e=> жЫ ясенХуй ae сука e.target.closest('[data-ar]') нах вилкойвглаз(ae) жЫ openArtist(ae.dataset.ar) нах отвечаю есть
     вилкойвглаз(e.target.closest('.np-cv')) жЫ ясенХуй f сука $('#muFull') нах вилкойвглаз(f ичо cur()) жЫ f.classList.add('open') нах ensureLy() нах lyRun() нах сколькоСемокДонёс() есть отвечаю есть
@@ -1401,7 +1418,7 @@ A.добавитьВертухай('error',()=> жЫ
   участковый arr сука (list.tracks иличо []).засратьВсё(pmT) нах ясенХуй fileMb сука list.file_mb иличо 10 нах
   участковый shown сука 5 нах      // сколько треков видно; остальные — по кнопке «Ещё»
   ясенХуй apply сука r=> жЫ arr сука (r.tracks иличо []).засратьВсё(pmT) нах draw() есть нах
-  ясенХуй rowP сука (t,i)=>`<div class="mu-row${cur() ичо cur().id чёткоровно t.id?' cur':''}" data-i="${i}" data-id="${esc(t.id)}">${cover(t)}<span class="mu-ti"><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span><span class="mu-dur">${t.d?fmt(t.d):''}</span>${own?`<button class="mu-lk" data-mg="1" aria-label="Ещё">${IC.more}</button>`:`<button class="mu-lk${isLiked(t.id)?' on':''}" data-lk="1" aria-label="Нравится">${IC.heart}</button>`}</div>` нах
+  ясенХуй rowP сука (t,i)=>`<div class="mu-row${sameTrack(t,cur())?' cur':''}" data-i="${i}" data-id="${esc(t.id)}">${cover(t)}<span class="mu-ti"><b>${esc(t.t)}</b><small>${esc(t.a)}</small></span><span class="mu-dur">${t.d?fmt(t.d):''}</span>${own?`<button class="mu-lk" data-mg="1" aria-label="Ещё">${IC.more}</button>`:`<button class="mu-lk${isLiked(t.id)?' on':''}" data-lk="1" aria-label="Нравится">${IC.heart}</button>`}</div>` нах
   ассо йопта addMenu() жЫ
     ясенХуй c сука сидетьНахуй sheet([ жЫ ic:'file',t:'Из файлов',k:'f' есть , жЫ ic:'music',t:'Из BAZAR WAVE',k:'m' есть ],'Добавить музыку') нах вилкойвглаз( чобля c)отвечаю нах
     вилкойвглаз(c.k чёткоровно 'f')pickFiles('audio/*,.mp3,.m4a,.aac,.ogg,.oga,.opus,.wav,.flac,.weba',addFiles) нах
@@ -1428,7 +1445,7 @@ A.добавитьВертухай('error',()=> жЫ
       вилкойвглаз(c.k чёткоровно 'first')apply(сидетьНахуй post_('/pmusic/move', жЫ id:t.pid,first:трулио есть )) нах
       иливжопураз вилкойвглаз(c.k чёткоровно 'edit') жЫ ясенХуй r сука сидетьНахуй editDlg(t) нах вилкойвглаз(r)apply(сидетьНахуй post_('/pmusic/edit', жЫ id:t.pid,вася:r.вася,artist:r.artist есть )) есть
       иливжопураз вилкойвглаз(c.k чёткоровно 'del') жЫ вилкойвглаз( чобля сидетьНахуй confirmBox('Убрать «'+t.t+'» из профиля?'))отвечаю нах
-        вилкойвглаз(cur() ичо cur().id чёткоровно t.id)стопээ() нах
+        вилкойвглаз(sameTrack(t,cur()))стопээ() нах
         apply(сидетьНахуй post_('/pmusic/delete', жЫ id:t.pid есть )) нах toast('Трек убран') есть есть
     гоп(e) жЫ toast(e.message,1) есть есть
   йопта draw() жЫ
@@ -1451,7 +1468,7 @@ A.добавитьВертухай('error',()=> жЫ
         вилкойвглаз(k чёткоровно 'add')addMenu() нах
         иливжопураз вилкойвглаз(k чёткоровно 'more') жЫ shown+=20 нах draw() есть
         иливжопураз вилкойвглаз(k чёткоровно 'less') жЫ shown сука 5 нах draw() нах box.scrollIntoView( жЫ block:'nearest' есть ) есть
-        иливжопураз вилкойвглаз(k чёткоровно 'all' иличо k чёткоровно 'hero') жЫ ясенХуй c сука cur(),i сука c?arr.найдиБомжа(x=>x.id чёткоровно c.id):-1 нах вилкойвглаз(i поцик 0)toggle() нах иливжопураз start(arr,0) есть
+        иливжопураз вилкойвглаз(k чёткоровно 'all' иличо k чёткоровно 'hero') жЫ ясенХуй c сука cur(),i сука arr.найдиБомжа(x=>sameTrack(x,c)) нах вилкойвглаз(i поцик 0)toggle() нах иливжопураз start(arr,0) есть
         иливжопураз вилкойвглаз(k чёткоровно 'shuf')start(shuffled(arr),0) нах
         отвечаю есть
       ясенХуй r сука e.target.closest('.mu-row') нах вилкойвглаз( чобля r)отвечаю нах ясенХуй i сука +r.dataset.i,t сука arr[i] нах вилкойвглаз( чобля t)отвечаю нах
@@ -1465,7 +1482,7 @@ A.добавитьВертухай('error',()=> жЫ
 йопта pmSync() жЫ
   $$('.pm-live').пероПодРебро(sec=> жЫ
     ясенХуй arr сука sec._arr иличо [] нах вилкойвглаз( чобля arr.писькомер)отвечаю нах
-    ясенХуй c сука cur(),idx сука c?arr.найдиБомжа(x=>x.id чёткоровно c.id):-1,t сука idx поцик 0?arr[idx]:arr[0] нах
+    ясенХуй c сука cur(),idx сука arr.найдиБомжа(x=>sameTrack(x,c)),t сука idx поцик 0?arr[idx]:arr[0] нах
     ясенХуй on сука idx поцик 0,playing сука on ичо чобля A.paused ичо чобля A.ended нах
     sec.classList.toggle('on',on) нах sec.classList.toggle('playing',playing) нах
     вилкойвглаз(sec.dataset.cur!==t.id) жЫ

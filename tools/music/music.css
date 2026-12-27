@@ -574,6 +574,9 @@ body.mu-playing .ar-rg{animation-duration:2.2s}
 .np-bar input[type=range]::-moz-range-progress{height:2px;background:#fff}
 .np-bar input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#fff;margin-top:-5.5px;border:0}
 .np-bar input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:0}
+/* идёт подготовка перемотки: мигает текущее время */
+body.mu-seeking :is(.np-t,.mf-seek) .tc{animation:muSeek .6s ease-in-out infinite alternate;color:#fff}
+@keyframes muSeek{to{opacity:.25}}
 .np-t{display:flex;justify-content:space-between;margin-top:2px;font-size:0.8438rem;color:var(--dim);font-variant-numeric:tabular-nums}
 .np-ctl{display:flex;align-items:center;justify-content:space-between;margin:12px 26px 6px}
 .np-ctl button{width:52px;height:52px;border:0;background:none;color:#fff;display:grid;place-items:center;border-radius:50%}

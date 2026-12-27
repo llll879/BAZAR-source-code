@@ -206,3 +206,23 @@ html[data-ny]:is(:not([data-theme]),[data-theme=dark]) #view:has(.searchpill) .p
 html[data-ny] #nyFx b{opacity:.45}
 #nyBtn small{font-size:.75rem}
 html:not([data-theme=xp]):not([data-theme=ios]) #nyBtn .sw.on::after{background:#15151c}
+
+/* гирлянда не заезжает на шапки */
+html[data-ny] #nyFx .ny-g{height:10px}
+html[data-ny] #nyFx .ny-g i{top:2px!important;width:5px;height:7px;box-shadow:0 0 5px 1px currentColor}
+html[data-ny] body:not(:has(#view .chat)) #view{padding-top:8px}
+/* счётчик непрочитанных с числом */
+html #view .crow .dot{width:auto;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;line-height:1;color:var(--on-acc,#000);background:var(--acc,#fff)}
+html #view .crow .dot.mute{background:#777;color:#fff}
+/* ссылки соглашения не рвутся посередине */
+a[href*="legal"]{white-space:nowrap}
+/* описания эффектов видны целиком */
+html #view .fx-row .t small{display:block;-webkit-line-clamp:unset;overflow:visible}
+html[data-theme=light] .sw.on::after{background:#fff}
+/* инлайн-кнопки ботов */
+.ikb{align-self:stretch;min-width:220px;display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.ikb>div{display:flex;gap:4px}
+.ikb :is(button,a){flex:1;min-width:0;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:var(--acc-soft);color:inherit;font:600 13px/1.25 inherit;font-family:inherit;text-align:center;text-decoration:none;overflow-wrap:anywhere}
+.ikb button:disabled{opacity:.5}
+.ikb.rkb{padding:4px 8px;max-height:200px;overflow-y:auto}
+.ikb.inl{padding:4px 8px;max-height:220px;overflow-y:auto}

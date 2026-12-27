@@ -57,7 +57,7 @@
   pxSave({ on:!!d.active })
   if(d.active) pxPanel(el).catch(x=>toast(x.message,1))
   if(d.active) { const pick = async()=> { const me = (await api('/user')).user, cur = me.look || { frame:'gold', nick:'gold', fx:'none' } ;
-    const names = { frame:['Рамка',{gold:'Золото',rainbow:'Радуга',fire:'Огонь',neon:'Неон'}], nick:['Имя',{gold:'Золото',rainbow:'Радуга',neon:'Неон',ice:'Лёд'}], fx:['Обложка',{none:'Без эффекта',stars:'Звёзды',snow:'Снег',hearts:'Сердца',fire:'Огоньки'}] } ;
+    const names = { frame:['Рамка',{gold:'Золото',rainbow:'Радуга',fire:'Огонь',neon:'Неон',none:'Без рамки'}], nick:['Имя',{gold:'Золото',rainbow:'Радуга',neon:'Неон',ice:'Лёд'}], fx:['Обложка',{none:'Без эффекта',stars:'Звёзды',snow:'Снег',hearts:'Сердца',fire:'Огоньки'}] } ;
     let box = $('#pmLook',el) ; if(!box) { $('#pmSoc',el).insertAdjacentHTML('beforebegin','<div id="pmLook"></div>') ; box = $('#pmLook',el) }
     box.innerHTML = Object.entries(names).map(([k,[t,o]])=>`<div class="sec">${t}</div><div class="pr-pick">${Object.entries(o).map(([v,l])=>`<button type="button" class="btn sm${cur[k]===v?'':' ghost'}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</div>`).join('') + `<p class="prm-n" data-href="#/u/${me.id}">Посмотреть в профиле</p>` ;
     box.onclick = async e => { const b = e.target.closest('[data-k]') ; if(!b) return ; try { await post_('/premium/look', { ...cur, [b.dataset.k]:b.dataset.v }) ; await pick() } catch(x) { toast(x.message,1) } } }
@@ -139,8 +139,39 @@ document.addEventListener('click',e => { const p = pxLoad(), m = p.on && p.tapfx
 document.addEventListener('touchstart',e => { if(e.touches.length === 3) pxLock() },{ passive:true }) ;
 setInterval(()=> { if(pxLoad().night) pxApply() },600000) ;
 
+/* ---------- инлайн-кнопки ботов ---------- */
+document.addEventListener('click',async e => { const b = e.target.closest('.ikb:not(.rkb,.inl) button,.ikb:not(.rkb,.inl) a') ; if(!b) return ; e.stopPropagation() ; if(b.tagName === 'A') return ;
+  e.preventDefault() ; b.disabled = true ;
+  try { const r = await post_('/bots/callback',{ msg_id:(location.hash.startsWith('#/g/') ? -1 : 1) * +b.closest('[data-mid]').dataset.mid, data:b.dataset.cb }) ; if(r.text) { if(r.alert) await confirmBox(r.text) ; else toast(r.text) } } catch(x) { toast(x.message,1) }
+  b.disabled = false },true) ;
+
+/* ---------- обычная клавиатура бота ---------- */
+setInterval(async()=> { const m = /^#\/c\/(\d+)/.exec(location.hash), form = document.querySelector('#view .cform') ;
+  if(!m || +m[1] < 7000000000000000 || !form || document.hidden) return ;
+  try { const id = +m[1], r = await api('/bots/keyboard?id=' + id) ; if(location.hash !== m.input && !location.hash.startsWith(m[0])) return ;
+    let bar = form.parentElement.querySelector('.rkb') ; const sig = JSON.stringify(r.keyboard) ; if(bar && bar.dataset.sig === sig) return ; bar?.remove() ; if(!r.keyboard.length) return ;
+    bar = document.createElement('div') ; bar.className = 'ikb rkb' ; bar.dataset.sig = sig ;
+    bar.innerHTML = r.keyboard.map(w => `<div>${w.map(t => `<button type="button">${esc(t)}</button>`).join('')}</div>`).join('') ;
+    bar.onclick = async e => { const b = e.target.closest('button') ; if(b) try { await post_('/messages',{ peer:id, text:b.textContent }) } catch(x) { toast(x.message,1) } } ;
+    form.before(bar) } catch(e) {} },2500) ;
+
+/* ---------- inline-режим: «@имя_bot запрос» в поле ввода ---------- */
+let inT = 0 ;
+const inDrop = ()=> document.querySelector('.inl')?.remove() ;
+document.addEventListener('input',e => { const box = e.target.closest?.('#mTxt') ; if(!box) return ;
+  clearTimeout(inT) ; inDrop() ; const m = /^@(\w+bot)\s(.*)$/i.exec(box.textContent) ; if(!m) return ;
+  inT = setTimeout(async()=> { const here = location.hash, typed = box.textContent ;
+    try { const r = await api('/bots/inline?bot=' + encodeURIComponent(m[1]) + '&q=' + encodeURIComponent(m[2])) ;
+      const c = /^#\/(c|g)\/(\d+)/.exec(here), form = box.closest('.cform') ; if(!c || !form || location.hash !== here || box.textContent !== typed || !r.results.length) return ;
+      inDrop() ; const bar = document.createElement('div') ; bar.className = 'ikb inl' ;
+      bar.innerHTML = r.results.map((x,i) => `<div><button type="button" data-i="${i}">${esc(x.title)}</button></div>`).join('') ;
+      bar.onclick = async ev => { const b = ev.target.closest('button') ; if(!b) return ; const text = r.results[+b.dataset.i].text ; inDrop() ;
+        try { await post_(c[1] === 'g' ? '/groups/send' : '/messages', c[1] === 'g' ? { id:+c[2], text } : { peer:+c[2], text }) ; box.textContent = '' } catch(x) { toast(x.message,1) } } ;
+      form.before(bar) } catch(x) {} },700) }) ;
+addEventListener('hashchange',inDrop) ;
+
 /* ---------- мои боты ---------- */
-async function viewBots(el) { const draw = d => { if(!el.isConnected) return ;
+async function viewBots(el) { const draw = d => { const docs = (BASE || location.origin) + '/forum/botdocs' ;
     el.innerHTML = `${залупка('Мои боты')}<div style="padding:0 16px 24px;display:flex;flex-direction:column;gap:10px">
       <input class="inp" id="btT" maxlength="64" placeholder="Название бота"><input class="inp" id="btU" maxlength="32" autocapitalize="off" placeholder="Юзернейм латиницей, например shop_bot"><button class="btn" id="btNew">Создать бота</button>
       ${d.bots.map(b=>`<div class="sec">${esc(b.title)} · @${esc(b.username)} · пользователей: ${b.users}</div>
@@ -148,8 +179,15 @@ async function viewBots(el) { const draw = d => { if(!el.isConnected) return ;
         <small style="color:var(--dim)">Одна команда на строку: /команда ответ. Перенос строки в ответе — \\n</small>
         <div class="pr-pick" style="padding:0"><button class="btn sm" data-a="save" data-id="${b.id}">Сохранить</button><button class="btn sm ghost" data-href="#/c/${b.id}">Открыть чат</button><button class="btn sm ghost" data-a="copy" data-id="${b.id}">Скопировать токен</button><button class="btn sm ghost" data-a="revoke" data-id="${b.id}">Новый токен</button><button class="btn sm ghost" data-a="delete" data-id="${b.id}">Удалить</button></div>
         <input class="inp" data-at="${b.id}" maxlength="30" placeholder="Текст кнопки мини-аппа" value="${esc(b.app_title)}"><textarea class="inp" rows="4" data-as="${b.id}" spellcheck="false" placeholder="Ссылка https://… или HTML-код приложения. Пусто — без мини-аппа">${esc(b.app_src)}</textarea><button class="btn sm" data-a="app" data-id="${b.id}">Сохранить мини-апп</button>`).join('')}
-      <div class="sec">Для программистов</div><small style="color:var(--dim)">Мини-апп: подключите ${esc(location.origin)}/forum/webapp.js, дальше BAZAR.WebApp.initDataUnsafe.user, sendData(), close().</small><small style="color:var(--dim)">API: ${esc(location.origin)}/forum/botapi/ТОКЕН/getUpdates и /sendMessage (chat_id, text). Токен никому не показывайте.</small></div>` ;
+      <div class="sec">Доступ бота к моему аккаунту</div><small id="acInfo" style="color:var(--dim)"></small><input class="inp" id="acU" autocapitalize="off" placeholder="Юзернейм бота"><label><input type="checkbox" id="acR"> Разрешить отвечать от моего имени</label><button class="btn" id="acOn" type="button">Подключить</button><button class="btn ghost" id="acOff" type="button">Отключить бота</button><div class="sec">Для разработчиков</div><a class="btn" href="${docs}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Документация Bot API</a><button class="btn ghost" id="btDocs" type="button">Скопировать ссылку для ИИ</button><small style="color:var(--dim);overflow-wrap:anywhere">${esc(docs)}</small></div>` ;
     const send = async body => { try { draw(await post_('/bots',body)) ; toast('Готово') } catch(x) { toast(x.message,1) } } ;
+    const acShow = r => { $('#acInfo',el).textContent = r.bot ? `Подключён @${r.bot}: читает новые входящие${r.reply ? ' и отвечает от вашего имени' : ''}` : 'Бот не подключён' ; $('#acOff',el).hidden = !r.bot } ;
+    const acSend = async body => { try { acShow(await post_('/bots/access',body)) ; toast('Готово') } catch(x) { toast(x.message,1) } } ;
+    api('/bots/access').then(acShow).catch(()=>{}) ;
+    $('#acOn',el).onclick = async()=> { const username = $('#acU',el).value, reply = $('#acR',el).checked ;
+      if(await confirmBox(`Владелец бота ${username} будет видеть новые личные сообщения вам${reply ? ' и писать от вашего имени' : ''}. Подключить?`)) acSend({ username, reply }) } ;
+    $('#acOff',el).onclick = ()=> acSend({ off:true }) ;
+    $('#btDocs',el).onclick = async()=> { try { await navigator.clipboard.writeText(docs) ; toast('Ссылка скопирована') } catch(x) { toast(docs) } } ;
     $('#btNew',el).onclick = ()=> send({ title:$('#btT',el).value, username:$('#btU',el).value }) ;
     el.querySelectorAll('[data-a]').forEach(btn => btn.onclick = async()=> { const id = +btn.dataset.id, a = btn.dataset.a, bot = d.bots.find(x=>x.id === id) ;
       if(a === 'copy') { try { await navigator.clipboard.writeText(bot.token) ; toast('Токен скопирован') } catch(x) { toast(bot.token) } return }

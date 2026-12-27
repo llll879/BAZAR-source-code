@@ -308,7 +308,7 @@ async def a_stealth(request):
     return J({"stealth": on})
 
 
-LOOKS = {"frame": ("gold", "rainbow", "fire", "neon"), "nick": ("gold", "rainbow", "neon", "ice"), "fx": ("none", "stars", "snow", "hearts", "fire")}
+LOOKS = {"frame": ("gold", "rainbow", "fire", "neon", "none"), "nick": ("gold", "rainbow", "neon", "ice"), "fx": ("none", "stars", "snow", "hearts", "fire")}
 
 
 async def looks_of(ids):
