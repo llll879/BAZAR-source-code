@@ -5,7 +5,7 @@ BAZAR — NFT-подарки: коллекции коллекционных ан
 Подключается из forum.py (DDL / install).
 
   • Каталог лежит в forum_gifts/catalog.json (коллекции → подарки, тираж supply), картинки — forum_gifts/<slug>.webp
-    (анимированный webp). Чтобы добавить подарок: положите <slug>.webp и допишите его в catalog.json — перезапуск сервера.
+    (статичный кадр) и <slug>.tgs (анимация). Чтобы добавить подарок: положите оба файла и допишите его в catalog.json — перезапуск сервера.
   • Каждый отправленный подарок — уникальный экземпляр: свой порядковый номер («№ 17 из 5 000») и случайный фон.
     Номера выдаются по счётчику (forum_gift_counter), поэтому не повторяются; когда тираж кончился — подарок больше не отправить.
   • Подарок бесплатный. Получатель может скрыть его в профиле или передать дальше. Лимит — 20 действий (отправка + передача) в сутки.
@@ -20,6 +20,7 @@ BAZAR — NFT-подарки: коллекции коллекционных ан
 """
 from __future__ import annotations
 
+import gzip
 import json
 import logging
 import os
@@ -274,6 +275,17 @@ async def a_img(request):
     return web.FileResponse(os.path.join(DIR, slug + ".webp"), headers={"Cache-Control": "public, max-age=604800, immutable"})
 
 
+async def a_anim(request):
+    """Анимация подарка: .tgs — это сжатый Lottie JSON."""
+    slug = request.match_info.get("slug", "")
+    path = os.path.join(DIR, slug + ".tgs")
+    if slug not in _CAT["items"] or not os.path.exists(path):
+        raise web.HTTPNotFound()
+    with open(path, "rb") as f:
+        data = gzip.decompress(f.read())
+    return web.Response(body=data, content_type="application/json", headers={"Cache-Control": "public, max-age=604800"})
+
+
 def install(r, A):
     load_catalog()
     log.info("NFT-подарки: %d коллекций, %d подарков", len(_CAT["collections"]), len(_CAT["items"]))
@@ -284,3 +296,4 @@ def install(r, A):
     r.add_post(A + "/gifts/transfer", a_transfer)
     r.add_post(A + "/gifts/hide", a_hide)
     r.add_get(A + "/gifts/img/{slug}", a_img)
+    r.add_get(A + "/gifts/anim/{slug}", a_anim)

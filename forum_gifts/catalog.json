@@ -1,35 +1,214 @@
 {
-  "collections": [
-    {"id": "mei-mei", "title": "Мей Мей", "emoji": "🐆", "items": [
-      {"slug": "mei-mei-1", "title": "Снежный барс Мей Мей 1", "supply": 2500},
-      {"slug": "mei-mei-2", "title": "Снежный барс Мей Мей 2", "supply": 5000},
-      {"slug": "mei-mei-3", "title": "Снежный барс Мей Мей 3", "supply": 10000}
-    ]},
-    {"id": "dance-cats", "title": "Танцующие коты", "emoji": "💃", "items": [
-      {"slug": "dance-cat-1", "title": "Танцующий кот", "supply": 10000},
-      {"slug": "dance-cat-2", "title": "Танцующий котик 2", "supply": 10000},
-      {"slug": "dance-cat-3", "title": "Танцующий котик 3", "supply": 5000}
-    ]},
-    {"id": "chad-cats", "title": "Чад-коты", "emoji": "🗿", "items": [
-      {"slug": "chad-cat-1", "title": "Чад котик", "supply": 5000},
-      {"slug": "chad-cat-2", "title": "Чад котик 2", "supply": 2500},
-      {"slug": "chad-cat-3", "title": "Чад котик 3", "supply": 1000}
-    ]},
-    {"id": "cool-cats", "title": "Крутые коты", "emoji": "😎", "items": [
-      {"slug": "cool-cat-1", "title": "Крутой котик", "supply": 10000},
-      {"slug": "cool-cat-2", "title": "Крутой котик 2", "supply": 5000}
-    ]},
-    {"id": "kotiki", "title": "Котики", "emoji": "🐱", "items": [
-      {"slug": "kotik-1", "title": "Котик", "supply": 20000},
-      {"slug": "kotik-2", "title": "Котик 2", "supply": 20000}
-    ]},
-    {"id": "memes", "title": "Мемы", "emoji": "🔥", "items": [
-      {"slug": "mellstroy", "title": "Меллстрой", "supply": 2500},
-      {"slug": "hamster", "title": "Хомячок", "supply": 20000},
-      {"slug": "mister-p", "title": "Мистер П", "supply": 1000},
-      {"slug": "morgenshtern", "title": "Моргенштерн", "supply": 2500},
-      {"slug": "pig", "title": "Свинка", "supply": 10000},
-      {"slug": "tun-tun-sahur", "title": "Тун Тун Тун Сахур", "supply": 1000}
-    ]}
-  ]
+ "collections": [
+  {
+   "id": "classic",
+   "title": "Классика",
+   "emoji": "🎁",
+   "items": [
+    {
+     "slug": "rose",
+     "title": "Роза",
+     "supply": 20000
+    },
+    {
+     "slug": "bear",
+     "title": "Плюшевый мишка",
+     "supply": 20000
+    },
+    {
+     "slug": "present",
+     "title": "Подарочная коробка",
+     "supply": 20000
+    },
+    {
+     "slug": "tulips",
+     "title": "Букет тюльпанов",
+     "supply": 15000
+    },
+    {
+     "slug": "heart",
+     "title": "Сердце с бантом",
+     "supply": 15000
+    },
+    {
+     "slug": "cake",
+     "title": "Торт со свечами",
+     "supply": 15000
+    },
+    {
+     "slug": "champagne",
+     "title": "Шампанское",
+     "supply": 10000
+    },
+    {
+     "slug": "cup",
+     "title": "Кубок",
+     "supply": 10000
+    },
+    {
+     "slug": "rocket",
+     "title": "Ракета",
+     "supply": 10000
+    },
+    {
+     "slug": "diamond",
+     "title": "Бриллиант",
+     "supply": 5000
+    },
+    {
+     "slug": "ring",
+     "title": "Кольцо",
+     "supply": 5000
+    }
+   ]
+  },
+  {
+   "id": "love",
+   "title": "Романтика",
+   "emoji": "💘",
+   "items": [
+    {
+     "slug": "pink-bear",
+     "title": "Розовый мишка",
+     "supply": 10000
+    },
+    {
+     "slug": "peonies",
+     "title": "Пионы",
+     "supply": 10000
+    },
+    {
+     "slug": "chocolates",
+     "title": "Конфеты",
+     "supply": 10000
+    },
+    {
+     "slug": "love-potion",
+     "title": "Любовное зелье",
+     "supply": 5000
+    },
+    {
+     "slug": "heart-lock",
+     "title": "Замок и ключ",
+     "supply": 5000
+    },
+    {
+     "slug": "eternal-rose",
+     "title": "Вечная роза",
+     "supply": 1000
+    }
+   ]
+  },
+  {
+   "id": "mystic",
+   "title": "Мистика",
+   "emoji": "🔮",
+   "items": [
+    {
+     "slug": "black-cat",
+     "title": "Чёрный кот",
+     "supply": 5000
+    },
+    {
+     "slug": "pumpkin",
+     "title": "Тыква",
+     "supply": 5000
+    },
+    {
+     "slug": "witch-hat",
+     "title": "Шляпа ведьмы",
+     "supply": 5000
+    },
+    {
+     "slug": "broom",
+     "title": "Метла",
+     "supply": 5000
+    },
+    {
+     "slug": "crystal-ball",
+     "title": "Шар предсказаний",
+     "supply": 2500
+    }
+   ]
+  },
+  {
+   "id": "winter",
+   "title": "Зима",
+   "emoji": "❄️",
+   "items": [
+    {
+     "slug": "santa-hat",
+     "title": "Шапка Санты",
+     "supply": 10000
+    },
+    {
+     "slug": "gingerbread",
+     "title": "Пряничный человечек",
+     "supply": 10000
+    },
+    {
+     "slug": "mittens",
+     "title": "Варежки",
+     "supply": 10000
+    },
+    {
+     "slug": "jingle-bell",
+     "title": "Бубенец",
+     "supply": 5000
+    },
+    {
+     "slug": "wreath",
+     "title": "Рождественский венок",
+     "supply": 5000
+    },
+    {
+     "slug": "snow-globe",
+     "title": "Снежный шар",
+     "supply": 2500
+    }
+   ]
+  },
+  {
+   "id": "rare",
+   "title": "Редкости",
+   "emoji": "💎",
+   "items": [
+    {
+     "slug": "clover",
+     "title": "Клевер удачи",
+     "supply": 5000
+    },
+    {
+     "slug": "record-player",
+     "title": "Проигрыватель",
+     "supply": 2500
+    },
+    {
+     "slug": "top-hat",
+     "title": "Цилиндр",
+     "supply": 2500
+    },
+    {
+     "slug": "gold-watch",
+     "title": "Золотые часы",
+     "supply": 1000
+    },
+    {
+     "slug": "magic-lamp",
+     "title": "Лампа джинна",
+     "supply": 1000
+    },
+    {
+     "slug": "crystal",
+     "title": "Кристалл",
+     "supply": 500
+    },
+    {
+     "slug": "crystal-eagle",
+     "title": "Хрустальный орёл",
+     "supply": 500
+    }
+   ]
+  }
+ ]
 }

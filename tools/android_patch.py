@@ -39,6 +39,10 @@ add = [p for p in perms if re.search(re.escape(re.search(r'android:name="([^"]+)
 if add:
     m = m.replace("<application", "\n    ".join(add) + "\n    <application", 1)
 svc = '<service android:name=".MusicService" android:exported="false" android:foregroundServiceType="mediaPlayback" />'
+if "windowSoftInputMode" not in m:   # клавиатура сжимает окно: поле ввода и последние сообщения поднимаются над ней
+    m, n_k = re.subn(r'(<activity\b[^>]*?android:name="\.MainActivity")', r'\1 android:windowSoftInputMode="adjustResize"', m, count=1)
+    if not n_k:
+        print("manifest: MainActivity не найден, windowSoftInputMode не задан")
 if "MusicService" not in m:
     m = m.replace("</application>", "    " + svc + "\n    </application>", 1)
 if "ExgMessagingService" not in m:

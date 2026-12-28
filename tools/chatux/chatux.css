@@ -1,0 +1,7 @@
+/* кнопка «вниз» над полем ввода */
+.chat-down-box{flex:none;height:0;position:relative;z-index:9}
+.chat-down{position:absolute;right:12px;bottom:8px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--solid,#17171b);color:var(--txt);display:grid;place-items:center;padding:0;box-shadow:0 6px 18px -6px rgba(0,0,0,.6);opacity:0;visibility:hidden;translate:0 12px;scale:.8;transition:opacity .2s,translate .2s,scale .2s,visibility .2s}
+.chat-down.on{opacity:1;visibility:visible;translate:0 0;scale:1}
+.chat-down svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chat-down b{position:absolute;top:-7px;left:50%;translate:-50% 0;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:var(--acc);color:var(--bg);font-size:.71875rem;line-height:20px;text-align:center}
+.chat>.chat-h{z-index:10}
