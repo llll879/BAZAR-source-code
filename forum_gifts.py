@@ -8,7 +8,7 @@ BAZAR — NFT-подарки: коллекции коллекционных ан
     (статичный кадр) и <slug>.tgs (анимация). Чтобы добавить подарок: положите оба файла и допишите его в catalog.json — перезапуск сервера.
   • Каждый отправленный подарок — уникальный экземпляр: свой порядковый номер («№ 17 из 5 000») и случайный фон.
     Номера выдаются по счётчику (forum_gift_counter), поэтому не повторяются; когда тираж кончился — подарок больше не отправить.
-  • Подарок бесплатный. Получатель может скрыть его в профиле или передать дальше. Лимит — 20 действий (отправка + передача) в сутки.
+  • Подарок стоит монет (цена по редкости, forum_coins.GIFT_PRICE); передача бесплатна. Получатель может скрыть его в профиле или передать дальше. Лимит — 20 действий (отправка + передача) в сутки.
 
   GET  /forum/api/gifts/catalog            — коллекции, сколько выпущено, сколько действий осталось на сегодня
   GET  /forum/api/gifts/user?id=           — подарки пользователя (скрытые видит только он сам)
@@ -30,6 +30,7 @@ import re
 from aiohttp import web
 
 import forum as F
+import forum_coins as C
 from forum import FErr, J, api, jbody, to_int
 
 P = F.P
@@ -47,6 +48,9 @@ CREATE TABLE IF NOT EXISTS forum_gift_items(
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(), received_at TIMESTAMPTZ NOT NULL DEFAULT now());
 CREATE UNIQUE INDEX IF NOT EXISTS forum_gift_items_serial_idx ON forum_gift_items(slug, serial);
 CREATE INDEX IF NOT EXISTS forum_gift_items_owner_idx ON forum_gift_items(owner_id, received_at DESC);
+ALTER TABLE forum_gift_items ADD COLUMN IF NOT EXISTS pin SMALLINT;
+ALTER TABLE forum_gift_items ADD COLUMN IF NOT EXISTS symbol TEXT NOT NULL DEFAULT '';
+CREATE UNIQUE INDEX IF NOT EXISTS forum_gift_items_pin_idx ON forum_gift_items(owner_id, pin) WHERE pin IS NOT NULL;
 CREATE TABLE IF NOT EXISTS forum_gift_log(
     id SERIAL PRIMARY KEY, item_id INT NOT NULL, from_id BIGINT NOT NULL, to_id BIGINT NOT NULL, kind TEXT NOT NULL,
     at TIMESTAMPTZ NOT NULL DEFAULT now());
@@ -62,10 +66,22 @@ BACKDROPS = [
     ("peach", "Персик", "#c9714f", "#4a2018", 20),
     ("ocean", "Океан", "#2d6fb0", "#0c2140", 14),
     ("rose", "Роза", "#b24a7a", "#3a1229", 8),
+    ("cherry", "Вишня", "#b3263e", "#2e070f", 12), ("emerald", "Изумруд", "#1f9d6b", "#04291c", 12),
+    ("lavender", "Лаванда", "#8f7ad6", "#2a2052", 12), ("sunset", "Закат", "#e8743b", "#4b1650", 9),
+    ("ice", "Лёд", "#6cb8d8", "#123a52", 9), ("choco", "Шоколад", "#8a5a3c", "#241208", 9),
+    ("coral", "Коралл", "#e26d6d", "#4d1822", 7), ("sapphire", "Сапфир", "#3552c9", "#080f3b", 6),
+    ("lime", "Лайм", "#7fae2b", "#1d2c05", 5), ("amethyst", "Аметист", "#8b2fb8", "#21062f", 4),
+    ("neon", "Неон", "#c21fa0", "#0a1650", 2), ("quark", "Кварк", "#9c9ab8", "#2d2d44", 2),
     ("gold", "Золото", "#c9a227", "#3d2e05", 3),
     ("void", "Пустота", "#2a2a2e", "#050507", 1),
 ]
 BD = {b[0]: b for b in BACKDROPS}
+BD_TOTAL = sum(b[4] for b in BACKDROPS)
+# узоры: (код, название, вес); сами значки нарисованы в tools/gifts/showcase.js
+SYMBOLS = [("heart", "Сердца", 16), ("star", "Звёзды", 16), ("snow", "Снежинки", 14), ("spark", "Искры", 12), ("flower", "Цветы", 10),
+           ("paw", "Лапки", 9), ("moon", "Луны", 8), ("cross", "Кресты", 6), ("bolt", "Молнии", 4), ("gem", "Алмазы", 3),
+           ("crown", "Короны", 1), ("quark", "Атомы", 1)]
+SYM = {x[0]: x for x in SYMBOLS}
 
 _CAT = {"collections": [], "items": {}}
 
@@ -85,6 +101,7 @@ def load_catalog():
             d = {"slug": slug, "title": str(it.get("title") or slug)[:60], "supply": max(1, to_int(it.get("supply"), 1000)),
                  "collection": c["id"], "collection_title": c.get("title", "")}
             d["rarity"] = rarity_of(d["supply"])
+            d["price"] = C.GIFT_PRICE[d["rarity"]]
             its.append(d)
             items[slug] = d
         if its:
@@ -101,9 +118,15 @@ def pick_backdrop(rng=random):
     return rng.choices([b[0] for b in BACKDROPS], weights=[b[4] for b in BACKDROPS])[0]
 
 
-def _bd_json(code):
+def pick_symbol(rng=random):
+    return rng.choices([x[0] for x in SYMBOLS], weights=[x[2] for x in SYMBOLS])[0]
+
+
+def _bd_json(code, symbol="", item_id=0):
     b = BD.get(code) or BD["dusk"]
-    return {"code": b[0], "name": b[1], "c1": b[2], "c2": b[3]}
+    y = SYM.get(symbol) or SYMBOLS[item_id % len(SYMBOLS)]      # старым подаркам узор достаётся по номеру
+    return {"code": b[0], "name": b[1], "c1": b[2], "c2": b[3], "pct": round(b[4] * 100 / BD_TOTAL, 1),
+            "sym": y[0], "sym_name": y[1]}
 
 
 def _item_json(r, um=None):
@@ -111,7 +134,7 @@ def _item_json(r, um=None):
     if not g:
         return None
     out = {"id": r["id"], "slug": r["slug"], "title": g["title"], "collection": g["collection_title"], "rarity": g["rarity"],
-           "serial": r["serial"], "supply": g["supply"], "backdrop": _bd_json(r["backdrop"]), "note": r["note"], "hidden": r["hidden"],
+           "serial": r["serial"], "supply": g["supply"], "backdrop": _bd_json(r["backdrop"], r["symbol"], r["id"]), "note": r["note"], "hidden": r["hidden"], "pin": r["pin"],
            "ts": r["received_at"].timestamp()}
     if um is not None:
         out["owner"] = um.get(r["owner_id"])
@@ -144,9 +167,10 @@ async def mint(slug, creator, to, note):
                 "INSERT INTO forum_gift_counter(slug,n) VALUES($1,1) ON CONFLICT(slug) DO UPDATE SET n=forum_gift_counter.n+1 RETURNING n", slug)
             if n > g["supply"]:
                 raise FErr(409, "sold_out", "Тираж этого подарка закончился")
+            await C.add(c, creator, -g["price"], "gift")     # в той же транзакции: не вышло — монеты на месте
             iid = await c.fetchval(
-                "INSERT INTO forum_gift_items(slug,serial,owner_id,creator_id,backdrop,note) VALUES($1,$2,$3,$4,$5,$6) RETURNING id",
-                slug, n, to, creator, pick_backdrop(), note)
+                "INSERT INTO forum_gift_items(slug,serial,owner_id,creator_id,backdrop,note,symbol) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
+                slug, n, to, creator, pick_backdrop(), note, pick_symbol())
             await c.execute("INSERT INTO forum_gift_log(item_id,from_id,to_id,kind) VALUES($1,$2,$3,'send')", iid, creator, to)
     return iid
 
@@ -225,12 +249,15 @@ async def a_send(request):
     note = " ".join(str(d.get("note") or "").split())[:NOTE_MAX]
     if slug not in _CAT["items"]:
         raise FErr(400, "bad_gift", "Такого подарка нет")
-    await _check_target(me, to)
+    if to != me:                          # себе дарить можно — проверять некого
+        await _check_target(me, to)
     if await _actions_left(me) <= 0:
         raise FErr(429, "limit", "Лимит подарков на сегодня исчерпан — попробуйте завтра")
+    await C.ensure(me)
     iid = await mint(slug, me, to, note)
-    await F.notify(to, "gift", me)
-    await chat_card(me, to, iid, "send")
+    if to != me:
+        await F.notify(to, "gift", me)
+        await chat_card(me, to, iid, "send")
     r = await P().fetchrow("SELECT * FROM forum_gift_items WHERE id=$1", iid)
     return J({"item": _item_json(r), "left": await _actions_left(me)})
 
@@ -246,7 +273,7 @@ async def a_transfer(request):
     async with P().acquire() as c:
         async with c.transaction():
             ok = await c.fetchval(
-                "UPDATE forum_gift_items SET owner_id=$1,hidden=FALSE,received_at=now() WHERE id=$2 AND owner_id=$3 RETURNING 1", to, iid, me)
+                "UPDATE forum_gift_items SET owner_id=$1,hidden=FALSE,pin=NULL,received_at=now() WHERE id=$2 AND owner_id=$3 RETURNING 1", to, iid, me)
             if not ok:
                 raise FErr(404, "not_found", "Это не ваш подарок")
             await c.execute("INSERT INTO forum_gift_log(item_id,from_id,to_id,kind) VALUES($1,$2,$3,'transfer')", iid, me, to)
@@ -259,7 +286,7 @@ async def a_transfer(request):
 async def a_hide(request):
     me = request["fuid"]
     d = await jbody(request)
-    ok = await P().fetchval("UPDATE forum_gift_items SET hidden=$1 WHERE id=$2 AND owner_id=$3 RETURNING 1",
+    ok = await P().fetchval("UPDATE forum_gift_items SET hidden=$1, pin=CASE WHEN $1 THEN NULL ELSE pin END WHERE id=$2 AND owner_id=$3 RETURNING 1",
                             bool(d.get("hidden")), to_int(d.get("item_id")), me)
     if not ok:
         raise FErr(404, "not_found", "Это не ваш подарок")
@@ -286,7 +313,48 @@ async def a_anim(request):
     return web.Response(body=data, content_type="application/json", headers={"Cache-Control": "public, max-age=604800"})
 
 
+PINS = 5    # мест в шапке профиля
+
+
+@api
+async def a_pin(request):
+    me = request["fuid"]
+    d = await jbody(request)
+    iid, on = to_int(d.get("item_id")), bool(d.get("on"))
+    async with P().acquire() as c:
+        async with c.transaction():
+            await c.execute("SELECT pg_advisory_xact_lock($1)", me)     # два нажатия разом не займут одно место
+            r = await c.fetchrow("SELECT pin FROM forum_gift_items WHERE id=$1 AND owner_id=$2", iid, me)
+            if not r:
+                raise FErr(404, "not_found", "Это не ваш подарок")
+            slot = r["pin"]
+            if not on:
+                slot = None
+            elif slot is None:
+                busy = {x["pin"] for x in await c.fetch("SELECT pin FROM forum_gift_items WHERE owner_id=$1 AND pin IS NOT NULL", me)}
+                slot = next((i for i in range(PINS) if i not in busy), None)
+                if slot is None:
+                    raise FErr(409, "full", "Уже выставлено 5 подарков. Сначала уберите один")
+            await c.execute("UPDATE forum_gift_items SET pin=$2, hidden=CASE WHEN $3 THEN FALSE ELSE hidden END WHERE id=$1", iid, slot, on)
+    return J({"pin": slot})
+
+
+@api
+async def a_showcase(request):
+    """Шапка профиля: выставленные подарки и баланс кварков (чужой — только если владелец открыл)."""
+    me = request["fuid"]
+    uid = to_int(request.query.get("id")) or me
+    rows = await P().fetch("SELECT * FROM forum_gift_items WHERE owner_id=$1 AND pin IS NOT NULL AND NOT hidden ORDER BY pin", uid)
+    public = (await F.get_privacy(uid))["show_coins"]
+    coins = None
+    if uid == me or public:
+        coins = await P().fetchval("SELECT balance FROM forum_wallet WHERE user_id=$1", uid) or 0
+    return J({"endless": coins is not None and await C.is_endless(P(), uid), "pins": [j for j in (_item_json(r) for r in rows) if j], "coins": coins, "public": public})
+
+
 def install(r, A):
+    r.add_post(A + "/gifts/pin", a_pin)
+    r.add_get(A + "/gifts/showcase", a_showcase)
     load_catalog()
     log.info("NFT-подарки: %d коллекций, %d подарков", len(_CAT["collections"]), len(_CAT["items"]))
     r.add_get(A + "/gifts/catalog", a_catalog)

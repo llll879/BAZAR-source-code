@@ -1,0 +1,29 @@
+/* фон и узор экземпляра */
+.gtile.bd{background:var(--pat) center top/100% auto no-repeat,radial-gradient(circle at 50% 38%,var(--g1),var(--g2) 80%)}
+.gtile.bd img{width:72%;margin:14% auto;background:none}
+.gdet[style]{padding:48px 14px;background:var(--pat) center/min(100%,380px) no-repeat,radial-gradient(circle,var(--g1),var(--g2) 78%)}
+.gdet[style] img{max-height:180px}
+html .gmsg .gm-img{background:var(--pat) center/118% no-repeat,radial-gradient(circle,var(--g1),var(--g2))}
+html .gmsg .gm-img img{width:68%!important;height:68%!important;margin:16%!important}
+/* подарки парят на обложке, баланс — полоска из той же банкноты */
+.sc-pins{position:absolute;left:0;right:0;top:var(--safe-t);height:0;z-index:2;max-width:680px;margin:0 auto}
+.sc-pin{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;padding:0;border:0;background:none;cursor:pointer;animation:scIn .6s cubic-bezier(.3,1.5,.5,1) backwards,scFloat 4s ease-in-out infinite}
+/* ореол как в Telegram: светлое ядро, дальше цвет фона подарка растворяется */
+.sc-pin::before{content:"";position:absolute;inset:-20px;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.55),color-mix(in srgb,var(--c) 55%,rgba(255,255,255,.55)) 38%,color-mix(in srgb,var(--c) 30%,transparent) 66%,transparent);animation:scGlow 3s ease-in-out infinite}
+.sc-pin img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.sc-pin.s0{left:46.5%;top:90px;rotate:-10deg}
+.sc-pin.s1{left:67.5%;top:52px;rotate:8deg;animation-delay:.07s,-.8s}
+.sc-pin.s2{left:64.5%;top:128px;rotate:-5deg;animation-delay:.14s,-1.6s}
+.sc-pin.s3{left:87%;top:105px;rotate:11deg;animation-delay:.21s,-2.4s}
+.sc-pin.s4{left:50.5%;top:175px;rotate:6deg;animation-delay:.28s,-3.2s}
+/* в теме tg аватар по центру — подарки расходятся по бокам от него */
+[data-theme=tg] .sc-pin.s0{left:15%;top:85px}[data-theme=tg] .sc-pin.s1{left:85%;top:85px}[data-theme=tg] .sc-pin.s2{left:21%;top:150px}
+[data-theme=tg] .sc-pin.s3{left:79%;top:150px}[data-theme=tg] .sc-pin.s4{left:27%;top:36px}
+@keyframes scGlow{0%,100%{opacity:.7;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes scIn{from{opacity:0;scale:.2}}
+@keyframes scFloat{50%{translate:0 -6px}}
+.sc-coins{display:flex;align-items:baseline;gap:8px;width:100%;box-sizing:border-box;margin-top:14px;padding:16px 16px 14px;border:1px solid var(--line2);border-radius:16px;color:#2d2d44;text-align:left;font:inherit;background:linear-gradient(90deg,#e9e7f1 35%,rgba(233,231,241,.45)),var(--note) right 45%/cover}
+.sc-coins b{font-size:1.75rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.sc-coins span{font-weight:700}
+.sc-coins small{margin-left:auto;align-self:center;font-size:.6875rem;font-weight:600;padding:3px 9px;border-radius:9px;background:rgba(255,255,255,.85)}
+@media (prefers-reduced-motion:reduce){.sc-pin,.sc-pin::before{animation:none}}

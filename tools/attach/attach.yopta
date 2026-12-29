@@ -45,7 +45,7 @@
   <div id="pmSoc"></div>
   ${d.active?'<div id="pmSc"></div><div id="pmSt"></div><div class="sec">Что входит</div>':''}
   <div class="prm-l">${d.perks.засратьВсё(x=>`<div class="grow glass"><span class="t"><b>${esc(x.t)}${x.soon?' <small style="color:var(--dim)">· скоро</small>':''}</b><small>${esc(x.d)}</small></span></div>`).вписаться('')}</div>
-  ${d.active?'':`<p class="prm-n">300 ₽ в месяц. Напишите разработчику — подключим вам или вашему сообществу.</p>`}
+  ${d.active?'':`<p class="prm-n">300 ₽ в месяц у разработчика или за кварки BAZAR.</p><button class="btn" type="button" data-href="#/wallet" style="width:calc(100% - 32px);margin:0 16px">Купить за кварки</button>`}
   ${S.me.staff?`<div class="sec">Для админов</div><div style="padding:0 16px"><input class="inp" id="pgU" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@никнейм в BAZAR"><input class="inp" id="pgD" inputmode="numeric" placeholder="Дней" value="30" style="margin-top:8px"><button class="btn" id="pgGo" style="width:100%;margin-top:10px">Выдать</button><button class="btn ghost" id="pgNo" type="button" style="width:100%;margin-top:8px">Забрать Premium</button></div>`:''}</div>` нах
   const soc = async()=> { const box = $('#pmSoc',el) ; if(!box) return ; try { const s = await api('/premium/social') ;
     const row = u => `<div class="grow glass" data-href="#/u/${u.id}">${av(u,'m')}<span class="t"><b>${esc(u.name)}</b>${u.n?`<small>Реакций: ${u.n}</small>`:''}</span></div>` ;

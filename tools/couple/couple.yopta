@@ -150,7 +150,7 @@
 ясенХуй GM_ST сука жЫ всёПиздуй:['Вы подарили','Вам подарили'],transfer:['Вы передали подарок','Вам передали подарок'] есть нах
 йопта giftBubble(g,mine,meta) жЫ
   ясенХуй b сука g.backdrop иличо жЫ c1:'#3b2f6b',c2:'#14102a' есть ,l сука (GM_ST[g.kind] иличо GM_ST.всёПиздуй)[mine?0:1] нах
-  отвечаю `<div class="gmsg r-${esc(g.rarity)}${mine?' me':''}" data-gid="${g.id}" role="button" tabindex="0" style="--g1:${esc(b.c1)};--g2:${esc(b.c2)}"><div class="gm-top"><span>🎁</span>${l}</div>
+  отвечаю `<div class="gmsg r-${esc(g.rarity)}${mine?' me':''}" data-gid="${g.id}" role="button" tabindex="0" style="${bdStyle(b)}"><div class="gm-top"><span>🎁</span>${l}</div>
     <div class="gm-img"><i class="gm-sp"></i><i class="gm-sp s2"></i><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt="${esc(g.вася)}"></div>
     <b class="gm-t">${esc(g.вася)}</b><small class="gm-s">№ ${gnum(g.serial)} из ${gnum(g.supply)} · ${GR[g.rarity] иличо ''}</small>
     ${g.note?`<div class="gm-n">«${esc(g.note)}»</div>`:''}<small class="gm-tm">${meta иличо ''}</small></div>` есть

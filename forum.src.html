@@ -677,6 +677,10 @@ nav.bar .plus.on{transform:rotate(135deg)}
 .gtile b{display:block;font-size:.72rem;margin-top:6px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .gtile small{display:block;font-size:.62rem;opacity:.78;margin-top:2px}
 .gtile.r-rare{box-shadow:0 0 0 1px rgba(90,170,255,.7) inset}.gtile.r-epic{box-shadow:0 0 0 1px rgba(190,110,255,.8) inset,0 0 12px rgba(190,110,255,.25)}.gtile.r-legendary{box-shadow:0 0 0 1px #f5c542 inset,0 0 14px rgba(245,197,66,.4)}
+.gtile{content-visibility:auto;contain-intrinsic-size:auto 160px}
+html .sheet-bg:has(>.gsheet){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html .sheet.gsheet.gsheet{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overscroll-behavior:contain}
+html[data-theme=ios] .sheet.gsheet.gsheet{background:var(--solid)!important}
 .gtile.out{opacity:.4;pointer-events:none}.gtile.hid{opacity:.55}
 .gsheet{padding:14px 12px calc(16px + var(--safe-b));max-height:88%}
 .gleft{text-align:center;color:var(--dim);font-size:.75rem;margin-top:12px}
@@ -1130,6 +1134,8 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:adapt/adapt.css}}
 {{inc:stable/smooth.css}}
 {{inc:chatux/chatux.css}}
+{{inc:gifts/coins.css}}
+{{inc:gifts/showcase.css}}
 {{inc:groups/gmsg.css}}
 </style>
 </head>
@@ -1139,6 +1145,8 @@ mark.sm.cur{background:#ffd65a;color:#1b1630;box-shadow:0 0 0 2px rgba(255,214,9
 {{inc:stable/stable.js}}
 {{inc:chatux/chatux.js}}
 {{inc:gifts/anim.js}}
+{{inc:gifts/coins.js}}
+{{inc:gifts/showcase.js}}
 </script>
 <script>
 {{inc:player/player.js}}

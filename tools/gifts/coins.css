@@ -1,0 +1,35 @@
+/* кошелёк: банкнота, штампы, билет и чек */
+.wl{display:flex;flex-direction:column;gap:12px;padding:8px 16px 28px}
+.wl h4{margin:14px 0 0;font-size:.8125rem;color:var(--dim);letter-spacing:.04em}
+.wl-note{position:relative;overflow:hidden;flex:none;aspect-ratio:2;border-radius:12px;transition:transform .18s ease-out;touch-action:pan-y}
+.wl-note svg{display:block;width:100%;height:100%;pointer-events:none;fill:#2d2d44;font-family:Inter,Roboto,system-ui,sans-serif;font-weight:800;font-variant-numeric:tabular-nums}
+.wl-note::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.4) 50%,transparent 65%);transform:translateX(calc(var(--gx,-200px) * 8));transition:transform .18s ease-out}
+.wl-dev{display:flex;flex-direction:column;gap:8px;padding:14px;border:1.5px dashed var(--txt);border-radius:14px}
+.wl-dev h4{margin:0}.wl-dev .inp{width:100%;box-sizing:border-box}
+.wl-dev div{display:flex;gap:8px}.wl-dev .btn{flex:1}
+.wl-next{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.wl-next u{display:block;height:100%;background:var(--txt)}
+.wl-dim{margin:-4px 0 4px;font-size:.8125rem;color:var(--dim)}
+.wl-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wl-week i{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;font:600 .75rem monospace;font-style:normal;color:var(--dim)}
+.wl-week i.on{border:3px double var(--txt);color:var(--txt);font-size:1.125rem;rotate:-12deg}
+.wl-week i.on:nth-child(even){rotate:9deg}
+.wl-ticket{margin-top:10px;border:1.5px solid var(--txt);border-radius:18px}
+.wl-ticket>div{padding:16px}
+.wl-ticket small{font-size:.6875rem;letter-spacing:.14em;color:var(--dim)}
+.wl-ticket h3{margin:6px 0;font:900 1.5rem var(--serif,serif)}
+.wl-ticket p{margin:0;font-size:.875rem;color:var(--dim)}
+.wl-stub{position:relative;border-top:2px dashed var(--line);display:flex;flex-direction:column;align-items:center;gap:10px}
+.wl-stub::before,.wl-stub::after{content:"";position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:1.5px solid var(--txt);left:-13px;clip-path:inset(0 0 0 50%)}
+.wl-stub::after{left:auto;right:-13px;clip-path:inset(0 50% 0 0)}
+.wl-stub>button:first-child{border:0;background:none;color:var(--txt);font:700 1.75rem monospace;letter-spacing:.2em;text-transform:uppercase}
+.wl-stub .btn{width:100%}
+.wl-enter{display:flex;gap:8px}.wl-enter>*{min-width:0}.wl-enter .inp{flex:1}
+.wl-plan,.wl-receipt div{display:flex;align-items:baseline;gap:8px}
+.wl-plan{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--txt);font:600 1rem inherit}
+.wl-plan em,.wl-receipt em{flex:1;border-bottom:2px dotted var(--line)}
+.wl-plan[data-poor]{color:var(--dim)}
+.wl-receipt{margin-top:16px;padding:18px 16px 24px;background:var(--txt);color:var(--bg);font:.8125rem/2 monospace;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),95% 100%,90% calc(100% - 9px),85% 100%,80% calc(100% - 9px),75% 100%,70% calc(100% - 9px),65% 100%,60% calc(100% - 9px),55% 100%,50% calc(100% - 9px),45% 100%,40% calc(100% - 9px),35% 100%,30% calc(100% - 9px),25% 100%,20% calc(100% - 9px),15% 100%,10% calc(100% - 9px),5% 100%,0 calc(100% - 9px))}
+.wl-receipt h4{margin:0 0 8px;text-align:center;color:inherit;letter-spacing:.5em}
+.wl-receipt em{border-color:currentColor;opacity:.35}
+.wl-total{border-top:1px dashed currentColor;margin-top:8px;padding-top:6px;font-weight:700}

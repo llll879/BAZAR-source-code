@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS forum_privacy(
     seen TEXT NOT NULL DEFAULT 'all', lists TEXT NOT NULL DEFAULT 'all', deals TEXT NOT NULL DEFAULT 'all',
     searchable BOOLEAN NOT NULL DEFAULT TRUE, typing BOOLEAN NOT NULL DEFAULT TRUE, show_joined BOOLEAN NOT NULL DEFAULT TRUE,
     tg_find BOOLEAN NOT NULL DEFAULT TRUE);
+ALTER TABLE forum_privacy ADD COLUMN IF NOT EXISTS show_coins BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE SEQUENCE IF NOT EXISTS forum_acc_seq;
 CREATE TABLE IF NOT EXISTS forum_members(user_id BIGINT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS forum_accounts(user_id BIGINT PRIMARY KEY, login TEXT NOT NULL, pass_hash TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());
@@ -441,7 +442,7 @@ _DUMMY_HASH = "scrypt$16384$8$1$" + "00" * 16 + "$" + "00" * 32
 PRIV_LEVELS = ("all", "following", "none")        # все / только те, на кого я подписан / никто
 PRIV_LVL_KEYS = {"dms": PRIV_LEVELS, "calls": PRIV_LEVELS, "groups": PRIV_LEVELS, "seen": ("all", "none"), "lists": ("all", "none"),
                  "deals": ("all", "none")}
-PRIV_BOOL_KEYS = ("searchable", "typing", "show_joined", "tg_find")
+PRIV_BOOL_KEYS = ("searchable", "typing", "show_joined", "tg_find", "show_coins")
 PRIV_BIZ_ONLY = ("deals", "tg_find")               # относятся к сделкам и Telegram — у обычного аккаунта их нет
 PRIV_KEYS = tuple(PRIV_LVL_KEYS) + PRIV_BOOL_KEYS
 PRIV_MSG = {"dms": "Пользователь ограничил личные сообщения", "calls": "Пользователь ограничил звонки",
@@ -450,7 +451,7 @@ PRIV_MSG = {"dms": "Пользователь ограничил личные с�
 
 async def get_privacy(uid):
     r = await P().fetchrow("SELECT " + ",".join(PRIV_KEYS) + " FROM forum_privacy WHERE user_id=$1", uid)
-    out = {k: (r[k] if r else ("all" if k in PRIV_LVL_KEYS else True)) for k in PRIV_KEYS}
+    out = {k: (r[k] if r else ("all" if k in PRIV_LVL_KEYS else k != "show_coins")) for k in PRIV_KEYS}
     return out
 
 
@@ -3475,6 +3476,8 @@ def install(app, bot_module):
     forum_auth.install(r, A)                   # способы входа: пароль, почта с кодом, Google
     import forum_gifts
     forum_gifts.install(r, A)                  # NFT-подарки: коллекции, отправка, передача, подарки в профиле
+    import forum_coins
+    forum_coins.install(r, A)                  # монеты и приглашения
     import forum_couple
     forum_couple.install(r, A)                 # «Моя пара»: предложение, уровень, серия, задания, бонусы, темы карточки
     import forum_couple_space
@@ -3529,6 +3532,8 @@ async def start(bot_module):
     import forum_prem
     import forum_gifts
     await bm.pool.execute(forum_gifts.DDL)         # NFT-подарки: экземпляры, счётчики тиража, журнал
+    import forum_coins
+    await bm.pool.execute(forum_coins.DDL)         # монеты и приглашения
     import forum_couple
     await bm.pool.execute(forum_couple.DDL)        # пары: связи, отметки «Мы вместе», задания дня
     import forum_couple_space
