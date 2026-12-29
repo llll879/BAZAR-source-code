@@ -5445,19 +5445,19 @@ html[data-theme] #app .mrow.tg-pop{animation:none!important}
 html .gmsg .gm-img{background:var(--pat) center/118% no-repeat,radial-gradient(circle,var(--g1),var(--g2))}
 html .gmsg .gm-img img{width:68%!important;height:68%!important;margin:16%!important}
 /* подарки парят на обложке, баланс — полоска из той же банкноты */
-.sc-pins{position:absolute;left:0;right:0;top:var(--safe-t);height:0;z-index:2;max-width:680px;margin:0 auto}
+.sc-pins{position:absolute;left:0;right:0;top:0;height:0;z-index:2}
 .sc-pin{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;padding:0;border:0;background:none;cursor:pointer;animation:scIn .6s cubic-bezier(.3,1.5,.5,1) backwards,scFloat 4s ease-in-out infinite}
 /* ореол как в Telegram: светлое ядро, дальше цвет фона подарка растворяется */
 .sc-pin::before{content:"";position:absolute;inset:-20px;z-index:-1;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(255,255,255,.55),color-mix(in srgb,var(--c) 55%,rgba(255,255,255,.55)) 38%,color-mix(in srgb,var(--c) 30%,transparent) 66%,transparent);animation:scGlow 3s ease-in-out infinite}
 .sc-pin img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
-.sc-pin.s0{left:46.5%;top:90px;rotate:-10deg}
-.sc-pin.s1{left:67.5%;top:52px;rotate:8deg;animation-delay:.07s,-.8s}
-.sc-pin.s2{left:64.5%;top:128px;rotate:-5deg;animation-delay:.14s,-1.6s}
-.sc-pin.s3{left:87%;top:105px;rotate:11deg;animation-delay:.21s,-2.4s}
-.sc-pin.s4{left:50.5%;top:175px;rotate:6deg;animation-delay:.28s,-3.2s}
+.sc-pin.s0{left:46.5%;top:calc(var(--safe-t) + 90px);rotate:-10deg}
+.sc-pin.s1{left:67.5%;top:calc(var(--safe-t) + 52px);rotate:8deg;animation-delay:.07s,-.8s}
+.sc-pin.s2{left:64.5%;top:calc(var(--safe-t) + 128px);rotate:-5deg;animation-delay:.14s,-1.6s}
+.sc-pin.s3{left:87%;top:calc(var(--safe-t) + 105px);rotate:11deg;animation-delay:.21s,-2.4s}
+.sc-pin.s4{left:50.5%;top:calc(var(--safe-t) + 175px);rotate:6deg;animation-delay:.28s,-3.2s}
 /* в теме tg аватар по центру — подарки расходятся по бокам от него */
-[data-theme=tg] .sc-pin.s0{left:15%;top:85px}[data-theme=tg] .sc-pin.s1{left:85%;top:85px}[data-theme=tg] .sc-pin.s2{left:21%;top:150px}
-[data-theme=tg] .sc-pin.s3{left:79%;top:150px}[data-theme=tg] .sc-pin.s4{left:27%;top:36px}
+[data-theme=tg] .sc-pin.s0{left:15%;top:calc(var(--safe-t) + 85px)}[data-theme=tg] .sc-pin.s1{left:85%;top:calc(var(--safe-t) + 85px)}[data-theme=tg] .sc-pin.s2{left:21%;top:calc(var(--safe-t) + 150px)}
+[data-theme=tg] .sc-pin.s3{left:79%;top:calc(var(--safe-t) + 150px)}[data-theme=tg] .sc-pin.s4{left:27%;top:calc(var(--safe-t) + 36px)}
 @keyframes scGlow{0%,100%{opacity:.7;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
 @keyframes scIn{from{opacity:0;scale:.2}}
 @keyframes scFloat{50%{translate:0 -6px}}
@@ -5466,6 +5466,29 @@ html .gmsg .gm-img img{width:68%!important;height:68%!important;margin:16%!impor
 .sc-coins span{font-weight:700}
 .sc-coins small{margin-left:auto;align-self:center;font-size:.6875rem;font-weight:600;padding:3px 9px;border-radius:9px;background:rgba(255,255,255,.85)}
 @media (prefers-reduced-motion:reduce){.sc-pin,.sc-pin::before{animation:none}}
+/* расстановка */
+.sc-pins.edit .sc-pin{animation:none;touch-action:none;cursor:grab;outline:1.5px dashed #fff;outline-offset:3px;border-radius:12px}
+.sc-pins.edit .sc-pin::before{animation:none}
+.sc-pins.edit img{pointer-events:none}
+.sc-bar{position:fixed;left:8px;right:8px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:1000;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;max-width:520px;margin:0 auto;padding:10px 12px;border-radius:16px;background:var(--bg);border:1px solid var(--line2);box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.sc-bar span{flex:1 0 100%;font-size:.8125rem;font-weight:600}
+/* обычные подарки отдельно, NFT отдельно */
+.sc-h{margin:0 0 8px;font-size:.8125rem;font-weight:700;color:var(--dim)}
+.sc-nft{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:16px}
+.sc-nft>div{display:flex;flex-wrap:wrap;gap:8px}
+.sc-nft button{width:64px;padding:6px 4px;border:0;border-radius:14px;cursor:pointer;color:#fff;font:inherit;background:radial-gradient(circle at 50% 35%,var(--c),var(--c2) 85%)}
+.sc-nft img{display:block;width:44px;height:44px;margin:0 auto;object-fit:contain}
+.sc-nft small{display:block;font-size:.625rem;font-weight:700}
+[data-theme=tg] .sc-nft{order:7}
+.sc-move{white-space:nowrap}
+[data-theme=tg] .sc-coins{order:7}
+.gtile.reg,.sc-nft button.reg{background:var(--card);color:var(--txt)}
+.gtile.reg img{background:none}
+html .gmsg.reg .gm-img{background:none}
+.sc-pin.reg::before{display:none}
+.gkind{display:flex;gap:8px;justify-content:center;margin-bottom:10px}
+.ggrp{margin:12px 6px 8px}
+#pbt{flex-wrap:wrap;justify-content:flex-end;min-width:0;flex:1}
 /* ===== Сообщения участников в группах: аватар, имя в пузыре, склеенные серии ===== */
 #app .chat-log .mrow[data-u]{padding-left:40px;max-width:calc(82% + 40px)}
 #app .chat-log .mrow.mm[data-u]{max-width:min(350px,calc(82% + 40px))}
@@ -5888,14 +5911,18 @@ const bdStyle = b => `--g1:${b.c1};--g2:${b.c2};--pat:${patUrl(b.sym)}`;
 async function showcase(el, uid, own) {
   const root = el.querySelector('.pwrap');
   let d; try { d = await api('/gifts/showcase?id=' + uid) } catch (e) { return }
-  if (!root || !root.isConnected) return;
-  el.querySelectorAll('.sc-pins,.sc-coins').forEach(x => x.remove());
+  if (!root || !el.contains(root)) return;   // страница может ещё не быть вставлена: ждёт ленту
+  document.querySelectorAll('.sc-bar').forEach(x => x.remove());
+  el.querySelectorAll('.sc-pins,.sc-coins,.sc-nft,.sc-move').forEach(x => x.remove());
   scReload = () => showcase(el, uid, own);
   if (d.pins.length) {
     const box = document.createElement('div'); box.className = 'sc-pins';
-    box.innerHTML = d.pins.map(g => `<button type="button" class="sc-pin s${g.pin}" data-id="${g.id}" style="--c:${g.backdrop.c1}" aria-label="${esc(g.title)}"><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt=""></button>`).join('');
+    box.innerHTML = d.pins.map(g => `<button type="button" class="sc-pin s${g.pin}${g.regular?' reg':''}" data-id="${g.id}" style="--c:${g.backdrop?g.backdrop.c1:'transparent'}" aria-label="${esc(g.title)}"><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt=""></button>`).join('');
     el.appendChild(box);
-    box.onclick = e => { const b = e.target.closest('.sc-pin'); if (b) GIFT.show(+b.dataset.id, scReload) };
+    box.onclick = e => { const b = e.target.closest('.sc-pin'); if (b && !box.classList.contains('edit')) GIFT.show(+b.dataset.id, scReload) };
+    scLayout(el, box, d.pins);
+    if (own) scEditor(el, box, d.pins);
+    scShelf(el, d.pins);
   }
   const bio = el.querySelector('.pbio');
   if (d.coins === null || !bio) return;
@@ -5906,6 +5933,95 @@ async function showcase(el, uid, own) {
   card.style.setProperty('--note', `url("${QUARK}")`);
   card.innerHTML = `<b>${d.coins.toLocaleString('ru-RU')}</b><span>${bz(d.coins)}</span>${own ? `<small>${d.public ? 'Видно всем' : 'Видите только вы'}</small>` : ''}`;
   bio.before(card);
+}
+/* Место подарка хранится долями обложки: x — по ширине, y — по высоте, так оно переносится между телефоном и ПК */
+function scSize(el) {
+  const c = el.querySelector('.pcover');
+  return { w: el.clientWidth, h: (c && c.offsetHeight) || 300 };   // в части тем без своей обложки .pcover скрыт
+}
+/* центр подарка не выходит за край и не накрывает кнопки «назад» и «⋯» */
+function scClamp(el, box, x, y) {
+  const { w, h } = scSize(el), R = 21;
+  let px = Math.min(Math.max(x * w, R), w - R), py = Math.min(Math.max(y * h, R), h - R);
+  const o = box.getBoundingClientRect();
+  el.querySelectorAll('.ptop .ib').forEach(b => {
+    const r = b.getBoundingClientRect();
+    if (r.width && px > r.left - o.left - R && px < r.right - o.left + R && py < r.bottom - o.top + R)
+      py = r.bottom - o.top + R;
+  });
+  return { x: px / w, y: py / h };
+}
+function scPlace(el, box, b, x, y) {
+  const p = scClamp(el, box, x, y), { h } = scSize(el);
+  b.style.left = (p.x * 100) + '%'; b.style.top = (p.y * h) + 'px';
+  b.dataset.x = p.x.toFixed(4); b.dataset.y = p.y.toFixed(4);
+}
+function scLayout(el, box, pins) {
+  const apply = () => el.clientWidth && pins.forEach(g => {
+    const b = box.querySelector(`[data-id="${g.id}"]`);
+    if (b && g.x != null && g.y != null) scPlace(el, box, b, g.x, g.y);
+  });
+  apply();
+  const ro = new ResizeObserver(() => { if (!el.clientWidth) return; if (!box.isConnected) ro.disconnect(); else if (!box.classList.contains('edit')) apply() });
+  ro.observe(el);
+}
+/* режим расстановки (только свой профиль) */
+function scEditor(el, box, pins) {
+  const host = el.querySelector('#pbt'); if (!host) return;
+  const open = document.createElement('button');
+  open.type = 'button'; open.className = 'btn ghost sm sc-move'; open.textContent = '✦ Расставить';
+  host.prepend(open);
+  open.onclick = () => {
+    scrollTo(0, 0); el.scrollTop = 0;
+    open.disabled = true; box.classList.add('edit');
+    const moved = new Map();   // id → место или null (сброс)
+    const bar = document.createElement('div'); bar.className = 'sc-bar';
+    bar.innerHTML = '<span>Перетащите подарки</span><button type="button" class="btn ghost sm" data-a="reset">Сбросить</button><button type="button" class="btn ghost sm" data-a="cancel">Отмена</button><button type="button" class="btn sm" data-a="save">Сохранить</button>';
+    document.body.appendChild(bar);   // не внутри страницы: иначе нижнее меню перекрывает кнопки
+    addEventListener('hashchange', () => bar.remove(), { once: true });
+    let drag = null;
+    box.onpointerdown = e => {
+      const b = e.target.closest('.sc-pin'); if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      const r = b.getBoundingClientRect();
+      drag = { b, dx: e.clientX - (r.left + r.width / 2), dy: e.clientY - (r.top + r.height / 2) };
+      b.setPointerCapture(e.pointerId);
+    };
+    box.onpointermove = e => {
+      if (!drag) return;
+      e.stopPropagation();
+      const o = box.getBoundingClientRect(), { w, h } = scSize(el);
+      scPlace(el, box, drag.b, (e.clientX - drag.dx - o.left) / w, (e.clientY - drag.dy - o.top) / h);
+      moved.set(+drag.b.dataset.id, { x: +drag.b.dataset.x, y: +drag.b.dataset.y });
+    };
+    box.onpointerup = box.onpointercancel = () => { drag = null };
+    bar.onclick = async e => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'reset') {
+        pins.forEach(g => moved.set(g.id, null));
+        box.querySelectorAll('.sc-pin').forEach(b => { b.style.left = b.style.top = '' });
+        return;
+      }
+      if (a === 'save' && moved.size) {
+        e.target.disabled = true;
+        try { await post_('/gifts/layout', { items: [...moved].map(([id, p]) => ({ id, x: p ? p.x : null, y: p ? p.y : null })) }) }
+        catch (err) { toast(err.message, 1); e.target.disabled = false; return }
+        toast('Сохранено');
+      }
+      scReload();
+    };
+  };
+}
+/* отдельные блоки: обычные подарки и NFT */
+function scShelf(el, pins) {
+  const bio = el.querySelector('.pbio'); if (!bio) return;
+  [['Подарки', pins.filter(g => g.regular)], ['NFT-подарки', pins.filter(g => !g.regular)]].forEach(([title, list]) => {
+    if (!list.length) return;
+    const s = document.createElement('section'); s.className = 'sc-nft';
+    s.innerHTML = `<h3 class="sc-h">${title}</h3><div>${list.map(g => `<button type="button" data-id="${g.id}" aria-label="${esc(g.title)}"${g.regular ? ' class="reg"' : ` style="--c:${g.backdrop.c1};--c2:${g.backdrop.c2}"`}><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt=""><small>${g.regular ? '' : '№ ' + g.serial.toLocaleString('ru-RU')}</small></button>`).join('')}</div>`;
+    s.onclick = e => { const b = e.target.closest('button'); if (b) GIFT.show(+b.dataset.id, scReload) };
+    bio.before(s);
+  });
 }
 /* «Подарить себе» во вкладке своих подарков */
 function selfGift(box, id, refresh) {
@@ -7150,27 +7266,31 @@ function reportSheet(title,cats,send,photos) {
 /* ===== NFT-подарки ===== */
 const GR = { common:'Обычный',rare:'Редкий',epic:'Эпический',legendary:'Легендарный' } ;
 const gnum = n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f') ;
-function gTile(it,extra,cls) { const b = it.backdrop ; return `<div class="gtile r-${it.rarity}${b?' bd':''} ${cls || ''}" data-gid="${it.id || ''}" data-slug="${esc(it.slug)}"${b?` style="${bdStyle(b)}"`:''}><img data-bsrc="/forum/api/gifts/img/${esc(it.slug)}" alt="${esc(it.title)}"><b>${esc(it.title)}</b><small>${extra}</small></div>` }
+function gTile(it,extra,cls) { const b = it.backdrop ; return `<div class="gtile ${it.regular?'reg':'r-'+it.rarity}${b?' bd':''} ${cls || ''}" data-gid="${it.id || ''}" data-slug="${esc(it.slug)}"${b?` style="${bdStyle(b)}"`:''}><img data-bsrc="/forum/api/gifts/img/${esc(it.slug)}" alt="${esc(it.title)}"><b>${esc(it.title)}</b><small>${extra}</small></div>` }
 function gModal(html) { const bg = document.createElement('div') ; bg.className = 'sheet-bg' ; bg.innerHTML = `<div class="sheet gsheet">${html}</div>` ; bg.onclick = e=> { if(e.target === bg || e.target.closest('[data-href]'))bg.remove() } ; document.body.appendChild(bg) ; return bg }
 const GIFT = {
   async pick(u) {
     let cat ; try { cat = await api('/gifts/catalog') } catch(e) { toast(e.message,1) ; return }
-    const bg = gModal(''),box = $('.gsheet',bg) ; let ci = 0 ;
-    const list = ()=> { box.innerHTML = `<div class="sh-m">Подарок для ${esc(u.name)}</div><div class="gtabs">${cat.collections.map((c,i)=>`<button class="tab ${i === ci?'on':''}" data-c="${i}">${c.emoji} ${esc(c.title)}</button>`).join('')}</div><div class="ggrid">${cat.collections[ci].items.map(it=> { const out = it.minted >= it.supply ; return gTile(it,out?'Тираж закончился':gnum(it.minted)+' из '+gnum(it.supply),out?'out':'') } ).join('')}</div><div class="gleft">Осталось отправок сегодня: ${cat.left} из ${cat.limit}</div>` ;
+    const bg = gModal(''),box = $('.gsheet',bg) ; let ci = 0 ; let nft = false ;
+    const list = ()=>{ const cols = cat.collections.filter(c=>!!c.regular === !nft);
+      if(ci >= cols.length) ci = 0;
+      const items = cols.flatMap((c,i)=>!nft || i === ci ? c.items : []);
+      box.innerHTML = `<div class="sh-m">Подарок для ${esc(u.name)}</div><div class="gkind"><button class="tab ${nft?'':'on'}" data-k="0">Обычные</button><button class="tab ${nft?'on':''}" data-k="1">NFT</button></div>${nft?`<div class="gtabs">${cols.map((c,i)=>`<button class="tab ${i === ci?'on':''}" data-c="${i}">${c.emoji} ${esc(c.title)}</button>`).join('')}</div>`:''}<div class="ggrid">${items.map(it=>{ if(it.regular) return gTile(it,'◈ '+it.price); const out = it.minted >= it.supply; return gTile(it,out?'Тираж закончился':gnum(it.minted)+' из '+gnum(it.supply),out?'out':'') }).join('')}</div><div class="gleft">Осталось отправок сегодня: ${cat.left} из ${cat.limit}</div>`;
+      $$('[data-k]',box).forEach(b=>b.onclick = ()=>{ nft = b.dataset.k === '1'; ci = 0; list() });
       $$('[data-c]',box).forEach(b=>b.onclick = ()=> { ci = +b.dataset.c ; list() } ) ;
-      $$('.gtile',box).forEach(t=>t.onclick = ()=>detail(cat.collections[ci].items.find(i=>i.slug === t.dataset.slug))) } ;
-    const detail = it=> { box.innerHTML = `<div class="gdet"><img data-bsrc="/forum/api/gifts/img/${esc(it.slug)}" alt=""></div><div class="gh">${esc(it.title)}</div><div class="gsub">${esc(it.collection_title)} · ${GR[it.rarity]}<br>Выпущено ${gnum(it.minted)} из ${gnum(it.supply)}<br><b>Цена: ◈ ${it.price}</b></div><input class="inp" id="gNote" maxlength="120" placeholder="Подпись к подарку (необязательно)"><div class="grow-btns"><button class="btn ghost" id="gBack" type="button">Назад</button><button class="btn" id="gSend" type="button">Подарить</button></div>` ;
+      $$('.gtile',box).forEach(t=>t.onclick = ()=>detail(cat.collections.flatMap(c=>c.items).find(i=>i.slug === t.dataset.slug))) } ;
+    const detail = it=> { box.innerHTML = `<div class="gdet"><img data-bsrc="/forum/api/gifts/img/${esc(it.slug)}" alt=""></div><div class="gh">${esc(it.title)}</div><div class="gsub">${it.regular?'Обычный подарок':`NFT · ${esc(it.collection_title)} · ${GR[it.rarity]}<br>Выпущено ${gnum(it.minted)} из ${gnum(it.supply)}`}<br><b>Цена: ◈ ${it.price}</b></div><input class="inp" id="gNote" maxlength="120" placeholder="Подпись к подарку (необязательно)"><div class="grow-btns"><button class="btn ghost" id="gBack" type="button">Назад</button><button class="btn" id="gSend" type="button">Подарить</button></div>` ;
       $('#gBack',box).onclick = list ;
       $('#gSend',box).onclick = async()=> { const b = $('#gSend',box) ; b.disabled = true ; try { const r = await post_('/gifts/send', { to:u.id,slug:it.slug,note:$('#gNote',box).value.trim() } ) ; bg.remove() ; (u.after?u.after():giftSent(u)) } catch(e) { toast(e.message,1) ; b.disabled = false } } } ;
     list() } ,
   async show(id,onChange) {
     let d ; try { d = await api('/gifts/item?id='+id) } catch(e) { toast(e.message,1) ; return }
     const it = d.item,b = it.backdrop,bg = gModal(''),box = $('.gsheet',bg) ;
-    const paint = ()=> { box.innerHTML = `<div class="gdet" style="${bdStyle(b)}"><img data-bsrc="/forum/api/gifts/img/${esc(it.slug)}" alt=""></div><div class="gh">${esc(it.title)}</div><div class="gsub">${esc(it.collection)}</div>
-      <div class="gkv"><span>Номер</span><b>№ ${gnum(it.serial)} из ${gnum(it.supply)}</b></div><div class="gkv"><span>Редкость</span><b>${GR[it.rarity]}</b></div><div class="gkv"><span>Фон</span><b>${esc(b.name)} · ${b.pct}%</b></div><div class="gkv"><span>Узор</span><b>${esc(b.sym_name)}</b></div>
+    const paint = ()=> { box.innerHTML = `<div class="gdet"${b?` style="${bdStyle(b)}"`:''}><img data-bsrc="/forum/api/gifts/img/${esc(it.slug)}" alt=""></div><div class="gh">${esc(it.title)}</div><div class="gsub">${esc(it.collection)}</div>
+      ${b?`<div class="gkv"><span>Номер</span><b>№ ${gnum(it.serial)} из ${gnum(it.supply)}</b></div><div class="gkv"><span>Редкость</span><b>${GR[it.rarity]}</b></div><div class="gkv"><span>Фон</span><b>${esc(b.name)} · ${b.pct}%</b></div><div class="gkv"><span>Узор</span><b>${esc(b.sym_name)}</b></div>`:'<div class="gkv"><span>Тип</span><b>Обычный подарок</b></div>'}
       ${it.owner?`<div class="gkv"><span>Владелец</span><b data-href="#/u/${it.owner.id}">${esc(it.owner.name)}</b></div>`:''}${it.creator?`<div class="gkv"><span>Первый отправитель</span><b data-href="#/u/${it.creator.id}">${esc(it.creator.name)}</b></div>`:''}
       ${it.note?`<div class="gnote">«${esc(it.note)}»</div>`:''}
-      ${d.mine?`<div class="grow-btns"><button class="btn ghost" id="gHide" type="button">${it.hidden?'Показать в профиле':'Скрыть из профиля'}</button><button class="btn" id="gXfer" type="button">Передать</button></div>`:''}` ;
+      ${d.mine?`<div class="grow-btns"><button class="btn ghost" id="gHide" type="button">${it.hidden?'Показать в профиле':'Скрыть из профиля'}</button>${it.regular?'':'<button class="btn" id="gXfer" type="button">Передать</button>'}</div>`:''}` ;
       pinButton(box,it,onChange) ;
       const h = $('#gHide',box) ; if(h)h.onclick = async()=> { try { await post_('/gifts/hide', { item_id:it.id,hidden: ! it.hidden } ) ; it.hidden = ! it.hidden ; paint() ; if(onChange)onChange() } catch(e) { toast(e.message,1) } } ;
       const x = $('#gXfer',box) ; if(x)x.onclick = xfer } ;
@@ -7263,7 +7383,7 @@ async function viewUser(el,id) {
   const box = $('#ptab',el) ; let cur = '' ;
   const tabs = {
     posts:()=> { box.innerHTML = '' ; return loadPosts(box, { user:u.id } , { off:0,empty:'Постов пока нет' } ) } ,
-    gifts:async()=> { const r = await api('/gifts/user?id='+u.id) ; box.innerHTML = r.items.length?`<div class="ggrid">${r.items.map(g=>gTile(g,'№ '+gnum(g.serial)+' из '+gnum(g.supply),g.hidden?'hid':'')).join('')}</div>`:emptyBox('bellbig',own?'Подарков пока нет. Откройте профиль человека и нажмите 🎁':'Подарков пока нет') ; $$('.gtile',box).forEach(t=>t.onclick = ()=>GIFT.show(+t.dataset.gid,()=>tabs.gifts().catch(()=> { } ))) ; if(own)selfGift(box,u.id,()=>tabs.gifts()) } ,
+    gifts:async()=> { const r = await api('/gifts/user?id='+u.id) ; box.innerHTML = r.items.length?[['Подарки',r.items.filter(g=>g.regular)],['NFT-подарки',r.items.filter(g=>!g.regular)]].filter(x=>x[1].length).map(([t,l])=>`<h3 class="sc-h ggrp">${t}</h3><div class="ggrid">${l.map(g=>gTile(g,g.regular?'':'№ '+gnum(g.serial)+' из '+gnum(g.supply),g.hidden?'hid':'')).join('')}</div>`).join(''):emptyBox('bellbig',own?'Подарков пока нет. Откройте профиль человека и нажмите 🎁':'Подарков пока нет') ; $$('.gtile',box).forEach(t=>t.onclick = ()=>GIFT.show(+t.dataset.gid,()=>tabs.gifts().catch(()=> { } ))) ; if(own)selfGift(box,u.id,()=>tabs.gifts()) } ,
     reviews:()=>biz?profReviews(box,u,x,own):tabs.posts(),
     deals:()=> { if( ! biz)return tabs.posts() ; if(x.deals_hidden) { box.innerHTML = emptyBox('chart','Пользователь скрыл историю сделок') ; return } const h = (x && x.history) || [] ; box.innerHTML = h.length?`<div class="card-l glass">${h.map(r=>`<div class="hist"><span>Сделка #${r.id}<small>${esc(r.side)} · ${esc(r.created || '')} · ${r.kind === 'direct'?'без гаранта':'через гаранта'}</small></span><b>${r.amount?r.amount+' ⭐':'Без суммы'}<small>${esc(DEAL_ST[r.status] || r.status)}</small></b></div>`).join('')}</div>`:emptyBox('chart','Здесь отображаются сделки через гаранта и прямые сделки.') } ,
     projects:()=> { if( ! biz)return tabs.posts() ; box.innerHTML = x.projects.map(p=>`<div class="grow glass"><span class="gi">${IC.cube}</span><span class="t"><b>${esc(p.name)}${p.mark && PMARK[p.mark]?' <small style="display:inline">'+PMARK[p.mark].split(' ')[0]+'</small>':''}</b><small>${PK[p.kind] || 'Проект'}${p.username?' · @'+esc(p.username):''}${p.reviews?` · ★ ${(+p.rating).toFixed(1)}`:''}</small></span></div>`).join('') }

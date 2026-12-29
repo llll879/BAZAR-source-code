@@ -141,9 +141,9 @@ const viewCouple=el=>CPL.view(el);
 const GM_ST={send:['Вы подарили','Вам подарили'],transfer:['Вы передали подарок','Вам передали подарок']};
 function giftBubble(g,mine,meta){
   const b=g.backdrop||{c1:'#3b2f6b',c2:'#14102a'},l=(GM_ST[g.kind]||GM_ST.send)[mine?0:1];
-  return `<div class="gmsg r-${esc(g.rarity)}${mine?' me':''}" data-gid="${g.id}" role="button" tabindex="0" style="--g1:${esc(b.c1)};--g2:${esc(b.c2)}"><div class="gm-top"><span>🎁</span>${l}</div>
+  return `<div class="gmsg ${g.regular?'reg':'r-'+esc(g.rarity)}${mine?' me':''}" data-gid="${g.id}" role="button" tabindex="0" style="--g1:${esc(b.c1)};--g2:${esc(b.c2)}"><div class="gm-top"><span>🎁</span>${l}</div>
     <div class="gm-img"><i class="gm-sp"></i><i class="gm-sp s2"></i><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt="${esc(g.title)}"></div>
-    <b class="gm-t">${esc(g.title)}</b><small class="gm-s">№ ${gnum(g.serial)} из ${gnum(g.supply)} · ${GR[g.rarity]||''}</small>
+    <b class="gm-t">${esc(g.title)}</b><small class="gm-s">${g.regular?'Подарок':`NFT · № ${gnum(g.serial)} из ${gnum(g.supply)} · ${GR[g.rarity]||''}`}</small>
     ${g.note?`<div class="gm-n">«${esc(g.note)}»</div>`:''}<small class="gm-tm">${meta||''}</small></div>`}
 
 /* ---------- после отправки подарка: открыть чат с получателем и бросить конфетти ---------- */

@@ -29,14 +29,18 @@ const bdStyle = b => `--g1:${b.c1};--g2:${b.c2};--pat:${patUrl(b.sym)}`;
 async function showcase(el, uid, own) {
   const root = el.querySelector('.pwrap');
   let d; try { d = await api('/gifts/showcase?id=' + uid) } catch (e) { return }
-  if (!root || !root.isConnected) return;
-  el.querySelectorAll('.sc-pins,.sc-coins').forEach(x => x.remove());
+  if (!root || !el.contains(root)) return;   // страница может ещё не быть вставлена: ждёт ленту
+  document.querySelectorAll('.sc-bar').forEach(x => x.remove());
+  el.querySelectorAll('.sc-pins,.sc-coins,.sc-nft,.sc-move').forEach(x => x.remove());
   scReload = () => showcase(el, uid, own);
   if (d.pins.length) {
     const box = document.createElement('div'); box.className = 'sc-pins';
-    box.innerHTML = d.pins.map(g => `<button type="button" class="sc-pin s${g.pin}" data-id="${g.id}" style="--c:${g.backdrop.c1}" aria-label="${esc(g.title)}"><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt=""></button>`).join('');
+    box.innerHTML = d.pins.map(g => `<button type="button" class="sc-pin s${g.pin}${g.regular?' reg':''}" data-id="${g.id}" style="--c:${g.backdrop?g.backdrop.c1:'transparent'}" aria-label="${esc(g.title)}"><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt=""></button>`).join('');
     el.appendChild(box);
-    box.onclick = e => { const b = e.target.closest('.sc-pin'); if (b) GIFT.show(+b.dataset.id, scReload) };
+    box.onclick = e => { const b = e.target.closest('.sc-pin'); if (b && !box.classList.contains('edit')) GIFT.show(+b.dataset.id, scReload) };
+    scLayout(el, box, d.pins);
+    if (own) scEditor(el, box, d.pins);
+    scShelf(el, d.pins);
   }
   const bio = el.querySelector('.pbio');
   if (d.coins === null || !bio) return;
@@ -47,6 +51,95 @@ async function showcase(el, uid, own) {
   card.style.setProperty('--note', `url("${QUARK}")`);
   card.innerHTML = `<b>${d.coins.toLocaleString('ru-RU')}</b><span>${bz(d.coins)}</span>${own ? `<small>${d.public ? 'Видно всем' : 'Видите только вы'}</small>` : ''}`;
   bio.before(card);
+}
+/* Место подарка хранится долями обложки: x — по ширине, y — по высоте, так оно переносится между телефоном и ПК */
+function scSize(el) {
+  const c = el.querySelector('.pcover');
+  return { w: el.clientWidth, h: (c && c.offsetHeight) || 300 };   // в части тем без своей обложки .pcover скрыт
+}
+/* центр подарка не выходит за край и не накрывает кнопки «назад» и «⋯» */
+function scClamp(el, box, x, y) {
+  const { w, h } = scSize(el), R = 21;
+  let px = Math.min(Math.max(x * w, R), w - R), py = Math.min(Math.max(y * h, R), h - R);
+  const o = box.getBoundingClientRect();
+  el.querySelectorAll('.ptop .ib').forEach(b => {
+    const r = b.getBoundingClientRect();
+    if (r.width && px > r.left - o.left - R && px < r.right - o.left + R && py < r.bottom - o.top + R)
+      py = r.bottom - o.top + R;
+  });
+  return { x: px / w, y: py / h };
+}
+function scPlace(el, box, b, x, y) {
+  const p = scClamp(el, box, x, y), { h } = scSize(el);
+  b.style.left = (p.x * 100) + '%'; b.style.top = (p.y * h) + 'px';
+  b.dataset.x = p.x.toFixed(4); b.dataset.y = p.y.toFixed(4);
+}
+function scLayout(el, box, pins) {
+  const apply = () => el.clientWidth && pins.forEach(g => {
+    const b = box.querySelector(`[data-id="${g.id}"]`);
+    if (b && g.x != null && g.y != null) scPlace(el, box, b, g.x, g.y);
+  });
+  apply();
+  const ro = new ResizeObserver(() => { if (!el.clientWidth) return; if (!box.isConnected) ro.disconnect(); else if (!box.classList.contains('edit')) apply() });
+  ro.observe(el);
+}
+/* режим расстановки (только свой профиль) */
+function scEditor(el, box, pins) {
+  const host = el.querySelector('#pbt'); if (!host) return;
+  const open = document.createElement('button');
+  open.type = 'button'; open.className = 'btn ghost sm sc-move'; open.textContent = '✦ Расставить';
+  host.prepend(open);
+  open.onclick = () => {
+    scrollTo(0, 0); el.scrollTop = 0;
+    open.disabled = true; box.classList.add('edit');
+    const moved = new Map();   // id → место или null (сброс)
+    const bar = document.createElement('div'); bar.className = 'sc-bar';
+    bar.innerHTML = '<span>Перетащите подарки</span><button type="button" class="btn ghost sm" data-a="reset">Сбросить</button><button type="button" class="btn ghost sm" data-a="cancel">Отмена</button><button type="button" class="btn sm" data-a="save">Сохранить</button>';
+    document.body.appendChild(bar);   // не внутри страницы: иначе нижнее меню перекрывает кнопки
+    addEventListener('hashchange', () => bar.remove(), { once: true });
+    let drag = null;
+    box.onpointerdown = e => {
+      const b = e.target.closest('.sc-pin'); if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      const r = b.getBoundingClientRect();
+      drag = { b, dx: e.clientX - (r.left + r.width / 2), dy: e.clientY - (r.top + r.height / 2) };
+      b.setPointerCapture(e.pointerId);
+    };
+    box.onpointermove = e => {
+      if (!drag) return;
+      e.stopPropagation();
+      const o = box.getBoundingClientRect(), { w, h } = scSize(el);
+      scPlace(el, box, drag.b, (e.clientX - drag.dx - o.left) / w, (e.clientY - drag.dy - o.top) / h);
+      moved.set(+drag.b.dataset.id, { x: +drag.b.dataset.x, y: +drag.b.dataset.y });
+    };
+    box.onpointerup = box.onpointercancel = () => { drag = null };
+    bar.onclick = async e => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'reset') {
+        pins.forEach(g => moved.set(g.id, null));
+        box.querySelectorAll('.sc-pin').forEach(b => { b.style.left = b.style.top = '' });
+        return;
+      }
+      if (a === 'save' && moved.size) {
+        e.target.disabled = true;
+        try { await post_('/gifts/layout', { items: [...moved].map(([id, p]) => ({ id, x: p ? p.x : null, y: p ? p.y : null })) }) }
+        catch (err) { toast(err.message, 1); e.target.disabled = false; return }
+        toast('Сохранено');
+      }
+      scReload();
+    };
+  };
+}
+/* отдельные блоки: обычные подарки и NFT */
+function scShelf(el, pins) {
+  const bio = el.querySelector('.pbio'); if (!bio) return;
+  [['Подарки', pins.filter(g => g.regular)], ['NFT-подарки', pins.filter(g => !g.regular)]].forEach(([title, list]) => {
+    if (!list.length) return;
+    const s = document.createElement('section'); s.className = 'sc-nft';
+    s.innerHTML = `<h3 class="sc-h">${title}</h3><div>${list.map(g => `<button type="button" data-id="${g.id}" aria-label="${esc(g.title)}"${g.regular ? ' class="reg"' : ` style="--c:${g.backdrop.c1};--c2:${g.backdrop.c2}"`}><img data-bsrc="/forum/api/gifts/img/${esc(g.slug)}" alt=""><small>${g.regular ? '' : '№ ' + g.serial.toLocaleString('ru-RU')}</small></button>`).join('')}</div>`;
+    s.onclick = e => { const b = e.target.closest('button'); if (b) GIFT.show(+b.dataset.id, scReload) };
+    bio.before(s);
+  });
 }
 /* «Подарить себе» во вкладке своих подарков */
 function selfGift(box, id, refresh) {

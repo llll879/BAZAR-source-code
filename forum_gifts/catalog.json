@@ -1,7 +1,7 @@
 {
  "collections": [
   {
-   "id": "classic",
+   "id": "classic", "regular": true,
    "title": "Классика",
    "emoji": "🎁",
    "items": [
@@ -207,7 +207,8 @@
      "slug": "crystal-eagle",
      "title": "Хрустальный орёл",
      "supply": 500
-    }
+    },
+    {"slug": "plush-pepe", "title": "Plush Pepe", "supply": 100, "price": 100000}
    ]
   }
  ]
