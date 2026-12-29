@@ -208,7 +208,7 @@
      "title": "Хрустальный орёл",
      "supply": 500
     },
-    {"slug": "plush-pepe", "title": "Plush Pepe", "supply": 100, "price": 100000}
+    {"slug": "snoop-dogg", "title": "Snoop Dogg", "supply": 1000}, {"slug": "snoop-lowrider", "title": "Лоурайдер Snoop Dogg", "supply": 1000}, {"slug": "cigar", "title": "Сигара", "supply": 1000}, {"slug": "ring-box", "title": "Кольцо в шкатулке", "supply": 1000}, {"slug": "vamp-lips", "title": "Вампирские губы", "supply": 1000}, {"slug": "plush-pepe", "title": "Plush Pepe", "supply": 100, "price": 100000}
    ]
   }
  ]
