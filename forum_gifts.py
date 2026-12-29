@@ -8,7 +8,7 @@ BAZAR — NFT-подарки: коллекции коллекционных ан
     (статичный кадр) и <slug>.tgs (анимация). Чтобы добавить подарок: положите оба файла и допишите его в catalog.json — перезапуск сервера.
   • Каждый отправленный подарок — уникальный экземпляр: свой порядковый номер («№ 17 из 5 000») и случайный фон.
     Номера выдаются по счётчику (forum_gift_counter), поэтому не повторяются; когда тираж кончился — подарок больше не отправить.
-  • Подарок стоит монет (цена по редкости, forum_coins.GIFT_PRICE); передача бесплатна. Получатель может скрыть его в профиле или передать дальше. Лимит — 20 действий (отправка + передача) в сутки.
+  • Подарок стоит монет (цена по редкости, forum_coins.GIFT_PRICE); передача бесплатна. Получатель может скрыть его в профиле или передать дальше.
 
   GET  /forum/api/gifts/catalog            — коллекции, сколько выпущено, сколько действий осталось на сегодня
   GET  /forum/api/gifts/user?id=           — подарки пользователя (скрытые видит только он сам)
@@ -37,7 +37,6 @@ P = F.P
 log = logging.getLogger("forum.gifts")
 
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "forum_gifts")
-DAILY_LIMIT = 20            # отправок + передач за 24 часа
 NOTE_MAX = 120
 
 DDL = """
@@ -145,11 +144,6 @@ def _item_json(r, um=None):
     return out
 
 
-async def _actions_left(uid):
-    n = await P().fetchval("SELECT count(*) FROM forum_gift_log WHERE from_id=$1 AND at > now() - interval '24 hours'", uid)
-    return max(0, DAILY_LIMIT - n)
-
-
 async def _check_target(me, to):
     if not to or to <= 0 or to == me or not await P().fetchval("SELECT 1 FROM users WHERE user_id=$1", to):
         raise FErr(400, "bad_user", "Выберите другого получателя")
@@ -219,7 +213,7 @@ async def a_catalog(request):
     for c in _CAT["collections"]:
         cols.append({"id": c["id"], "title": c["title"], "emoji": c["emoji"], "regular": c["regular"],
                      "items": [{**i, "minted": min(made.get(i["slug"], 0), i["supply"])} for i in c["items"]]})
-    return J({"collections": cols, "left": await _actions_left(me), "limit": DAILY_LIMIT})
+    return J({"collections": cols})
 
 
 @api
@@ -254,15 +248,13 @@ async def a_send(request):
         raise FErr(400, "bad_gift", "Такого подарка нет")
     if to != me:                          # себе дарить можно — проверять некого
         await _check_target(me, to)
-    if await _actions_left(me) <= 0:
-        raise FErr(429, "limit", "Лимит подарков на сегодня исчерпан — попробуйте завтра")
     await C.ensure(me)
     iid = await mint(slug, me, to, note)
     if to != me:
         await F.notify(to, "gift", me)
         await chat_card(me, to, iid, "send")
     r = await P().fetchrow("SELECT * FROM forum_gift_items WHERE id=$1", iid)
-    return J({"item": _item_json(r), "left": await _actions_left(me)})
+    return J({"item": _item_json(r)})
 
 
 @api
@@ -271,8 +263,6 @@ async def a_transfer(request):
     d = await jbody(request)
     iid, to = to_int(d.get("item_id")), to_int(d.get("to"))
     await _check_target(me, to)
-    if await _actions_left(me) <= 0:
-        raise FErr(429, "limit", "Лимит подарков на сегодня исчерпан — попробуйте завтра")
     slug = await P().fetchval("SELECT slug FROM forum_gift_items WHERE id=$1 AND owner_id=$2", iid, me)
     if (_CAT["items"].get(slug) or {}).get("regular"):
         raise FErr(400, "regular", "Обычный подарок нельзя передать")
@@ -285,7 +275,7 @@ async def a_transfer(request):
             await c.execute("INSERT INTO forum_gift_log(item_id,from_id,to_id,kind) VALUES($1,$2,$3,'transfer')", iid, me, to)
     await F.notify(to, "gift", me)
     await chat_card(me, to, iid, "transfer")
-    return J({"ok": True, "left": await _actions_left(me)})
+    return J({"ok": True})
 
 
 @api
@@ -319,7 +309,7 @@ async def a_anim(request):
     return web.Response(body=data, content_type="application/json", headers={"Cache-Control": "public, max-age=604800"})
 
 
-PINS = 5    # мест в шапке профиля
+PINS = 10    # мест на обложке
 
 
 @api
@@ -338,9 +328,9 @@ async def a_pin(request):
                 slot = None
             elif slot is None:
                 busy = {x["pin"] for x in await c.fetch("SELECT pin FROM forum_gift_items WHERE owner_id=$1 AND pin IS NOT NULL", me)}
-                slot = next((i for i in range(PINS) if i not in busy), None)
-                if slot is None:
-                    raise FErr(409, "full", "Уже выставлено 5 подарков. Сначала уберите один")
+                if len(busy) >= PINS:
+                    raise FErr(409, "full", f"На обложке уже {PINS} подарков. Сначала уберите один")
+                slot = next(i for i in range(PINS) if i not in busy)
             await c.execute("UPDATE forum_gift_items SET pin=$2, hidden=CASE WHEN $3 THEN FALSE ELSE hidden END, pin_x=CASE WHEN $3 THEN pin_x END, pin_y=CASE WHEN $3 THEN pin_y END WHERE id=$1", iid, slot, on)
     return J({"pin": slot})
 
@@ -377,7 +367,7 @@ async def a_showcase(request):
     """Шапка профиля: выставленные подарки и баланс кварков (чужой — только если владелец открыл)."""
     me = request["fuid"]
     uid = to_int(request.query.get("id")) or me
-    rows = await P().fetch("SELECT * FROM forum_gift_items WHERE owner_id=$1 AND pin IS NOT NULL AND NOT hidden ORDER BY pin", uid)
+    rows = await P().fetch("SELECT * FROM forum_gift_items WHERE owner_id=$1 AND pin IS NOT NULL AND NOT hidden ORDER BY pin LIMIT 10", uid)
     public = (await F.get_privacy(uid))["show_coins"]
     coins = None
     if uid == me or public:

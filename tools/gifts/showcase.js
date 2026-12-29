@@ -74,10 +74,16 @@ function scPlace(el, box, b, x, y) {
   b.style.left = (p.x * 100) + '%'; b.style.top = (p.y * h) + 'px';
   b.dataset.x = p.x.toFixed(4); b.dataset.y = p.y.toFixed(4);
 }
+/* первые пять мест заданы в стилях; шестой и дальше, пока их не переставили, ложатся сеткой */
+function scDefault(el, box, b, pin) {
+  const k = pin - 5;
+  if (k >= 0) scPlace(el, box, b, .1 + (k % 6) * .16, .12 + (Math.floor(k / 6) % 6) * .15);
+}
 function scLayout(el, box, pins) {
   const apply = () => el.clientWidth && pins.forEach(g => {
     const b = box.querySelector(`[data-id="${g.id}"]`);
-    if (b && g.x != null && g.y != null) scPlace(el, box, b, g.x, g.y);
+    if (!b) return;
+    if (g.x != null && g.y != null) scPlace(el, box, b, g.x, g.y); else scDefault(el, box, b, g.pin);
   });
   apply();
   const ro = new ResizeObserver(() => { if (!el.clientWidth) return; if (!box.isConnected) ro.disconnect(); else if (!box.classList.contains('edit')) apply() });
@@ -118,6 +124,7 @@ function scEditor(el, box, pins) {
       if (a === 'reset') {
         pins.forEach(g => moved.set(g.id, null));
         box.querySelectorAll('.sc-pin').forEach(b => { b.style.left = b.style.top = '' });
+        pins.forEach(g => scDefault(el, box, box.querySelector(`[data-id="${g.id}"]`), g.pin));
         return;
       }
       if (a === 'save' && moved.size) {

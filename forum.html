@@ -5716,75 +5716,59 @@ window.bzSettle = box => {
     } catch (e) { stop(img) }
   }
 
-  /* ── меню и профиль: кадр рисуется один раз и ложится в кэш, дальше это просто копирование картинки ── */
-  const S = 144, FPS = 20, CACHE = 15;
-  const cache = new Map(), tiles = new Map();   // slug -> кадры, img -> холст на плитке
-  let raf = 0, last = 0, hold = 0, turn = 0;
-  addEventListener('scroll', () => { hold = performance.now() + 200 }, { capture: true, passive: true });   // при прокрутке новые кадры не считаем
+  /* ── меню и обложка: живой SVG (canvas-рендер lottie белил полупрозрачные градиенты, например колпак розы).
+     Все плитки ведёт один цикл по часам: не успели — пропускаем кадры, а не замедляем. На слабом телефоне
+     одновременно оживает меньше подарков, остальные остаются картинкой ── */
+  const FPS = 30, GRID_MAX = 10, GRID_MIN = 2;
+  const tiles = new Map();                      // img -> {box, anim, ready, t0}
+  let raf = 0, last = 0, hold = 0, limit = 6, avg = 1000 / FPS, calm = 0;
+  addEventListener('scroll', () => { hold = performance.now() + 150 }, { capture: true, passive: true });   // при прокрутке кадры не трогаем
 
-  const drop = s => { s.anim && s.anim.destroy(); s.host && s.host.remove(); s.anim = s.host = null };
-  function source(slug) {
-    let s = cache.get(slug);
-    if (s) { cache.delete(slug); cache.set(slug, s); return }
-    cache.set(slug, s = { frames: [], n: 0, done: 0 });
-    Promise.all([load(), data_.get(slug) || api('/gifts/anim/' + slug).then(j => (data_.set(slug, j), j))]).then(([lottie, data]) => {
-      if (cache.get(slug) !== s) return;
-      const host = s.host = document.createElement('div');
-      host.style.cssText = `position:fixed;left:-999px;top:0;width:${S}px;height:${S}px;visibility:hidden`;
-      document.body.appendChild(host);
-      s.anim = lottie.loadAnimation({ container: host, renderer: 'canvas', loop: false, autoplay: false,
-        animationData: JSON.parse(JSON.stringify(data)), rendererSettings: { dpr: 1, clearCanvas: true } });
-    }).catch(() => { drop(s); cache.delete(slug) });
-    const used = new Set([...tiles.values()].map(x => x.slug));
-    for (const [k, v] of cache) { if (cache.size <= CACHE) break; if (k !== slug && !used.has(k)) { drop(v); cache.delete(k) } }
+  function off(img, x) {
+    x.anim && x.anim.destroy(); x.box && x.box.remove();
+    x.anim = x.box = null; x.ready = x.loading = false; x.gen++; img.style.visibility = '';
   }
-  function render(s, i) {
-    s.anim.goToAndStop(Math.floor(i * s.step), true);
-    const c = document.createElement('canvas'); c.width = c.height = S;
-    c.getContext('2d').drawImage(s.host.querySelector('canvas'), 0, 0, S, S);
-    s.frames[i] = c;
-    if (++s.done === s.n) drop(s);              // все кадры готовы — lottie больше не нужен
-    return c;
+  async function on(img, x) {
+    const gen = ++x.gen; x.loading = true;
+    try {
+      const slug = img.dataset.bsrc.split('/gifts/img/')[1].split('?')[0];
+      const [lottie, data] = await Promise.all([load(), data_.get(slug) || api('/gifts/anim/' + slug).then(j => (data_.set(slug, j), j))]);
+      if (x.gen !== gen || !img.isConnected || !img.offsetWidth) { if (x.gen === gen) x.loading = false; return }
+      const box = x.box = document.createElement('div');
+      box.style.cssText = `position:absolute;pointer-events:none;border-radius:12px;${img.closest('.ggrid') && !img.closest('.bd') && !img.closest('.reg') ? 'background:rgba(0,0,0,.25);' : ''}left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px`;
+      img.after(box);
+      x.anim = lottie.loadAnimation({ container: box, renderer: 'svg', loop: true, autoplay: false, animationData: JSON.parse(JSON.stringify(data)) });
+      const ready = () => { if (x.gen !== gen) return; x.ready = true; x.t0 = performance.now(); img.style.visibility = 'hidden' };
+      if (x.anim.isLoaded) ready(); else x.anim.addEventListener('DOMLoaded', ready);
+    } catch (e) { off(img, x); x.failed = true }
   }
   function tick(t) {
     raf = tiles.size ? requestAnimationFrame(tick) : 0;
-    if (t - last < 1000 / FPS - 4) return;
+    const dt = t - last;
+    if (dt < 1000 / FPS - 4) return;
     last = t;
-    const t0 = performance.now(), list = [...tiles];
-    for (let k = 0; k < list.length; k++) {
-      const [img, x] = list[(k + turn) % list.length], s = cache.get(x.slug);
-      if (!s) continue;
-      if (!s.n) {                               // lottie разбирает файл не мгновенно — ждём, иначе закэшируем пустые кадры
-        if (!s.anim || !s.anim.isLoaded) continue;
-        s.step = s.anim.frameRate / FPS;
-        s.n = Math.max(1, Math.floor(s.anim.totalFrames / s.step));
-      }
-      const i = x.i % s.n;
-      let fr = s.frames[i];
-      if (!fr) {
-        const now = performance.now();
-        if (now < hold || now - t0 > 8 || !s.anim) continue;   // не больше ~8 мс расчётов за тик
-        try { fr = render(s, i) } catch (e) { drop(s); cache.delete(x.slug); continue }
-      }
-      x.ctx.clearRect(0, 0, S, S); x.ctx.drawImage(fr, 0, 0); x.i = i + 1;
-      if (!x.shown) { x.shown = true; x.cv.style.visibility = ''; img.style.visibility = 'hidden' }
+    if (t < hold) return;
+    if (dt < 500) avg = avg * .9 + dt * .1;     // долгие паузы (свернули приложение) не считаем
+    if (avg > 50 && limit > GRID_MIN) { limit--; avg = 1000 / FPS; calm = 0 }
+    else if (avg < 37 && ++calm > 60 && limit < GRID_MAX) { limit++; calm = 0 }
+    const all = [...tiles], menu = all.filter(([i]) => i.closest('.gsheet')), act = menu.length ? menu : all;
+    const run = new Set(act.filter(([, x]) => !x.failed).slice(0, limit).map(([i]) => i));
+    let started = false;                        // не больше одной новой анимации за кадр
+    for (const [img, x] of all) {
+      if (!run.has(img)) { if (x.anim || x.loading) off(img, x); continue }
+      if (x.ready) x.anim.goToAndStop(Math.floor((t - x.t0) / 1000 * x.anim.frameRate) % Math.max(1, Math.floor(x.anim.totalFrames)), true);
+      else if (!x.anim && !x.loading && !started) { started = true; on(img, x) }
     }
-    turn++;
   }
   function gridStart(img) {
-    if (tiles.has(img) || !img.offsetWidth || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const slug = img.dataset.bsrc.split('/gifts/img/')[1].split('?')[0];
-    const cv = document.createElement('canvas'); cv.width = cv.height = S;
-    cv.style.cssText = `position:absolute;pointer-events:none;visibility:hidden;border-radius:12px;${img.closest('.ggrid') && !img.closest('.bd') ? 'background:rgba(0,0,0,.25);' : ''}left:${img.offsetLeft}px;top:${img.offsetTop}px;width:${img.offsetWidth}px;height:${img.offsetHeight}px`;
-    img.after(cv);
-    if (!tiles.size) { hold = performance.now() + 400; live.forEach((x, i) => { if (!i.closest('.gsheet')) x.anim && x.anim.pause() }) }   // даём меню выехать
-    tiles.set(img, { slug, cv, ctx: cv.getContext('2d'), i: 0 });
-    source(slug);
+    if (tiles.has(img) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    tiles.set(img, { gen: 0 });
+    if (tiles.size === 1) { hold = performance.now() + 300; live.forEach((x, i) => { if (!i.closest('.gsheet')) x.anim && x.anim.pause() }) }   // даём меню выехать
     if (!raf) raf = requestAnimationFrame(tick);
   }
   function gridStop(img) {
     const x = tiles.get(img); if (!x) return;
-    tiles.delete(img); x.cv.remove(); img.style.visibility = '';
+    off(img, x); tiles.delete(img);
     if (!tiles.size) live.forEach(v => v.anim && v.anim.play());
   }
 
@@ -5793,7 +5777,7 @@ window.bzSettle = box => {
     const i = e.target;
     if (!e.isIntersecting) { stop(i); gridStop(i) }   // ушёл с экрана — освобождаем место
     else if (i.closest('.ggrid,.sc-pins')) gridStart(i);
-    else start(i);
+    else if (!i.closest('.sc-nft')) start(i);   // мини-значки в профиле — картинкой
   }));
   const each = (n, fn) => { if (n.nodeType !== 1) return; if (n.matches(SEL)) fn(n); else n.querySelectorAll(SEL).forEach(fn) };
   new MutationObserver(list => {
@@ -5956,10 +5940,16 @@ function scPlace(el, box, b, x, y) {
   b.style.left = (p.x * 100) + '%'; b.style.top = (p.y * h) + 'px';
   b.dataset.x = p.x.toFixed(4); b.dataset.y = p.y.toFixed(4);
 }
+/* первые пять мест заданы в стилях; шестой и дальше, пока их не переставили, ложатся сеткой */
+function scDefault(el, box, b, pin) {
+  const k = pin - 5;
+  if (k >= 0) scPlace(el, box, b, .1 + (k % 6) * .16, .12 + (Math.floor(k / 6) % 6) * .15);
+}
 function scLayout(el, box, pins) {
   const apply = () => el.clientWidth && pins.forEach(g => {
     const b = box.querySelector(`[data-id="${g.id}"]`);
-    if (b && g.x != null && g.y != null) scPlace(el, box, b, g.x, g.y);
+    if (!b) return;
+    if (g.x != null && g.y != null) scPlace(el, box, b, g.x, g.y); else scDefault(el, box, b, g.pin);
   });
   apply();
   const ro = new ResizeObserver(() => { if (!el.clientWidth) return; if (!box.isConnected) ro.disconnect(); else if (!box.classList.contains('edit')) apply() });
@@ -6000,6 +5990,7 @@ function scEditor(el, box, pins) {
       if (a === 'reset') {
         pins.forEach(g => moved.set(g.id, null));
         box.querySelectorAll('.sc-pin').forEach(b => { b.style.left = b.style.top = '' });
+        pins.forEach(g => scDefault(el, box, box.querySelector(`[data-id="${g.id}"]`), g.pin));
         return;
       }
       if (a === 'save' && moved.size) {
@@ -7275,7 +7266,7 @@ const GIFT = {
     const list = ()=>{ const cols = cat.collections.filter(c=>!!c.regular === !nft);
       if(ci >= cols.length) ci = 0;
       const items = cols.flatMap((c,i)=>!nft || i === ci ? c.items : []);
-      box.innerHTML = `<div class="sh-m">Подарок для ${esc(u.name)}</div><div class="gkind"><button class="tab ${nft?'':'on'}" data-k="0">Обычные</button><button class="tab ${nft?'on':''}" data-k="1">NFT</button></div>${nft?`<div class="gtabs">${cols.map((c,i)=>`<button class="tab ${i === ci?'on':''}" data-c="${i}">${c.emoji} ${esc(c.title)}</button>`).join('')}</div>`:''}<div class="ggrid">${items.map(it=>{ if(it.regular) return gTile(it,'◈ '+it.price); const out = it.minted >= it.supply; return gTile(it,out?'Тираж закончился':gnum(it.minted)+' из '+gnum(it.supply),out?'out':'') }).join('')}</div><div class="gleft">Осталось отправок сегодня: ${cat.left} из ${cat.limit}</div>`;
+      box.innerHTML = `<div class="sh-m">Подарок для ${esc(u.name)}</div><div class="gkind"><button class="tab ${nft?'':'on'}" data-k="0">Обычные</button><button class="tab ${nft?'on':''}" data-k="1">NFT</button></div>${nft?`<div class="gtabs">${cols.map((c,i)=>`<button class="tab ${i === ci?'on':''}" data-c="${i}">${c.emoji} ${esc(c.title)}</button>`).join('')}</div>`:''}<div class="ggrid">${items.map(it=>{ if(it.regular) return gTile(it,'◈ '+it.price); const out = it.minted >= it.supply; return gTile(it,out?'Тираж закончился':gnum(it.minted)+' из '+gnum(it.supply),out?'out':'') }).join('')}</div>`;
       $$('[data-k]',box).forEach(b=>b.onclick = ()=>{ nft = b.dataset.k === '1'; ci = 0; list() });
       $$('[data-c]',box).forEach(b=>b.onclick = ()=> { ci = +b.dataset.c ; list() } ) ;
       $$('.gtile',box).forEach(t=>t.onclick = ()=>detail(cat.collections.flatMap(c=>c.items).find(i=>i.slug === t.dataset.slug))) } ;
