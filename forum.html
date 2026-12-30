@@ -5788,7 +5788,7 @@ window.bzSettle = box => {
   }).observe(document.documentElement, { childList: true, subtree: true });
 })();
 /* ===== Кварки и приглашения ===== */
-const COIN_KIND = { welcome:'Подарок за знакомство', daily:'Ежедневный бонус', ref:'Друг присоединился', invited:'Бонус по приглашению', milestone:'Пять друзей', premium:'BAZAR Premium', gift:'Подарок', dev:'От разработчика' };
+const COIN_KIND = { transfer_in:'Перевод вам', transfer_out:'Ваш перевод', welcome:'Подарок за знакомство', daily:'Ежедневный бонус', ref:'Друг присоединился', invited:'Бонус по приглашению', milestone:'Пять друзей', premium:'BAZAR Premium', gift:'Подарок', dev:'От разработчика' };
 const PLAN_NAME = { m1:'1 месяц', m3:'3 месяца', y1:'1 год' };
 /* 1 кварк, 2 кварка, 5 кварков */
 const bz = n => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? 'кварков' : b === 1 ? 'кварк' : b > 1 && b < 5 ? 'кварка' : 'кварков' };
@@ -11299,6 +11299,489 @@ async function maButton() {
   b.style.cssText = 'position:fixed;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:60' ; b.onclick = ()=> maOpen(id,app) ; document.body.appendChild(b) }
 addEventListener('hashchange',()=> maButton().catch(()=>{})) ;
 setTimeout(()=> maButton().catch(()=>{}),1500) ;
+const BZBridge = (() => {
+  // только белый список: кварки, подарки, Premium, NFT, вход и админка сюда не входят
+  const ALLOW = {
+    feed: { GET: '/me /user /feed /post /search /notifs /stories /music/search /music/get /gifs/mine /gifs/search', POST: '/post /post/edit /post/delete /like /bookmark /comment /comment/edit /comment/delete /follow /me/update /notifs/read' },
+    chats: { GET: '/chats /messages /groups/info /groups/messages /groups/members /groups/find', POST: '/messages /messages/react /groups/send /groups/msg/react /groups/join /groups/leave /typing /chats/pref' }
+  };
+  const perms = code => ((code.match(/@permissions[ \t]+(.+)/) || [])[1] || '').split(/[,\s]+/).filter(x => Object.hasOwn(ALLOW, x));
+  const warn = p => { const s = perms(p.code); return s.length ? `<b>Плагин получит доступ: ${s.map(x => x === 'chats' ? 'читать ваши переписки и писать от вашего имени' : 'читать ленту и действовать в профиле').join('; ')}. Он может передать прочитанное посторонним.</b>` : ''; };
+  let hits = [];
+  async function call(p, m, frame) {
+    let value;
+    try {
+      const { m: method, p: path, b } = m.data || {};
+      const match = /^(\/[a-z_\/]+)(\?[\w=&%.\-]*)?$/.exec(String(path));
+      if (!match || !['GET', 'POST'].includes(method) || !perms(p.code).filter(s => !(p.deny || []).includes(s)).some(s => ALLOW[s][method].split(' ').includes(match[1]))) throw new Error('Плагину это запрещено');
+      hits = hits.filter(t => Date.now() - t < 10000);
+      if (hits.push(Date.now()) > 30) throw new Error('Слишком много запросов');
+      if (method === 'POST' && /delete|leave|me\/update/.test(match[1]) && !await confirmBox(`Плагин «${p.name}» хочет выполнить ${match[1]}. Разрешить?`)) throw new Error('Отклонено');
+      value = { ok: true, data: await api(path, method === 'POST' ? { method, body: b || {} } : {}) };
+    } catch (e) { value = { ok: false, error: e.message }; }
+    if (frame.isConnected) frame.contentWindow.postMessage({ id: m.id, value }, '*');
+  }
+  const load = async url => (await api('/plugins/fetch', { method: 'POST', body: { url } })).code;
+  const icon = p => {
+    const m = p.code.match(/@icon[ \t]+(data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+\/=]+)/);
+    return m ? `<img src="${m[1]}" alt="" width="48" height="48" style="border-radius:12px;object-fit:cover;align-self:flex-start">` : '';
+  };
+  const shrink = async file => {
+    const img = await createImageBitmap(file), c = document.createElement('canvas'), side = Math.min(img.width, img.height);
+    c.width = c.height = 96;
+    c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 96, 96);
+    return c.toDataURL('image/webp', 0.8);
+  };
+  // то же, что сборка из репозитория, но из файлов с устройства: шапка не обязательна
+  const fromFiles = async list => {
+    if (list.length === 1 && /\.zip$/i.test(list[0].name)) { const form = new FormData(); form.append('file', list[0]); return api('/plugins/repo', { method: 'POST', form }); }
+    if (list.length > 20 || list.reduce((n, f) => n + f.size, 0) > 150000) throw new Error('Не больше 20 файлов и 150 КБ');
+    const js = [], css = [];
+    for (const f of [...list].sort((a, b) => a.name.localeCompare(b.name))) {
+      if (!/\.(js|css|txt)$/i.test(f.name)) throw new Error('Нужны файлы .js или .css: ' + f.name);
+      (/\.css$/i.test(f.name) ? css : js).push(await f.text());
+    }
+    if (css.length) js.unshift(`bazar.theme(${JSON.stringify(css.join('\n'))});`);
+    const code = js.join('\n;\n'), meta = {};
+    for (const [, k, v] of code.matchAll(/\/\/\s*@(id|name|version|author|description|permissions)[ \t]+(.+)/g)) meta[k] ??= v.trim();
+    return { code, meta: { name: list[0].name.replace(/\.\w+$/, ''), version: '1.0', author: 'я', ...meta }, icon: (code.match(/@icon[ \t]+(data:\S+)/) || [])[1] };
+  };
+  const idOf = name => 'file-' + [...name].reduce((h, c) => (h * 33 ^ c.codePointAt(0)) >>> 0, 5381).toString(36);
+  function repoForm(box, offer) {
+    box.style.cssText = 'display:flex;flex-direction:column;gap:10px';
+    box.innerHTML = `<div class="sec">Собрать плагин</div>
+      <input class="inp" type="url" placeholder="https://github.com/имя/репозиторий">
+      <input class="inp" maxlength="60" placeholder="Название (необязательно)">
+      <label class="btn ghost"><span>Или выбрать файлы с кодом</span><input type="file" accept=".js,.css,.txt,.zip" multiple hidden></label>
+      <label class="btn ghost">Выбрать картинку<input type="file" accept="image/*" hidden></label>
+      <button class="btn" type="button">Собрать плагин</button>`;
+    const [url, name, src, file] = box.querySelectorAll('input'), button = box.querySelector('button');
+    file.onchange = () => { file.parentNode.firstChild.textContent = file.files[0] ? 'Картинка выбрана' : 'Выбрать картинку'; };
+    src.onchange = () => { src.parentNode.firstChild.textContent = src.files.length ? 'Выбрано файлов: ' + src.files.length : 'Или выбрать файлы с кодом'; };
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        const d = src.files.length ? await fromFiles([...src.files]) : await api('/plugins/repo', { method: 'POST', body: { url: url.value.trim() } });
+        const meta = { ...d.meta, name: name.value.replace(/\s+/g, ' ').trim() || d.meta.name };
+        meta.id ??= idOf(meta.name);
+        meta.icon = file.files[0] ? await shrink(file.files[0]) : d.icon;
+        const head = Object.entries(meta).filter(([, v]) => v).map(([k, v]) => `// @${k} ${v}`).join('\n');
+        offer(`// ==BazarPlugin==\n${head}\n// ==/BazarPlugin==\n${d.code}`);
+      } catch (e) { toast(e.message, 1); }
+      button.disabled = false;
+    };
+  }
+  return { call, warn, load, icon, repoForm };
+})();
+const BZStore = (() => {
+  const META = 'bazar_plugins_sync', pending = {}, buttons = {};
+  const access = code => ((code.match(/@permissions[ \t]+(.+)/) || [])[1] || '').split(/[,\s]+/).filter(x => x === 'feed' || x === 'chats');
+  const meta = () => { try { return JSON.parse(localStorage.getItem(META)) || {}; } catch (e) { return {}; } };
+  const remember = m => { try { localStorage.setItem(META, JSON.stringify(m)); } catch (e) {} };
+
+  // выполняется у плагина: в рамке (браузер) или в Worker (приложение)
+  function sdk() {
+    const worker = typeof document === 'undefined';
+    const up = (bzp, data, id) => worker ? postMessage({ bzp, data, id }) : parent.postMessage({ bzp, data, id }, '*');
+    let n = 0; const wait = {}, clicks = [];
+    addEventListener('message', e => {
+      if (!worker && e.source !== parent) return;
+      const d = e.data || {};
+      if (d.click !== undefined) { if (clicks[d.click]) clicks[d.click](d.chat); }
+      else if (wait[d.id]) { wait[d.id](d.value); delete wait[d.id]; }
+    });
+    const ask = (type, data) => new Promise(ok => { wait[++n] = ok; up(type, data, n); });
+    globalThis.bazar = {
+      toast: t => up('toast', String(t)), theme: css => up('theme', String(css)), api: (m, p, b) => ask('api', { m, p, b }),
+      chatButton: (label, fn) => up('button', { i: clicks.push(fn) - 1, label: String(label) }),
+      storage: { get: k => ask('get', { k: String(k) }), set: (k, v) => ask('set', { k: String(k), v }) }
+    };
+  }
+  // В APK мост Java виден в любой рамке, но не в Worker: поэтому код плагина идёт только в Worker
+  function workerDoc(code) {
+    const src = JSON.stringify('(' + sdk + ')();\n' + code).replace(/</g, '\\u003c');
+    return `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:">
+<script>const w=new Worker(URL.createObjectURL(new Blob([${src}],{type:'text/javascript'})));w.onmessage=e=>parent.postMessage(e.data,'*');onmessage=e=>{if(e.source===parent)w.postMessage(e.data)}<\/script>`;
+  }
+
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;right:10px;bottom:84px;z-index:40;display:none;flex-direction:column;gap:6px;align-items:flex-end';
+  const show = () => { if (!bar.isConnected) document.body.append(bar); bar.style.display = location.hash.startsWith('#/c/') ? 'flex' : 'none'; };
+  addEventListener('hashchange', show);
+  function button(p, d, frame) {
+    const list = buttons[p.id] ||= [];
+    if (list.length >= 3) return;
+    const b = document.createElement('button');
+    b.className = 'btn sm';
+    b.textContent = String(d.label).slice(0, 30) + ' · ' + p.name.slice(0, 20);
+    b.onclick = () => {
+      const chats = access(p.code).includes('chats') && !(p.deny || []).includes('chats');
+      frame.contentWindow.postMessage({ click: d.i, chat: chats ? location.hash.slice(4) : null }, '*');
+    };
+    list.push(b); bar.append(b); show();
+  }
+  const unbutton = id => { (buttons[id] || []).forEach(b => b.remove()); delete buttons[id]; };
+
+  const permButtons = (p, i) => access(p.code).map(x => `<button class="btn sm ghost" data-a="perm:${x}" data-i="${i}">${x === 'chats' ? 'Переписки' : 'Лента'}: ${(p.deny || []).includes(x) ? 'запрещено' : 'разрешено'}</button>`).join('');
+  const flip = (p, x) => { const d = p.deny || []; p.deny = d.includes(x) ? d.filter(y => y !== x) : [...d, x]; };
+  const stamp = (found, list) => {
+    const old = list.find(p => p.id === found.id);
+    if (old && old.deny) found.deny = old.deny;
+    if (pending[found.id]) found.store = pending[found.id];
+    delete pending[found.id];
+  };
+
+  let timer;
+  function changed(list) {
+    clearTimeout(timer);
+    remember({ ...meta(), dirty: true });
+    timer = setTimeout(async () => {
+      try { const r = await api('/plugins/sync', { method: 'POST', body: { list } }); remember({ uid: r.uid, ts: r.ts }); } catch (e) {}
+    }, 800);
+  }
+  async function boot({ get, put }) {
+    try {
+      const r = await api('/plugins/sync'), m = meta();
+      if (r.ts && (m.uid !== r.uid || (r.ts > m.ts && !m.dirty))) { put(r.list); remember({ uid: r.uid, ts: r.ts }); }
+      else if (get().length && (!m.uid || (m.uid === r.uid && m.dirty))) changed(get());
+      // автообновление: само только без доступа к данным, остальное подтверждает человек
+      const { items } = await api('/plugins/store'), list = get(), manual = [];
+      let updated = 0;
+      for (const p of list) {
+        const s = items.find(x => x.id === p.id);
+        if (!p.store || !s || s.rev <= p.store) continue;
+        const { code, rev } = await api('/plugins/store?id=' + encodeURIComponent(p.id));
+        if (access(code).length) { manual.push(p.name); continue; }
+        Object.assign(p, { code, store: rev, version: (code.match(/@version[ \t]+(.+)/) || [])[1] || p.version });
+        updated++;
+      }
+      if (updated) { put(list); changed(list); }
+      if (manual.length) toast('Есть обновления в магазине: ' + manual.join(', '));
+    } catch (e) {}
+  }
+
+  async function view(el, offer, installed, body) {
+    try {
+      const d = await api('/plugins/store', body ? { method: 'POST', body } : {});
+      el.innerHTML = `<div class="sec">Магазин плагинов</div>${d.items.map((x, i) => `<div><b>${esc(x.name)}</b><br><small>${esc(x.about)}</small></div>
+        <button class="btn sm" data-get="${i}">Установить</button>${x.mine ? ` <button class="btn sm ghost" data-del="${i}">Убрать из магазина</button>` : ''}`).join('') || '<small>Пока пусто</small>'}
+        ${installed.map((p, i) => `<button class="btn ghost" data-pub="${i}">Опубликовать «${esc(p.name)}»</button>`).join('')}`;
+      el.querySelectorAll('[data-get]').forEach(b => b.onclick = async () => {
+        const x = d.items[b.dataset.get];
+        try { const r = await api('/plugins/store?id=' + encodeURIComponent(x.id)); pending[x.id] = r.rev; offer(r.code); } catch (e) { toast(e.message, 1); }
+      });
+      el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => view(el, offer, installed, { delete: d.items[b.dataset.del].id }));
+      el.querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => {
+        if (await confirmBox('Опубликовать? Код увидят все.')) view(el, offer, installed, { code: installed[b.dataset.pub].code });
+      });
+    } catch (e) { toast(e.message, 1); }
+  }
+  return { sdk, workerDoc, button, unbutton, permButtons, flip, stamp, changed, boot, view };
+})();
+const BZPay = (() => {
+  const wrap = 'padding:16px;display:flex;flex-direction:column;gap:10px';
+  async function pay(el, body) {
+    try {
+      const d = await api('/pay', body ? { method: 'POST', body } : {});
+      el.innerHTML = `<div style="${wrap}"><div class="sec">Баланс: ${d.balance} кварков</div>
+        <input class="inp" name="to" placeholder="@юзернейм"><input class="inp" name="amount" type="number" min="1" placeholder="Сумма">
+        <input class="inp" name="note" maxlength="200" placeholder="За что (для счёта)">
+        <button class="btn" data-a="send">Перевести</button><button class="btn ghost" data-a="bill">Выставить счёт</button>
+        <div class="sec">Открытые счета</div>${d.bills.map(b => `<div>${b.mine ? 'Вы ждёте от' : 'Счёт от'} ${esc(b.name)}: <b>${b.amount}</b> ${esc(b.note)}</div>
+        ${b.mine ? '' : `<button class="btn sm" data-a="pay" data-id="${b.id}">Оплатить ${b.amount}</button>`}<button class="btn sm ghost" data-a="cancel" data-id="${b.id}">${b.mine ? 'Отменить' : 'Отклонить'}</button>`).join('') || '<small>Нет</small>'}</div>`;
+      el.querySelectorAll('[data-a]').forEach(x => x.onclick = async () => {
+        const v = n => el.querySelector(`[name=${n}]`).value.trim(), act = x.dataset.a;
+        if (act === 'send' && !await confirmBox(`Перевести ${v('amount')} кварков пользователю ${v('to')}?`)) return;
+        if (act === 'pay' && !await confirmBox(x.textContent + ' кварков?')) return;
+        x.disabled = true;
+        pay(el, { act, to: v('to'), amount: v('amount'), note: v('note'), id: x.dataset.id });
+      });
+    } catch (e) { toast(e.message, 1); if (body) pay(el); }
+  }
+  async function catalog(el, body) {
+    try {
+      const d = await api('/catalog', body ? { method: 'POST', body } : {});
+      el.innerHTML = `<div style="${wrap}"><div class="sec">Каталог ботов</div>${d.bots.map(b => `<div><b>${esc(b.title)}</b> @${esc(b.username)}<br><small>${esc(b.about)}</small></div>
+        <button class="btn sm" data-href="#/c/${b.id}">Открыть</button>${b.mine ? `<button class="btn sm ghost" data-id="${b.id}" data-on="${b.on ? '' : 1}">${b.on ? 'Убрать из каталога' : 'Добавить в каталог'}</button>` : ''}`).join('') || '<small>Пока пусто</small>'}</div>`;
+      el.querySelectorAll('[data-on]').forEach(x => x.onclick = () => catalog(el, { id: x.dataset.id, on: !!x.dataset.on }));
+    } catch (e) { toast(e.message, 1); }
+  }
+  return { pay, catalog };
+})();
+const NFTM = (() => {
+  const lite = localStorage.getItem('bazar_lite') ?? ((navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4 ? '1' : '0');
+  document.documentElement.classList.toggle('lite', lite === '1');
+  const st = document.createElement('style');
+  st.textContent = `html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;box-shadow:none!important}html.lite #nyFx{display:none}
+  .crow{content-visibility:auto;contain-intrinsic-size:auto 64px}.nftg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.nftc{content-visibility:auto;contain-intrinsic-size:auto 230px;display:flex;flex-direction:column;gap:6px}.nftc img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px}`;
+  document.head.appendChild(st);
+  async function view(el, tab = 'market') {
+    el.innerHTML = `${head('Рынок NFT')}<div style="padding:0 16px 90px;display:flex;flex-direction:column;gap:12px">
+      <div class="pr-pick" style="padding:0" id="nTabs"></div>
+      ${tab === 'mine' ? `<input class="inp" id="nTitle" maxlength="40" placeholder="Название"><input type="file" id="nFile" accept="image/gif"><button class="btn" id="nMake">Создать за 1000 кварков</button><small>Сначала проверит модератор. Если отклонит, кварки вернутся.</small>` : ''}
+      <div class="nftg" id="nGrid"></div><button class="btn ghost" id="nMore" hidden>Показать ещё</button>
+      <button class="btn sm ghost" id="nLite">Режим для слабых телефонов: ${document.documentElement.classList.contains('lite') ? 'вкл' : 'выкл'}</button></div>`;
+    const q = s => el.querySelector(s), grid = q('#nGrid');
+    let off = 0, playing = null;
+    const run = async fn => { try { await fn(); } catch (e) { toast(e.message, 1); } };
+    const post = (path, body) => api('/nft/' + path, { method: 'POST', body });
+    const tabs = mod => {
+      q('#nTabs').innerHTML = [['market', 'Рынок'], ['mine', 'Мои'], ...(mod ? [['mod', 'Модерация']] : [])]
+        .map(([k, t]) => `<button class="btn sm ${k === tab ? '' : 'ghost'}" data-t="${k}">${t}</button>`).join('');
+      q('#nTabs').querySelectorAll('[data-t]').forEach(b => b.onclick = () => view(el, b.dataset.t));
+    };
+    const still = () => { if (playing) { playing.src = playing.dataset.s; playing = null; } };
+    const card = n => {
+      const c = document.createElement('div'); c.className = 'nftc';
+      const status = { wait: 'На модерации', ok: n.price ? n.price + ' кварков' : 'Не продаётся', no: 'Отклонён' }[n.status];
+      c.innerHTML = `<img loading="lazy" decoding="async" alt="" src="${BASE + n.q}" data-s="${BASE + n.q}"><b>${esc(n.title)}</b><small>${status}</small>`;
+      const img = c.querySelector('img');
+      img.onclick = () => { const same = playing === img; still(); if (!same) { img.src = BASE + n.q + '&gif=1'; playing = img; } };
+      const btn = (text, fn) => { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = text; b.onclick = () => run(async () => { b.disabled = true; try { if (await fn() !== false) view(el, tab); } finally { b.disabled = false; } }); c.appendChild(b); };
+      if (tab === 'mod') { btn('Одобрить', () => post('moderate', { id: n.id, ok: true })); btn('Отклонить', () => post('moderate', { id: n.id, ok: false })); }
+      else if (!n.mine) btn('Купить', async () => { if (!await confirmBox(`Купить «${n.title}» за ${n.price} кварков?`)) return false; await post('buy', { id: n.id, price: n.price }); });
+      else if (n.status === 'ok') {
+        if (n.price) btn('Снять с продажи', () => post('price', { id: n.id, price: 0 }));
+        else { const i = document.createElement('input'); i.className = 'inp'; i.type = 'number'; i.min = 1; i.placeholder = 'Цена'; c.appendChild(i); btn('Продать', async () => { if (!(+i.value > 0)) return false; await post('price', { id: n.id, price: +i.value }); }); }
+      }
+      grid.appendChild(c);
+    };
+    const load = () => run(async () => {
+      const d = await api(`/nft/list?tab=${tab}&offset=${off}`, { bg: true });
+      tabs(d.mod); d.items.forEach(card); off += d.items.length;
+      q('#nMore').hidden = d.items.length < 20;
+      if (!off) grid.textContent = { market: 'Пока никто ничего не продаёт.', mine: 'У вас пока нет NFT. Выберите GIF выше.', mod: 'Очередь пуста.' }[tab];
+    });
+    q('#nMore').onclick = load;
+    q('#nLite').onclick = () => { localStorage.setItem('bazar_lite', document.documentElement.classList.toggle('lite') ? '1' : '0'); view(el, tab); };
+    if (tab === 'mine') q('#nMake').onclick = () => run(async () => {
+      const file = q('#nFile').files[0], title = q('#nTitle').value.trim();
+      if (!file || !title) return toast('Выберите GIF и впишите название', 1);
+      if (!await confirmBox('Списать 1000 кварков и отправить на модерацию?')) return;
+      const form = new FormData(); form.append('title', title); form.append('file', file);
+      q('#nMake').disabled = true;
+      try { await api('/nft/create', { method: 'POST', form }); toast('Отправлено на модерацию'); view(el, tab); } finally { q('#nMake').disabled = false; }
+    });
+    await load();
+  }
+  return { view };
+})();
+const HOSTM = (() => {
+  const PICK = '<input type="file" accept=".py,.js,.zip"><input class="inp" data-repo placeholder="или ссылка https://github.com/имя/репозиторий">';
+  const source = box => ({ file: box.querySelector('[type=file]').files[0], repo: box.querySelector('[data-repo]').value.trim() });
+  async function deploy(id, src) {
+    const form = new FormData(); form.append('bot_id', id);
+    if (src.repo) form.append('repo', src.repo); else form.append('file', src.file);
+    await api('/hosting/upload', { method: 'POST', form });
+  }
+  // команды для своего сервера; ссылку подставляем, только если в ней нет опасных для терминала символов
+  function commands(base, b, repo) {
+    const safe = /^https:\/\/github\.com\/[\w-]+\/[\w.-]+\/?$/.test(repo);
+    const get = safe ? `git clone ${repo} bot-${b.id}` : `unzip bot.zip -d bot-${b.id}`;
+    const run = b.main.endsWith('.js') ? `[ -f package.json ] && npm install\nnohup node ${b.main} > bot.log 2>&1 &`
+      : `python3 -m venv .venv && . .venv/bin/activate\n[ -f requirements.txt ] && pip install -r requirements.txt\nnohup python ${b.main} > bot.log 2>&1 &`;
+    return `${get}\ncd bot-${b.id}\nexport BOT_TOKEN='${b.token}'\nexport BOT_API='${base}/forum/botapi/${b.token}'\n${run}\ntail -f bot.log`;
+  }
+  async function view(el) {
+    el.innerHTML = `${head('Хостинг ботов')}<div style="padding:0 16px 90px;display:flex;flex-direction:column;gap:10px"><small>Хостинг BAZAR: 1000 кварков за 30 дней. Загрузите файл, .zip или дайте ссылку на открытый репозиторий GitHub (в корне main.py, bot.py, main.js, bot.js или index.js). Либо запустите бота на своём сервере бесплатно. Токен в переменной BOT_TOKEN, адрес API в BOT_API.</small><div id="hList"></div></div>`;
+    const list = el.querySelector('#hList');
+    try {
+      const d = await api('/hosting', { bg: true });
+      list.textContent = d.on ? '' : 'Хостинг BAZAR пока не включён, но бота можно запустить на своём сервере.';
+      const add = document.createElement('div');
+      add.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:24px';
+      add.innerHTML = `<div class="sec">Новый бот</div><input class="inp" data-title placeholder="Название"><input class="inp" data-user placeholder="Юзернейм, в конце bot">${d.on ? PICK : ''}<button class="btn">Создать бота</button>`;
+      const go = add.querySelector('button');
+      go.onclick = async () => {
+        const title = add.querySelector('[data-title]').value.trim(), user = add.querySelector('[data-user]').value.trim().replace(/^@/, '');
+        const src = d.on ? source(add) : {};
+        if (!title || !user) return toast('Заполните название и юзернейм', 1);
+        go.disabled = true;
+        try {
+          const code = src.file || src.repo;
+          if (code && !await confirmBox('Создать бота и списать 1000 кварков за 30 дней хостинга?')) { go.disabled = false; return; }
+          const r = await api('/bots', { method: 'POST', body: { title, username: user } });
+          const bot = r.bots.find(x => x.username.toLowerCase() === user.toLowerCase());
+          try { if (code) await deploy(bot.id, src); }
+          catch (e) { toast('Бот создан, но код не запущен: ' + e.message, 1); return view(el); }
+          view(el);
+        } catch (e) { toast(e.message, 1); go.disabled = false; }
+      };
+      list.appendChild(add);
+      for (const b of d.bots) {
+        const box = document.createElement('div');
+        box.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-bottom:20px';
+        box.innerHTML = `<div class="sec">${esc(b.name)}</div><small>${b.paid ? (b.running ? 'Запущен' : 'Остановлен') + ', оплачен до ' + new Date(b.until * 1000).toLocaleDateString('ru') : 'Не оплачен'}</small>${d.on ? PICK : '<input class="inp" data-repo placeholder="Ссылка на репозиторий GitHub (необязательно)">'}`;
+        const log = document.createElement('pre');
+        log.style.cssText = 'white-space:pre-wrap;overflow:auto;max-height:200px';
+        const btn = (text, fn) => {
+          const x = document.createElement('button'); x.className = 'btn sm'; x.textContent = text; box.appendChild(x);
+          x.onclick = async () => { x.disabled = true; try { await fn(); } catch (e) { toast(e.message, 1); } x.disabled = false; };
+        };
+        const act = name => api('/hosting/act', { method: 'POST', body: { bot_id: b.id, act: name } });
+        btn('Команды для своего сервера', async () => {
+          const text = commands(d.base, b, box.querySelector('[data-repo]').value.trim());
+          log.textContent = text;
+          try { await navigator.clipboard.writeText(text); toast('Скопировано. Внутри токен, никому не показывайте'); } catch (e) {}
+        });
+        if (d.on) btn(b.paid ? 'Обновить код' : 'Запустить за 1000 кварков', async () => {
+          const src = source(box);
+          if (!src.file && !src.repo) return toast('Выберите файл или вставьте ссылку', 1);
+          if (!b.paid && !await confirmBox('Списать 1000 кварков за 30 дней хостинга?')) return;
+          await deploy(b.id, src); view(el);
+        });
+        if (b.until && d.on) {
+          if (b.paid) btn(b.running ? 'Остановить' : 'Запустить', async () => { await act(b.running ? 'stop' : 'start'); view(el); });
+          btn('Продлить на 30 дней', async () => { if (await confirmBox('Списать 1000 кварков?')) { await act('renew'); view(el); } });
+          btn('Логи', async () => { log.textContent = (await act('logs')).logs || 'Пусто'; });
+        }
+        if (b.until && d.on) {
+          const add = (tag, props) => box.appendChild(Object.assign(document.createElement(tag), props));
+          add('small', { textContent: 'Переменные окружения, по одной KEY=значение. Файлы сохраняйте в /data (до 20 МБ).' });
+          const env = add('textarea', { className: 'inp', value: b.env, placeholder: 'API_KEY=...' });
+          const label = add('label', { textContent: ' Автообновление из GitHub' });
+          const auto = Object.assign(document.createElement('input'), { type: 'checkbox', checked: b.auto, disabled: !b.repo });
+          label.prepend(auto);
+          btn('Сохранить и перезапустить', async () => { await api('/hosting/act', { method: 'POST', body: { bot_id: b.id, act: 'settings', env: env.value, auto: auto.checked } }); toast('Сохранено'); view(el); });
+          const cmd = add('input', { className: 'inp', placeholder: 'Терминал: например, ls /data', autocapitalize: 'off' });
+          btn('Выполнить', async () => { log.textContent = (await api('/hosting/act', { method: 'POST', body: { bot_id: b.id, act: 'term', cmd: cmd.value } })).out || 'Пусто'; });
+        }
+        box.appendChild(log); list.appendChild(box);
+      }
+    } catch (e) { toast(e.message, 1); }
+  }
+  return { view };
+})();
+/* Плагины: «Настройки → Плагины». Код плагина работает в iframe без allow-same-origin и не видит аккаунт.
+   Документация: PLUGINS.md и PLUGINS_AI.md в корне проекта. */
+const BZP = (() => {
+  const KEY = 'bazar_plugins', BOOT = 'bazar_plugins_boot', running = { } ;
+  const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)) ; return v == null ? d : v } catch (e) { return d } } ;
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) ; return true } catch (e) { return false } } ;
+  // В APK мост window.ExgNative виден из любого iframe, поэтому код плагинов там не запускается.
+  const native = () => !!(window.ExgNative || window.Capacitor) ;
+  const save = list => { const ok = write(KEY, list); BZStore.changed(list); return ok; };
+
+  function parse(code) {
+    if (code.length > 200000) throw new Error('Файл больше 200 000 символов') ;
+    const h = code.match(/==BazarPlugin==([\s\S]*?)==\/BazarPlugin==/) ;
+    if ( ! h) throw new Error('Нет шапки ==BazarPlugin==. Смотрите документацию') ;
+    const m = { } ;
+    h[1].replace(/@(\w+)[ \t]+(.+)/g, (_, k, v) => { m[k] = v.trim().slice(0, 200) } ) ;
+    if ( ! /^[a-z0-9-]{2,40}$/.test(m.id || '') || ! m.name) throw new Error('В шапке нужны @name и @id (латиница, цифры, дефис)') ;
+    return { id: m.id, name: m.name, version: m.version || '1.0', author: m.author || 'неизвестен', description: m.description || '', code, on: true } ;
+  }
+
+  function cleanCss(css) {
+    css = String(css) ;
+    return css.length > 30000 || /\\|url\s*\(|@import|@font-face|image-set|image\s*\(|src\s*\(|cross-fade/i.test(css) ? null : css ;
+  }
+
+  function stop(id) { if (running[id]) { running[id].stop() ; BZStore.unbutton(id); delete running[id] } }
+  function start(p) {
+    stop(p.id) ;
+    
+    write(BOOT, true) ;                       // если плагин повесит приложение, флаг останется и при запуске всё выключится
+    setTimeout(() => write(BOOT, false), 3000) ;
+    const box = document.createElement('div'), style = document.createElement('style'), f = document.createElement('iframe') ;
+    box.style.cssText = 'position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;visibility:hidden;background:var(--bg);color:var(--txt);padding-top:var(--safe-t)' ;
+    box.innerHTML = `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><button class="btn sm ghost" type="button">Закрыть</button><b>${esc(p.name)}</b></div><small style="display:block!important;padding:0 10px 8px;color:var(--dim)">Это экран плагина, а не BAZAR. Не вводите здесь пароли и коды.</small>` ;
+    const hide = () => { box.style.visibility = 'hidden' } ;
+    box.querySelector('button').onclick = hide ;
+    f.setAttribute('sandbox', 'allow-scripts') ;
+    f.title = p.name ; f.referrerPolicy = 'no-referrer' ;
+    f.style.cssText = 'flex:1;width:100%;border:0' ;
+    const css = getComputedStyle(document.documentElement), bg = css.getPropertyValue('--bg').trim(), txt = css.getPropertyValue('--txt').trim() ;
+    f.srcdoc = '<!doctype html><meta charset="utf-8">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:">' +
+      `<style>body{font:16px system-ui,sans-serif;background:${bg};color:${txt};margin:16px}button,input,textarea{font:inherit;padding:8px 12px}</style><body>` +
+      '<script>(' + BZStore.sdk + ')()<\/script><script>' + p.code.replace(/<\/script/gi, '<\\/script') + '\n<\/script>' ;
+    if (native()) f.srcdoc = BZStore.workerDoc(p.code);
+    let loads = 0, last = 0 ;
+    f.onload = () => { if ( ++ loads > 1) { stop(p.id) ; toast(p.name + ': плагин остановлен, он пытался открыть другую страницу', 1) } } ;
+    const onMessage = e => {
+      const m = e.data ;
+      if (e.source !== f.contentWindow || ! m || ! m.bzp) return ;
+      if (m.bzp === 'api') BZBridge.call(p, m, f) ;
+      if (m.bzp === 'button' && m.data) BZStore.button(p, m.data, f);
+      if (m.bzp === 'toast' && Date.now() - last > 1000) { last = Date.now() ; toast(p.name + ': ' + String(m.data).slice(0, 200)) }
+      if (m.bzp === 'theme') { const c = cleanCss(m.data) ; if (c === null) toast(p.name + ': стиль отклонён', 1) ; else style.textContent = c }
+      if ((m.bzp === 'get' || m.bzp === 'set') && m.data) {
+        const key = 'bazar_plugin_data_' + p.id, all = read(key, { } ) ;
+        let value ;
+        if (m.bzp === 'get') value = Object.prototype.hasOwnProperty.call(all, m.data.k) ? all[m.data.k] : null ;
+        else { all[m.data.k] = m.data.v ; value = JSON.stringify(all).length <= 50000 && write(key, all) }
+        f.contentWindow.postMessage( { id: m.id, value } , '*') ;
+      }
+    } ;
+    addEventListener('message', onMessage) ;
+    addEventListener('hashchange', hide) ;
+    box.appendChild(f) ; document.head.appendChild(style) ; document.body.appendChild(box) ;
+    running[p.id] = {
+      show: () => { box.style.visibility = 'visible' } ,
+      stop: () => { removeEventListener('message', onMessage) ; removeEventListener('hashchange', hide) ; box.remove() ; style.remove() }
+    } ;
+  }
+
+  function view(el, found) {
+    const list = read(KEY, []), doc = (kind, file, text) =>
+      `<a class="btn ghost" href="${BASE}/forum/api/plugins/docs/${kind}" download="${file}">${text}</a>` ;
+    el.innerHTML = `${head('Плагины')}<div style="padding:0 16px 24px;display:flex;flex-direction:column;gap:10px">
+      ${native() ? '<small>В приложении плагины дают темы и кнопки в чатах, свои экраны открываются только в браузере.</small>' : ''}
+      ${found ? `${BZBridge.icon(found)}<div class="sec">${esc(found.name)} ${esc(found.version)}</div><small>Автор: ${esc(found.author)}</small><div>${esc(found.description)}</div>${BZBridge.warn(found)}
+        <small style="color:var(--dim)">Плагин может менять вид BAZAR и показывать свой экран. Устанавливайте только от тех, кому доверяете.</small>
+        <button class="btn" id="bzpOk">${list.some(p => p.id === found.id) ? 'Обновить' : 'Установить'}</button><button class="btn ghost" id="bzpNo">Отмена</button>`
+      : `<div id="bzStore" style="display:flex;flex-direction:column;gap:8px"></div><div id="bzpRepo"></div><input class="inp" id="bzpUrl" type="url" placeholder="https://… ссылка на плагин"><button class="btn" id="bzpLink">Установить по ссылке</button><button class="btn ghost" id="bzpAdd">Добавить из файла</button><input type="file" id="bzpFile" accept=".js,.txt" hidden>
+        <textarea class="inp" id="bzpCode" rows="4" spellcheck="false" placeholder="Или вставьте сюда код плагина"></textarea><button class="btn ghost" id="bzpPaste">Установить из текста</button>
+        ${doc('human', 'BAZAR-plugins.md', 'Документация')}${doc('ai', 'BAZAR-plugins-AI.md', 'Документация для ИИ')}
+        ${list.length ? '' : '<small style="color:var(--dim)">Плагинов пока нет. Добавьте файл или попросите ИИ написать свой: прикрепите ему документацию для ИИ.</small>'}
+        ${list.map((p, i) => `${BZBridge.icon(p)}<div class="sec">${esc(p.name)} ${esc(p.version)}</div><small style="color:var(--dim)">${esc(p.author)}. ${esc(p.description)}</small>
+          <div class="pr-pick" style="padding:0">${running[p.id] && !native() ? `<button class="btn sm" data-a="open" data-i="${i}">Открыть</button>` : ''}<button class="btn sm ghost" data-a="toggle" data-i="${i}">${p.on ? 'Выключить' : 'Включить'}</button><button class="btn sm ghost" data-a="del" data-i="${i}">Удалить</button>${BZStore.permButtons(p, i)}</div>`).join('')}`}
+    </div>` ;
+    const q = s => el.querySelector(s) ;
+    const offer = code => { try { view(el, parse(code)) } catch (e) { toast(e.message, 1) } } ;
+    if (found) {
+      q('#bzpNo').onclick = () => view(el) ;
+      q('#bzpOk').onclick = () => {
+        const next = read(KEY, []).filter(p => p.id !== found.id) ; BZStore.stamp(found, read(KEY, [])); next.push(found) ;
+        if ( ! save( next)) return toast('Не хватает места на устройстве', 1) ;
+        start(found) ; view(el) ;
+      } ;
+      return ;
+    }
+    BZBridge.repoForm(q('#bzpRepo'), offer) ;
+    BZStore.view(q('#bzStore'), offer, list);
+    q('#bzpLink').onclick = () => BZBridge.load(q('#bzpUrl').value.trim()).then(offer).catch(e => toast(e.message, 1)) ;
+    q('#bzpAdd').onclick = () => q('#bzpFile').click() ;
+    q('#bzpFile').onchange = () => { const file = q('#bzpFile').files[0] ; if (file) file.text().then(offer) } ;
+    q('#bzpPaste').onclick = () => offer(q('#bzpCode').value) ;
+    el.querySelectorAll('[data-a]').forEach(b => {
+      b.onclick = async () => {
+        const p = list[+b.dataset.i] ;
+        if (b.dataset.a === 'open') return running[p.id].show() ;
+        if (b.dataset.a === 'toggle') { p.on = ! p.on ; save( list) ; if (p.on) start(p) ; else stop(p.id) }
+        else if (b.dataset.a.startsWith('perm:')) { BZStore.flip(p, b.dataset.a.slice(5)); save(list); if (p.on) start(p); }
+        else {
+          if ( ! await confirmBox(`Удалить плагин «${p.name}» и его данные?`)) return ;
+          stop(p.id) ; save( list.filter(x => x !== p)) ;
+          try { localStorage.removeItem('bazar_plugin_data_' + p.id) } catch (e) { }
+        }
+        view(el) ;
+      } ;
+    } ) ;
+  }
+
+  function boot() {
+    const list = read(KEY, []) ;
+    if (read(BOOT, false)) { list.forEach(p => { p.on = false } ) ; save( list) ; write(BOOT, false) ; toast('Плагины выключены: прошлый запуск не завершился', 1) }
+    if ( ! /[?&]noplugins\b/.test(location.search)) list.filter(p => p.on).forEach(start) ;
+    const off = /[?&]noplugins\b/.test(location.search);
+    if (!off) BZStore.boot({ get: () => read(KEY, []), put: l => { write(KEY, l); Object.keys(running).forEach(stop); l.filter(p => p.on).forEach(start); } });
+  }
+  addEventListener('pagehide', () => write(BOOT, false)) ;
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot) ; else setTimeout(boot) ;
+  return { view } ;
+} )() ;
 /* ===== секретные чаты со сквозным шифрованием (tools/secret/secret.js) =====
    Всё шифрование — здесь, на устройстве. Сервер хранит только шифртекст (см. forum_secret.py).
    • ключи: своя пара ECDH P-256 на КАЖДЫЙ чат; приватный ключ в IndexedDB как non-extractable CryptoKey — его нельзя «достать» из JS;
@@ -14048,7 +14531,7 @@ function viewSettings(el) {
   ${IOS.panel(th)}
   ${window.FX?FX.panel():''}
   <label class="lbl">Акцентный цвет</label><div class="pal">${PAL.map(c=>`<i style="background:${c}" class="${c.toLowerCase() === ac.toLowerCase()?'on':''}" data-ac="${c}"></i>`).join('')}</div>
-  <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-href="#/edit-profile">${sm('pencil',19)}Редактировать профиль</button><button class="btn ghost" data-href="#/bots">${sm('bot',19)}Мои боты</button><button class="btn ghost" id="csAll">${CS.icon}Оформление чатов</button><button class="btn ghost" id="myBadge">${sm('smile',19)}Значок у имени ✦</button><button class="btn ghost" data-href="#/stickers">${sm('smile',19)}Стикеры и эмодзи</button><button class="btn ghost" data-href="#/gfind">${sm('users',19)}Группы и каналы</button><button class="btn ghost" data-href="#/wallet">${sm('star',19)}Кошелёк</button><button class="btn ghost" data-href="#/premium">${sm('star',19)}BAZAR Premium</button><button class="btn ghost" data-href="#/privacy">${sm('ban',19)}Конфиденциальность</button><button class="btn ghost" data-href="#/blocks">${sm('ban',19)}Чёрный список</button><button class="btn ghost" data-href="#/c/-777">${sm('chat',19)}Поддержка</button><button class="btn ghost" data-href="#/security">${sm('ban',19)}Вход и безопасность</button><button class="btn ghost" data-href="#/legal">${sm('file',19)}Документы и политики</button><a class="btn ghost" href="https://github.com/llll879/BAZAR-source-code" target="_blank" rel="noopener" style="text-decoration:none"><svg class="i" viewBox="0 0 16 16" style="width:19px;height:19px"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Исходный код</a><button class="btn bad" id="out">Выйти из аккаунта</button></div>
+  <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-href="#/edit-profile">${sm('pencil',19)}Редактировать профиль</button><button class="btn ghost" data-href="#/bots">${sm('bot',19)}Мои боты</button><button class="btn ghost" data-href="#/plugins">${sm('grid',19)}Плагины</button><button class="btn ghost" id="csAll">${CS.icon}Оформление чатов</button><button class="btn ghost" id="myBadge">${sm('smile',19)}Значок у имени ✦</button><button class="btn ghost" data-href="#/stickers">${sm('smile',19)}Стикеры и эмодзи</button><button class="btn ghost" data-href="#/gfind">${sm('users',19)}Группы и каналы</button><button class="btn ghost" data-href="#/wallet">${sm('star',19)}Кошелёк</button><button class="btn ghost" data-href="#/pay">Переводы и счета</button><button class="btn ghost" data-href="#/catalog">Каталог ботов</button><button class="btn ghost" data-href="#/market">Рынок NFT</button><button class="btn ghost" data-href="#/hosting">Хостинг ботов</button><button class="btn ghost" data-href="#/premium">${sm('star',19)}BAZAR Premium</button><button class="btn ghost" data-href="#/privacy">${sm('ban',19)}Конфиденциальность</button><button class="btn ghost" data-href="#/blocks">${sm('ban',19)}Чёрный список</button><button class="btn ghost" data-href="#/c/-777">${sm('chat',19)}Поддержка</button><button class="btn ghost" data-href="#/security">${sm('ban',19)}Вход и безопасность</button><button class="btn ghost" data-href="#/legal">${sm('file',19)}Документы и политики</button><a class="btn ghost" href="https://github.com/llll879/BAZAR-source-code" target="_blank" rel="noopener" style="text-decoration:none"><svg class="i" viewBox="0 0 16 16" style="width:19px;height:19px"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Исходный код</a><button class="btn bad" id="out">Выйти из аккаунта</button></div>
   <p style="color:var(--dim);font-size:0.75rem;margin-top:22px;line-height:1.7">${legalA('terms','Соглашение')} · ${legalA('privacy','Конфиденциальность')} · ${legalA('rules','Правила')} · ${legalA('','Все документы')}</p>
   <p style="color:var(--dim);font-size:0.75rem;margin-top:10px">${S.me.biz === false?'BAZAR · обычный аккаунт (логин и пароль).':'BAZAR · бизнес-аккаунт: аккаунты, профили и личные сообщения общие с ботом KMBP EXCHANGE.'}</p></div>` ;
   $$('[data-th]',el).forEach(b=>b.onclick = ()=> { ls.set('theme',b.dataset.th) ; applyTheme() ; viewSettings(el) } ) ;
@@ -14606,7 +15089,12 @@ async function render() {
     else if(r === 'sc')fn = async()=> { await SEC.viewChat(t,+a) } ;
     else if(r === 'premium')fn = ()=>viewPremium(t) ;
     else if(r === 'bots')fn = ()=>viewBots(t) ;
+    else if(r === 'hosting')fn = ()=>HOSTM.view(t) ;
+    else if(r === 'market')fn = ()=>NFTM.view(t) ;
     else if(r === 'wallet')fn = ()=>viewWallet(t) ;
+    else if(r === 'plugins')fn = ()=>BZP.view(t) ;
+    else if(r === 'pay')fn = ()=>BZPay.pay(t) ;
+    else if(r === 'catalog')fn = ()=>BZPay.catalog(t) ;
     else if(r === 'b')fn = ()=>viewBoard(t,a) ;
     else if(r === 'p' || r === 'post')fn = ()=>viewPost(t,a) ;
     else if(r === 'u')fn = ()=>viewUser(t,a) ;
@@ -14663,7 +15151,7 @@ window.addEventListener('hashchange',render) ;
     if(r === 'b')return '#/boards' ;
     if(r === 'fl')return a?'#/u/'+a:'#/' ;
     if(r === 'edit-profile' || r === 'settings' || r === 'couple')return '#/me' ;
-    if(r === 'notif-set' || r === 'blocks' || r === 'privacy' || r === 'security' || r === 'legal' || r === 'premium')return '#/settings' ;
+    if(r === 'notif-set' || r === 'blocks' || r === 'privacy' || r === 'security' || r === 'legal' || r === 'premium' || r === 'plugins' || r === 'pay' || r === 'catalog')return '#/settings' ;
     return '#/' } ;
   const trail = [location.hash || '#/'] ; let exitAt = 0 ;
   addEventListener('hashchange',()=> { const h = location.hash || '#/',n = trail.length ;

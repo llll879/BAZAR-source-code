@@ -425,7 +425,7 @@ async def a_botapi(request):
     def fail(code, text):
         return web.json_response({"ok": False, "error_code": code, "description": text}, status=code)
 
-    bot = await P().fetchval("SELECT bot_id FROM forum_bots WHERE token=$1", request.match_info["token"])
+    bot = await P().fetchval("SELECT bot_id FROM forum_bots WHERE token=$1", request.match_info["token"].removeprefix("bot"))   # и /bot<токен>/, как в Telegram
     if not bot:
         return fail(401, "Unauthorized")
     d = dict(request.query)

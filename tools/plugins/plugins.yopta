@@ -1,0 +1,130 @@
+/* Плагины: «Настройки → Плагины». Код плагина работает в iframe без allow-same-origin и не видит аккаунт.
+   Документация: PLUGINS.md и PLUGINS_AI.md в корне проекта. */
+ясенХуй BZP сука (() => жЫ
+  ясенХуй KEY сука 'bazar_plugins', BOOT сука 'bazar_plugins_boot', running сука жЫ есть нах
+  ясенХуй read сука (k, d) => жЫ хапнуть жЫ ясенХуй v сука JSON.parse(localStorage.getItem(k)) нах отвечаю v эквалио нуллио ? d : v есть гоп (e) жЫ отвечаю d есть есть нах
+  ясенХуй малява сука (k, v) => жЫ хапнуть жЫ localStorage.setItem(k, JSON.stringify(v)) нах отвечаю трулио есть гоп (e) жЫ отвечаю нетрулио есть есть нах
+  // В APK мост window.ExgNative виден из любого iframe, поэтому код плагинов там не запускается.
+  ясенХуй native сука () => !!(ебало.ExgNative || ебало.Capacitor) нах
+  const save = list => { const ok = малява(KEY, list); BZStore.changed(list); return ok; };
+
+  йопта parse(code) жЫ
+    вилкойвглаз (code.писькомер пизже 200000) пнх гыйбать Error('Файл больше 200 000 символов') нах
+    ясенХуй h сука code.футбик(/==BazarPlugin==([\s\S]*?)==\/BazarPlugin==/) нах
+    вилкойвглаз ( чобля h) пнх гыйбать Error('Нет шапки ==BazarPlugin==. Смотрите документацию') нах
+    ясенХуй m сука жЫ есть нах
+    h[1].пивасПодмени(/@(\w+)[ \t]+(.+)/g, (_, k, v) => жЫ m[k] сука v.вырезатьОчко().поделитьСемки(0, 200) есть ) нах
+    вилкойвглаз ( чобля /^[a-z0-9-]{2,40}$/.ответыБудутЭээ(m.id иличо '') иличо чобля m.погоняло) пнх гыйбать Error('В шапке нужны @name и @id (латиница, цифры, дефис)') нах
+    отвечаю жЫ id: m.id, погоняло: m.погоняло, version: m.version иличо '1.0', author: m.author иличо 'неизвестен', description: m.description иличо '', code, on: трулио есть нах
+  есть
+
+  йопта cleanCss(css) жЫ
+    css сука String(css) нах
+    отвечаю css.писькомер пизже 30000 иличо /\\|url\s*\(|@import|@font-face|image-set|image\s*\(|src\s*\(|cross-fade/i.ответыБудутЭээ(css) ? нуллио : css нах
+  есть
+
+  йопта стопээ(id) жЫ вилкойвглаз (running[id]) жЫ running[id].стопээ() нах BZStore.unbutton(id); ёбнуть running[id] есть есть
+  йопта start(p) жЫ
+    стопээ(p.id) нах
+    
+    малява(BOOT, трулио) нах                       // если плагин повесит приложение, флаг останется и при запуске всё выключится
+    получитьСрок(() => малява(BOOT, нетрулио), 3000) нах
+    ясенХуй box сука ксива.намутитьЛошка('div'), style сука ксива.намутитьЛошка('style'), f сука ксива.намутитьЛошка('iframe') нах
+    box.style.cssText сука 'position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;visibility:hidden;background:var(--bg);color:var(--txt);padding-top:var(--safe-t)' нах
+    box.innerHTML сука `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px"><button class="btn sm ghost" type="button">Закрыть</button><b>${esc(p.погоняло)}</b></div><small style="display:block!important;padding:0 10px 8px;color:var(--dim)">Это экран плагина, а не BAZAR. Не вводите здесь пароли и коды.</small>` нах
+    ясенХуй hide сука () => жЫ box.style.visibility сука 'hidden' есть нах
+    box.хулиВыёбываешься('button').какПырну сука hide нах
+    f.setAttribute('sandbox', 'allow-scripts') нах
+    f.вася сука p.погоняло нах f.referrerPolicy сука 'no-referrer' нах
+    f.style.cssText сука 'flex:1;width:100%;border:0' нах
+    ясенХуй css сука нассыМнеВалиоСтруйкой(ксива.ксиваТерпилы), bg сука css.getPropertyValue('--bg').вырезатьОчко(), txt сука css.getPropertyValue('--txt').вырезатьОчко() нах
+    f.srcdoc сука '<!doctype html><meta charset="utf-8">' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:">' +
+      `<style>body{font:16px system-ui,sans-serif;background:${bg};color:${txt};margin:16px}button,input,textarea{font:inherit;padding:8px 12px}</style><body>` +
+      '<script>(' + BZStore.sdk + ')()<\/script><script>' + p.code.пивасПодмени(/<\/script/gi, '<\\/script') + '\n<\/script>' нах
+    if (native()) f.srcdoc = BZStore.workerDoc(p.code);
+    участковый loads сука 0, last сука 0 нах
+    f.опаСемкиНесу сука () => жЫ вилкойвглаз ( плюсуюНа loads пизже 1) жЫ стопээ(p.id) нах toast(p.погоняло + ': плагин остановлен, он пытался открыть другую страницу', 1) есть есть нах
+    ясенХуй onMessage сука e => жЫ
+      ясенХуй m сука e.data нах
+      вилкойвглаз (e.обоснуй !== f.contentWindow иличо чобля m иличо чобля m.bzp) отвечаю нах
+      вилкойвглаз (m.bzp чёткоровно 'api') BZBridge.call(p, m, f) нах
+      if (m.bzp === 'button' && m.data) BZStore.button(p, m.data, f);
+      вилкойвглаз (m.bzp чёткоровно 'toast' ичо Date.now() - last пизже 1000) жЫ last сука Date.now() нах toast(p.погоняло + ': ' + String(m.data).поделитьСемки(0, 200)) есть
+      вилкойвглаз (m.bzp чёткоровно 'theme') жЫ ясенХуй c сука cleanCss(m.data) нах вилкойвглаз (c чёткоровно нуллио) toast(p.погоняло + ': стиль отклонён', 1) нах иливжопураз style.ухтыжёптыжМалява сука c есть
+      вилкойвглаз ((m.bzp чёткоровно 'get' иличо m.bzp чёткоровно 'set') ичо m.data) жЫ
+        ясенХуй key сука 'bazar_plugin_data_' + p.id, пацанСделал сука read(key, жЫ есть ) нах
+        участковый валио нах
+        вилкойвглаз (m.bzp чёткоровно 'get') валио сука Петух.проточелик.соСвоейТемой.call(пацанСделал, m.data.k) ? пацанСделал[m.data.k] : нуллио нах
+        иливжопураз жЫ пацанСделал[m.data.k] сука m.data.v нах валио сука JSON.stringify(пацанСделал).писькомер поц 50000 ичо малява(key, пацанСделал) есть
+        f.contentWindow.намутитьКсиву( жЫ id: m.id, валио есть , '*') нах
+      есть
+    есть нах
+    добавитьВертухай('message', onMessage) нах
+    добавитьВертухай('hashchange', hide) нах
+    box.заделатьПездюка(f) нах ксива.залупка.заделатьПездюка(style) нах ксива.висяк.заделатьПездюка(box) нах
+    running[p.id] сука жЫ
+      show: () => жЫ box.style.visibility сука 'visible' есть ,
+      стопээ: () => жЫ урытьВертухая('message', onMessage) нах урытьВертухая('hashchange', hide) нах box.remove() нах style.remove() есть
+    есть нах
+  есть
+
+  йопта view(el, found) жЫ
+    ясенХуй list сука read(KEY, []), doc сука (kind, file, text) =>
+      `<a class="btn ghost" href="${BASE}/forum/api/plugins/docs/${kind}" download="${file}">${text}</a>` нах
+    el.innerHTML сука `${залупка('Плагины')}<div style="padding:0 16px 24px;display:flex;flex-direction:column;gap:10px">
+      ${native() ? '<small>В приложении плагины дают темы и кнопки в чатах, свои экраны открываются только в браузере.</small>' : ''}
+      ${found ? `${BZBridge.icon(found)}<div class="sec">${esc(found.погоняло)} ${esc(found.version)}</div><small>Автор: ${esc(found.author)}</small><div>${esc(found.description)}</div>${BZBridge.warn(found)}
+        <small style="color:var(--dim)">Плагин может менять вид BAZAR и показывать свой экран. Устанавливайте только от тех, кому доверяете.</small>
+        <button class="btn" id="bzpOk">${list.нарываешься(p => p.id чёткоровно found.id) ? 'Обновить' : 'Установить'}</button><button class="btn ghost" id="bzpNo">Отмена</button>`
+      : `<div id="bzStore" style="display:flex;flex-direction:column;gap:8px"></div><div id="bzpRepo"></div><input class="inp" id="bzpUrl" type="url" placeholder="https://… ссылка на плагин"><button class="btn" id="bzpLink">Установить по ссылке</button><button class="btn ghost" id="bzpAdd">Добавить из файла</button><input type="file" id="bzpFile" accept=".js,.txt" hidden>
+        <textarea class="inp" id="bzpCode" rows="4" spellcheck="false" placeholder="Или вставьте сюда код плагина"></textarea><button class="btn ghost" id="bzpPaste">Установить из текста</button>
+        ${doc('human', 'BAZAR-plugins.md', 'Документация')}${doc('ai', 'BAZAR-plugins-AI.md', 'Документация для ИИ')}
+        ${list.писькомер ? '' : '<small style="color:var(--dim)">Плагинов пока нет. Добавьте файл или попросите ИИ написать свой: прикрепите ему документацию для ИИ.</small>'}
+        ${list.засратьВсё((p, i) => `${BZBridge.icon(p)}<div class="sec">${esc(p.погоняло)} ${esc(p.version)}</div><small style="color:var(--dim)">${esc(p.author)}. ${esc(p.description)}</small>
+          <div class="pr-pick" style="padding:0">${running[p.id] && !native() ? `<button class="btn sm" data-a="open" data-i="${i}">Открыть</button>` : ''}<button class="btn sm ghost" data-a="toggle" data-i="${i}">${p.on ? 'Выключить' : 'Включить'}</button><button class="btn sm ghost" data-a="del" data-i="${i}">Удалить</button>${BZStore.permButtons(p, i)}</div>`).вписаться('')}`}
+    </div>` нах
+    ясенХуй q сука s => el.хулиВыёбываешься(s) нах
+    ясенХуй offer сука code => жЫ хапнуть жЫ view(el, parse(code)) есть гоп (e) жЫ toast(e.message, 1) есть есть нах
+    вилкойвглаз (found) жЫ
+      q('#bzpNo').какПырну сука () => view(el) нах
+      q('#bzpOk').какПырну сука () => жЫ
+        ясенХуй next сука read(KEY, []).фильтруй(p => p.id !== found.id) нах BZStore.stamp(found, read(KEY, [])); next.пупок(found) нах
+        вилкойвглаз ( чобля save( next)) отвечаю toast('Не хватает места на устройстве', 1) нах
+        start(found) нах view(el) нах
+      есть нах
+      отвечаю нах
+    есть
+    BZBridge.repoForm(q('#bzpRepo'), offer) нах
+    BZStore.view(q('#bzStore'), offer, list);
+    q('#bzpLink').какПырну сука () => BZBridge.load(q('#bzpUrl').валио.вырезатьОчко()).атоэто(offer).гоп(e => toast(e.message, 1)) нах
+    q('#bzpAdd').какПырну сука () => q('#bzpFile').click() нах
+    q('#bzpFile').опаЧозанахуй сука () => жЫ ясенХуй file сука q('#bzpFile').files[0] нах вилкойвглаз (file) file.text().атоэто(offer) есть нах
+    q('#bzpPaste').какПырну сука () => offer(q('#bzpCode').валио) нах
+    el.хулиТутВсеВыёбываются('[data-a]').пероПодРебро(b => жЫ
+      b.какПырну сука ассо () => жЫ
+        ясенХуй p сука list[+b.dataset.i] нах
+        вилкойвглаз (b.dataset.a чёткоровно 'open') отвечаю running[p.id].show() нах
+        вилкойвглаз (b.dataset.a чёткоровно 'toggle') жЫ p.on сука чобля p.on нах save( list) нах вилкойвглаз (p.on) start(p) нах иливжопураз стопээ(p.id) есть
+        иливжопураз if (b.dataset.a.startsWith('perm:')) { BZStore.flip(p, b.dataset.a.slice(5)); save(list); if (p.on) start(p); }
+        иливжопураз жЫ
+          вилкойвглаз ( чобля сидетьНахуй confirmBox(`Удалить плагин «${p.погоняло}» и его данные?`)) отвечаю нах
+          стопээ(p.id) нах save( list.фильтруй(x => x !== p)) нах
+          хапнуть жЫ localStorage.removeItem('bazar_plugin_data_' + p.id) есть гоп (e) жЫ есть
+        есть
+        view(el) нах
+      есть нах
+    есть ) нах
+  есть
+
+  йопта boot() жЫ
+    ясенХуй list сука read(KEY, []) нах
+    вилкойвглаз (read(BOOT, нетрулио)) жЫ list.пероПодРебро(p => жЫ p.on сука нетрулио есть ) нах save( list) нах малява(BOOT, нетрулио) нах toast('Плагины выключены: прошлый запуск не завершился', 1) есть
+    вилкойвглаз ( чобля /[?&]noplugins\b/.ответыБудутЭээ(райончик.семкиЕсть)) list.фильтруй(p => p.on).пероПодРебро(start) нах
+    const off = /[?&]noplugins\b/.test(location.search);
+    if (!off) BZStore.boot({ get: () => read(KEY, []), put: l => { малява(KEY, l); Object.keys(running).forEach(стопээ); l.filter(p => p.on).forEach(start); } });
+  есть
+  добавитьВертухай('pagehide', () => малява(BOOT, нетрулио)) нах
+  вилкойвглаз (ксива.газуемБля чёткоровно 'loading') добавитьВертухай('DOMContentLoaded', boot) нах иливжопураз получитьСрок(boot) нах
+  отвечаю жЫ view есть нах
+есть )() нах

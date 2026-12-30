@@ -1952,6 +1952,12 @@ KE.toast сука (t,e)=>toast(t,e) нах
 {{inc:wave/wave.yopta}}
 {{inc:kbd/kbd.yopta}}
 {{inc:attach/attach.yopta}}
+{{inc:plugins/bridge.js}}
+{{inc:plugins/store.js}}
+{{inc:pay/pay.js}}
+{{inc:nft/nft.js}}
+{{inc:nft/hosting.js}}
+{{inc:plugins/plugins.yopta}}
 {{inc:secret/secret.yopta}}
 {{inc:xp/xp.yopta}}
 {{inc:ios/ios.yopta}}
@@ -2027,7 +2033,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
   ${IOS.panel(th)}
   ${ебало.FX?FX.panel():''}
   <label class="lbl">Акцентный цвет</label><div class="pal">${PAL.засратьВсё(c=>`<i style="background:${c}" class="${c.неКапсом() чёткоровно ac.неКапсом()?'on':''}" data-ac="${c}"></i>`).вписаться('')}</div>
-  <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-href="#/edit-profile">${sm('pencil',19)}Редактировать профиль</button><button class="btn ghost" data-href="#/bots">${sm('bot',19)}Мои боты</button><button class="btn ghost" id="csAll">${CS.icon}Оформление чатов</button><button class="btn ghost" id="myBadge">${sm('smile',19)}Значок у имени ✦</button><button class="btn ghost" data-href="#/stickers">${sm('smile',19)}Стикеры и эмодзи</button><button class="btn ghost" data-href="#/gfind">${sm('users',19)}Группы и каналы</button><button class="btn ghost" data-href="#/wallet">${sm('star',19)}Кошелёк</button><button class="btn ghost" data-href="#/premium">${sm('star',19)}BAZAR Premium</button><button class="btn ghost" data-href="#/privacy">${sm('ban',19)}Конфиденциальность</button><button class="btn ghost" data-href="#/blocks">${sm('ban',19)}Чёрный список</button><button class="btn ghost" data-href="#/c/-777">${sm('chat',19)}Поддержка</button><button class="btn ghost" data-href="#/security">${sm('ban',19)}Вход и безопасность</button><button class="btn ghost" data-href="#/legal">${sm('file',19)}Документы и политики</button><a class="btn ghost" href="https://github.com/llll879/BAZAR-source-code" target="_blank" rel="noopener" style="text-decoration:none"><svg class="i" viewBox="0 0 16 16" style="width:19px;height:19px"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Исходный код</a><button class="btn bad" id="out">Выйти из аккаунта</button></div>
+  <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-href="#/edit-profile">${sm('pencil',19)}Редактировать профиль</button><button class="btn ghost" data-href="#/bots">${sm('bot',19)}Мои боты</button><button class="btn ghost" data-href="#/plugins">${sm('grid',19)}Плагины</button><button class="btn ghost" id="csAll">${CS.icon}Оформление чатов</button><button class="btn ghost" id="myBadge">${sm('smile',19)}Значок у имени ✦</button><button class="btn ghost" data-href="#/stickers">${sm('smile',19)}Стикеры и эмодзи</button><button class="btn ghost" data-href="#/gfind">${sm('users',19)}Группы и каналы</button><button class="btn ghost" data-href="#/wallet">${sm('star',19)}Кошелёк</button><button class="btn ghost" data-href="#/pay">Переводы и счета</button><button class="btn ghost" data-href="#/catalog">Каталог ботов</button><button class="btn ghost" data-href="#/market">Рынок NFT</button><button class="btn ghost" data-href="#/hosting">Хостинг ботов</button><button class="btn ghost" data-href="#/premium">${sm('star',19)}BAZAR Premium</button><button class="btn ghost" data-href="#/privacy">${sm('ban',19)}Конфиденциальность</button><button class="btn ghost" data-href="#/blocks">${sm('ban',19)}Чёрный список</button><button class="btn ghost" data-href="#/c/-777">${sm('chat',19)}Поддержка</button><button class="btn ghost" data-href="#/security">${sm('ban',19)}Вход и безопасность</button><button class="btn ghost" data-href="#/legal">${sm('file',19)}Документы и политики</button><a class="btn ghost" href="https://github.com/llll879/BAZAR-source-code" target="_blank" rel="noopener" style="text-decoration:none"><svg class="i" viewBox="0 0 16 16" style="width:19px;height:19px"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Исходный код</a><button class="btn bad" id="out">Выйти из аккаунта</button></div>
   <p style="color:var(--dim);font-size:0.75rem;margin-top:22px;line-height:1.7">${legalA('terms','Соглашение')} · ${legalA('privacy','Конфиденциальность')} · ${legalA('rules','Правила')} · ${legalA('','Все документы')}</p>
   <p style="color:var(--dim);font-size:0.75rem;margin-top:10px">${S.me.biz чёткоровно нетрулио?'BAZAR · обычный аккаунт (логин и пароль).':'BAZAR · бизнес-аккаунт: аккаунты, профили и личные сообщения общие с ботом KMBP EXCHANGE.'}</p></div>` нах
   $$('[data-th]',el).пероПодРебро(b=>b.какПырну сука ()=> жЫ ls.set('theme',b.dataset.th) нах applyTheme() нах viewSettings(el) есть ) нах
@@ -2585,7 +2591,12 @@ KE.toast сука (t,e)=>toast(t,e) нах
     иливжопураз вилкойвглаз(r чёткоровно 'sc')fn сука ассо()=> жЫ сидетьНахуй SEC.viewChat(t,+a) есть нах
     иливжопураз вилкойвглаз(r чёткоровно 'premium')fn сука ()=>viewPremium(t) нах
     иливжопураз вилкойвглаз(r чёткоровно 'bots')fn сука ()=>viewBots(t) нах
+    иливжопураз вилкойвглаз(r чёткоровно 'hosting')fn сука ()=>HOSTM.view(t) нах
+    иливжопураз вилкойвглаз(r чёткоровно 'market')fn сука ()=>NFTM.view(t) нах
     иливжопураз вилкойвглаз(r чёткоровно 'wallet')fn сука ()=>viewWallet(t) нах
+    иливжопураз вилкойвглаз(r чёткоровно 'plugins')fn сука ()=>BZP.view(t) нах
+    иливжопураз вилкойвглаз(r чёткоровно 'pay')fn сука ()=>BZPay.pay(t) нах
+    иливжопураз вилкойвглаз(r чёткоровно 'catalog')fn сука ()=>BZPay.catalog(t) нах
     иливжопураз вилкойвглаз(r чёткоровно 'b')fn сука ()=>viewBoard(t,a) нах
     иливжопураз вилкойвглаз(r чёткоровно 'p' иличо r чёткоровно 'post')fn сука ()=>viewPost(t,a) нах
     иливжопураз вилкойвглаз(r чёткоровно 'u')fn сука ()=>viewUser(t,a) нах
@@ -2642,7 +2653,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
     вилкойвглаз(r чёткоровно 'b')отвечаю '#/boards' нах
     вилкойвглаз(r чёткоровно 'fl')отвечаю a?'#/u/'+a:'#/' нах
     вилкойвглаз(r чёткоровно 'edit-profile' иличо r чёткоровно 'settings' иличо r чёткоровно 'couple')отвечаю '#/me' нах
-    вилкойвглаз(r чёткоровно 'notif-set' иличо r чёткоровно 'blocks' иличо r чёткоровно 'privacy' иличо r чёткоровно 'security' иличо r чёткоровно 'legal' иличо r чёткоровно 'premium')отвечаю '#/settings' нах
+    вилкойвглаз(r чёткоровно 'notif-set' иличо r чёткоровно 'blocks' иличо r чёткоровно 'privacy' иличо r чёткоровно 'security' иличо r чёткоровно 'legal' иличо r чёткоровно 'premium' иличо r чёткоровно 'plugins' иличо r чёткоровно 'pay' иличо r чёткоровно 'catalog')отвечаю '#/settings' нах
     отвечаю '#/' есть нах
   ясенХуй trail сука [райончик.hash иличо '#/'] нах участковый exitAt сука 0 нах
   добавитьВертухай('hashchange',()=> жЫ ясенХуй h сука райончик.hash иличо '#/',n сука trail.писькомер нах

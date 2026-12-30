@@ -3477,7 +3477,13 @@ def install(app, bot_module):
     import forum_gifts
     forum_gifts.install(r, A)                  # NFT-подарки: коллекции, отправка, передача, подарки в профиле
     import forum_coins
-    forum_coins.install(r, A)                  # монеты и приглашения
+    forum_coins.install(r, A)
+    import forum_pay
+    forum_pay.install(r, A)
+    import forum_nft
+    forum_nft.install(r, A)
+    import forum_hosting
+    forum_hosting.install(r, A)                  # монеты и приглашения
     import forum_couple
     forum_couple.install(r, A)                 # «Моя пара»: предложение, уровень, серия, задания, бонусы, темы карточки
     import forum_couple_space
@@ -3491,6 +3497,9 @@ def install(app, bot_module):
     r.add_post(A + "/support/{act}", a_support_act)
     import forum_update
     forum_update.install(r, A)                 # «Обновить BAZAR»
+    import forum_plugins
+    forum_plugins.install(r, A)                # документация плагинов
+    forum_plugins.install_store(r, A)
     X = A + "/x"
     r.add_get(X + "/profile", a_x_profile)
     r.add_post(X + "/profile", bridge("api_profile_update"))
@@ -3533,7 +3542,12 @@ async def start(bot_module):
     import forum_gifts
     await bm.pool.execute(forum_gifts.DDL)         # NFT-подарки: экземпляры, счётчики тиража, журнал
     import forum_coins
-    await bm.pool.execute(forum_coins.DDL)         # монеты и приглашения
+    await bm.pool.execute(forum_coins.DDL)
+    import forum_nft
+    await bm.pool.execute(forum_nft.DDL)
+    import forum_hosting
+    await bm.pool.execute(forum_hosting.DDL)
+    asyncio.create_task(forum_hosting.watchdog())         # монеты и приглашения
     import forum_couple
     await bm.pool.execute(forum_couple.DDL)        # пары: связи, отметки «Мы вместе», задания дня
     import forum_couple_space
@@ -3541,6 +3555,10 @@ async def start(bot_module):
     await bm.pool.execute(forum_prem.DDL)          # очередь отложенных постов, закреплённый пост профиля
     import forum_bots
     await bm.pool.execute(forum_bots.DDL)
+    import forum_pay
+    await bm.pool.execute(forum_pay.DDL)
+    import forum_plugins
+    await bm.pool.execute(forum_plugins.DDL)
     forum_bots.hooks = asyncio.create_task(forum_bots.webhook_loop())
     forum_prem.start()                             # фон: публикует отложенные посты в назначенное время
     import forum_auth

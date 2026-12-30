@@ -1,5 +1,5 @@
 /* ===== Кварки и приглашения ===== */
-const COIN_KIND = { welcome:'Подарок за знакомство', daily:'Ежедневный бонус', ref:'Друг присоединился', invited:'Бонус по приглашению', milestone:'Пять друзей', premium:'BAZAR Premium', gift:'Подарок', dev:'От разработчика' };
+const COIN_KIND = { transfer_in:'Перевод вам', transfer_out:'Ваш перевод', welcome:'Подарок за знакомство', daily:'Ежедневный бонус', ref:'Друг присоединился', invited:'Бонус по приглашению', milestone:'Пять друзей', premium:'BAZAR Premium', gift:'Подарок', dev:'От разработчика' };
 const PLAN_NAME = { m1:'1 месяц', m3:'3 месяца', y1:'1 год' };
 /* 1 кварк, 2 кварка, 5 кварков */
 const bz = n => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? 'кварков' : b === 1 ? 'кварк' : b > 1 && b < 5 ? 'кварка' : 'кварков' };
