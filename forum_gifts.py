@@ -41,6 +41,7 @@ NOTE_MAX = 120
 
 DDL = """
 CREATE TABLE IF NOT EXISTS forum_gift_counter(slug TEXT PRIMARY KEY, n INT NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS forum_gift_free(slug TEXT NOT NULL, serial INT NOT NULL, PRIMARY KEY(slug,serial));
 CREATE TABLE IF NOT EXISTS forum_gift_items(
     id SERIAL PRIMARY KEY, slug TEXT NOT NULL, serial INT NOT NULL, owner_id BIGINT NOT NULL, creator_id BIGINT NOT NULL,
     backdrop TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', hidden BOOLEAN NOT NULL DEFAULT FALSE,
@@ -153,6 +154,11 @@ async def _check_target(me, to):
     await F.need_allowed(me, to, "dms")
 
 
+async def lock_counter(c, slug):
+    """Блокирует счётчик подарка до конца транзакции и возвращает последний номер."""
+    return await c.fetchval("INSERT INTO forum_gift_counter(slug,n) VALUES($1,0) ON CONFLICT(slug) DO UPDATE SET n=forum_gift_counter.n RETURNING n", slug)
+
+
 async def mint(slug, creator, to, note):
     """Выпускает новый экземпляр: берёт следующий номер по счётчику; сверх тиража — ошибка."""
     g = _CAT["items"].get(slug)
@@ -160,8 +166,12 @@ async def mint(slug, creator, to, note):
         raise FErr(400, "bad_gift", "Такого подарка нет")
     async with P().acquire() as c:
         async with c.transaction():
-            n = await c.fetchval(
-                "INSERT INTO forum_gift_counter(slug,n) VALUES($1,1) ON CONFLICT(slug) DO UPDATE SET n=forum_gift_counter.n+1 RETURNING n", slug)
+            last = await lock_counter(c, slug)
+            # сначала номера, освобождённые разработчиком (начиная с меньшего)
+            n = await c.fetchval("DELETE FROM forum_gift_free WHERE slug=$1 AND serial=(SELECT min(serial) FROM forum_gift_free WHERE slug=$1) RETURNING serial", slug)
+            if n is None:
+                n = last + 1
+                await c.execute("UPDATE forum_gift_counter SET n=$2 WHERE slug=$1", slug, n)
             if n > g["supply"] and not g["regular"]:       # у обычных подарков тиража нет
                 raise FErr(409, "sold_out", "Тираж этого подарка закончился")
             await C.add(c, creator, -g["price"], "gift")     # в той же транзакции: не вышло — монеты на месте
@@ -207,7 +217,7 @@ async def msg_gifts(msg_ids):
 @api
 async def a_catalog(request):
     me = request["fuid"]
-    rows = await P().fetch("SELECT slug,n FROM forum_gift_counter")
+    rows = await P().fetch("SELECT slug, n - (SELECT count(*) FROM forum_gift_free f WHERE f.slug=c.slug) AS n FROM forum_gift_counter c")
     made = {r["slug"]: r["n"] for r in rows}
     cols = []
     for c in _CAT["collections"]:

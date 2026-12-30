@@ -1,0 +1,6 @@
+# Review these rules before deployment.
+User-agent: *
+Allow: /
+
+# Add a sitemap URL only after a real sitemap has been deployed.
+# Sitemap: https://bazarmessenger.duckdns.org/sitemap.xml

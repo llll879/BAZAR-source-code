@@ -1,0 +1,10 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "BAZAR",
+  "applicationCategory": "CommunicationApplication",
+  "operatingSystem": "Web, Android",
+  "description": "BAZAR — веб-мессенджер и социальная платформа с личными и групповыми чатами, каналами, социальной лентой, голосовыми и видеозвонками, историями, музыкальным разделом BAZAR WAVE и плагинами.",
+  "url": "https://bazarmessenger.duckdns.org/forum",
+  "softwareHelp": "https://bazarmessenger.duckdns.org/forum"
+}

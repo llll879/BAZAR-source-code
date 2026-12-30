@@ -3482,6 +3482,8 @@ def install(app, bot_module):
     forum_pay.install(r, A)
     import forum_nft
     forum_nft.install(r, A)
+    import forum_devnft
+    forum_devnft.install(r, A)
     import forum_hosting
     forum_hosting.install(r, A)                  # монеты и приглашения
     import forum_couple

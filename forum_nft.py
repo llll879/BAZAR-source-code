@@ -47,7 +47,7 @@ async def a_list(request):
     where = {"mine": "owner=$1", "mod": "status='wait' AND $1::bigint>0"}.get(tab, "status='ok' AND price IS NOT NULL AND $1::bigint>0")
     if tab == "mod" and not mod: raise FErr(403, "forbidden", "Только главные админы")
     rows = await F.P().fetch(f"SELECT id,owner,title,status,price FROM forum_unft WHERE {where} ORDER BY id DESC LIMIT 20 OFFSET $2", me, off)
-    return J({"mod": mod, "items": [{"id": r["id"], "title": r["title"], "status": r["status"], "price": r["price"],
+    return J({"mod": mod, "dev": await F._is_dev(me), "items": [{"id": r["id"], "title": r["title"], "status": r["status"], "price": r["price"],
               "mine": r["owner"] == me, "q": f"/forum/api/nft/img/{r['id']}?t={sig(r['id'])}"} for r in rows]})
 
 async def a_img(request):

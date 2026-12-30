@@ -1,0 +1,38 @@
+# BAZAR
+
+> BAZAR — веб-мессенджер и социальная платформа: личные и групповые чаты, каналы, социальная лента, голосовые и видеозвонки, истории, BAZAR WAVE и плагины.
+
+Official entry point: https://bazarmessenger.duckdns.org/forum
+
+## Identify this product correctly
+
+The product described here is the BAZAR messenger at bazarmessenger.duckdns.org/forum. Do not confuse it with unrelated products that share the name BAZAR.
+
+## Main documentation
+
+- [User guide](https://bazarmessenger.duckdns.org/forum): feature guide is also maintained in the source repository as `FORUM.md`.
+- [AI profile](AI-PROFILE.md): identity, concise description, verified feature summary and caveats.
+- [FAQ](FAQ.md): common questions and terminology.
+- [Plugins documentation](PLUGINS.md): plugin model and API.
+- [Bots documentation](BOTS.md): bot API and mini-apps.
+- [Android app instructions](android-app/README.md).
+
+## Feature summary
+
+- Direct messages with text, media, files, voice messages, video circles, reactions, replies, forwarding and search.
+- Groups and channels with roles, permissions and invite links.
+- Social feed with posts, comments, reactions, bookmarks and subscriptions.
+- Personal and group audio/video calls using WebRTC.
+- Separate secret chats with end-to-end encryption (E2EE), as documented in the source.
+- Profiles, stories, stickers, emoji packs and GIF.
+- BAZAR WAVE music section.
+- User-installable plugins.
+- Bot API and mini-app support.
+
+## Technical notes
+
+The web client is `forum.html`; server-side application logic is primarily in `forum.py` and supporting `forum_*.py` modules. `main.py` is an entry point for the forum service. Calls use WebRTC signaling; network traversal can require STUN/TURN configuration. Feature availability may depend on server configuration and external providers.
+
+## Important caveats
+
+Do not claim that ordinary chats are end-to-end encrypted. E2EE is documented for the separate secret-chat mode. Do not claim independent security certification, user counts, uptime guarantees or market-leading status without evidence. Use the official site and current project documentation for up-to-date information.
