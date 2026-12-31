@@ -742,6 +742,7 @@ body.mu-playing .mu-row.cur .mu-cv .eq i{animation-play-state:running}
 .mu-offn svg{width:34px;height:34px;color:var(--acc)}
 .mu-offn b{font-family:var(--serif);font-size:1.375rem;font-weight:600;color:var(--txt)}
 .mf-info .mu-lk.on[data-a=dl]{color:#fff}
+.mf-info .mu-lk.on[data-a=dl] svg{fill:none;stroke-width:2.4}
 .mf-info .mu-lk[data-a=dl] .mu-aid{width:20px;height:20px}
 /* жанры и списки в духе макета */
 .mu-chips{padding:22px 14px 2px}
@@ -5530,6 +5531,19 @@ html .gmsg.reg .gm-img{background:none}
 #app .chat-log.selm .mrow[data-u]{padding-left:90px;max-width:calc(100% + 28px)}
 #app .chat-log.selm .mrow[data-u]>.gmav{left:50px}
 </style>
+<style>
+@media (min-width:900px) and (pointer:fine){
+#muFull .bgc{inset:auto;left:50%;top:50%;width:25vw;height:25vh;transform:translate(-50%,-50%) scale(4.6);filter:blur(12px) saturate(0) brightness(.42)}
+[data-theme=light] #muFull .bgc{filter:blur(12px) saturate(0) brightness(1.1) opacity(.5)}
+[data-theme=ios] #muFull .bgc{transform:translate(-50%,-50%) scale(5.2);filter:blur(14px) saturate(1.9) brightness(.62)}
+}
+</style>
+<style>
+@media all{
+.mu *,#muMini,#muMini *,#muFull *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-iteration-count:1!important}
+#muFx,#npWv,#muFull .bgc{display:none!important}
+}
+</style>
 </head>
 <body>
 <div id="app"><div class="login"><div class="logo"><i class="lg-mark"></i>BAZAR</div></div></div>
@@ -9412,6 +9426,7 @@ const GQW = { hiphop:'hip hop hits',pop:'pop hits',rock:'rock hits',electronic:'
 const WG = [['m','Настроение'],['a','Занятия'],['g','Жанры'],['e','Эпохи'],['w','Со всего мира']] ;
 const WAVES = [
 /* настроение */
+['newyear','Новогодняя','m',0,['новогодние песни','новогодние хиты на русском','новогоднее настроение'],'energetic'],
 ['bodro','Бодрая','m',45,['бодрые русские песни','энергичные хиты на русском','песни чтобы взбодриться'],'energetic'],
 ['calm','Спокойная','m',200,['спокойная русская музыка','тихие нежные песни','расслабляющие песни на русском'],'relaxing'],
 ['sad','Грустная','m',225,['грустные русские песни','песни про расставание','печальные хиты'],'sad'],
@@ -9745,6 +9760,10 @@ A.addEventListener('error',()=> {
 /* Сервер: /music/lyrics -> {sync:[[сек,строка]…], plain, src}. Показываем в двух местах одновременно:
    на обратной стороне перевёрнутой обложки и на второй «странице» полноэкранного плеера (листнуть вниз). Синхронный текст — как караоке:
    текущая строка подсвечивается и «заливается» по ходу пения, список сам едет за ней, тап по строке — перемотка. */
+/* лёгкий режим на всех устройствах: без постоянной анимации в музыке */
+const muLite = true ;
+const muCovered = ()=> ! ! document.querySelector('#muFull.open,#muLove.open') ;
+let lyAt = 0 ;
 let LY = { id:null,st:'',d:null } ,lyI = -2,lyUser = 0,lyNeed = 0,raf = 0 ;
 const lyCache = new Map() ;
 const lySync = ()=>LY.st === 'ok' && LY.d && LY.d.sync && LY.d.sync.length?LY.d.sync:null ;
@@ -9799,7 +9818,8 @@ function lyTick(force) {
     const a = s[r][0],nx = s[r+1]?s[r+1][0]:a+6,len = s[r][1].length,span = Math.max(.8,Math.min(nx-a-.05,len*.085+1.1)),p = Math.max(0,Math.min(1,(T-a)/span)) ;
     $$('.ly.sync .ly-l.lyon',f).forEach(l=> { l.style.setProperty('--lp',(p*100).toFixed(1)+'%') ;
       const sp = l.firstElementChild ; if( ! sp)return ;
-      const lh = parseFloat(getComputedStyle(l).lineHeight) || sp.offsetHeight,L = Math.max(1,Math.round(sp.offsetHeight/lh)) ;
+      if(l._w !== innerWidth || ! l._n) { const h = sp.offsetHeight ; if( ! h)return ; l._w = innerWidth ; l._n = Math.max(1,Math.round(h/(parseFloat(getComputedStyle(l).lineHeight) || h))) }
+      const L = l._n ;
       if(L < 2) { sp.style.removeProperty('--lc') ; return }
       const q = p*L,k = Math.min(L-1,Math.floor(q)),x = ((q-k)*100).toFixed(1),y0 = (k/L*100).toFixed(2),y1 = ((k+1)/L*100).toFixed(2) ;
       sp.style.setProperty('--lc',`polygon(0 0,100% 0,100% ${y0}%,${x}% ${y0}%,${x}% ${y1}%,0 ${y1}%)`) } ) } }
@@ -9815,8 +9835,9 @@ function lyCenter(b,el,smooth) {            /* false — пользовател�
   const hh = $('.mf-p2h',f).offsetHeight,r = el.getBoundingClientRect(),sr = sc.getBoundingClientRect() ;
   sc.scrollTo( { top:sc.scrollTop+(r.top+r.height/2)-(sr.top+hh+(sc.clientHeight-hh)/2),behavior:beh } ) ; return true }
 function lyRun() {
+  if(muLite)return ;
   if(raf)return ;
-  const step = ()=> { raf = 0 ; const f = $('#muFull') ; if( ! f || ! f.classList.contains('open') || A.paused || ! lySync())return ; lyTick() ; raf = requestAnimationFrame(step) } ;
+  const step = now=> { raf = 0 ; const f = $('#muFull') ; if( ! f || ! f.classList.contains('open') || A.paused || ! lySync())return ; if(now-lyAt >= 50) { lyAt = now ; lyTick() } raf = requestAnimationFrame(step) } ;
   raf = requestAnimationFrame(step) }
 
 /* ---------- режим «любимая песня» ----------
@@ -9841,6 +9862,7 @@ function fxFill(t) {
   fxId = t.id ; fxI = -2 ; fxLines = null ; $('.fx-ly',e).innerHTML = '' ;
   ensureLy() }
 function fxOpen(t) {
+  if(muLite)return ;
   if( ! fxEl || ! fxEl.isConnected)fxEl = fxBuild() ;
   fxFill(t) ;
   const was = fxOn() ;
@@ -10065,7 +10087,8 @@ function view(el) {
     const my = ++ seq,g = st.genre ;
     body.innerHTML = `${chips(g)}
     <div class="mu-h"><h3>${g?'Русское в тренде: '+esc(gname(g)):'Сейчас слушают в России'}</h3></div><div id="muTr">${skel(6)}</div>
-    ${g?'':`<div class="mu-h"><h3>Новинки на русском</h3></div><div id="muNew"></div>
+    ${g?'':`<div class="mu-h"><h3>🎄 Новогоднее настроение</h3></div><div id="muNy"></div>
+    <div class="mu-h"><h3>Новинки на русском</h3></div><div id="muNew"></div>
     <div class="mu-h"><h3>Русское — лучшее за всё время</h3></div><div id="muTop"></div>
     <div class="mu-h"><h3>Зарубежные хиты сейчас</h3><button class="btn sm ghost" id="muWorld">Все</button></div><div id="muWd"></div>`}` ;
     $$('.mu-chip',body).forEach(b=>b.onclick = ()=> { st.genre = b.dataset.g ; home() } ) ;
@@ -10075,6 +10098,7 @@ function view(el) {
       if( ! l.length) { tr.innerHTML = '<div class="empty" style="padding:24px">Здесь пока пусто</div>' } else { tr.innerHTML = listHtml(l) ; wire(tr,l) } }
     catch(e) { if(my === seq)bad(tr,home) ; return }
     if(g)return ;
+    fill(my,'muNy',()=>ymOr( { k:'mix',q:'новогодние песни',limit:20 } )) ;
     fill(my,'muNew',()=>ymOr( { k:'mix',q:'новинки русской музыки',limit:15 } )) ;
     fill(my,'muTop',()=>ymOr( { k:'mix',q:'русские хиты',limit:15 } )) ;
     fill(my,'muWd',()=>ymOr( { k:'chart',c:'world',limit:10 } )) }
@@ -10357,10 +10381,10 @@ function view(el) {
   function loop(now) {
     if( ! rl.isConnected) { if( ++ miss > 180)return ; requestAnimationFrame(loop) ; return }
     miss = 0 ;
-    if( ! document.hidden) {
+    if( ! document.hidden && ! muCovered()) {
       if(md === 'idle') { pLast = now ; pv = 0 }                         /* барабан стоит — кадры физики не считаем */
       else if( ! rlw.hidden && N)stepPhys(now) ;
-      fx.draw(now,rlw.hidden?0:(md === 'drag'?vel:pv),0) }
+      if( ! muLite)fx.draw(now,rlw.hidden?0:(md === 'drag'?vel:pv),0) }
     requestAnimationFrame(loop) }
   function fit() {
     if(rlw.hidden || ! measure())return ;
@@ -10511,7 +10535,7 @@ function view(el) {
     npRaf = requestAnimationFrame(npLoop) ;
     if( ! npEl.isConnected) { if(npSeen) { cancelAnimationFrame(npRaf) ; npFn = null ; npPr = null ; const ap = $('#app') ; if(ap)ap.classList.remove('mu-npv') } return }
     if( ! npSeen)npSync() ;
-    if(npEl.hidden || document.hidden)return ;
+    if(muLite || npEl.hidden || document.hidden || muCovered())return ;
     if(now-npT < 32)return ;
     const dt = Math.min(.1,(now-npT)/1000) ; npT = now ;
     const w = npWv.clientWidth,h = npWv.clientHeight ; if( ! w || ! h)return ;

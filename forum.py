@@ -2558,7 +2558,16 @@ async def a_music_get(request):
     if k != "hits" and hit and time.monotonic() - hit[0] < 600:
         return web.Response(text=hit[1], content_type="application/json", charset="utf-8")
     try:
-        if k == "hits":
+        tr = []
+        if k in ("chart", "mix") and os.getenv("YANDEX_MUSIC_TOKEN"):
+            try:
+                tr = await (forum_ym.chart("world" if q.get("c") == "world" else "russia", lim) if k == "chart"
+                            else forum_ym.mix(text, lim))
+            except Exception as e:
+                log.warning("ym %s failed: %s", k, e)
+        if tr:
+            pass
+        elif k == "hits":
             tr = await _hits(min(lim, 14))
         elif k == "chart":
             world = q.get("c") == "world"
@@ -2972,6 +2981,19 @@ async def _find_lyrics(title, artist, dur):
     return None
 
 
+async def _lyrics_all(title, artist, dur, tid):
+    """Яндекс и остальные сайты одновременно; сначала берём текст с таймкодами."""
+    a, t = forum_ym.split(artist, title)
+    async def safe(c):
+        try:
+            return await asyncio.wait_for(c, 15)
+        except Exception as e:
+            log.info("lyrics source failed: %s", e)
+    ym, other = await asyncio.gather(safe(forum_ym.lyrics(a, t, dur, tid)), safe(_find_lyrics(t or title, a, dur)))
+    found = [x for x in (ym, other) if x]
+    return next((x for x in found if x.get("sync")), found[0] if found else None)
+
+
 @api
 async def a_music_lyrics(request):
     me = request["fuid"]
@@ -2994,7 +3016,7 @@ async def a_music_lyrics(request):
     if hit and now - hit[0] < (86400 if hit[1] != "{}" else 1200):
         return web.Response(text=hit[1], content_type="application/json", charset="utf-8")
     try:
-        data = await asyncio.wait_for(_find_lyrics(title, artist, dur), 20)
+        data = await asyncio.wait_for(_lyrics_all(title, artist, dur, tid), 20)
     except Exception as e:
         log.warning("lyrics failed: %s", e)
         raise FErr(502, "music_unavailable", "Тексты сейчас недоступны")
