@@ -1,6 +1,7 @@
 """Новогодняя рулетка: 1 января 00:00–00:30 МСК, один зимний подарок на человека, бесплатно."""
-import random
+import os, random
 from datetime import datetime, timedelta, timezone
+from aiohttp import web
 import forum as F, forum_gifts as G
 from forum import FErr, J, api
 
@@ -67,7 +68,15 @@ async def a_claim(request):
     return J({"ok": True})
 
 
+VIDEO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "forum_assets", "ny.mp4")
+
+
+async def a_video(request):     # публичный, как картинки подарков: <video> не шлёт токен
+    return web.FileResponse(VIDEO, headers={"Cache-Control": "public, max-age=86400"})
+
+
 def install(r, A):
+    r.add_get(A + "/ny/video", a_video)
     r.add_get(A + "/ny/state", a_state)
     r.add_post(A + "/ny/spin", a_spin)
     r.add_post(A + "/ny/claim", a_claim)

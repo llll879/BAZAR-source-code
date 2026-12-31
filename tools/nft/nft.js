@@ -188,12 +188,12 @@ const NFTM = (() => {
     const holly = `<svg viewBox="0 0 80 60"><g fill="${G}"><path d="M38 32C30 12 14 14 2 6c2 14-2 18 8 24 0 8 12 12 28 2z"/><path d="M42 32C50 12 66 14 78 6c-2 14 2 18-8 24 0 8-12 12-28 2z"/></g><g fill="${R}"><circle cx="34" cy="36" r="7"/><circle cx="47" cy="37" r="7"/><circle cx="41" cy="47" r="7"/></g></svg>`;
     box = document.createElement('div'); box.id = 'nyr';
     box.innerHTML = `<style>
-      #nyr{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;overflow:hidden;background:#0b0b0b;color:#fff;text-align:center}
+      #nyr{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:64px 20px calc(14px + env(safe-area-inset-bottom,0px));overflow:hidden;background:#0b0b0b;color:#fff;text-align:center}
       #nyr .gl{position:absolute;top:env(safe-area-inset-top,0px);left:0;width:100%;max-width:520px}
       #nyr .bl{animation:nyb 1.5s steps(1) infinite}@keyframes nyb{50%{opacity:.4}}
       #nyr h2{margin:0;font:italic 400 34px Georgia,serif}
       #nyr #nyt{position:relative;z-index:1;color:#aaa;font-size:15px;min-height:22px}#nyt b{color:#fff}
-      #nyr .st{position:relative;width:min(78vw,330px,44vh);aspect-ratio:1;perspective:900px}
+      #nyr .st{position:relative;width:min(72vw,300px,35vh);aspect-ratio:1;perspective:900px}
       #nyr .tl{position:absolute;inset:0;transform:rotateX(22deg);transform-style:preserve-3d}
       #nyr .rim{position:absolute;inset:0;border-radius:50%;padding:12px;background:linear-gradient(#fff,#bbb);box-shadow:0 4px 0 #999,0 9px 0 #777,0 14px 0 #555,0 19px 0 #333,0 40px 40px #000}
       #nyr .wh{position:relative;width:100%;height:100%;border-radius:50%;background:repeating-conic-gradient(from -${step / 2}deg,#fafafa 0 ${step}deg,#161616 0 ${step * 2}deg)}
@@ -209,6 +209,8 @@ const NFTM = (() => {
       #nyr button{border:0;border-radius:14px;padding:15px 0;width:min(78vw,300px);font-size:17px;font-weight:700;background:#fff;color:#000;box-shadow:0 5px 0 ${G}}
       #nyr button:active{transform:translateY(4px);box-shadow:0 1px 0 ${G}}#nyr button:disabled{opacity:.4}
       #nyr .nyx{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:14px;width:40px;padding:9px 0;background:#222;color:#fff;box-shadow:none}
+      #nyr .clip{flex:1;min-height:0;max-height:300px;width:min(88vw,340px);padding:3px;border-radius:22px;background:linear-gradient(135deg,${R},#fff 50%,${G});box-shadow:0 0 28px #c8102e66,0 0 46px #0f7a3d55}
+      #nyr .clip video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%;border-radius:19px;background:#000}
     </style>
     <svg class="gl" viewBox="0 0 400 60"><path d="M0 8Q94 56 188 12T400 10" fill="none" stroke="#777" stroke-width="2"/>${garland}</svg>
     <button class="nyx">✕</button><button class="nym" aria-label="Звук"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="no" d="m16 9 6 6m0-6-6 6"/></svg></button><h2>С Новым годом</h2>
@@ -218,11 +220,12 @@ const NFTM = (() => {
       <svg class="pt" viewBox="0 0 32 40"><path d="M16 40L2 12a15 15 0 1 1 28 0z" fill="${R}"/><circle cx="16" cy="13" r="5" fill="#fff"/></svg>
       <div class="ho" style="left:-22px;transform:rotate(30deg)">${holly}</div><div class="ho" style="right:-22px;transform:rotate(-30deg)">${holly}</div>
       <div class="ry"></div><img class="pz" alt="">
-    </div><div id="nyt">Один подарок на каждого</div><button id="nyb">Крутить</button>`;
+    </div><div id="nyt">Один подарок на каждого</div><button id="nyb">Крутить</button>
+    <div class="clip"><video src="${BASE}/forum/api/ny/video" playsinline loop preload="auto"></video></div>`;
     document.body.appendChild(box);
     const $$ = s => box.querySelector(s), btn = $$('#nyb'), text = $$('#nyt');
-    /* звук генерируется на месте; браузер разрешает его только после касания */
-    let ac, out, loop = 0, muted = false;
+    /* музыка — из ролика внизу; щелчки колеса генерируются на месте */
+    let ac, out, muted = false;
     try { muted = localStorage.getItem('ny_mute') === '1'; } catch {}
     const tone = (f, at, dur, vol, type = 'sine') => {
       if (!ac) return;
@@ -235,34 +238,26 @@ const NFTM = (() => {
       const f = 440 * 2 ** ((m - 69) / 12);
       tone(f, at, 1.3, vol); tone(f * 3, at, .25, vol * .18);
     };
-    const music = () => {     // Чайковский, «Танец феи Драже» (1892)
-      const s16 = .15;
-      // мелодия: [нота MIDI, доля в шестнадцатых]
-      [[79,4],[76,5],[79,6],[78,8],[75,10],[76,12],[74,16],[74,17],[74,18],[73,20],[73,21],[73,22],[72,24],[72,25],[72,26],[71,28],[76,29],[72,30],[76,31],[71,32]]
-        .forEach(([m, at]) => bell(m, at * s16, .11));
-      // тихое сопровождение: бас на сильную долю, аккорд следом
-      [[40,55,59],[35,57,63],[40,55,59],[38,57,62],[37,57,64],[36,57,64],[35,55,59],[40,55,59]].forEach(([low, ...chord], i) => {
-        tone(440 * 2 ** ((low + 12 - 69) / 12), i * 4 * s16, .45, .09, 'triangle');
-        chord.forEach(m => tone(440 * 2 ** ((m - 69) / 12), (i * 4 + 2) * s16, .3, .025, 'triangle'));
-      });
-      loop = setTimeout(music, 36 * s16 * 1000);
-    };
+    const clip = $$('.clip video');
+    // сразу со звуком; если браузер не разрешил — без звука до первого касания
+    const play = () => { clip.muted = muted; clip.play().catch(() => { clip.muted = true; clip.play().catch(() => {}); }); };
+    play();
     const unlock = () => {
       const A = window.AudioContext || window.webkitAudioContext;
       if (!ac && A) { ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 1; out.connect(ac.destination);
         const echo = ac.createDelay(), back = ac.createGain();   // лёгкое эхо «зала»
-        echo.delayTime.value = .23; back.gain.value = .28; out.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination); ac.wet = back;
-        music(); }
+        echo.delayTime.value = .23; back.gain.value = .28; out.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination); ac.wet = back; }
       if (ac) ac.resume();
+      play();
     };
     box.addEventListener('pointerdown', unlock);
     $$('.nym').classList.toggle('off', muted);
     $$('.nym').onclick = () => {
-      muted = !muted; $$('.nym').classList.toggle('off', muted);
+      muted = !muted; $$('.nym').classList.toggle('off', muted); clip.muted = muted;
       if (ac) { out.gain.value = muted ? 0 : 1; ac.wet.gain.value = muted ? 0 : .28; }
       try { localStorage.setItem('ny_mute', muted ? '1' : '0'); } catch {}
     };
-    const close = () => { clearTimeout(loop); if (ac) ac.close(); box.remove(); box = null; };
+    const close = () => { clip.pause(); if (ac) ac.close(); box.remove(); box = null; };
     const wheel = $$('.wh'), idle = wheel.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 40000, iterations: Infinity });
     box.animate([{ opacity: 0 }, { opacity: 1 }], 500);
     $$('.st').animate([{ transform: 'translateY(-90px) scale(.5)', opacity: 0 }, { transform: 'translateY(8px) scale(1.04)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 900, easing: 'ease-out' });
@@ -287,7 +282,8 @@ const NFTM = (() => {
       try {
         if (won) {
           if (!test) await post('/ny/claim');
-          toast(test ? 'Это тест: подарок не выдаётся' : 'Подарок ваш! Он в профиле'); return close();
+          close(); if (test) return check(true);
+          return toast('Подарок ваш! Он в профиле');
         }
         const { slug } = await post('/ny/spin');
         const i = d.items.findIndex(x => x.slug === slug);
@@ -317,12 +313,14 @@ const NFTM = (() => {
         pz.animate([{ opacity: 0, transform: 'scale(.2) rotate(-25deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .65 }, { opacity: 1, transform: 'none' }], { duration: 800, fill: 'forwards' })
           .finished.then(() => pz.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'translateY(-10px)' }], { duration: 900, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
         text.innerHTML = `Вам выпал: <b>${esc((d.items[i] || {}).title || slug)}</b>`;
-        won = true; btn.disabled = false; btn.textContent = 'Забрать подарок';
+        won = true; btn.disabled = false; btn.textContent = test ? 'Крутить ещё' : 'Забрать подарок';
       } catch (e) { toast(e.message || 'Ошибка, попробуйте ещё раз', 1); btn.disabled = false; }
     };
   }
   const near = () => { const m = new Date(Date.now() + 3 * 3600e3), k = m.getUTCMonth() * 100 + m.getUTCDate(); return k === 1131 || k === 1; };
   const tick = () => { if (location.hash === '#/ny-test') check(true); else if (near()) check(); };
+  // предпросмотр для разработчика: права проверяет сервер (?test=1), подарок не выдаётся
+  document.addEventListener('click', e => { if (e.target.closest('[data-ny-preview]')) check(true); });
   setTimeout(tick, 3000); setInterval(tick, 60000);
   addEventListener('hashchange', tick);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
