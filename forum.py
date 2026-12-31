@@ -39,6 +39,8 @@ import aiohttp
 from aiohttp import web
 
 import forum_sc
+import forum_ym
+import itertools
 
 try:
     from aiogram import F, Router
@@ -2524,6 +2526,21 @@ async def a_music_artist(request):
 
 
 @api
+async def _both(text, lim):
+    """Яндекс + SoundCloud вперемешку; если один упал, играет другой."""
+    ym, sc = await asyncio.gather(forum_ym.search_tracks(text, lim), forum_sc.search_tracks(text, lim), return_exceptions=True)
+    if isinstance(sc, Exception) and (isinstance(ym, Exception) or not ym):
+        raise sc
+    ym, sc = ([] if isinstance(x, Exception) else x for x in (ym, sc))
+    seen, out = set(), []
+    for pair in itertools.zip_longest(ym, sc):
+        for t in pair:
+            if t and (k := (t["a"].lower(), t["t"].lower())) not in seen:
+                seen.add(k)
+                out.append(t)
+    return out[:lim]
+
+
 async def a_music_get(request):
     """?k=hits|chart|search|mix&q=&limit= -> {"data":[…]}"""
     _mu_limit(request["fuid"], 60)
@@ -2544,7 +2561,7 @@ async def a_music_get(request):
             if not tr:          # чарт недоступен — запасной список
                 tr = await (forum_sc.chart("top", limit=lim) if world else _hits(min(lim, 30)))
         elif text:
-            tr = await forum_sc.search_tracks(text, lim)
+            tr = await _both(text, lim)
         else:
             raise FErr(400, "bad_input", "Неверный запрос")
     except FErr:
@@ -2728,7 +2745,7 @@ async def a_music_search(request):
         if not fixed or _nn(fixed) == _nn(q):
             return J({"artists": [], "tracks": [], "fixed": "", "ai": False})
         query = fixed
-    tr, ar = await asyncio.gather(forum_sc.search_tracks(query, 30), forum_sc.search_artists(query, 6), return_exceptions=True)
+    tr, ar = await asyncio.gather(_both(query, 30), forum_sc.search_artists(query, 6), return_exceptions=True)
     if isinstance(tr, Exception):
         log.warning("sc search failed: %s", tr)
         raise FErr(502, "music_unavailable", "SoundCloud сейчас недоступен")
@@ -3141,7 +3158,7 @@ async def a_music_diag(request):
 @api(auth=False)
 async def a_music_stream(request):
     tid = request.query.get("id") or ""
-    if not re.fullmatch(r"s[0-9]{1,12}", tid):
+    if not re.fullmatch(r"[sy][0-9]{1,12}", tid):
         raise FErr(400, "bad_input", "Неверный трек")
     _mu_limit(("ip", _client_ip(request)), 120)
     now = time.monotonic()
@@ -3149,7 +3166,7 @@ async def a_music_stream(request):
     loc = hit[1] if hit and now - hit[0] < 300 else ""
     if not loc:
         try:
-            loc = await forum_sc.stream_url(tid[1:])
+            loc = await (forum_ym if tid[0] == "y" else forum_sc).stream_url(tid[1:])
         except Exception as e:
             log.warning("sc stream failed: %s", e)
         if not loc:
