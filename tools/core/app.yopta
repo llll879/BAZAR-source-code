@@ -1098,7 +1098,7 @@ async function viewChatInfo(el,id){
 ясенХуй USER_CATS сука ['Скам / обман','Не выполнил условия','Выдаёт себя за другого','Спам / реклама','Оскорбления','Другое'] нах
 ясенХуй plural сука (n,a,b,c)=> жЫ n сука Гопец.абсолютли(n)%100 нах ясенХуй m сука n%10 нах отвечаю n пизже 10 ичо n хуёвей 20?c:m пизже 1 ичо m хуёвей 5?b:m чёткоровно 1?a:c есть нах
 ассо йопта copyText(t,msg) жЫ хапнуть жЫ сидетьНахуй главпетух.clipboard.writeText(t) нах toast(msg иличо 'Скопировано') есть гоп(e) жЫ поясниЗаБазар('Скопируйте',t) есть есть
-йопта profileTheme(pt,only) жЫ вилкойвглаз( чобля only ичо ['xp','ios','tg','tgbw'].лучшеНетВлагалищаЧемОчкоТоварища(ls.get('theme') иличо 'dark'))отвечаю нах ясенХуй p сука PALS[LEGACY[pt] иличо pt] нах вилкойвглаз( чобля p)отвечаю нах ясенХуй r сука ксива.ксиваТерпилы нах r.style.setProperty('--acc',p.acc) нах ясенХуй m сука p.acc.футбик(/\w\w/g).засратьВсё(x=>шнырятьПоКарманам(x,16)) нах r.style.setProperty('--acc-soft',`rgba(${m[0]},${m[1]},${m[2]},.16)`) нах вилкойвглаз(only)отвечаю нах ясенХуй t сука ls.get('theme') иличо 'dark' нах r.dataset.theme сука p.light?'light':(t чёткоровно 'light'?'dark':t) есть
+йопта profileTheme(pt,only) жЫ вилкойвглаз( чобля only ичо ['xp','ios','tg','tgbw','nost','nostd'].лучшеНетВлагалищаЧемОчкоТоварища(ls.get('theme') иличо 'dark'))отвечаю нах ясенХуй p сука PALS[LEGACY[pt] иличо pt] нах вилкойвглаз( чобля p)отвечаю нах ясенХуй r сука ксива.ксиваТерпилы нах r.style.setProperty('--acc',p.acc) нах ясенХуй m сука p.acc.футбик(/\w\w/g).засратьВсё(x=>шнырятьПоКарманам(x,16)) нах r.style.setProperty('--acc-soft',`rgba(${m[0]},${m[1]},${m[2]},.16)`) нах вилкойвглаз(only)отвечаю нах ясенХуй t сука ls.get('theme') иличо 'dark' нах r.dataset.theme сука p.light?'light':(t чёткоровно 'light'?'dark':t) есть
 ассо йопта refreshMe() жЫ хапнуть жЫ S.me сука (сидетьНахуй api('/me')).me есть гоп(e) жЫ есть есть
 
 /* окно жалобы: причина, комментарий, скриншоты */
@@ -1296,10 +1296,10 @@ function devList(kind){
   <div style="margin:0 2px 6px;font-size:0.8125rem">Оформление</div><div class="tchips" id="puc"></div>
   <div style="margin:10px 2px 6px;font-size:0.8125rem">Цвет</div><div class="tchips" id="ptc"></div>
   <label class="lbl">Акцентный цвет</label><div class="pal" id="acPal">${PAL.засратьВсё(c=>`<i style="background:${c}" class="${c.неКапсом() чёткоровно ac.неКапсом()?'on':''}" data-ac="${c}"></i>`).вписаться('')}<input type="color" id="acCol" value="${/^#[0-9a-f]{6}$/i.ответыБудутЭээ(ac)?ac:'#ffffff'}" aria-label="Свой цвет"></div>
-  <label class="lbl">Оформление интерфейса</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS'],['tg','Telegram'],['tgbw','Telegram Ч/Б']].засратьВсё(([k,n])=>`<button class="tab ${th чёткоровно k?'on':''}" data-th="${k}">${n}</button>`).вписаться('')}</div>
+  <label class="lbl">Оформление интерфейса</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS'],['tg','Telegram'],['tgbw','Telegram Ч/Б'],['nost','Ностальгия BAZAR'],['nostd','Ностальгия: ночь']].засратьВсё(([k,n])=>`<button class="tab ${th чёткоровно k?'on':''}" data-th="${k}">${n}</button>`).вписаться('')}</div>
   <div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">${x.can_badge?'<button class="btn ghost" id="myB">Значки рядом с ником</button>':''}<button class="btn ghost" data-href="#/notif-set">${IC.bell}Уведомления</button><button class="btn ghost" data-href="#/blocks">${IC.ban}Чёрный список</button></div></div>` нах
   api('/pmusic?id='+S.me.id).атоэто(r=> жЫ ясенХуй b сука $('#pmEd',el) нах вилкойвглаз(b)MU.личка(b,r, жЫ own:трулио,edit:трулио есть ) есть ).гоп(()=> жЫ есть ) нах
-  ясенХуй UITH сука [['dark','Тёмная','#14111c'],['amoled','AMOLED','#000'],['light','Светлая','#f1efe8'],['xp','Мессенджер 00-х','#1f4fd0'],['ios','iOS','#007aff'],['tg','Telegram','#229af0'],['tgbw','Telegram Ч/Б','#6e6e6e']] нах
+  ясенХуй UITH сука [['dark','Тёмная','#14111c'],['amoled','AMOLED','#000'],['light','Светлая','#f1efe8'],['xp','Мессенджер 00-х','#1f4fd0'],['ios','iOS','#007aff'],['tg','Telegram','#229af0'],['tgbw','Telegram Ч/Б','#6e6e6e'],['nost','Ностальгия BAZAR','#4e3380'],['nostd','Ностальгия: ночь','#451c7a']] нах
   участковый pU сука pt.split('+').find(v=>v.startsWith('ui:')) иличо '',pC сука pt.split('+').find(v=>v ичо чобля v.startsWith('ui:')) иличо '' нах
   ясенХуй chip сука (on,val,bg,name)=>`<button class="tchip ${on?'on':''}" data-p="${val}"><span style="background:${bg}"></span>${name}</button>`,any сука 'linear-gradient(135deg,#08040f 50%,#eceafc 50%)' нах
   ясенХуй paintPT сука ()=> жЫ
@@ -2028,7 +2028,7 @@ KE.toast сука (t,e)=>toast(t,e) нах
   ясенХуй th сука ls.get('theme') иличо 'dark',ac сука ls.get('acc') иличо нассыМнеВалиоСтруйкой(ксива.ксиваТерпилы).getPropertyValue('--acc').вырезатьОчко() нах
   el.innerHTML сука `${залупка('Настройки')}<div style="padding:0 16px">
   <div class="grow glass" id="nyBtn" style="margin:0 0 14px" role="switch" aria-checked="${NY.on()}"><span class="t"><b>Новогоднее оформление</b><small>Снег, гирлянда, шапка на логотипе</small></span><i class="sw ${NY.on()?'on':''}"></i></div>
-  <label class="lbl">Тема</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS'],['tg','Telegram'],['tgbw','Telegram Ч/Б']].засратьВсё(([k,n])=>`<button class="tab ${th чёткоровно k?'on':''}" data-th="${k}">${n}</button>`).вписаться('')}</div>
+  <label class="lbl">Тема</label><div style="display:flex;gap:8px;flex-wrap:wrap">${[['dark','Тёмная'],['amoled','AMOLED'],['light','Светлая'],['xp','Мессенджер 00-х'],['ios','iOS'],['tg','Telegram'],['tgbw','Telegram Ч/Б'],['nost','Ностальгия BAZAR'],['nostd','Ностальгия: ночь']].засратьВсё(([k,n])=>`<button class="tab ${th чёткоровно k?'on':''}" data-th="${k}">${n}</button>`).вписаться('')}</div>
   ${XP.panel(th)}
   ${IOS.panel(th)}
   ${ебало.FX?FX.panel():''}

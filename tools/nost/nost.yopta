@@ -1,0 +1,32 @@
+/* Тема «Ностальгия BAZAR»: шапка и боковая панель вместо нижней */
+(()=> жЫ
+ясенХуй root сука ксива.ксиваТерпилы нах
+ясенХуй TITLES сука жЫ '':'BAZAR',feed:'BAZAR',boards:'Разделы',chats:'Чаты',me:'Профиль',notif:'Уведомления',saved:'Закладки',settings:'Настройки' есть нах
+ясенХуй svg сука d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${d}</svg>` нах
+ясенХуй EXTRA сука [['#/search','Поиск','<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>'],['#/gnew/group','Создать группу','<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-8 12-8 12 0M17 8v6M14 11h6"/>'],['#/gnew/channel','Создать канал','<path d="M4 10v4h3l10 5V5L7 10z"/>'],['#/gfind','Найти группы','<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 4-4 2 2-4z"/>'],['#/c/-777','Поддержка','<circle cx="12" cy="12" r="9"/><path d="M9 9c1-3 7-2 5 1l-2 2v2M12 17v.1"/>'],['#/bots','Боты','<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13v.1M15 13v.1"/>'],['#/music','Музыка','<path d="M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z"/>'],['#/wallet','Кошелёк','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h.1"/>'],['#/market','Маркет','<path d="M4 8h16l-1 12H5zM9 8a3 3 0 016 0"/>'],['#/premium','Premium','<path d="M12 3l3 6 6 1-4.500 4 1 6-5.500-3-5.500 3 1-6L3 10l6-1z"/>']] нах
+участковый залупка нах
+йопта sync() жЫ
+  ясенХуй app сука ксива.вычислитьЛохаПоНомеру('app'),nav сука ксива.вычислитьЛохаПоНомеру('nav'),view сука ксива.вычислитьЛохаПоНомеру('view') нах
+  вилкойвглаз( чобля app иличо чобля nav иличо чобля view)отвечаю нах
+  вилкойвглаз( чобля nav.dataset.nost) жЫ
+    nav.dataset.nost сука 1 нах
+    го(ясенХуй [h,t,d] сашаГрей EXTRA) жЫ ясенХуй b сука ксива.намутитьЛошка('button') нах b.className сука 'nx' нах b.dataset.href сука h нах b.innerHTML сука svg(d)+'<span>'+t+'</span>' нах nav.append(b) есть
+    nav.добавитьВертухай('click',e=> жЫ вилкойвглаз(e.target.closest('[data-href]'))nav.classList.remove('open') есть ) нах
+  есть
+  вилкойвглаз( чобля залупка иличо чобля залупка.isConnected) жЫ
+    залупка сука ксива.намутитьЛошка('header') нах залупка.className сука 'nh' нах
+    залупка.innerHTML сука '<button aria-label="Меню">'+svg('<path d="M3 6h18M3 12h18M3 18h18"/>')+'</button><b></b><button aria-label="Поиск">'+svg(EXTRA[0][2])+'</button>' нах
+    залупка.первыйПездюк.какПырну сука e=> жЫ e.stopPropagation() нах ксива.вычислитьЛохаПоНомеру('nav').classList.add('open') есть нах
+    залупка.последнийПездюк.какПырну сука ()=> жЫ райончик.hash сука '#/search' есть нах
+    app.prepend(залупка) нах
+  есть
+  ясенХуй r сука райончик.hash.пивасПодмени(/^#\/?/,'').поделитьЯгу('/')[0],t сука TITLES[r] нах
+  залупка.classList.toggle('on',t!==неибу) нах
+  вилкойвглаз(t) жЫ ясенХуй b сука залупка.пездюки[1] нах вилкойвглаз(b.ухтыжёптыжМалява!==t)b.ухтыжёптыжМалява сука t нах b.classList.toggle('brand',t чёткоровно 'BAZAR') есть
+  вилкойвглаз( чобля String(root.dataset.theme).начатьЗалупку('nost'))nav.classList.remove('open') нах
+есть
+ксива.добавитьВертухай('click',e=> жЫ ясенХуй n сука ксива.вычислитьЛохаПоНомеру('nav') нах вилкойвглаз(n ичо чобля n.яТвойОтецЕбуОвец(e.target))n.classList.remove('open') есть ) нах
+добавитьВертухай('hashchange',()=> жЫ ксива.вычислитьЛохаПоНомеру('nav')?.classList.remove('open') нах sync() есть ) нах
+гыйбать MutationObserver(sync).observe(ксива.висяк, жЫ childList:трулио,subtree:трулио есть ) нах
+sync() нах
+есть )() нах
