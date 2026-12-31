@@ -5,21 +5,74 @@ const NFTM = (() => {
   st.textContent = `html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;box-shadow:none!important}html.lite #nyFx{display:none}
   .crow{content-visibility:auto;contain-intrinsic-size:auto 64px}.nftg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}.nftc{content-visibility:auto;contain-intrinsic-size:auto 230px;display:flex;flex-direction:column;gap:6px}.nftc img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:14px}`;
   document.head.appendChild(st);
+  st.textContent += `
+  .nx{background:transparent!important;box-shadow:none!important;border:0!important}
+  .nx .nx-tabs{display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(127,127,127,.16);overflow-x:auto;scrollbar-width:none;flex:none}
+  .nx .nx-t{flex:1 0 auto;border:0;border-radius:12px;padding:10px 12px;font:600 14px/1.2 inherit;font-family:inherit;background:transparent;color:inherit;transition:background .25s,color .25s,transform .15s}
+  .nx .nx-t{position:relative;z-index:1;padding-left:8px;padding-right:8px}
+  .nx .nx-tabs{position:relative}
+  .nx .nx-tabs,.nx .nftc,.nx .nx-b,.nx .nx-pill{border:1px solid rgba(160,160,160,.28)!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -8px 14px rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.04)}
+  .nx .nx-b,.nx .nx-pill{background:linear-gradient(165deg,rgba(190,190,190,.42),rgba(127,127,127,.14) 45%,rgba(160,160,160,.28))!important;color:inherit!important}
+  .nx .nx-b.gh{background:rgba(127,127,127,.12)!important}
+  .nx .nx-pill{position:absolute;top:4px;bottom:4px;left:0;border-radius:12px;pointer-events:none}
+  .nx .nx-b{border-radius:14px;padding:11px 8px;font-weight:700;font-size:14px;font-family:inherit;width:100%;transition:transform .15s,opacity .2s}
+  .nx .nx-t{border:0;border-radius:12px;background:transparent;color:inherit;font-weight:600;font-size:14px;font-family:inherit;padding-top:10px;padding-bottom:10px;flex:1 0 auto}
+  .nx .nx-tabs{position:sticky;top:calc(var(--safe-t,0px) + 6px);z-index:20;background:linear-gradient(rgba(127,127,127,.16),rgba(127,127,127,.16)),var(--bg,#111)}
+  .nx .nx-make{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:24px;border:1px solid rgba(160,160,160,.25);background:linear-gradient(160deg,rgba(160,160,160,.16),rgba(127,127,127,.05))}
+  .nx .nx-make>small{opacity:.6;text-align:center}.nx h3{margin:6px 4px 0;font-size:17px}
+  .nx .nx-drop{display:grid;place-items:center;height:170px;border-radius:18px;border:1.5px dashed rgba(160,160,160,.5);cursor:pointer;overflow:hidden;text-align:center;transition:transform .15s}
+  .nx .nx-drop:active{transform:scale(.98)}
+  .nx .nx-drop span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 12px;word-break:break-all}.nx .nx-drop span[hidden]{display:none}
+  .nx .nx-drop i{font:300 34px/44px sans-serif;width:46px;height:46px;border-radius:50%;background:rgba(127,127,127,.25)}.nx .nx-drop small{opacity:.55}
+  .nx .nx-drop img{width:100%;height:170px;object-fit:contain}
+  .nx .nx-t:active,.nx .nx-b:active{transform:scale(.94)}.nx .nx-b:disabled{opacity:.5}
+  .nx .nftg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .nx .nftc{content-visibility:visible;padding:10px;border-radius:22px;background:linear-gradient(160deg,rgba(160,160,160,.2),rgba(127,127,127,.07) 40%,rgba(127,127,127,.13));min-width:0}
+  .nx .nftc img{background:radial-gradient(circle,rgba(127,127,127,.28),transparent 70%);padding:8px;box-sizing:border-box;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+  .nx .nftc img:active{transform:scale(1.1) rotate(-3deg)}
+  .nx .nftc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx .nftc small{opacity:.65;flex:1}
+  .nx .nftg:not(:has(*)){display:block;text-align:center;opacity:.6;padding:40px 10px}
+  .nx .nx-sk{display:block;height:220px;border-radius:20px;background:rgba(127,127,127,.15);animation:nxp 1s ease infinite alternate}@keyframes nxp{to{opacity:.35}}
+  .nx .nx-lite{border:0;background:none;color:inherit;opacity:.5;font-size:12px;padding:8px}
+  html[data-theme=tg]:not([BW]) .nx .nx-pill,html[data-theme=tg]:not([BW]) .nx .nx-b:not(.gh){background:linear-gradient(165deg,#5cc0ff,#1b86d6 55%,#2a9df0)!important;color:#fff!important}`;
+  let lastPill = null, perm = { mod: false, dev: false };   // права помним, чтобы меню не мигало
   async function view(el, tab = 'market') {
-    el.innerHTML = `${head('Рынок NFT')}<div style="padding:0 16px 90px;display:flex;flex-direction:column;gap:12px">
-      <div class="pr-pick" style="padding:0" id="nTabs"></div>
-      ${tab === 'mine' ? `<input class="inp" id="nTitle" maxlength="40" placeholder="Название"><input type="file" id="nFile" accept="image/gif"><button class="btn" id="nMake">Создать за 1000 кварков</button><small>Сначала проверит модератор. Если отклонит, кварки вернутся.</small>` : ''}
-      <div class="nftg" id="nGrid"></div><button class="btn ghost" id="nMore" hidden>Показать ещё</button>
-      <button class="btn sm ghost" id="nLite">Режим для слабых телефонов: ${document.documentElement.classList.contains('lite') ? 'вкл' : 'выкл'}</button></div>`;
+    el.innerHTML = `${head('Рынок NFT')}<div class="nx" style="padding:0 16px 90px;display:flex;flex-direction:column;gap:12px">
+      <div class="nx-tabs" id="nTabs"></div>
+      ${tab === 'mine' ? `<div class="nx-make">
+        <label class="nx-drop"><input type="file" id="nFile" accept="image/gif" hidden><span id="nHint"><i>+</i><b>Выбрать GIF</b><small>он и станет вашим NFT</small></span><img id="nPrev" alt="" hidden></label>
+        <input class="inp" id="nTitle" maxlength="40" placeholder="Название"><button class="nx-b" id="nMake">Создать за 1000 кварков</button>
+        <small>Сначала проверит модератор. Если отклонит, кварки вернутся.</small></div><h3>Моя коллекция</h3>` : ''}
+      <div class="nftg" id="nGrid">${'<i class="nx-sk"></i>'.repeat(4)}</div><button class="nx-b gh" id="nMore" hidden>Показать ещё</button>
+      <button class="nx-lite" id="nLite">Режим для слабых телефонов: ${document.documentElement.classList.contains('lite') ? 'вкл' : 'выкл'}</button></div>`;
     const q = s => el.querySelector(s), grid = q('#nGrid');
     let off = 0, playing = null;
+    new MutationObserver(m => m.flatMap(r => [...r.addedNodes]).forEach((c, i) => c.animate?.(
+      [{ opacity: 0, transform: 'translateY(24px) scale(.92)' }, { opacity: 1, transform: 'none' }],
+      { duration: 420, delay: Math.min(i, 8) * 60, easing: 'cubic-bezier(.2,1.3,.4,1)', fill: 'backwards' }))).observe(grid, { childList: true });
     const run = async fn => { try { await fn(); } catch (e) { toast(e.message, 1); } };
     const post = (path, body) => api('/nft/' + path, { method: 'POST', body });
     const tabs = (mod, dev) => {
+      perm = { mod, dev };
+      if (q('#nTabs').dataset.sig === `${mod}${dev}`) return;
+      q('#nTabs').dataset.sig = `${mod}${dev}`;
       q('#nTabs').innerHTML = [['market', 'Рынок'], ['mine', 'Мои'], ...(mod ? [['mod', 'Модерация']] : []), ...(dev ? [['dev', 'Разработчик']] : [])]
-        .map(([k, t]) => `<button class="btn sm ${k === tab ? '' : 'ghost'}" data-t="${k}">${t}</button>`).join('');
+        .map(([k, t]) => `<button class="nx-t ${k === tab ? 'on' : ''}" data-t="${k}">${t}</button>`).join('');
       q('#nTabs').querySelectorAll('[data-t]').forEach(b => b.onclick = () => view(el, b.dataset.t));
+      const on = q('#nTabs .on'), pill = document.createElement('i');   // стеклянная «капля» переезжает между вкладками
+      if (on) {
+        pill.className = 'nx-pill'; q('#nTabs').prepend(pill);
+        const place = (tries = 60) => {     // ждём, пока экран реально отрисуется
+          if (!on.offsetWidth) { if (tries) requestAnimationFrame(() => place(tries - 1)); return; }
+          const now = { transform: `translateX(${on.offsetLeft}px)`, width: on.offsetWidth + 'px' };
+          Object.assign(pill.style, now);
+          if (lastPill) pill.animate([lastPill, now], { duration: 380, easing: 'cubic-bezier(.3,1.4,.4,1)' });
+          lastPill = now;
+        };
+        place();
+      }
     };
+    tabs(perm.mod, perm.dev);     // меню рисуем сразу, не дожидаясь сервера
     const still = () => { if (playing) { playing.src = playing.dataset.s; playing = null; } };
     const card = n => {
       const c = document.createElement('div'); c.className = 'nftc';
@@ -27,7 +80,7 @@ const NFTM = (() => {
       c.innerHTML = `<img loading="lazy" decoding="async" alt="" src="${BASE + n.q}" data-s="${BASE + n.q}"><b>${esc(n.title)}</b><small>${status}</small>`;
       const img = c.querySelector('img');
       img.onclick = () => { const same = playing === img; still(); if (!same) { img.src = BASE + n.q + '&gif=1'; playing = img; } };
-      const btn = (text, fn) => { const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = text; b.onclick = () => run(async () => { b.disabled = true; try { if (await fn() !== false) view(el, tab); } finally { b.disabled = false; } }); c.appendChild(b); };
+      const btn = (text, fn) => { const b = document.createElement('button'); b.className = 'nx-b'; b.textContent = text; b.onclick = () => run(async () => { b.disabled = true; try { if (await fn() !== false) view(el, tab); } finally { b.disabled = false; } }); c.appendChild(b); };
       if (tab === 'mod') { btn('Одобрить', () => post('moderate', { id: n.id, ok: true })); btn('Отклонить', () => post('moderate', { id: n.id, ok: false })); }
       else if (!n.mine) btn('Купить', async () => { if (!await confirmBox(`Купить «${n.title}» за ${n.price} кварков?`)) return false; await post('buy', { id: n.id, price: n.price }); });
       else if (n.status === 'ok') {
@@ -38,12 +91,19 @@ const NFTM = (() => {
     };
     const load = () => run(async () => {
       const d = await api(`/nft/list?tab=${tab}&offset=${off}`, { bg: true });
-      tabs(d.mod, d.dev); d.items.forEach(card); off += d.items.length;
+      tabs(d.mod, d.dev); if (!off) grid.textContent = ''; d.items.forEach(card); off += d.items.length;
       q('#nMore').hidden = d.items.length < 20;
       if (!off) grid.textContent = { market: 'Пока никто ничего не продаёт.', mine: 'У вас пока нет NFT. Выберите GIF выше.', mod: 'Очередь пуста.' }[tab];
     });
     q('#nMore').onclick = load;
     q('#nLite').onclick = () => { localStorage.setItem('bazar_lite', document.documentElement.classList.toggle('lite') ? '1' : '0'); view(el, tab); };
+    if (tab === 'mine') q('#nFile').onchange = () => {
+      const file = q('#nFile').files[0], pv = q('#nPrev');
+      if (!file) return;
+      q('#nHint b').textContent = file.name;
+      pv.onload = () => { pv.hidden = false; q('#nHint').hidden = true; pv.animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }], 300); };
+      pv.src = URL.createObjectURL(file);
+    };
     if (tab === 'mine') q('#nMake').onclick = () => run(async () => {
       const file = q('#nFile').files[0], title = q('#nTitle').value.trim();
       if (!file || !title) return toast('Выберите GIF и впишите название', 1);
@@ -56,11 +116,11 @@ const NFTM = (() => {
     await load();
   }
   async function devPanel(el, q, run, tabs) {
-    tabs(false, true);
+    tabs(perm.mod, true);
     q('#nGrid').insertAdjacentHTML('beforebegin', `<select class="inp" id="dKind"><option value="gift">Подарки с номерами</option><option value="gif">GIF-NFT</option></select>
       <input class="inp" id="dQ" placeholder="Поиск: название, номер или ID владельца">
       <input class="inp" id="dTo" placeholder="Кому: @ник (для передачи и выдачи)" autocapitalize="off">
-      <select class="inp" id="dSlug"></select><input class="inp" id="dNum" type="number" min="1" placeholder="Номер"><button class="btn" id="dIssue">Выдать номер</button>`);
+      <select class="inp" id="dSlug"></select><input class="inp" id="dNum" type="number" min="1" placeholder="Номер"><button class="nx-b" id="dIssue">Выдать номер</button>`);
     const grid = q('#nGrid'), more = q('#nMore');
     let off = 0, seq = 0;
     const who = async () => {
@@ -80,7 +140,7 @@ const NFTM = (() => {
       d.items.forEach(n => {
         const c = document.createElement('div'); c.className = 'nftc';
         c.innerHTML = `<img loading="lazy" alt="" src="${BASE + n.img}"><b>${esc(n.title)}</b><small>${esc(n.info)}<br>${esc(n.owner)}</small>`;
-        const btn = (text, fn) => { const b = document.createElement('button'); b.className = 'btn sm ghost'; b.textContent = text; b.onclick = () => run(async () => { b.disabled = true; try { if (await fn() !== false) { toast('Готово'); load(true); } } finally { b.disabled = false; } }); c.appendChild(b); };
+        const btn = (text, fn) => { const b = document.createElement('button'); b.className = 'nx-b gh'; b.textContent = text; b.onclick = () => run(async () => { b.disabled = true; try { if (await fn() !== false) { toast('Готово'); load(true); } } finally { b.disabled = false; } }); c.appendChild(b); };
         const act = body => api('/devnft/act', { method: 'POST', body: { kind, id: n.id, ...body } });
         btn('Передать', async () => { const to = await who(); if (!await confirmBox(`Передать «${n.title}» пользователю ${q('#dTo').value}?`)) return false; await act({ act: 'give', to }); });
         if (kind === 'gif') {
@@ -266,4 +326,17 @@ const NFTM = (() => {
   setTimeout(tick, 3000); setInterval(tick, 60000);
   addEventListener('hashchange', tick);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+})();
+
+/* светлые темы: то же самое подсказываем браузеру через meta (Яндекс, Samsung и др.) */
+(() => {
+  const h = document.documentElement;
+  let meta = document.querySelector('meta[name="color-scheme"]');
+  if (!meta) { meta = document.createElement('meta'); meta.name = 'color-scheme'; document.head.appendChild(meta); }
+  const sync = () => {
+    const t = h.dataset.theme, light = t === 'light' || t === 'xp' || (t === 'ios' && h.dataset.ios === 'light');
+    meta.content = light ? 'only light' : 'dark';
+  };
+  new MutationObserver(sync).observe(h, { attributes: true, attributeFilter: ['data-theme', 'data-ios'] });
+  sync();
 })();

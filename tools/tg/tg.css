@@ -318,3 +318,13 @@ html[data-theme=tg][data-ny] .crow>.av::after,html[data-theme=tg][data-ny] .tg-p
 [data-theme=tg][data-bw] .tg-tabs>button.on *,[data-theme=tg][data-bw] nav.bar button.on *{color:#fff!important}
 [data-theme=tg] .stR .stI{width:80px!important;max-width:none!important}
 [data-theme=tg] .stR .stI>:last-child{width:80px!important;max-width:80px!important;font-size:11px!important}
+/* надписи на кнопках всегда читаются */
+html[data-theme=tg] .btn:not(.ghost){background:#229af0!important;color:#fff!important}
+html[data-theme=tg][data-bw] .btn:not(.ghost){background:#fff!important;color:#000!important}
+html[data-theme=tg][data-bw] .btn:not(.ghost) *{color:#000!important}
+/* светлые темы: запрещаем браузеру принудительно затемнять страницу */
+html[data-theme=light],html[data-theme=xp],html[data-theme=ios][data-ios=light]{color-scheme:only light!important}
+html[data-theme=light]{--dim:#5b5863}
+html[data-theme=light] .ph2 .ib.round{background:#fff!important;color:#111!important;border:1px solid rgba(0,0,0,.1)}
+html[data-theme=light] label.lbl{color:#5b5863!important}
+html[data-theme=light] .chead .ib.round{background:#fff!important;color:#111!important;border:1px solid rgba(0,0,0,.1)}
