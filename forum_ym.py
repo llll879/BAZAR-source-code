@@ -1,4 +1,5 @@
-"""Яндекс Музыка (неофициальный API). Нужен YANDEX_MUSIC_TOKEN; без него отключена."""
+"""Яндекс Музыка (неофициальный API). Нужен YANDEX_MUSIC_TOKEN; без него отключена.
+YM_PROXY=http://логин:пароль@адрес:порт — прокси для запросов к Яндексу."""
 import hashlib, os, re
 import aiohttp
 
@@ -7,7 +8,7 @@ API = "https://api.music.yandex.net"
 async def _get(url, params=None, js=True):
     h = {"Authorization": "OAuth " + os.getenv("YANDEX_MUSIC_TOKEN", "")}
     async with aiohttp.ClientSession(headers=h, timeout=aiohttp.ClientTimeout(total=8)) as s:
-        async with s.get(url, params=params) as r:
+        async with s.get(url, params=params, proxy=os.getenv("YM_PROXY", "").strip() or None) as r:
             r.raise_for_status()
             return (await r.json())["result"] if js else await r.text()
 

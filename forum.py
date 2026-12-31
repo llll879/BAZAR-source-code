@@ -2460,7 +2460,7 @@ async def _sc_best(artist, title, strict=False):
     try:
         d = await asyncio.wait_for(forum_sc._get("/search/tracks", {"q": artist + " " + title, "limit": 15}), 6)
     except Exception:
-        return None
+        d = {}
     good = [t for t in (d.get("collection") or [])
             if not forum_sc._ALTERED.search(t.get("title") or "") and 90 < (t.get("duration") or 0) / 1000 < 480
             and forum_sc._words(title) <= forum_sc._words(t.get("title"))]
@@ -2469,6 +2469,11 @@ async def _sc_best(artist, title, strict=False):
         who = forum_sc._words(artist)
         good = [t for t in good if who & (forum_sc._words(t.get("title")) | forum_sc._words((t.get("user") or {}).get("username")))]
     out = forum_sc.norm(good)
+    if not out:          # SoundCloud не ответил или не нашёл — берём из Яндекса
+        try:
+            out = await asyncio.wait_for(forum_ym.search_tracks(artist + " " + title, 1), 6)
+        except Exception:
+            pass
     if out:
         _hit_cache[key] = (time.monotonic(), out[0])
     return out[0] if out else None
@@ -2525,7 +2530,6 @@ async def a_music_artist(request):
         raise FErr(502, "music_unavailable", "Не удалось загрузить исполнителя")
 
 
-@api
 async def _both(text, lim):
     """Яндекс + SoundCloud вперемешку; если один упал, играет другой."""
     ym, sc = await asyncio.gather(forum_ym.search_tracks(text, lim), forum_sc.search_tracks(text, lim), return_exceptions=True)
@@ -2541,6 +2545,7 @@ async def _both(text, lim):
     return out[:lim]
 
 
+@api
 async def a_music_get(request):
     """?k=hits|chart|search|mix&q=&limit= -> {"data":[…]}"""
     _mu_limit(request["fuid"], 60)
