@@ -5547,6 +5547,26 @@ html .gmsg.reg .gm-img{background:none}
 </head>
 <body>
 <div id="app"><div class="login"><div class="logo"><i class="lg-mark"></i>BAZAR</div></div></div>
+<script>/* ВРЕМЕННАЯ диагностика зависаний: удалить после поиска ошибки */
+(()=>{const K='bz_diag',L=localStorage;let old=null,storm=null;try{old=L.getItem(K);storm=L.getItem(K+'s');L.removeItem(K);L.removeItem(K+'s')}catch(e){}
+const stack=[],seen=new Map(),map=new WeakMap();let t0=0,flag=false;
+const save=()=>{try{stack.length?L.setItem(K,stack[stack.length-1]):L.removeItem(K)}catch(e){}};
+function wrap(f,kind){if(typeof f!=='function')return f;let m=map.get(f);if(m&&m[kind])return m[kind];
+ const name=kind+': '+String(f).replace(/\s+/g,' ').slice(0,220);
+ const w=function(...a){const now=Date.now();if(now-t0>1000){t0=now;seen.clear()}const n=(seen.get(name)||0)+1;seen.set(name,n);
+  if(n===400&&!flag){flag=true;try{L.setItem(K+'s',name)}catch(e){}}
+  stack.push(name);save();try{return f.apply(this,a)}finally{stack.pop();save()}};
+ if(!m)map.set(f,m={});m[kind]=w;return w}
+for(const n of ['setTimeout','setInterval','requestAnimationFrame','queueMicrotask']){const o=window[n];window[n]=(f,...a)=>o.call(window,wrap(f,n),...a)}
+for(const n of ['MutationObserver','ResizeObserver','IntersectionObserver']){const O=window[n];if(O)window[n]=class extends O{constructor(f,o){super(wrap(f,n),o)}}}
+const E=EventTarget.prototype,add=E.addEventListener,rm=E.removeEventListener;
+E.addEventListener=function(t,f,o){return add.call(this,t,wrap(f,'событие '+t),o)};
+E.removeEventListener=function(t,f,o){const m=f&&map.get(f);return rm.call(this,t,(m&&m['событие '+t])||f,o)};
+for(const p of ['onclick','oninput','onpointerdown','onkeydown']){const d=Object.getOwnPropertyDescriptor(HTMLElement.prototype,p);if(d&&d.set)Object.defineProperty(HTMLElement.prototype,p,{configurable:true,get:d.get,set(f){d.set.call(this,wrap(f,p))}})}
+const th=Promise.prototype.then;Promise.prototype.then=function(a,b){return th.call(this,wrap(a,'then'),wrap(b,'catch'))};
+if(old||storm)add.call(window,'load',()=>{const d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;top:40px;z-index:2147483647;background:#fff;color:#000;border:3px solid red;padding:12px;font:13px monospace;word-break:break-all;max-height:70vh;overflow:auto';
+ d.textContent='СФОТОГРАФИРУЙТЕ ЭТО (нажмите, чтобы закрыть)\n\n'+(old?'ЗАСТРЯЛО: '+old+'\n\n':'')+(storm?'ЗАЦИКЛИЛОСЬ: '+storm:'');d.style.whiteSpace='pre-wrap';add.call(d,'click',()=>d.remove());document.body.appendChild(d)});
+})();</script>
 <script>
 /* Стабильность экрана: без лишних перерисовок и морганий */
 window.BZSTABLE = {
