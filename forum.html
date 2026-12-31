@@ -4249,6 +4249,15 @@ html.tg-fabhide[data-theme=tg] #newC,html.tg-fabhide[data-theme=tg] nav.bar butt
 [data-theme=tg] .spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.1);border-top-color:#fff;border-right-color:#fff;animation:sp .75s linear infinite,tgArc 1.4s ease-in-out infinite,fadeIn .3s .15s both}
 @keyframes tgArc{0%,100%{border-right-color:rgba(255,255,255,.1)}50%{border-right-color:#fff}}
 @media (prefers-reduced-motion:reduce){[data-theme=tg] *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* выравнивание Telegram и Telegram Ч/Б */
+html[data-theme=tg][data-ny] .crow>.av::after,html[data-theme=tg][data-ny] .tg-pav::after{content:none!important}
+[data-theme=tg] .crow small.mq-fade{-webkit-mask-image:none;mask-image:none!important;-webkit-mask-image:none!important;text-overflow:ellipsis!important;overflow:hidden;white-space:nowrap}
+[data-theme=tg] .tg-tabs>button{flex:1 0 auto;padding-left:9px;padding-right:9px;justify-content:center}
+[data-theme=tg][data-bw] .tg-tabs>button.on,[data-theme=tg][data-bw] nav.bar button.on{color:#fff!important;background:#3a3a3a!important}
+[data-theme=tg][data-bw] .tg-tabs>button.on *,[data-theme=tg][data-bw] nav.bar button.on *{color:#fff!important}
+[data-theme=tg] .stR .stI{width:80px!important;max-width:none!important}
+[data-theme=tg] .stR .stI>:last-child{width:80px!important;max-width:80px!important;font-size:11px!important}
 /* профиль из чата */
 .ci{padding:8px 12px 40px;max-width:640px;margin:0 auto}
 .ci-head{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
@@ -11614,6 +11623,169 @@ const NFTM = (() => {
   }
   return { view };
 })();
+
+/* новогодняя рулетка */
+(() => {
+  let box = null, timer = 0;
+  const img = s => `${BASE}/forum/api/gifts/img/${s}`;
+  async function check(test) {
+    if (box || !S.token) return;
+    let d;
+    try { d = await api('/ny/state' + (test ? '?test=1' : ''), { bg: true }); } catch { return; }
+    if (box) return;
+    if (!d.claimed && (d.open || d.prize)) return show(d, test);
+    clearTimeout(timer);
+    // небольшой разброс, чтобы все не пришли на сервер в одну секунду
+    if (d.wait > 0 && d.wait < 3600) timer = setTimeout(check, d.wait * 1000 + 500 + Math.random() * 3000);
+  }
+  function show(d, test) {
+    const q = test ? '?test=1' : '', n = d.items.length, step = 360 / n, R = '#c8102e', G = '#0f7a3d';
+    const garland = Array.from({ length: 11 }, (_, i) => {
+      const x = 12 + i * 37.6, y = 14 + Math.sin((i % 5 + .5) / 5 * Math.PI) * 20;
+      return `<path d="M${x - 3} ${y - 2}h6v6h-6z" fill="#888"/><ellipse class="bl" style="animation-delay:-${i % 3 * .5}s" cx="${x}" cy="${y + 12}" rx="6" ry="9" fill="${i % 2 ? G : R}"/>`;
+    }).join('');
+    const holly = `<svg viewBox="0 0 80 60"><g fill="${G}"><path d="M38 32C30 12 14 14 2 6c2 14-2 18 8 24 0 8 12 12 28 2z"/><path d="M42 32C50 12 66 14 78 6c-2 14 2 18-8 24 0 8-12 12-28 2z"/></g><g fill="${R}"><circle cx="34" cy="36" r="7"/><circle cx="47" cy="37" r="7"/><circle cx="41" cy="47" r="7"/></g></svg>`;
+    box = document.createElement('div'); box.id = 'nyr';
+    box.innerHTML = `<style>
+      #nyr{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;overflow:hidden;background:#0b0b0b;color:#fff;text-align:center}
+      #nyr .gl{position:absolute;top:env(safe-area-inset-top,0px);left:0;width:100%;max-width:520px}
+      #nyr .bl{animation:nyb 1.5s steps(1) infinite}@keyframes nyb{50%{opacity:.4}}
+      #nyr h2{margin:0;font:italic 400 34px Georgia,serif}
+      #nyr #nyt{position:relative;z-index:1;color:#aaa;font-size:15px;min-height:22px}#nyt b{color:#fff}
+      #nyr .st{position:relative;width:min(78vw,330px,44vh);aspect-ratio:1;perspective:900px}
+      #nyr .tl{position:absolute;inset:0;transform:rotateX(22deg);transform-style:preserve-3d}
+      #nyr .rim{position:absolute;inset:0;border-radius:50%;padding:12px;background:linear-gradient(#fff,#bbb);box-shadow:0 4px 0 #999,0 9px 0 #777,0 14px 0 #555,0 19px 0 #333,0 40px 40px #000}
+      #nyr .wh{position:relative;width:100%;height:100%;border-radius:50%;background:repeating-conic-gradient(from -${step / 2}deg,#fafafa 0 ${step}deg,#161616 0 ${step * 2}deg)}
+      #nyr .sg{position:absolute;inset:0}#nyr .sg img{position:absolute;top:7%;left:39%;width:22%}
+      #nyr .dm{position:absolute;inset:12px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 38% 28%,#fff6,#fff0 45%,#0007);box-shadow:inset 0 0 14px #000a}
+      #nyr .hub{position:absolute;inset:37%;border-radius:50%;display:grid;place-items:center;transform:translateZ(22px);font:700 17px Georgia,serif;color:#111;background:radial-gradient(circle at 35% 30%,#fff,#bdbdbd);box-shadow:0 8px 14px #000b,0 0 0 3px ${R}}
+      #nyr .pt{position:absolute;top:-6px;left:50%;margin-left:-16px;width:32px;filter:drop-shadow(0 4px 3px #000a)}
+      #nyr .ho{position:absolute;bottom:-30px;width:84px}
+      #nyr .pz{position:absolute;left:20%;top:12%;width:60%;opacity:0;pointer-events:none;filter:drop-shadow(0 16px 14px #000c)}
+      #nyr .nym{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));left:14px;width:40px;padding:9px 0;background:#222;color:#fff;box-shadow:none}#nyr .nym svg{display:block;margin:auto}#nyr .nym .no,#nyr .nym.off .on{display:none}#nyr .nym.off .no{display:inline}
+      #nyr .ry{position:absolute;inset:-12%;border-radius:50%;opacity:0;pointer-events:none;background:repeating-conic-gradient(#fff5 0 9deg,#fff0 0 24deg);-webkit-mask-image:radial-gradient(#000 25%,#0000 70%);mask-image:radial-gradient(#000 25%,#0000 70%)}
+      #nyr .cf{position:absolute;pointer-events:none;z-index:3}
+      #nyr button{border:0;border-radius:14px;padding:15px 0;width:min(78vw,300px);font-size:17px;font-weight:700;background:#fff;color:#000;box-shadow:0 5px 0 ${G}}
+      #nyr button:active{transform:translateY(4px);box-shadow:0 1px 0 ${G}}#nyr button:disabled{opacity:.4}
+      #nyr .nyx{position:absolute;top:calc(64px + env(safe-area-inset-top,0px));right:14px;width:40px;padding:9px 0;background:#222;color:#fff;box-shadow:none}
+    </style>
+    <svg class="gl" viewBox="0 0 400 60"><path d="M0 8Q94 56 188 12T400 10" fill="none" stroke="#777" stroke-width="2"/>${garland}</svg>
+    <button class="nyx">✕</button><button class="nym" aria-label="Звук"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="no" d="m16 9 6 6m0-6-6 6"/></svg></button><h2>С Новым годом</h2>
+    <div class="st"><div class="tl">
+      <div class="rim"><div class="wh">${d.items.map((it, i) => `<div class="sg" style="transform:rotate(${i * step}deg)"><img src="${img(it.slug)}" alt=""></div>`).join('')}</div></div>
+      <div class="dm"></div><div class="hub">2027</div></div>
+      <svg class="pt" viewBox="0 0 32 40"><path d="M16 40L2 12a15 15 0 1 1 28 0z" fill="${R}"/><circle cx="16" cy="13" r="5" fill="#fff"/></svg>
+      <div class="ho" style="left:-22px;transform:rotate(30deg)">${holly}</div><div class="ho" style="right:-22px;transform:rotate(-30deg)">${holly}</div>
+      <div class="ry"></div><img class="pz" alt="">
+    </div><div id="nyt">Один подарок на каждого</div><button id="nyb">Крутить</button>`;
+    document.body.appendChild(box);
+    const $$ = s => box.querySelector(s), btn = $$('#nyb'), text = $$('#nyt');
+    /* звук генерируется на месте; браузер разрешает его только после касания */
+    let ac, out, loop = 0, muted = false;
+    try { muted = localStorage.getItem('ny_mute') === '1'; } catch {}
+    const tone = (f, at, dur, vol, type = 'sine') => {
+      if (!ac) return;
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur);
+    };
+    const bell = (m, at, vol) => {      // тембр челесты: основной тон и тихий короткий обертон
+      const f = 440 * 2 ** ((m - 69) / 12);
+      tone(f, at, 1.3, vol); tone(f * 3, at, .25, vol * .18);
+    };
+    const music = () => {     // Чайковский, «Танец феи Драже» (1892)
+      const s16 = .15;
+      // мелодия: [нота MIDI, доля в шестнадцатых]
+      [[79,4],[76,5],[79,6],[78,8],[75,10],[76,12],[74,16],[74,17],[74,18],[73,20],[73,21],[73,22],[72,24],[72,25],[72,26],[71,28],[76,29],[72,30],[76,31],[71,32]]
+        .forEach(([m, at]) => bell(m, at * s16, .11));
+      // тихое сопровождение: бас на сильную долю, аккорд следом
+      [[40,55,59],[35,57,63],[40,55,59],[38,57,62],[37,57,64],[36,57,64],[35,55,59],[40,55,59]].forEach(([low, ...chord], i) => {
+        tone(440 * 2 ** ((low + 12 - 69) / 12), i * 4 * s16, .45, .09, 'triangle');
+        chord.forEach(m => tone(440 * 2 ** ((m - 69) / 12), (i * 4 + 2) * s16, .3, .025, 'triangle'));
+      });
+      loop = setTimeout(music, 36 * s16 * 1000);
+    };
+    const unlock = () => {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!ac && A) { ac = new A(); out = ac.createGain(); out.gain.value = muted ? 0 : 1; out.connect(ac.destination);
+        const echo = ac.createDelay(), back = ac.createGain();   // лёгкое эхо «зала»
+        echo.delayTime.value = .23; back.gain.value = .28; out.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination); ac.wet = back;
+        music(); }
+      if (ac) ac.resume();
+    };
+    box.addEventListener('pointerdown', unlock);
+    $$('.nym').classList.toggle('off', muted);
+    $$('.nym').onclick = () => {
+      muted = !muted; $$('.nym').classList.toggle('off', muted);
+      if (ac) { out.gain.value = muted ? 0 : 1; ac.wet.gain.value = muted ? 0 : .28; }
+      try { localStorage.setItem('ny_mute', muted ? '1' : '0'); } catch {}
+    };
+    const close = () => { clearTimeout(loop); if (ac) ac.close(); box.remove(); box = null; };
+    const wheel = $$('.wh'), idle = wheel.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 40000, iterations: Infinity });
+    box.animate([{ opacity: 0 }, { opacity: 1 }], 500);
+    $$('.st').animate([{ transform: 'translateY(-90px) scale(.5)', opacity: 0 }, { transform: 'translateY(8px) scale(1.04)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], { duration: 900, easing: 'ease-out' });
+    const confetti = () => {
+      const W = box.clientWidth, H = box.clientHeight, w = $$('.st').getBoundingClientRect();
+      for (let k = 0; k < 130; k++) {
+        const c = document.createElement('i'), dx = (Math.random() - .5) * W * 1.1, up = 60 + Math.random() * 260, turn = Math.random() * 1400 - 700;
+        c.className = 'cf';
+        c.style.cssText = `left:${w.left + w.width / 2}px;top:${w.top + w.height / 2}px;width:${5 + Math.random() * 6}px;height:${8 + Math.random() * 8}px;background:${['#fff', '#c8102e', '#0f7a3d'][k % 3]}`;
+        box.appendChild(c);
+        c.animate([{ transform: 'none', easing: 'cubic-bezier(.1,.8,.3,1)' },
+          { transform: `translate(${dx * .8}px,${-up}px) rotate(${turn}deg)`, offset: .3, easing: 'cubic-bezier(.5,0,.9,.6)' },
+          { transform: `translate(${dx}px,${H}px) rotate(${turn * 2}deg) rotateX(${turn}deg)` }],
+          { duration: 2200 + Math.random() * 1800, fill: 'forwards' }).onfinish = () => c.remove();
+      }
+    };
+    $$('.nyx').onclick = close;
+    const post = p => api(p + q, { method: 'POST', body: {} });
+    let won = false;
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try {
+        if (won) {
+          if (!test) await post('/ny/claim');
+          toast(test ? 'Это тест: подарок не выдаётся' : 'Подарок ваш! Он в профиле'); return close();
+        }
+        const { slug } = await post('/ny/spin');
+        const i = d.items.findIndex(x => x.slug === slug);
+        const end = 360 * 6 - i * step + (Math.random() - .5) * step * .6;
+        text.textContent = 'Крутим…';
+        // Web Animations: работает и в лёгком режиме, где CSS-анимации выключены
+        const from = (idle.currentTime % 40000) / 40000 * 360, turn = v => ({ transform: `rotate(${v}deg)` });
+        idle.cancel();
+        const spin = wheel.animate([{ ...turn(from), easing: 'ease-out' }, { ...turn(from - 28), offset: .08, easing: 'cubic-bezier(.15,.6,.2,1)' },
+          { ...turn(end + 6), offset: .94, easing: 'ease-in-out' }, turn(end)], { duration: 6500, fill: 'forwards' });
+        let last = -1;
+        const tick = () => {   // щелчок и отскок указателя на каждой границе сектора
+          if (!box || spin.playState === 'finished') return;
+          const m = new DOMMatrix(getComputedStyle(wheel).transform);
+          const k = Math.floor((Math.atan2(m.b, m.a) * 180 / Math.PI + 360 + step / 2) % 360 / step);
+          if (k !== last) { last = k; tone(820, 0, .045, .07, 'triangle'); $$('.pt').animate([{ transform: 'rotate(-22deg)' }, { transform: 'none' }], 160); }
+          requestAnimationFrame(tick);
+        };
+        tick();
+        await spin.finished;
+        if (!box) return;
+        [76, 79, 83, 88].forEach((m, k) => bell(m, k * .09, .14));
+        confetti();
+        box.animate([{ background: '#555' }, { background: '#0b0b0b' }], 600);
+        $$('.ry').animate([{ opacity: 0, transform: 'rotate(0deg)' }, { opacity: 1, offset: .05 }, { opacity: 1, transform: 'rotate(360deg)' }], { duration: 14000, fill: 'forwards' });
+        const pz = $$('.pz'); pz.src = img(slug);
+        pz.animate([{ opacity: 0, transform: 'scale(.2) rotate(-25deg)' }, { opacity: 1, transform: 'scale(1.25) rotate(8deg)', offset: .65 }, { opacity: 1, transform: 'none' }], { duration: 800, fill: 'forwards' })
+          .finished.then(() => pz.animate([{ opacity: 1, transform: 'none' }, { opacity: 1, transform: 'translateY(-10px)' }], { duration: 900, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' }));
+        text.innerHTML = `Вам выпал: <b>${esc((d.items[i] || {}).title || slug)}</b>`;
+        won = true; btn.disabled = false; btn.textContent = 'Забрать подарок';
+      } catch (e) { toast(e.message || 'Ошибка, попробуйте ещё раз', 1); btn.disabled = false; }
+    };
+  }
+  const near = () => { const m = new Date(Date.now() + 3 * 3600e3), k = m.getUTCMonth() * 100 + m.getUTCDate(); return k === 1131 || k === 1; };
+  const tick = () => { if (location.hash === '#/ny-test') check(true); else if (near()) check(); };
+  setTimeout(tick, 3000); setInterval(tick, 60000);
+  addEventListener('hashchange', tick);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+})();
 const HOSTM = (() => {
   const PICK = '<input type="file" accept=".py,.js,.zip"><input class="inp" data-repo placeholder="или ссылка https://github.com/имя/репозиторий">';
   const source = box => ({ file: box.querySelector('[type=file]').files[0], repo: box.querySelector('[data-repo]').value.trim() });
@@ -14579,7 +14751,7 @@ function viewSettings(el) {
   ${IOS.panel(th)}
   ${window.FX?FX.panel():''}
   <label class="lbl">Акцентный цвет</label><div class="pal">${PAL.map(c=>`<i style="background:${c}" class="${c.toLowerCase() === ac.toLowerCase()?'on':''}" data-ac="${c}"></i>`).join('')}</div>
-  <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-href="#/edit-profile">${sm('pencil',19)}Редактировать профиль</button><button class="btn ghost" data-href="#/bots">${sm('bot',19)}Мои боты</button><button class="btn ghost" data-href="#/plugins">${sm('grid',19)}Плагины</button><button class="btn ghost" id="csAll">${CS.icon}Оформление чатов</button><button class="btn ghost" id="myBadge">${sm('smile',19)}Значок у имени ✦</button><button class="btn ghost" data-href="#/stickers">${sm('smile',19)}Стикеры и эмодзи</button><button class="btn ghost" data-href="#/gfind">${sm('users',19)}Группы и каналы</button><button class="btn ghost" data-href="#/wallet">${sm('star',19)}Кошелёк</button><button class="btn ghost" data-href="#/pay">Переводы и счета</button><button class="btn ghost" data-href="#/catalog">Каталог ботов</button><button class="btn ghost" data-href="#/market">Рынок NFT</button><button class="btn ghost" data-href="#/hosting">Хостинг ботов</button><button class="btn ghost" data-href="#/premium">${sm('star',19)}BAZAR Premium</button><button class="btn ghost" data-href="#/privacy">${sm('ban',19)}Конфиденциальность</button><button class="btn ghost" data-href="#/blocks">${sm('ban',19)}Чёрный список</button><button class="btn ghost" data-href="#/c/-777">${sm('chat',19)}Поддержка</button><button class="btn ghost" data-href="#/security">${sm('ban',19)}Вход и безопасность</button><button class="btn ghost" data-href="#/legal">${sm('file',19)}Документы и политики</button><a class="btn ghost" href="https://github.com/llll879/BAZAR-source-code" target="_blank" rel="noopener" style="text-decoration:none"><svg class="i" viewBox="0 0 16 16" style="width:19px;height:19px"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Исходный код</a><button class="btn bad" id="out">Выйти из аккаунта</button></div>
+  <div style="margin-top:26px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-href="#/edit-profile">${sm('pencil',19)}Редактировать профиль</button><button class="btn ghost" data-href="#/bots">${sm('bot',19)}Мои боты</button><button class="btn ghost" data-href="#/plugins">${sm('grid',19)}Плагины</button><button class="btn ghost" id="csAll">${CS.icon}Оформление чатов</button><button class="btn ghost" id="myBadge">${sm('smile',19)}Значок у имени ✦</button><button class="btn ghost" data-href="#/stickers">${sm('smile',19)}Стикеры и эмодзи</button><button class="btn ghost" data-href="#/gfind">${sm('users',19)}Группы и каналы</button><button class="btn ghost" data-href="#/wallet">${sm('star',19)}Кошелёк</button><button class="btn ghost" data-href="#/pay">${sm('star',19)}Переводы и счета</button><button class="btn ghost" data-href="#/catalog">${sm('bot',19)}Каталог ботов</button><button class="btn ghost" data-href="#/market">${sm('grid',19)}Рынок NFT</button><button class="btn ghost" data-href="#/hosting">${sm('file',19)}Хостинг ботов</button><button class="btn ghost" data-href="#/premium">${sm('star',19)}BAZAR Premium</button><button class="btn ghost" data-href="#/privacy">${sm('ban',19)}Конфиденциальность</button><button class="btn ghost" data-href="#/blocks">${sm('ban',19)}Чёрный список</button><button class="btn ghost" data-href="#/c/-777">${sm('chat',19)}Поддержка</button><button class="btn ghost" data-href="#/security">${sm('ban',19)}Вход и безопасность</button><button class="btn ghost" data-href="#/legal">${sm('file',19)}Документы и политики</button><a class="btn ghost" href="https://github.com/llll879/BAZAR-source-code" target="_blank" rel="noopener" style="text-decoration:none"><svg class="i" viewBox="0 0 16 16" style="width:19px;height:19px"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Исходный код</a><button class="btn bad" id="out">Выйти из аккаунта</button></div>
   <p style="color:var(--dim);font-size:0.75rem;margin-top:22px;line-height:1.7">${legalA('terms','Соглашение')} · ${legalA('privacy','Конфиденциальность')} · ${legalA('rules','Правила')} · ${legalA('','Все документы')}</p>
   <p style="color:var(--dim);font-size:0.75rem;margin-top:10px">${S.me.biz === false?'BAZAR · обычный аккаунт (логин и пароль).':'BAZAR · бизнес-аккаунт: аккаунты, профили и личные сообщения общие с ботом KMBP EXCHANGE.'}</p></div>` ;
   $$('[data-th]',el).forEach(b=>b.onclick = ()=> { ls.set('theme',b.dataset.th) ; applyTheme() ; viewSettings(el) } ) ;

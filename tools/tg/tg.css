@@ -309,3 +309,12 @@ html.tg-fabhide[data-theme=tg] #newC,html.tg-fabhide[data-theme=tg] nav.bar butt
 [data-theme=tg] .spin{width:34px;height:34px;border:3px solid rgba(255,255,255,.1);border-top-color:#fff;border-right-color:#fff;animation:sp .75s linear infinite,tgArc 1.4s ease-in-out infinite,fadeIn .3s .15s both}
 @keyframes tgArc{0%,100%{border-right-color:rgba(255,255,255,.1)}50%{border-right-color:#fff}}
 @media (prefers-reduced-motion:reduce){[data-theme=tg] *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* выравнивание Telegram и Telegram Ч/Б */
+html[data-theme=tg][data-ny] .crow>.av::after,html[data-theme=tg][data-ny] .tg-pav::after{content:none!important}
+[data-theme=tg] .crow small.mq-fade{-webkit-mask-image:none;mask-image:none!important;-webkit-mask-image:none!important;text-overflow:ellipsis!important;overflow:hidden;white-space:nowrap}
+[data-theme=tg] .tg-tabs>button{flex:1 0 auto;padding-left:9px;padding-right:9px;justify-content:center}
+[data-theme=tg][data-bw] .tg-tabs>button.on,[data-theme=tg][data-bw] nav.bar button.on{color:#fff!important;background:#3a3a3a!important}
+[data-theme=tg][data-bw] .tg-tabs>button.on *,[data-theme=tg][data-bw] nav.bar button.on *{color:#fff!important}
+[data-theme=tg] .stR .stI{width:80px!important;max-width:none!important}
+[data-theme=tg] .stR .stI>:last-child{width:80px!important;max-width:80px!important;font-size:11px!important}

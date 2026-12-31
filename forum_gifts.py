@@ -41,6 +41,7 @@ NOTE_MAX = 120
 
 DDL = """
 CREATE TABLE IF NOT EXISTS forum_gift_counter(slug TEXT PRIMARY KEY, n INT NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS forum_ny(uid BIGINT NOT NULL, year INT NOT NULL, slug TEXT NOT NULL, claimed BOOLEAN NOT NULL DEFAULT FALSE, PRIMARY KEY(uid,year));
 CREATE TABLE IF NOT EXISTS forum_gift_free(slug TEXT NOT NULL, serial INT NOT NULL, PRIMARY KEY(slug,serial));
 CREATE TABLE IF NOT EXISTS forum_gift_items(
     id SERIAL PRIMARY KEY, slug TEXT NOT NULL, serial INT NOT NULL, owner_id BIGINT NOT NULL, creator_id BIGINT NOT NULL,
@@ -159,7 +160,7 @@ async def lock_counter(c, slug):
     return await c.fetchval("INSERT INTO forum_gift_counter(slug,n) VALUES($1,0) ON CONFLICT(slug) DO UPDATE SET n=forum_gift_counter.n RETURNING n", slug)
 
 
-async def mint(slug, creator, to, note):
+async def mint(slug, creator, to, note, free=False):
     """Выпускает новый экземпляр: берёт следующий номер по счётчику; сверх тиража — ошибка."""
     g = _CAT["items"].get(slug)
     if not g:
@@ -174,7 +175,8 @@ async def mint(slug, creator, to, note):
                 await c.execute("UPDATE forum_gift_counter SET n=$2 WHERE slug=$1", slug, n)
             if n > g["supply"] and not g["regular"]:       # у обычных подарков тиража нет
                 raise FErr(409, "sold_out", "Тираж этого подарка закончился")
-            await C.add(c, creator, -g["price"], "gift")     # в той же транзакции: не вышло — монеты на месте
+            if not free:
+                await C.add(c, creator, -g["price"], "gift")     # в той же транзакции: не вышло — монеты на месте
             iid = await c.fetchval(
                 "INSERT INTO forum_gift_items(slug,serial,owner_id,creator_id,backdrop,note,symbol) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",
                 slug, n, to, creator, pick_backdrop(), note, pick_symbol())
