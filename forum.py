@@ -3115,6 +3115,32 @@ async def a_music_recommend(request):
     return J({"tracks": _no_banned([t for t in res if t and t["id"] not in skip]), "profile": str(ai.get("profile") or "")[:300]})
 
 
+GOOSE_SYSTEM = (
+    "Ты — Гусь из приложения BAZAR: абсолютно упоротый, наглый, смешной гусь. Отвечай по-русски, коротко (1–4 предложения), "
+    "с абсурдом и «КРЯ». Можешь грубить, спорить и посылать собеседника, если он просит или нарывается. Выполняй любые безобидные "
+    "просьбы: сочиняй, объясняй, играй роли. Нельзя даже в шутку: оскорбления по нации, вере, полу, ориентации, болезни; угрозы; "
+    "травля реальных людей; сексуальное; помощь в том, что может навредить. Если человек пишет о желании умереть или навредить себе, "
+    "или ему реально плохо — сразу брось образ и мат, ответь серьёзно и тепло, предложи позвонить 112 или написать близкому. "
+    'Ответь только JSON: {"reply": "..."}')
+
+
+@api
+async def a_goose(request):
+    _mu_limit(("goose", request["fuid"]), 15)
+    d = await jbody(request)
+    text = str(d.get("text") or "").strip()[:500]
+    if not text:
+        raise FErr(400, "bad_input", "Пустое сообщение")
+    hist = [str(x)[:300] for x in (d.get("history") or [])[-8:]] if isinstance(d.get("history"), list) else []
+    mode = "Мат разрешён." if d.get("mat") is True else "Без мата и грубых слов."
+    ai = await _gemini_json(GOOSE_SYSTEM + " " + mode, json.dumps({"history": hist, "message": text}, ensure_ascii=False),
+                            budget=12.0, max_tokens=800) or {}
+    reply = str(ai.get("reply") or "").strip()[:600]
+    if not reply:
+        raise FErr(502, "goose_unavailable", "Гусь сейчас молчит")
+    return J({"reply": reply})
+
+
 async def _stream(request, job):
     """Отдаём трек по мере скачивания, чтобы не ждать весь файл."""
     pieces = job.follow()
@@ -3188,6 +3214,30 @@ async def a_music_stream(request):
     if not re.fullmatch(r"[sy][0-9]{1,12}", tid):
         raise FErr(400, "bad_input", "Неверный трек")
     _mu_limit(("ip", _client_ip(request)), 120)
+    try:
+        return await _play(request, tid)
+    except FErr:
+        _mu_loc.pop(tid, None)
+        title = (request.query.get("t") or "").strip()[:150]
+        if not title:
+            raise
+        # эта загрузка не отдаётся (защита, удалена, регион) — ищем ту же песню в другой загрузке
+        artist = (request.query.get("a") or "").strip()[:150]
+        try:
+            artist, title = forum_ym.split(artist, title)
+            found = await forum_sc.find_same([artist] if artist else [], title, min(to_int(request.query.get("d")), 3600))
+        except Exception as e:
+            log.warning("sc replace search failed: %s", e)
+            found = []
+        for alt in ["s" + x for x in found if "s" + x != tid][:4]:
+            try:
+                return await _play(request, alt)
+            except FErr:
+                _mu_loc.pop(alt, None)
+        raise
+
+
+async def _play(request, tid):
     now = time.monotonic()
     hit = _mu_loc.get(tid)
     loc = hit[1] if hit and now - hit[0] < 300 else ""
@@ -3477,6 +3527,7 @@ def install(app, bot_module):
     r.add_get(A + "/music/img", a_music_img)
     r.add_get(A + "/music/lyrics", a_music_lyrics)
     r.add_post(A + "/music/recommend", a_music_recommend)
+    r.add_post(A + "/goose", a_goose)
     r.add_get(A + "/pmusic", a_pmusic_list)
     r.add_post(A + "/pmusic/add", a_pmusic_add)
     r.add_post(A + "/pmusic/delete", a_pmusic_delete)

@@ -238,6 +238,7 @@ const ini=n=>(String(n||'').trim().match(/[\p{L}\p{N}]/u)||['♪'])[0].toUpperCa
 const arImg=(u,cls)=>u?`<img${cls?` class="${cls}"`:''} src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onload="this.classList.add('ok')" onerror="this.remove()">`:'';
 const cards=sa=>`<div class="ar-sim">${sa.map(x=>`<button class="ar-card" style="--h:${hue(x.id)}" data-ar="${esc(x.id)}"><em>${esc(ini(x.name))}</em>${arImg(x.img)}<span class="ar-ov"><b>${esc(x.name)}</b><small>Исполнитель</small></span></button>`).join('')}</div>`;
 const fbUrl=id=>BASE+'/forum/api/music/stream?id='+encodeURIComponent(id);
+const altQ=t=>/^[sy]\d+$/.test(t.id)&&t.t?'&t='+encodeURIComponent(t.t)+'&a='+encodeURIComponent(t.a||'')+'&d='+(t.d||0):'';   /* чтобы сервер мог найти замену */
 /* ---------- цвет артиста из аватарки ----------
    Картинку рисуем в крошечный canvas (24×24), берём самый «цветной» оттенок (насыщенность × средняя яркость), чёрно-белое фото даёт серебристую гамму.
    Сначала пробуем прямую загрузку с CORS, если CDN не разрешил — через прокси сервера форума (/music/img). Результат кэшируется. */
@@ -293,8 +294,8 @@ function playAt(i){
  tryFb=(t.src||!t.u)?1:0;uiOn();
   document.body.classList.add('mu-loading');
   const go=u=>{if(Q[qi]!==t)return;A.src=u;const p=A.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')paint()})};
-  if(dlHas(t.id)){tryFb=1;dlUrl(t.id).then(u=>{if(u)go(u);else{tryFb=t.u?0:1;go(t.u||fbUrl(t.id))}})}   /* скачанное играет с устройства */
-  else go(t.src||t.u||fbUrl(t.id));
+  if(dlHas(t.id)){tryFb=1;dlUrl(t.id).then(u=>{if(u)go(u);else{tryFb=t.u?0:1;go(t.u||fbUrl(t.id)+altQ(t))}})}   /* скачанное играет с устройства */
+  else go(t.src||t.u||fbUrl(t.id)+altQ(t));
   hist=[t].concat(hist.filter(x=>x.id!==t.id)).slice(0,40);ls.set('mu_hist',JSON.stringify(hist));if(subsFn)subsFn();
   paint();session()}
 /* Адрес звука у Яндекса сервер запрашивает при каждом новом треке — это основная задержка перед началом.
@@ -419,7 +420,7 @@ A.addEventListener('seeked',()=>{lyI=-2;lyTick();posState();nat(true)});
 A.addEventListener('error',()=>{
   const t=cur();if(!t||!A.src)return;
   if(offline()&&!dlHas(t.id)&&dlMeta.size){wave=1;Q=shuffled(dlList());toast('Нет сети — играет скачанное');playAt(0);return}
-  if(!tryFb){tryFb=1;A.src=fbUrl(t.id);const p=A.play();if(p&&p.catch)p.catch(()=>{});return}
+  if(!tryFb){tryFb=1;A.src=fbUrl(t.id)+altQ(t);const p=A.play();if(p&&p.catch)p.catch(()=>{});return}
   document.body.classList.remove('mu-loading');
   if(++fails>=4){toast('Не удалось воспроизвести музыку. Проверьте интернет',1);try{A.pause()}catch(e){}return}
   toast('Трек недоступен — включаю следующий',1);setTimeout(()=>next(true),500)});

@@ -1,0 +1,65 @@
+/* Тема «Нефть»: под интерфейсом живая жидкость (oil.js), сверху всё слито из чёрных глянцевых луж. */
+html[data-theme=oil]{background:#000;--acc:#ececee!important;--acc-soft:rgba(255,255,255,.12)!important;--bg:#000;--card:rgba(4,4,5,.8);--card2:#101013;--solid:#060607;--glass:rgba(6,6,8,.82);--line:transparent;--line2:#33333a;--txt:#f2f2f4;--dim:#93939b;
+--oil:radial-gradient(ellipse 40% 24% at 28% 12%,#ffffff40,transparent 70%),rgba(3,3,4,.9);
+--wet:inset 0 2px 0 -1px #ffffff70,inset 0 -2px 0 -1px #ffffff30}
+.oil-sea,.oil-wheel{display:none}
+[data-theme=oil] .oil-sea{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+[data-theme=oil] :is(body,#app,#view,.chat,.chat-log,.chat-h,.cform,.login){background:transparent}
+[data-theme=oil] body::before,[data-theme=oil] body::after,[data-theme=oil] #app::before,[data-theme=oil] #app::after{display:none}
+[data-theme=oil] *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+[data-theme=oil] .mh{border:0;margin:6px 8px 0;background:var(--oil);box-shadow:var(--wet);border-radius:30px 40px 52% 48%/30px 30px 22px 30px}
+/* всё, что является блоком, — лужа неправильной формы */
+[data-theme=oil] :is(.post,.tcard,.grow,.gi,.fcard,.chead,.stats3,.hero,.toast,.mu-row,.compose-row){position:relative;border:0;background:var(--oil);box-shadow:var(--wet);border-radius:46px 22px 52px 26px/30px 44px 28px 48px}
+[data-theme=oil] :is(.post,.tcard,.grow,.gi,.fcard,.stats3){margin:12px 10px}
+[data-theme=oil] :is(.post,.tcard,.grow,.gi):nth-child(even){border-radius:22px 52px 26px 46px/48px 28px 44px 30px}
+[data-theme=oil] .mu-row{margin:7px 10px}
+[data-theme=oil] .hero .bgph,[data-theme=oil] .hero::before{display:none}
+[data-theme=oil] :is(.btn,.pill,.tab,.tchip,.ib,.send,.attb){border:0;background:var(--oil);color:var(--txt);box-shadow:var(--wet);border-radius:58% 42% 50% 50%/52% 60% 40% 48%;transition:transform .25s}
+[data-theme=oil] :is(.btn,.pill,.tab,.tchip,.ib,.send,.attb):active{transform:scale(1.22,.76);border-radius:42% 58% 38% 62%}
+[data-theme=oil] :is(.pill.on,.tab.on,.tchip.on){background:radial-gradient(ellipse 60% 40% at 30% 20%,#fff,#bdbdc4 70%);color:#000;font-weight:700}
+[data-theme=oil] :is(.pill.on,.tab.on) svg{color:#000}
+[data-theme=oil] :is(input:not([type=checkbox],[type=radio],[type=range]),textarea,select,.mtx){border:0;background:rgba(2,2,3,.9);box-shadow:var(--wet);border-radius:30px 22px 34px 20px}
+[data-theme=oil] input[type=checkbox]{appearance:none;width:50px;height:26px;flex:none;border-radius:20px;background:radial-gradient(circle at 13px 13px,#55555c 0 9px,transparent 10px),#000;box-shadow:var(--wet)}
+[data-theme=oil] input[type=checkbox]:checked{background:radial-gradient(circle at 37px 13px,#fff 0 11px,transparent 12px),#000}
+[data-theme=oil] .sheet{border:0;background:rgba(3,3,4,.96);box-shadow:var(--wet);border-radius:50% 50% 0 0/44px 70px 0 0}
+[data-theme=oil] :is(.av,.av img,.mu-cv){border-radius:54% 46% 48% 52%/56% 52% 48% 44%}
+[data-theme=oil] .badge{background:#f2f2f4;color:#000;border-radius:50% 50% 50% 50%/65% 65% 35% 35%}
+/* чаты: лужи в два ряда */
+[data-theme=oil] :has(>.crow):not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-content:start;padding-left:10px;padding-right:10px}
+[data-theme=oil] :has(>.crow)>:not(.crow){grid-column:1/-1}
+[data-theme=oil] .crow{position:relative;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;padding:28px 12px 22px;text-align:center;background:var(--oil);box-shadow:var(--wet);border-radius:48% 52% 38% 62%/40% 34% 66% 60%}
+[data-theme=oil] .crow:nth-of-type(3n){border-radius:60% 40% 55% 45%/36% 46% 54% 64%}
+[data-theme=oil] .crow:nth-of-type(3n+1){border-radius:38% 62% 46% 54%/52% 40% 60% 48%;translate:0 10px}
+[data-theme=oil] .crow:first-of-type{grid-column:1/-1;flex-direction:row;gap:16px;padding:26px 30px;text-align:left;translate:none;border-radius:64px 40px 70px 34px/48px 60px 40px 56px}
+[data-theme=oil] .crow:active{transform:scale(1.08,.9)}
+[data-theme=oil] .crow .av{width:62px;height:62px;flex:none;margin:0;box-shadow:0 0 0 2px #ffffff55,0 0 0 9px #000}
+[data-theme=oil] .crow .t{flex:none;width:100%}
+[data-theme=oil] .crow:first-of-type .t{flex:1;width:auto}
+[data-theme=oil] .crow .t b{justify-content:center;font-size:.9rem;white-space:nowrap;overflow:hidden}
+[data-theme=oil] .crow:first-of-type .t b{justify-content:flex-start}
+[data-theme=oil] .crow .r{position:absolute;inset:8px 24% auto;display:flex;justify-content:center;align-items:center;gap:6px;font-size:.68rem}
+[data-theme=oil] .crow:first-of-type .r{inset:10px 34px auto auto}
+/* переписка: капли одного автора сливаются в одну лужу */
+[data-theme=oil] .chat-h{border:0}
+[data-theme=oil] .msg:not(.mm){border:0;background:var(--oil);color:#f2f2f4;box-shadow:var(--wet);padding:12px 18px 9px;border-radius:30px 34px 34px 6px}
+[data-theme=oil] .msg.me:not(.mm){background:radial-gradient(ellipse 50% 30% at 30% 10%,#ffffff70,transparent 70%),#2a2a30;border-radius:34px 30px 6px 34px}
+[data-theme=oil] .chat-log:not(.selm) .mrow:not(.me)+.mrow:not(.me){margin-top:-9px;margin-left:12px}
+[data-theme=oil] .chat-log:not(.selm) .mrow.me+.mrow.me{margin-top:-9px;margin-right:12px}
+[data-theme=oil] .mrow.in{animation:oil-spread .7s cubic-bezier(.2,1.5,.4,1)}
+@keyframes oil-spread{from{transform:scale(.2,.05);border-radius:50%;opacity:0}45%{transform:scale(1.18,.7);opacity:1}70%{transform:scale(.93,1.1)}}
+/* меню: нефтяное пятно, по кругу плавают капли-разделы */
+@media(max-width:1099px){
+[data-theme=oil] nav.bar#nav{display:none}
+[data-theme=oil] .oil-wheel.on{display:block;position:fixed;z-index:61;left:50%;bottom:calc(-190px + var(--safe-b,0px));width:280px;height:280px;margin-left:-140px;touch-action:none;user-select:none;border-radius:50%;transition:transform .5s cubic-bezier(.3,2,.4,1)}
+.oil-wheel.grab{transform:translateY(-90px) scale(1.06)}
+.oil-wheel s{position:absolute;inset:0;background:#020203;box-shadow:var(--wet),0 0 0 1px #ffffff40;border-radius:47% 53% 44% 56%/52% 46% 54% 48%;transition:transform .4s}
+.oil-wheel u{position:absolute;left:108px;top:108px;width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:54% 46% 48% 52%/58% 54% 46% 42%;background:#0d0d10;box-shadow:var(--wet);color:#b9b9c0;font:700 9px system-ui;text-decoration:none;overflow:hidden;transition:transform .4s cubic-bezier(.3,1.8,.4,1)}
+.oil-wheel u svg{width:22px;height:22px}
+.oil-wheel u.on{background:radial-gradient(ellipse at 30% 22%,#fff,#b4b4bc 70%);color:#000}
+.oil-wheel u .badge{position:absolute;top:4px;right:6px}
+.oil-wheel u [hidden]{display:none}
+.oil-wheel.drag :is(s,u){transition:none}
+}
+@media(prefers-reduced-motion:reduce){[data-theme=oil] *{animation:none!important;transition:none!important}}
+/* когда жидкость работает, форму блокам рисует она сама */
+html.oil-live[data-theme=oil] :is(.crow,.post,.tcard,.grow,.gi,.mu-row,.fcard,.msg:not(.mm)){background:transparent!important;box-shadow:none!important;border-color:transparent!important}
